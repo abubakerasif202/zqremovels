@@ -136,14 +136,14 @@ test('every worked example is labelled hypothetical and uses only approved arith
       assert.equal(toCents(attr(row, 'total')), subtotal + Math.round(subtotal / 10), `${route}: example total does not add up`);
     }
 
-    // The duration table: whole hours, two half-hour increments per hour, no call-out.
-    const durationTable = html.match(/<table class="rate-table">\s*<caption>Hypothetical example durations[\s\S]*?<\/table>/)?.[0];
+    // The example totals table: whole hours on site plus the 1-hour call-out that applies to every job.
+    const durationTable = html.match(/<table class="rate-table">\s*<caption>Hypothetical example totals[\s\S]*?<\/table>/)?.[0];
     if (durationTable) {
       const cells = [...durationTable.matchAll(/<th scope="row">(\d) hours<\/th><td>\$([\d.,]+) inc GST \(\$([\d.,]+) ex GST\)<\/td><td>\$([\d.,]+) inc GST \(\$([\d.,]+) ex GST\)<\/td>/g)];
       assert.equal(cells.length, 3, 'duration table rows');
       for (const [, hours, twoInc, twoEx, threeInc, threeEx] of cells) {
         for (const [crew, inc, ex] of [[2, twoInc, twoEx], [3, threeInc, threeEx]]) {
-          const expectedEx = Number(hours) * 2 * APPROVED_RATES[crew];
+          const expectedEx = Number(hours) * 2 * APPROVED_RATES[crew] + APPROVED_CALLOUT[crew];
           assert.equal(toCents(ex), expectedEx, `${hours} hours at ${crew} men (ex GST)`);
           assert.equal(toCents(inc), expectedEx + Math.round(expectedEx / 10), `${hours} hours at ${crew} men (inc GST)`);
         }

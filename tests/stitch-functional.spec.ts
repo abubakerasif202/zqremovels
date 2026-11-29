@@ -60,6 +60,11 @@ test('calculator updates and preserves attached inventory in the actual quote en
   expect(ex).toHaveLength(2);
   expect(gst).toEqual(ex.map(cents => Math.round(cents / 10)));
   expect(inc).toEqual(ex.map((cents, index) => cents + gst[index]));
+  // Every total includes the 1-hour call-out: time on site plus one hour at the selected rate.
+  const [halfHourEx] = (await amounts('#calcHourlyRate')).slice(-1);
+  const hours = (await page.locator('#calcEstHours').textContent())!.match(/\d+(?:\.\d+)?/g)!.map(Number);
+  expect(ex).toEqual(hours.map(value => (value + 1) * 2 * halfHourEx));
+  expect((await amounts('#calcCallOut')).at(-1)).toBe(2 * halfHourEx);
   await page.locator('.calc-attach-btn').click();
   const form = page.locator('#quote-form');
   const inventory = await form.locator('[name="attached_inventory"]').inputValue();

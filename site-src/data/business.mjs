@@ -121,8 +121,8 @@ const PACKAGE_LABELS = Object.freeze({
   large3: { name: '3 men and a truck', formName: '3 Men + Truck', crew: '3 movers' },
 });
 
-// For each package: halfHour, hourly and callOut as { ex, gst, inc } cents. The call-out/travel charge, where it
-// applies, is one hour of the selected rate. GST is computed once on each ex-GST amount.
+// For each package: halfHour, hourly and callOut as { ex, gst, inc } cents. The call-out/travel charge applies to
+// every job (owner-confirmed 2026-11-30) and is one hour of the selected rate. GST is computed once on each ex-GST amount.
 export const ratePackages = Object.freeze(Object.fromEntries(Object.entries(RATE_EX_GST_CENTS).map(([key, exCents]) => {
   const hourly = priceLines(exCents * 2);
   return [key, Object.freeze({ key, ...PACKAGE_LABELS[key], halfHour: priceLines(exCents), hourly, callOut: hourly })];
@@ -135,9 +135,9 @@ const hourlyPhrase = (pack) => incExPhrase(pack.hourly, 'per hour');
 // Compact form for form options and price panels: "$71.50 / 30 min inc GST ($65 ex GST)".
 const compactPhrase = (pack) => incExPhrase(pack.halfHour, '/ 30 min');
 
-const travelCharge = `A 1-hour call-out/travel charge applies where applicable: one hour of the selected rate (${money(small.callOut.inc)}, ${money(large2.callOut.inc)} or ${money(large3.callOut.inc)} inc GST).`;
+const travelCharge = `A 1-hour call-out/travel charge applies to every job: one hour of the selected rate (${money(small.callOut.inc)}, ${money(large2.callOut.inc)} or ${money(large3.callOut.inc)} inc GST).`;
 // Large-truck contexts (office, interstate, piano and other individually assessed work) never quote the small truck.
-const largeTruckTravelCharge = `A 1-hour call-out/travel charge applies where applicable: one hour of the selected large-truck rate (${money(large2.callOut.inc)} or ${money(large3.callOut.inc)} inc GST).`;
+const largeTruckTravelCharge = `A 1-hour call-out/travel charge applies to every job: one hour of the selected large-truck rate (${money(large2.callOut.inc)} or ${money(large3.callOut.inc)} inc GST).`;
 
 const publishedRates = {
   smallTruck: halfHourPhrase(small),

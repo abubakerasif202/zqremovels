@@ -1337,7 +1337,7 @@ function setupInventoryCalculator() {
     calcCurrentTotalM3 = totalM3;
 
     // Pure estimate (site-src/data/pricing-math.mjs): ex-GST subtotal from half-hours x rate, GST once on that subtotal.
-    // Packing is quoted separately and any call-out/travel charge is additional, so neither is in the total.
+    // The 1-hour call-out applies to every job, so it is in the total. Packing is quoted separately and is not.
     const accessVal = document.getElementById("calcAccess")?.value || "easy";
     const estimate = calculatorEstimate({ totalM3, access: accessVal, ratesExCents: RATE_EX_GST_CENTS });
     const truckName = estimate ? estimate.truckName : "Select items to calculate";
@@ -1375,6 +1375,9 @@ function setupInventoryCalculator() {
     const hourlyRateNode = document.getElementById("calcHourlyRate");
     if (hourlyRateNode) hourlyRateNode.textContent = rateText;
 
+    const callOutNode = document.getElementById("calcCallOut");
+    if (callOutNode) callOutNode.textContent = estimate ? `${formatMoney(estimate.callOut.inc)} inc GST (${formatMoney(estimate.callOut.ex)} ex GST)` : "—";
+
     const exNode = document.getElementById("calcSubtotalExGst");
     if (exNode) exNode.textContent = estimate ? range("ex") : "—";
 
@@ -1410,7 +1413,7 @@ function setupInventoryCalculator() {
     const estHours = document.getElementById("calcEstHours")?.textContent || "";
     const readCost = (id) => document.getElementById(id)?.textContent?.replace(/\s+/g, " ").trim() || "";
     // Submitted with the enquiry: the ex-GST subtotal, the GST and the GST-inclusive total, exactly as displayed.
-    const totalCost = `Ex GST ${readCost("calcSubtotalExGst")} · GST ${readCost("calcGstAmount")} · Total ${readCost("calcTotalCostRange")}`;
+    const totalCost = `Ex GST ${readCost("calcSubtotalExGst")} · GST ${readCost("calcGstAmount")} · Total ${readCost("calcTotalCostRange")}, including the 1-hour call-out/travel charge`;
 
     const inventorySummary = `[Attached Inventory: ${calcCurrentTotalM3.toFixed(1)} m³ | ${truckName} | Est: ${estHours} (${totalCost}) | Access: ${accessLabel} | Packing: ${packingLabel}]\nSelected items: ${activeList}`;
 

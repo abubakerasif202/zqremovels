@@ -9,7 +9,7 @@ S4. `gbraid` and `wbraid` reach the enquiry as their own fields, under the same 
 
 ## Tasks
 - T1 S1-S4. Inline. Implemented; evidence in L2. Commit: the `fix(tracking)` commit adding this file.
-- T2 Independent verification (risk item 2: consent guard), release and production check. Pending.
+- T2 Independent verification (risk item 2: consent guard), release and production check. Done: PR #129, merge 977142b; intercepted production run: consent applied on accept and revoke, conversion request attempted 5/5.
 
 ## Log
 - L1 (2026-11-30, summary; the owner's full brief is not published because this repository is public): the owner asked for the saved tracking findings to be reproduced independently and repaired, using intercepted requests only, without loosening consent, in a separate pull request.
