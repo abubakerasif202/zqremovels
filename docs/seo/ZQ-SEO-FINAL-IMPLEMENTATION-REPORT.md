@@ -109,7 +109,7 @@ A GET-only crawl of production before this release (`reports/seo/2026-11-29/craw
 
 - Suburb content: **largely unresolved.** Only six introductions changed. An independent five-word similarity check on Grange and West Beach moved only from 0.58 to 0.55. The bodies need page-level rewrites based on verified local facts, and the other priority suburbs were not touched.
 - Conversion tracking: existing automated conversion tests pass; no separate GA4 or Google Ads account audit was done.
-- ESLint and a standalone TypeScript check: not run.
+- ESLint: not run. TypeScript (`tsc --noEmit`) passes.
 - INP and field Core Web Vitals: not measured.
 - Image replacement: no new photography; existing artwork was reused. The replacement images look like real uniformed crews and only their alt text says "Illustration". The owner should confirm they are acceptable.
 - The chat button moves clear of buttons, but not of form fields, and stays put if there is no clear space.
@@ -126,11 +126,23 @@ A GET-only crawl of production before this release (`reports/seo/2026-11-29/craw
 
 ## Pull request and deployment
 
-Recorded on the pull request. Production verification is added to this report after deployment.
+- [Pull request #125](https://github.com/abubakerasif202/zqremovels/pull/125) merged on 2026-11-29 (UTC) as `6cf4eb2`.
+- All required checks passed. The first run failed a TypeScript check (an invalid option in a new browser test) and two CodeQL alerts in test helpers; all were fixed, not dismissed.
+- The Vercel preview built. It requires a Vercel login, so its pages were not tested directly.
+- Vercel production deployment succeeded and the live site serves the new markup.
+
+### Production verification
+
+- 79 sitemap pages: all 200, self-canonical, indexable, one H1, valid JSON-LD, no company `serviceType`.
+- Sitemap images load; `pricing.md`, `llms.txt` and `llms-full.txt` list all three rates; an unknown URL returns 404.
+- The four tested legacy and `www` URLs redirect in one hop and keep query strings. The no-trailing-slash legacy case above was not retested.
+- 45 browser checks (Chromium, Firefox, WebKit; 320, 375, 390, 768, 1440 px; home, contact, prices): no problems. Rejecting optional storage saved the choice. All third-party and non-GET requests were blocked, so no enquiry or analytics hit was sent.
+- Live Lighthouse, median of 3: desktop performance 100; mobile 92 on home (runs 92, 92, 99), 99 on prices and contact. Accessibility, best practices and SEO 100; CLS 0; LCP 1.8 to 2.2 s mobile. The home mobile median is below the 95 target; its total blocking time median was 277 ms.
+- The repository's own `npm run lhci` serves without compression and warns at 0.80 to 0.92 locally on both the old and new build.
 
 ## Rollback
 
-Revert the merge commit with `git revert -m 1 <merge-sha>` (or revert the squash commit), push, and let Vercel redeploy. For an immediate rollback, promote the previous production deployment in Vercel. There are no data, DNS or environment changes.
+Run `git revert -m 1 6cf4eb2`, push, and let Vercel redeploy. For an immediate rollback, promote the previous production deployment (built from `7bb0a50`) in Vercel. There are no data, DNS or environment changes.
 
 ## 30, 60 and 90 days
 

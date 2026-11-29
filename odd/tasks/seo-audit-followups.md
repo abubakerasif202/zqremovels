@@ -17,8 +17,8 @@ S11. Phases 11, 13-15: median Lighthouse, quality gates, GitHub and production r
 
 ## Tasks
 - T1 S1/S6 — inline — done (node tests, SEO validation).
-- T2 S2 — inline completion — layout probe done; Playwright pending.
-- T3 S3/S5 — done for node tests; Playwright and Lighthouse pending.
+- T2 S2 — inline completion — layout probe and Playwright done.
+- T3 S3/S5 — done; verifier rated S5 partial.
 - T4 S4 — done for the six flagged suburbs only.
 - T5 S7 — inline — done (pricing-drift.test.mjs).
 - T6 S8 — pending: partial probe at 360/390/768/1440 only.
@@ -45,3 +45,4 @@ S11. Phases 11, 13-15: median Lighthouse, quality gates, GitHub and production r
 - Review: `gentle-ai review assess --base-ref 7bb0a50 --committed-only` returned medium, review_due false (under_budget). Risk: items 2 (consent reveal) and 3 (shared company JSON-LD); one independent verifier is due after the browser gates.
 - Engram mirror topic: `odd/seo-audit-followups/tasks`.
 - 2026-11-30: user replied "Yes" to rerunning browser tests and Lighthouse. Playwright Chromium 8 projects: 357 pass, 147 configured skips, 0 fail. Found and fixed: header drawn over the notice; chat button covering quote/call buttons (hiding it broke chat availability, so it lifts instead). Chromium/Firefox/WebKit first visit: 132 page-width pairs, 0 problems. Lighthouse medians in reports/seo/2026-11-29. Independent verifier: no blockers; S2, S4 and S5 partial. S4 remains largely unresolved (Grange/West Beach similarity 0.58 to 0.55).
+- 2026-11-29 (UTC) release: published from branch release/seo-audit-followups (same tree as fix/seo-audit-followups, recommitted so the full brief stays out of public history). Commits: e6608a0 (T2), 6361c32 (T3), 4259e49 (T1, T4, T5), 4721685 (report), baeadcb (CI fixes). Merged as 6cf4eb2; production smoke 0 problems.
