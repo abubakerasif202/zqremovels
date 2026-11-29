@@ -12291,3 +12291,8 @@ body.page-home .zqh .zqh-review-motion input:focus-visible { outline: 3px solid 
   body.page-home .zqh .zqh-review-highlight::before { animation: none; opacity: .35; }
   body.page-home .zqh .zqh-review-motion { display: none; }
 }
+
+/* Disclosure for generated moving scenes. :where() keeps any existing positioning of the frame in charge. */
+:where(.zq-illustrated) { position: relative; }
+.zq-illustration-label { position: absolute; z-index: 2; top: 8px; left: 8px; padding: 3px 8px; border-radius: 6px; background: rgb(7 21 37 / 82%); color: #fff !important; font: 600 0.75rem/1.3 system-ui, sans-serif; letter-spacing: 0.02em; pointer-events: none; }
+.zq-illustration-note { margin-block: 12px; font-size: 0.8125rem; line-height: 1.5; color: inherit; }
