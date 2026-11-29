@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { ratePackages } from '../site-src/data/business.mjs';
 
 // Reads the generated output in site-dist, so run `npm run build` first.
 const root = process.cwd();
@@ -41,9 +42,11 @@ test('homepage keeps Adelaide positioning, search intent and visible published r
   const lead = strip(html.match(/<p class="zqh-lead">([\s\S]*?)<\/p>/i)?.[1] ?? '');
   assert.match(lead, /Adelaide removalists/i);
   const pricing = strip(html.match(/<p class="zqh-pricing-note">([\s\S]*?)<\/p>/i)?.[1] ?? '');
-  assert.match(pricing, /\$75 per 30 minutes/);
-  assert.match(pricing, /\$89 per 30 minutes/);
-  assert.match(pricing, /one-hour call-out\/travel/i);
+  // GST-inclusive rate first, ex-GST rate labelled (owner-confirmed 2026-11-30); the note now lists all three packages.
+  assert.match(pricing, /\$71\.50 per 30 minutes inc GST \(\$65 ex GST\)/);
+  assert.match(pricing, /\$82\.50 per 30 minutes inc GST \(\$75 ex GST\)/);
+  assert.match(pricing, /\$97\.90 per 30 minutes inc GST \(\$89 ex GST\)/);
+  assert.match(pricing, /(?:one|1)-hour call-out\/travel/i);
   assert.ok(hasLink(html, '/office-removals-adelaide/'), 'homepage must link to the office page');
   assert.match(html, /data-lead-event="quote_cta_click"/);
 });
@@ -99,8 +102,8 @@ test('prices page and cost guide target distinct intents and link together', () 
   const priceText = strip(main(prices));
   assert.match(priceText, /30-minute increments/i);
   assert.match(priceText, /call-out\/travel/i);
-  assert.match(priceText, /\$75 per 30 minutes/);
-  assert.match(priceText, /\$89 per 30 minutes/);
+  assert.match(priceText, /\$82\.50 per 30 minutes inc GST \(\$75 ex GST\)/);
+  assert.match(priceText, /\$97\.90 per 30 minutes inc GST \(\$89 ex GST\)/);
 
   const guideText = strip(main(guide));
   for (const factor of [/stairs/i, /lifts/i, /parking/i, /carry distance/i, /packing/i, /inventory/i]) {
@@ -109,31 +112,41 @@ test('prices page and cost guide target distinct intents and link together', () 
 });
 
 test('every worked example is labelled hypothetical and uses only approved arithmetic', () => {
-  const APPROVED_RATES = { 2: 75, 3: 89 };
-  const APPROVED_CALLOUT = { 2: 150, 3: 178 };
-  const money = (text) => [...text.matchAll(/\$(\d[\d,]*)/g)].map((match) => Number(match[1].replace(/,/g, '')));
-  const approvedAmounts = new Set([75, 89, 150, 178]);
+  // Ex-GST cents from business.mjs; the call-out is one hour of the crew rate. GST is added once to the ex subtotal.
+  const APPROVED_RATES = { 2: ratePackages.large2.halfHour.ex, 3: ratePackages.large3.halfHour.ex };
+  const APPROVED_CALLOUT = { 2: ratePackages.large2.callOut.ex, 3: ratePackages.large3.callOut.ex };
+  const toCents = (value) => Math.round(Number(String(value).replace(/,/g, '')) * 100);
+  const money = (text) => [...text.matchAll(/\$(\d[\d,]*(?:\.\d{2})?)/g)].map((match) => toCents(match[1]));
+  const approvedAmounts = new Set(Object.values(ratePackages).flatMap((pack) => [pack.halfHour.ex, pack.halfHour.inc, pack.callOut.ex, pack.callOut.inc]));
 
   for (const route of ['/removalists-adelaide-prices/', '/adelaide-moving-guides/removalists-cost-adelaide/']) {
     const html = main(readRoute(route));
 
     // Worked-example tables carry their assumptions in data attributes; recompute each total.
     const rows = [...html.matchAll(/<tr\b([^>]*data-half-hours[^>]*)>/g)].map((match) => match[1]);
-    const attr = (row, name) => Number(row.match(new RegExp(`data-${name}="(\\d+)"`))?.[1]);
+    const attr = (row, name) => row.match(new RegExp(`data-${name}="([\\d.]+)"`))?.[1];
     for (const row of rows) {
-      const crew = attr(row, 'crew');
+      const crew = Number(attr(row, 'crew'));
       assert.ok(APPROVED_RATES[crew], `${route}: unapproved crew size ${crew}`);
-      assert.equal(attr(row, 'rate'), APPROVED_RATES[crew], `${route}: rate is not approved`);
-      assert.equal(attr(row, 'callout'), APPROVED_CALLOUT[crew], `${route}: call-out is not one hour of the crew rate`);
-      assert.equal(attr(row, 'total'), attr(row, 'half-hours') * attr(row, 'rate') + attr(row, 'callout'), `${route}: example total does not add up`);
+      assert.equal(toCents(attr(row, 'rate')), APPROVED_RATES[crew], `${route}: rate is not approved`);
+      assert.equal(toCents(attr(row, 'callout')), APPROVED_CALLOUT[crew], `${route}: call-out is not one hour of the crew rate`);
+      const subtotal = Number(attr(row, 'half-hours')) * toCents(attr(row, 'rate')) + toCents(attr(row, 'callout'));
+      assert.equal(toCents(attr(row, 'subtotal-ex')), subtotal, `${route}: ex-GST subtotal does not add up`);
+      assert.equal(toCents(attr(row, 'gst')), Math.round(subtotal / 10), `${route}: GST is not 10% of the subtotal`);
+      assert.equal(toCents(attr(row, 'total')), subtotal + Math.round(subtotal / 10), `${route}: example total does not add up`);
     }
 
     // The duration table: whole hours, two half-hour increments per hour, no call-out.
     const durationTable = html.match(/<table class="rate-table">\s*<caption>Hypothetical example durations[\s\S]*?<\/table>/)?.[0];
     if (durationTable) {
-      for (const [, hours, two, three] of durationTable.matchAll(/<th scope="row">(\d) hours<\/th><td>\$(\d+)<\/td><td>\$(\d+)<\/td>/g)) {
-        assert.equal(Number(two), Number(hours) * 2 * 75, `${hours} hours at 2 men`);
-        assert.equal(Number(three), Number(hours) * 2 * 89, `${hours} hours at 3 men`);
+      const cells = [...durationTable.matchAll(/<th scope="row">(\d) hours<\/th><td>\$([\d.,]+) inc GST \(\$([\d.,]+) ex GST\)<\/td><td>\$([\d.,]+) inc GST \(\$([\d.,]+) ex GST\)<\/td>/g)];
+      assert.equal(cells.length, 3, 'duration table rows');
+      for (const [, hours, twoInc, twoEx, threeInc, threeEx] of cells) {
+        for (const [crew, inc, ex] of [[2, twoInc, twoEx], [3, threeInc, threeEx]]) {
+          const expectedEx = Number(hours) * 2 * APPROVED_RATES[crew];
+          assert.equal(toCents(ex), expectedEx, `${hours} hours at ${crew} men (ex GST)`);
+          assert.equal(toCents(inc), expectedEx + Math.round(expectedEx / 10), `${hours} hours at ${crew} men (inc GST)`);
+        }
       }
     }
 
@@ -162,7 +175,9 @@ test('office page is linked from the homepage and regional hubs, not used as a s
   const officeHtml = readRoute(office);
   assert.equal(canonical(officeHtml), `${HOST}${office}`);
   assert.match(robots(officeHtml) ?? '', /index,follow/);
-  assert.match(strip(main(officeHtml)), /\$75 per 30 minutes/);
+  assert.match(strip(main(officeHtml)), /\$82\.50 per 30 minutes inc GST \(\$75 ex GST\)/);
+  // Office work is individually assessed: no small-truck starting rate (S5).
+  assert.doesNotMatch(strip(main(officeHtml)), /\$71\.50|\$65(?![\d.])/);
   assert.doesNotMatch(strip(main(officeHtml)), /fixed[- ]price|guarantee|insured\b/i);
 });
 
@@ -235,7 +250,7 @@ test('canonical and robots stay unchanged on the retargeted pages', () => {
 
 test('Kensington Gardens description carries the approved rates wording', () => {
   const html = readRoute('/removalists-kensington-gardens/');
-  assert.match(description(html), /2 men \+ truck \$75 per 30 minutes, 3 men \+ truck \$89 per 30 minutes/);
+  assert.match(description(html), /2 men \+ truck \$82\.50, 3 men \+ truck \$97\.90 per 30 minutes inc GST/);
   assert.ok(title(html).length <= 60, `title too long: ${title(html)}`);
   assert.doesNotMatch(description(html), /guarantee|fixed[- ]price|free travel/i);
 });

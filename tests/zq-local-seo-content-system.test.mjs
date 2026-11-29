@@ -99,8 +99,8 @@ test('requested guide pages are useful, schema-backed, in the guide sitemap, and
     if (output === 'adelaide-moving-guides/removalists-cost-adelaide/index.html') {
       assert.ok(schema.has('Article') || schema.has('BlogPosting'));
       assert.ok(schema.has('BreadcrumbList'));
-      assert.match(main, /\$75 per 30 minutes/);
-      assert.match(main, /\$89 per 30 minutes/);
+      assert.match(main, /\$82\.50 per 30 minutes inc GST \(\$75 ex GST\)/);
+      assert.match(main, /\$97\.90 per 30 minutes inc GST \(\$89 ex GST\)/);
       assert.match(main, /1-hour call-out\/travel charge applies where applicable/);
       assert.match(main, /What affects the time your move takes\?/);
       assert.ok(links.includes('/removalists-adelaide-prices/'));

@@ -252,35 +252,31 @@ function removeBlocks(html, patterns) {
   return output;
 }
 
-// The owner confirmed on 2026-11-21 that the $65 small-truck package is real (allowlist rationale below).
+// The owner confirmed on 2026-11-21 that the $65 small-truck package is real, and on 2026-11-30 that it may appear on
+// every relevant page (superseding the earlier allowlist) and that the rates exclude GST ($71.50 inc GST).
 test('the confirmed small-truck rate is consistent and comes from the shared constant', () => {
-  assert.equal(movingRates.smallTruck, '$65 per 30 minutes');
+  assert.equal(movingRates.smallTruck, '$71.50 per 30 minutes inc GST ($65 ex GST)');
   const withRate = allIndexFiles()
     // Quote forms are excluded: the owner asked on 2026-11-29 for every form to offer all three packages
     // (covered by pricing-drift.test.mjs). The allowlist still governs page copy.
     .filter((file) => removeBlocks(readFileSync(file, 'utf8'), [
       /<script[^>]*application\/ld\+json[\s\S]*?<\/script>/gi,
       /<form\b[^>]*data-quote-form="quote"[\s\S]*?<\/form>/gi,
-    ]).includes('$65'))
+    ]).match(/\$65(?![\d.])|\$71\.50/))
     .map((file) => path.relative(distDir, file).replace(/\\/g, '/'))
     .sort();
-  // Allowlist of pages that may show the small-truck starting rate. The owner asked for it on the home page, the
-  // Adelaide hub (the retired small-removalists page redirects there), the prices page, the cheap page and the
-  // apartment page. The Door 2 Door comparison table lists the full published rate set. It must not spread to
-  // specialist, interstate or large-truck pages (see pricing-visibility.test.mjs).
-  assert.deepEqual(withRate, [
-    'apartment-removalists-adelaide/index.html',
-    'cheap-removalists-adelaide/index.html',
-    'door-2-door-movers-alternative-adelaide/index.html',
-    'index.html',
-    'removalists-adelaide-prices/index.html',
-    'removalists-adelaide/index.html',
-  ]);
+  // Denylist (owner decision 2026-11-30, S5): the small-truck starting rate may appear on any relevant page, but never
+  // on interstate, piano, office or commercial pages, which are individually assessed.
+  const denied = withRate.filter((file) => /interstate|adelaide-to-|-to-adelaide|piano|office|commercial|business-relocation/.test(file));
+  assert.deepEqual(denied, []);
+  for (const page of ['apartment-removalists-adelaide/index.html', 'cheap-removalists-adelaide/index.html', 'index.html', 'removalists-adelaide-prices/index.html', 'removalists-adelaide/index.html']) {
+    assert.ok(withRate.includes(page), `${page} should show the small-truck starting rate`);
+  }
 
   const prices = read('removalists-adelaide-prices/index.html');
-  const quoted = [...prices.matchAll(/small[- ]truck(?: rate)?(?: of| is)? \$(\d+)/gi)].map((m) => m[1]);
-  assert.ok(quoted.length > 0 && quoted.every((n) => n === '65'), `prices page small-truck rates: ${quoted}`);
-  assert.match(prices, /\$65 per 30 minutes/);
+  const quoted = [...prices.matchAll(/small[- ]truck(?: rate)?(?: of| is)? \$(\d+(?:\.\d{2})?)/gi)].map((m) => m[1]);
+  assert.ok(quoted.length > 0 && quoted.every((n) => n === '71.50'), `prices page small-truck rates: ${quoted}`);
+  assert.match(prices, /\$71\.50 per 30 minutes inc GST \(\$65 ex GST\)/);
 
   const company = jsonLdNodes(read('index.html')).find((node) => [].concat(node['@type']).includes('MovingCompany'));
   assert.equal(company.priceRange, movingRates.priceRange);

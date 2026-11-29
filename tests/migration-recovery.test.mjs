@@ -63,9 +63,10 @@ test('broken and chained legacy aliases point directly to existing equivalent co
 
 test('piano service keeps focused metadata and descriptive links from real entry points', () => {
   const piano = readFileSync('site-dist/services/piano-movers-adelaide/index.html', 'utf8');
-  assert.match(piano, /<title>Piano Movers Adelaide \| Upright &amp; Grand Pianos \| ZQ<\/title>/);
+  // S6 (owner decision 2026-11-30): no grand-piano promise, so the title and snippet say moves are assessed case by case.
+  assert.match(piano, /<title>Piano Movers Adelaide \| Assessed Case by Case \| ZQ<\/title>/);
   assert.match(piano, /<h1[^>]*>Piano Movers Adelaide<\/h1>/);
-  assert.match(piano, /name="description" content="Piano movers Adelaide for upright, grand and digital pianos/);
+  assert.match(piano, /name="description" content="Piano movers Adelaide, assessed case by case\./);
   const home = readFileSync('site-dist/index.html', 'utf8');
   const hub = readFileSync('site-dist/removalists-adelaide/index.html', 'utf8');
   assert.match(home, /href="\/services\/piano-movers-adelaide\/">Piano movers Adelaide<\/a>/);

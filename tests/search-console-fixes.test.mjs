@@ -119,10 +119,11 @@ test('generated sitemap and canonicals stay on the apex host', () => {
   assert.doesNotMatch(sitemap, /https:\/\/www\.zqremovals\.au\//);
   assert.match(sitemap, /<sitemapindex/);
   assert.match(homepage, /<link rel="canonical" href="https:\/\/zqremovalsadelaide\.com\.au\/" \/>/);
-  assert.match(homepage, /<title>Removalists Adelaide \| From \$65\/30 Min \| ZQ Removals<\/title>/);
+  // Snippets quote the GST-inclusive small-truck rate (the published rates exclude GST; owner-confirmed 2026-11-30).
+  assert.match(homepage, /<title>Removalists Adelaide \| From \$71\.50\/30 Min inc GST \| ZQ<\/title>/);
   assert.match(
     homepage,
-    /<meta name="description" content="Removalists Adelaide rated 5\.0 from \d+ Google reviews\. Small-truck moves from \$65 per 30 minutes\. Free quote, call 0433 819 989\." \/>/,
+    /<meta name="description" content="Removalists Adelaide rated 5\.0 from \d+ Google reviews\. Small-truck moves from \$71\.50 per 30 min inc GST\. Free quote, call 0433 819 989\." \/>/,
   );
   assert.match(
     interstateHub,
@@ -328,12 +329,13 @@ test('live-audit commercial snippets and guide publication schema stay fixed', (
   const piano = readDist('services/piano-movers-adelaide/index.html');
   const guide = readDist('adelaide-moving-guides/moving-house-checklist-adelaide/index.html');
 
-  assert.match(pricing, /<title>Removalists Adelaide Prices \| From \$65\/30 Min \| ZQ<\/title>/i);
-  assert.match(pricing, /\$75 per 30 minutes/i);
-  assert.match(pricing, /\$89 per 30 minutes/i);
+  assert.match(pricing, /<title>Removalists Adelaide Prices \| From \$71\.50\/30min inc GST \| ZQ<\/title>/i);
+  assert.match(pricing, /\$82\.50 per 30 minutes inc GST \(\$75 ex GST\)/i);
+  assert.match(pricing, /\$97\.90 per 30 minutes inc GST \(\$89 ex GST\)/i);
   assert.match(pricing, /1-hour call-out(?: or travel|\/travel) charge applies where applicable/i);
   assert.match(office, /<title>Office Removalists Adelaide\s*\|[^<]*Commercial Moves[^<]*ZQ<\/title>/i);
-  assert.match(piano, /<title>Piano Movers Adelaide \| Upright &amp; Grand Pianos \| ZQ<\/title>/i);
+  // S6: no grand-piano promise in the snippet; piano moves are assessed case by case.
+  assert.match(piano, /<title>Piano Movers Adelaide \| Assessed Case by Case \| ZQ<\/title>/i);
   assert.match(guide, /"datePublished": "2026-05-23"/);
   assert.match(guide, /"dateModified": "2026-08-29"/);
 });
@@ -897,8 +899,8 @@ test('priority Adelaide suburb pages are substantial and keep service, nearby, F
 
     if (slug === 'toorak-gardens') {
       assert.match(main, /Where Toorak Gardens sits/);
-      assert.match(main, /\$75 per 30 minutes/);
-      assert.match(main, /\$89 per 30 minutes/);
+      assert.match(main, /\$82\.50 per 30 minutes inc GST \(\$75 ex GST\)/);
+      assert.match(main, /\$97\.90 per 30 minutes inc GST \(\$89 ex GST\)/);
       assert.match(main, /1-hour call-out\/travel charge applies where applicable/);
       assert.ok(links.includes('/removalists-adelaide/'));
       assert.ok(links.includes('/removalists-norwood/'));
@@ -908,8 +910,8 @@ test('priority Adelaide suburb pages are substantial and keep service, nearby, F
     if (['hyde-park', 'unley-park'].includes(slug)) {
       assert.match(main, /house or furniture|Home and townhouse moves/i);
       assert.match(main, /Parking and loading around Hyde Park|Streets, driveways and stairs in Unley Park/i);
-      assert.match(main, /\$75 per 30 minutes/);
-      assert.match(main, /\$89 per 30 minutes/);
+      assert.match(main, /\$82\.50 per 30 minutes inc GST \(\$75 ex GST\)/);
+      assert.match(main, /\$97\.90 per 30 minutes inc GST \(\$89 ex GST\)/);
       assert.match(main, /1-hour call-out\/travel charge applies where applicable/);
       assert.ok(links.includes('/removalists-adelaide/'));
       assert.ok(links.includes('/contact-us/#quote-form'));
@@ -998,8 +1000,8 @@ test('homepage targets Adelaide removalists and keeps above-fold conversion cont
   const homepage = readDist('index.html');
   const hero = homepage.match(/<section class="zqh-hero[\s\S]*?<\/section>/i)?.[0] || '';
 
-  assert.match(homepage, /<title>Removalists Adelaide \| From \$65\/30 Min \| ZQ Removals<\/title>/);
-  assert.match(homepage, /<meta name="description" content="Removalists Adelaide rated 5\.0 from \d+ Google reviews\. Small-truck moves from \$65 per 30 minutes\. Free quote, call 0433 819 989\."/i);
+  assert.match(homepage, /<title>Removalists Adelaide \| From \$71\.50\/30 Min inc GST \| ZQ<\/title>/);
+  assert.match(homepage, /<meta name="description" content="Removalists Adelaide rated 5\.0 from \d+ Google reviews\. Small-truck moves from \$71\.50 per 30 min inc GST\. Free quote, call 0433 819 989\."/i);
   assert.match(hero, /<h1\b[^>]*>\s*Removalists Adelaide\b[\s\S]*?<\/h1>/);
   assert.match(hero, /Your Adelaide removalists for home, furniture, office and interstate moves/i);
   assert.match(hero, /href="#quote-form"[^>]*>Get a Free Quote/i);
@@ -1337,7 +1339,8 @@ function normalizeGoogleProfileTokens(value) {
 
 test('piano migration snippet remains a complete assessment-based description', () => {
   const piano = pages.find((page) => page.output === 'services/piano-movers-adelaide/index.html');
-  assert.equal(piano.description, 'Piano movers Adelaide for upright, grand and digital pianos. Send dimensions and access photos so handling can be confirmed before you book.');
+  // S6 (owner decision 2026-11-30): assessed case by case, no grand-piano promise.
+  assert.equal(piano.description, 'Piano movers Adelaide, assessed case by case. Send the piano type, dimensions, photos and access details so we can confirm whether we can quote the move.');
   assert.equal(piano.ogDescription, piano.description);
   assert.equal(piano.twitterDescription, piano.description);
 });

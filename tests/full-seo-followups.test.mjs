@@ -2,6 +2,10 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
+import { movingRates } from '../site-src/data/business.mjs';
+
+// GST-inclusive rate first, ex-GST rate labelled, for each published package.
+const publishedRates = [movingRates.smallTruck, movingRates.twoMenAndTruck, movingRates.threeMenAndTruck];
 
 const dist = (file) => readFileSync(path.join('site-dist', file), 'utf8');
 
@@ -16,12 +20,12 @@ function schema(html) {
 test('published full-rate summaries include all approved tiers', () => {
   for (const file of ['pricing.md', 'llms-full.txt']) {
     const text = dist(file);
-    for (const rate of [65, 75, 89]) assert.ok(text.includes('$' + rate + ' per 30 minutes'), file);
+    for (const rate of publishedRates) assert.ok(text.includes(rate), `${file} is missing ${rate}`);
   }
   const page = dist('removalists-adelaide-prices/index.html');
   const answer = schema(page).find((node) => node['@type'] === 'FAQPage').mainEntity
     .find(({name}) => name === 'What are the published ZQ Removals rates?').acceptedAnswer.text;
-  for (const rate of [65, 75, 89]) assert.ok(answer.includes('$' + rate + ' per 30 minutes'));
+  for (const rate of publishedRates) assert.ok(answer.includes(rate), `FAQ answer is missing ${rate}`);
 });
 
 test('moving-company schema stays consistent while service and article nodes describe their own pages', () => {

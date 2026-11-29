@@ -31,10 +31,11 @@ test('prices page explains how to compare removal quotes using only published ra
   assert.match(main, /How do I compare removal quotes\?/);
 
   const section = main.match(/<section\b[^>]*data-generated-module="pricing-compare-quotes"[\s\S]*?<\/section>/)?.[0] || '';
-  const dollarAmounts = [...section.matchAll(/\$\d+/g)].map((match) => match[0]);
+  const dollarAmounts = [...section.matchAll(/\$\d+(?:\.\d{2})?/g)].map((match) => match[0]);
   assert.ok(dollarAmounts.length > 0);
+  // Published 30-minute rates only: ex GST ($65, $75, $89) and their GST-inclusive amounts.
   for (const amount of dollarAmounts) {
-    assert.ok(['$65', '$75', '$89'].includes(amount), `unexpected price ${amount} in the compare-quotes section`);
+    assert.ok(['$65', '$75', '$89', '$71.50', '$82.50', '$97.90'].includes(amount), `unexpected price ${amount} in the compare-quotes section`);
   }
 });
 

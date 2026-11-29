@@ -86,8 +86,8 @@ test('seo v5 guide cluster exists with TOC, FAQ, schema, links, and quote paths'
 
     assert.match(html, new RegExp(`<link rel="canonical" href="${canonicalHost}/adelaide-moving-guides/${slug}/"`), slug);
     if (slug === 'removalists-cost-adelaide') {
-      assert.match(main, /\$75 per 30 minutes/);
-      assert.match(main, /\$89 per 30 minutes/);
+      assert.match(main, /\$82\.50 per 30 minutes inc GST \(\$75 ex GST\)/);
+      assert.match(main, /\$97\.90 per 30 minutes inc GST \(\$89 ex GST\)/);
       assert.match(main, /1-hour call-out\/travel charge applies where applicable/);
       assert.match(main, /What affects the time your move takes\?/);
       assert.ok(links.includes('/removalists-adelaide-prices/'));

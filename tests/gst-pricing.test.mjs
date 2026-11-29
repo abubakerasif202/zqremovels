@@ -1,0 +1,305 @@
+// GST-correct pricing (owner-confirmed 2026-11-30): the advertised package rates EXCLUDE GST.
+// Unit checks run on the shared pricing source; the built-output guards read site-dist, so run `npm run build` first.
+import assert from 'node:assert/strict';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import test from 'node:test';
+import {
+  formatMoney,
+  gstOnExCents,
+  movingRates,
+  priceLines,
+  quotePackageValue,
+  RATE_EX_GST_CENTS,
+  ratePackages,
+} from '../site-src/data/business.mjs';
+import { calculatorEstimate, CALCULATOR_TIERS } from '../site-src/data/pricing-math.mjs';
+import { dollarAmounts, decodeEntities, htmlPassages } from './helpers/price-passages.mjs';
+
+const root = path.resolve('.');
+const dist = path.join(root, 'site-dist');
+const read = (file) => readFileSync(path.join(root, file), 'utf8');
+
+// Every ex-GST amount the site derives from the rates: per 30 minutes and per hour (the call-out equals one hour).
+const EX_RATE_CENTS = new Set(Object.values(ratePackages).flatMap((pack) => [pack.halfHour.ex, pack.hourly.ex]));
+
+test('the published table matches the owner-confirmed ex-GST rates and their derived GST-inclusive amounts', () => {
+  assert.deepEqual({ ...RATE_EX_GST_CENTS }, { small: 6500, large2: 7500, large3: 8900 });
+  const table = Object.fromEntries(Object.entries(ratePackages).map(([key, pack]) => [key, {
+    halfHourEx: pack.halfHour.ex, halfHourInc: pack.halfHour.inc, hourlyEx: pack.hourly.ex, hourlyInc: pack.hourly.inc, callOutInc: pack.callOut.inc,
+  }]));
+  assert.deepEqual(table, {
+    small: { halfHourEx: 6500, halfHourInc: 7150, hourlyEx: 13000, hourlyInc: 14300, callOutInc: 14300 },
+    large2: { halfHourEx: 7500, halfHourInc: 8250, hourlyEx: 15000, hourlyInc: 16500, callOutInc: 16500 },
+    large3: { halfHourEx: 8900, halfHourInc: 9790, hourlyEx: 17800, hourlyInc: 19580, callOutInc: 19580 },
+  });
+});
+
+test('GST is 10% of the ex-GST cents, rounded to the nearest cent, and applied once', () => {
+  assert.equal(gstOnExCents(17800), 1780);
+  assert.equal(gstOnExCents(12345), 1235);
+  assert.equal(gstOnExCents(12344), 1234);
+  assert.equal(gstOnExCents(0), 0);
+  assert.deepEqual(priceLines(17800), { ex: 17800, gst: 1780, inc: 19580 });
+  for (const pack of Object.values(ratePackages)) {
+    assert.equal(pack.halfHour.inc - pack.halfHour.ex, pack.halfHour.gst);
+    assert.notEqual(priceLines(pack.halfHour.inc).inc, pack.halfHour.inc, 'priceLines must only receive ex-GST amounts');
+  }
+  assert.throws(() => gstOnExCents(65.5), TypeError);
+  assert.throws(() => gstOnExCents(-1), TypeError);
+});
+
+test('one money formatter: whole dollars without decimals, otherwise exactly two decimals', () => {
+  assert.equal(formatMoney(14300), '$143');
+  assert.equal(formatMoney(7150), '$71.50');
+  assert.equal(formatMoney(19580), '$195.80');
+  assert.equal(formatMoney(9790), '$97.90');
+  assert.equal(formatMoney(5), '$0.05');
+  assert.equal(formatMoney(117480), '$1,174.80');
+  assert.throws(() => formatMoney(71.5), TypeError);
+});
+
+test('rate phrases lead with the GST-inclusive figure and label the ex-GST figure', () => {
+  assert.equal(movingRates.smallTruck, '$71.50 per 30 minutes inc GST ($65 ex GST)');
+  assert.equal(movingRates.twoMenAndTruck, '$82.50 per 30 minutes inc GST ($75 ex GST)');
+  assert.equal(movingRates.threeMenAndTruck, '$97.90 per 30 minutes inc GST ($89 ex GST)');
+  assert.equal(movingRates.threeMenAndTruckHourly, '$195.80 per hour inc GST ($178 ex GST)');
+  assert.equal(movingRates.smallTruckShort, '$71.50/30 Min inc GST');
+  assert.equal(movingRates.priceRange, '$71.50-$97.90 per 30 minutes inc GST');
+  assert.match(movingRates.travelCharge, /one hour of the selected rate \(\$143, \$165 or \$195\.80 inc GST\)/);
+  assert.doesNotMatch(movingRates.largeTruckSummary, /\$71\.50|\$65\b|\$143/);
+  assert.equal(quotePackageValue('small'), 'Small truck, crew confirmed with quote — $71.50 / 30 min inc GST ($65 ex GST)');
+  assert.equal(quotePackageValue('large3'), '3 Men + Truck — $97.90 / 30 min inc GST ($89 ex GST)');
+});
+
+test('calculator: ex-GST subtotal from half-hours x rate, GST once on the subtotal, total inc GST', () => {
+  assert.equal(calculatorEstimate({ totalM3: 0, ratesExCents: RATE_EX_GST_CENTS }), null);
+
+  const small = calculatorEstimate({ totalM3: 12, access: 'easy', ratesExCents: RATE_EX_GST_CENTS });
+  assert.equal(small.truckName, '4.5T Truck + 2 Men');
+  assert.equal(small.packageKey, 'large2');
+  assert.deepEqual([small.minHours, small.maxHours], [2, 3]);
+  assert.deepEqual(small.low, { ex: 30000, gst: 3000, inc: 33000 });
+  assert.deepEqual(small.high, { ex: 45000, gst: 4500, inc: 49500 });
+
+  const large = calculatorEstimate({ totalM3: 30, access: 'stairs', ratesExCents: RATE_EX_GST_CENTS });
+  assert.equal(large.packageKey, 'large3');
+  assert.deepEqual([large.minHours, large.maxHours], [5, 6]);
+  assert.deepEqual(large.low, { ex: 89000, gst: 8900, inc: 97900 });
+  assert.deepEqual(large.high, { ex: 106800, gst: 10680, inc: 117480 });
+  assert.equal(`${formatMoney(large.high.ex)} / ${formatMoney(large.high.gst)} / ${formatMoney(large.high.inc)}`, '$1,068 / $106.80 / $1,174.80');
+
+  // GST is applied once: the total is the subtotal plus 10%, never the GST-inclusive rate plus GST again.
+  for (const totalM3 of [1, 16, 16.1, 28, 28.1, 45, 45.1, 80]) {
+    for (const access of ['easy', 'stairs', 'lift', 'steep']) {
+      const estimate = calculatorEstimate({ totalM3, access, ratesExCents: RATE_EX_GST_CENTS });
+      for (const line of [estimate.low, estimate.high]) {
+        assert.equal(line.inc, line.ex + gstOnExCents(line.ex));
+        assert.equal(line.ex % RATE_EX_GST_CENTS[estimate.packageKey], 0, 'subtotal is a whole number of half-hours');
+      }
+    }
+  }
+  // No load is mapped to the small truck.
+  assert.ok(CALCULATOR_TIERS.every((tier) => tier.packageKey !== 'small'));
+});
+
+test('site.js uses the shared calculator and injected rates, with no hard-coded amounts or packing add-ons', () => {
+  const site = read('site.js');
+  assert.match(site, /import \{[^}]*calculatorEstimate[^}]*\} from "\.\/site-src\/data\/pricing-math\.mjs"/);
+  assert.match(site, /const RATE_EX_GST_CENTS = __ZQ_RATE_EX_GST_CENTS__;/);
+  assert.doesNotMatch(site, /\$\d|packingCost|\b(?:280|690)\b/);
+  assert.doesNotMatch(site, /inc\. GST/);
+});
+
+test('files the build does not template carry the amounts derived from business.mjs', () => {
+  const chat = read('api/ai-chat.js');
+  for (const pack of Object.values(ratePackages)) {
+    assert.ok(chat.includes(`A${formatMoney(pack.halfHour.inc)} per 30 minutes inc GST (A${formatMoney(pack.halfHour.ex)} ex GST)`), `ai-chat prompt is missing ${pack.name}`);
+    assert.ok(chat.includes(`A${formatMoney(pack.callOut.inc)}`), `ai-chat prompt is missing the ${pack.name} call-out`);
+  }
+  assert.doesNotMatch(chat, /A\$(?:65|75|89) per 30 minutes/);
+  assert.match(chat, /PIANOS: piano moves are assessed case by case\./);
+
+  const astro = read('src/components/QuoteForm.astro');
+  const values = [...astro.matchAll(/name="crew_package"[^>]*value="([^"]+)"/g)].map((match) => match[1]);
+  assert.deepEqual(values, ['small', 'large2', 'large3'].map(quotePackageValue));
+  for (const phrase of [movingRates.smallTruckCompact, movingRates.twoMenAndTruckCompact, movingRates.threeMenAndTruckCompact]) {
+    assert.ok(astro.includes(`<small>${phrase}`), `QuoteForm.astro label is missing ${phrase}`);
+  }
+});
+
+// ---- Built-output guard ---------------------------------------------------------------------------------------
+
+function walk(directory) {
+  return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    const full = path.join(directory, entry.name);
+    return entry.isDirectory() ? walk(full) : [full];
+  });
+}
+
+const builtHtml = () => {
+  assert.ok(existsSync(path.join(dist, 'index.html')), 'run npm run build first');
+  return walk(dist).filter((file) => file.endsWith('.html'));
+};
+const rel = (file) => path.relative(dist, file).replace(/\\/g, '/');
+
+// Problems in one passage: an ex-GST rate without its "ex GST" label, or an ex-GST amount whose GST-inclusive
+// equivalent is missing from the passage or does not come first.
+function passageProblems(passage) {
+  const problems = [];
+  const amounts = dollarAmounts(passage);
+  for (const amount of amounts) {
+    const exLabelled = /^\s*ex\.? GST/i.test(amount.after);
+    if (!exLabelled) {
+      if (EX_RATE_CENTS.has(amount.cents)) problems.push(`unlabelled ex-GST rate ${amount.raw}`);
+      continue;
+    }
+    const inc = formatMoney(priceLines(amount.cents).inc);
+    const incAt = amounts.find((other) => other.raw === inc && other.index < amount.index);
+    if (!incAt) problems.push(`${amount.raw} ex GST without ${inc} inc GST before it`);
+  }
+  return problems;
+}
+
+test('the passage guard rejects unlabelled, unaccompanied and trailing-inc ex-GST amounts', () => {
+  assert.deepEqual(passageProblems('2 men and a truck $82.50 per 30 minutes inc GST ($75 ex GST).'), []);
+  assert.deepEqual(passageProblems('2 men and a truck $75 per 30 minutes.'), ['unlabelled ex-GST rate $75']);
+  assert.deepEqual(passageProblems('Total $600 ex GST.'), ['$600 ex GST without $660 inc GST before it']);
+  assert.deepEqual(passageProblems('$75 ex GST, or $82.50 inc GST.'), ['$75 ex GST without $82.50 inc GST before it']);
+  assert.deepEqual(htmlPassages('<p>Rate <b>$82.50</b> <span>inc GST</span></p><p>($75 ex GST)</p>'), ['Rate $82.50 inc GST', '($75 ex GST)']);
+});
+
+function jsonLdStrings(html) {
+  const strings = [];
+  const visit = (value, key) => {
+    if (typeof value === 'string') strings.push({ key, value });
+    else if (value && typeof value === 'object') for (const [childKey, child] of Object.entries(value)) visit(child, childKey);
+  };
+  for (const [, json] of html.matchAll(/<script\b[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)) visit(JSON.parse(json), '');
+  return strings;
+}
+
+test('every visible ex-GST amount is labelled and follows its GST-inclusive equivalent in the same passage', () => {
+  const offenders = [];
+  for (const file of builtHtml()) {
+    const html = readFileSync(file, 'utf8');
+    const body = html.match(/<body[\s\S]*<\/body>/i)?.[0] || '';
+    for (const passage of htmlPassages(body)) {
+      for (const problem of passageProblems(passage)) offenders.push(`${rel(file)}: ${problem} :: ${passage.slice(0, 160)}`);
+    }
+  }
+  assert.deepEqual(offenders, []);
+});
+
+test('an ex-GST amount is never emphasised more than its GST-inclusive amount', () => {
+  const offenders = [];
+  for (const file of builtHtml()) {
+    const html = readFileSync(file, 'utf8');
+    for (const [element, , inner] of html.matchAll(/<(b|strong|h[1-6])\b[^>]*>([\s\S]*?)<\/\1>/gi)) {
+      const text = decodeEntities(inner.replace(/<[^>]+>/g, ' '));
+      // Bold or heading text may hold an ex-GST amount only together with (and after) its GST-inclusive amount.
+      if (passageProblems(text).length) offenders.push(`${rel(file)}: ${element.slice(0, 120)}`);
+    }
+  }
+  assert.deepEqual(offenders, []);
+});
+
+test('titles and meta descriptions quote GST-inclusive figures only', () => {
+  const offenders = [];
+  for (const file of builtHtml()) {
+    const html = readFileSync(file, 'utf8');
+    const snippets = [
+      html.match(/<title>([\s\S]*?)<\/title>/i)?.[1],
+      ...[...html.matchAll(/<meta[^>]*(?:name|property)="(?:description|og:title|og:description|twitter:title|twitter:description)"[^>]*content="([^"]*)"/gi)].map((m) => m[1]),
+    ].filter(Boolean).map(decodeEntities);
+    for (const snippet of snippets) {
+      const amounts = dollarAmounts(snippet);
+      if (amounts.some((amount) => EX_RATE_CENTS.has(amount.cents) || /^\s*ex\.? GST/i.test(amount.after))) offenders.push(`${rel(file)}: ${snippet}`);
+      else if (amounts.length && !/inc GST/i.test(snippet)) offenders.push(`${rel(file)} (no inc GST label): ${snippet}`);
+    }
+  }
+  assert.deepEqual(offenders, []);
+});
+
+test('structured data states GST-inclusive prices and labels every ex-GST amount', () => {
+  const offenders = [];
+  let priceRanges = 0;
+  for (const file of builtHtml()) {
+    for (const { key, value } of jsonLdStrings(readFileSync(file, 'utf8'))) {
+      for (const problem of passageProblems(value)) offenders.push(`${rel(file)} ${key}: ${problem}`);
+      if (key === 'priceRange') {
+        priceRanges += 1;
+        if (value !== movingRates.priceRange) offenders.push(`${rel(file)} priceRange: ${value}`);
+      }
+      if (['price', 'minPrice', 'maxPrice'].includes(key)) offenders.push(`${rel(file)} has an unexpected ${key} field`);
+    }
+  }
+  assert.deepEqual(offenders, []);
+  assert.ok(priceRanges > 0, 'expected the MovingCompany priceRange');
+});
+
+test('pricing.md and llms files lead with GST-inclusive rates', () => {
+  for (const name of ['pricing.md', 'llms.txt', 'llms-full.txt']) {
+    const text = readFileSync(path.join(dist, name), 'utf8');
+    const offenders = text.split('\n').flatMap((line) => passageProblems(line).map((problem) => `${problem} :: ${line}`));
+    assert.deepEqual(offenders, [], name);
+    assert.ok(text.includes(movingRates.summary) || text.includes(movingRates.smallTruck), `${name} is missing the published rates`);
+  }
+});
+
+test('quote forms submit readable package values with both the GST-inclusive and ex-GST rate', () => {
+  let forms = 0;
+  for (const file of builtHtml()) {
+    const html = readFileSync(file, 'utf8');
+    for (const [form] of html.matchAll(/<form\b[^>]*data-quote-form="quote"[^>]*>[\s\S]*?<\/form>/gi)) {
+      if (!form.includes('name="crew_package"')) continue;
+      forms += 1;
+      const submitted = [
+        ...[...form.matchAll(/name="crew_package"[^>]*value="([^"]+)"/g)].map((m) => decodeEntities(m[1])),
+        ...[...form.matchAll(/<option data-package="[^"]+">([^<]+)<\/option>/g)].map((m) => decodeEntities(m[1])),
+      ];
+      assert.equal(submitted.length, 3, `${rel(file)} should offer three packages`);
+      for (const value of submitted) {
+        assert.match(value, /inc GST \(\$[\d.]+ ex GST\)/, `${rel(file)}: ${value}`);
+        assert.deepEqual(passageProblems(value), [], `${rel(file)}: ${value}`);
+      }
+    }
+  }
+  assert.ok(forms >= 3, `expected at least three quote forms, found ${forms}`);
+});
+
+test('the homepage calculator shows ex-GST subtotal, GST and total, and no longer claims GST is included', () => {
+  const home = readFileSync(path.join(dist, 'index.html'), 'utf8');
+  const calculator = home.match(/<section[^>]*id="calculator"[\s\S]*?<\/section>/)?.[0] || '';
+  assert.ok(calculator, 'calculator section');
+  for (const id of ['calcSubtotalExGst', 'calcGstAmount', 'calcTotalCostRange']) assert.match(calculator, new RegExp(`id="${id}"`));
+  assert.doesNotMatch(home, /Blankets, straps &amp; GST|Blankets, straps & GST|inc\. GST/);
+  assert.match(calculator, /<span>Blankets and straps<\/span>/);
+  assert.match(calculator, /Packing is quoted separately and is not included\./);
+  assert.match(calculator, /call-out\/travel charge is additional where applicable/);
+});
+
+test('the built site.js bundle carries the rates injected from business.mjs', () => {
+  const bundles = [path.join(dist, 'site.js'), ...walk(path.join(dist, 'chunks'))].map((file) => readFileSync(file, 'utf8'));
+  const injected = `{small:${RATE_EX_GST_CENTS.small},large2:${RATE_EX_GST_CENTS.large2},large3:${RATE_EX_GST_CENTS.large3}}`;
+  assert.ok(bundles.some((code) => code.includes(injected)), 'injected rate object not found in the bundle');
+  assert.ok(bundles.every((code) => !code.includes('__ZQ_RATE_EX_GST_CENTS__') && !/from\s*["'][^"']*site-src/.test(code)), 'unresolved rate define or source import');
+});
+
+test('no built page keeps the old piano handling promise in shared navigation', () => {
+  const offenders = builtHtml().filter((file) => /grand and digital piano handling/i.test(readFileSync(file, 'utf8'))).map(rel);
+  assert.deepEqual(offenders, []);
+});
+
+test('copy that mentions interstate work beside the small-truck rate limits that rate to local moves', () => {
+  const offenders = [];
+  for (const file of builtHtml()) {
+    const html = readFileSync(file, 'utf8');
+    const texts = [...htmlPassages(html.match(/<body[\s\S]*<\/body>/i)?.[0] || ''), ...jsonLdStrings(html).map((entry) => entry.value)];
+    for (const text of texts) {
+      if (!text.includes(movingRates.smallTruck) || !/interstate removals/i.test(text)) continue;
+      if (!/published local rates/i.test(text) || !/interstate moves need a route-specific quote/i.test(text)) offenders.push(`${rel(file)}: ${text.slice(0, 200)}`);
+    }
+  }
+  assert.deepEqual(offenders, []);
+});
