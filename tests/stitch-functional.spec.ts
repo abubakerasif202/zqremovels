@@ -222,3 +222,21 @@ test('truck cards reveal with a stagger and remain visible without scripting', a
   expect(await fallback.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await context.close();
 });
+
+// Long price strings must wrap inside the calculator card; the card clips overflow, so a page-width check misses it.
+for (const width of [320, 360, 390, 768, 1366]) {
+  test(`calculator price rows stay readable inside their card at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Reject optional' }).click();
+    await page.locator('.calc-preset-pill').filter({ hasText: /4 bed/i }).click();
+    const clipped = await page.locator('#calculator .calc-breakdown-item').evaluateAll(rows => rows.flatMap(row => {
+      const card = row.parentElement!.getBoundingClientRect();
+      return Array.from(row.children).filter(cell => {
+        const box = cell.getBoundingClientRect();
+        return box.width > 0 && (box.right > card.right + 0.5 || box.left < card.left - 0.5 || cell.scrollWidth > cell.clientWidth + 1 && cell.clientWidth > 0);
+      }).map(cell => cell.textContent!.trim());
+    }));
+    expect(clipped).toEqual([]);
+  });
+}

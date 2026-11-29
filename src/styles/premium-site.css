@@ -10609,9 +10609,9 @@ body.page-home { background: #f5f7fa; }
   .zqh .hero-transfer-btn { width: 100%; }
   .zqh .calc-presets-row { justify-content: flex-start; }
   .zqh .calc-breakdown-list { grid-template-columns: minmax(0, 1fr); }
-  .zqh .calc-breakdown-item { display: flex; justify-content: space-between; gap: var(--zqh-s4); padding: 12px 0; font-size: 0.9rem; }
+  .zqh .calc-breakdown-item { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px var(--zqh-s4); padding: 12px 0; font-size: 0.9rem; }
   .zqh .calc-breakdown-item + .calc-breakdown-item { border-top: 1px solid var(--zqh-line); border-left: 0; }
-  .zqh .calc-breakdown-item strong { font-size: 0.95rem; text-align: right; white-space: nowrap; }
+  .zqh .calc-breakdown-item strong { margin-left: auto; font-size: 0.95rem; text-align: right; }
   .zqh .calc-attach-btn { width: 100%; padding-inline: 16px; font-size: 0.95rem; }
   .zqh .route-metric-card { padding: 10px 14px; }
 
