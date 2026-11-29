@@ -31,7 +31,7 @@ import {
   seoConfig,
   zqServiceSitemapOutputs,
 } from '../site-src/data/seo-v4.mjs';
-import { buildOpeningHoursSpecification, buildPostalAddressSchema, businessIdentity, companyAreaServed, googleReviewCards, googleReviews, movingRates, quotePackageValue, RATE_EX_GST_CENTS, ratesCopyForPath } from '../site-src/data/business.mjs';
+import { buildOpeningHoursSpecification, buildPostalAddressSchema, businessIdentity, companyAreaServed, googleReviewCards, googleReviews, movingRates, quotePackageValue, RATE_EX_GST_CENTS, ratesCopyForPath, isIndividuallyAssessedPath } from '../site-src/data/business.mjs';
 import { zqSuburbGeoData } from '../site-src/data/zq-suburbs.mjs';
 import { getGoogleMapsBrowserConfig } from '../site-src/data/maps.mjs';
 
@@ -159,7 +159,7 @@ const verifiedPricingMetadata = new Map([
   // review count come from the shared business data so they cannot drift from the on-page figures.
   ['index.html', {
     title: `Removalists Adelaide | From ${smallTruckShortRate} | ZQ`,
-    description: `Removalists Adelaide rated ${Number(googleReviews.rating).toFixed(1)} from ${googleReviews.reviewCount} Google reviews. Small-truck moves from ${smallTruckSnippetRate}. Free quote, call ${businessIdentity.phone.display}.`,
+    description: `Removalists Adelaide rated ${Number(googleReviews.rating).toFixed(1)} from ${googleReviews.reviewCount} Google reviews. Small-truck moves from ${smallTruckSnippetRate}, plus 1-hour call-out. Call ${businessIdentity.phone.display}.`,
   }],
   ['services/furniture-removals-adelaide/index.html', {
     title: 'Furniture Removals Adelaide | Careful Movers',
@@ -191,7 +191,7 @@ const verifiedPricingMetadata = new Map([
   }],
   ['removalists-unley-park/index.html', {
     title: 'Unley Park Removalists | Local Home Moves | ZQ Removals',
-    description: 'Unley Park removalists for homes, townhouses and furniture. Share parking, stairs and fragile items for a quote. 2 men + truck $82.50 per 30 min inc GST.',
+    description: 'Unley Park removalists for homes, townhouses and furniture. Share parking and stairs for a quote. 2 men + truck $82.50 per 30 min inc GST, plus call-out.',
   }],
   ['removalists-toorak-gardens/index.html', {
     title: `Toorak Gardens Removalists | From ${smallTruckShortRate}`,
@@ -224,7 +224,7 @@ const verifiedPricingMetadata = new Map([
   }],
   ['cheap-removalists-adelaide/index.html', {
     title: `Cheap Removalists Adelaide | From ${smallTruckShortRate} | ZQ`,
-    description: `Affordable Adelaide removalists with published rates from ${smallTruckSnippetRate} (small truck). Compare crew rates, travel charges and ways to cut moving time.`,
+    description: `Affordable Adelaide removalists with published rates from ${smallTruckSnippetRate} (small truck), plus 1-hour call-out. Compare crew rates and moving tips.`,
   }],
   ['budget-removalists-adelaide/index.html', {
     title: 'Budget Removalists Adelaide | Efficient Planning | ZQ Removals',
@@ -3040,7 +3040,8 @@ function buildBusinessJsonLd(page) {
   const schema = buildLocalBusinessSchema();
   // Opening hours come from the shared business data so every page that carries the entity inherits them.
   schema.openingHoursSpecification = buildOpeningHoursSpecification();
-  schema.priceRange = movingRates.priceRange;
+  if (!isIndividuallyAssessedPath(page.output)) schema.priceRange = movingRates.priceRange;
+  else delete schema.priceRange;
   if (page.output.includes('guide')) {
     delete schema.geo;
   }
@@ -3634,7 +3635,10 @@ function normalizeJsonLdNode(node, page) {
   const types = Array.isArray(node['@type']) ? node['@type'] : [node['@type']].filter(Boolean);
 
   if (types.includes('MovingCompany')) {
-    return normalizeMovingCompanyNode(node);
+    const company = normalizeMovingCompanyNode(node);
+    // Individually assessed services are quoted, so they carry no company-wide price range.
+    if (isIndividuallyAssessedPath(page?.output)) delete company.priceRange;
+    return company;
   }
 
   if (types.includes('WebPage') || types.includes('ContactPage') || types.includes('AboutPage')) {

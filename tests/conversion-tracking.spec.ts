@@ -410,3 +410,39 @@ for (const path of ['/contact-us/', '/']) {
     expect(payload?.wbraid).toBe('fixture-wbraid');
   });
 }
+
+test('revoking consent removes the Google Analytics and Ads cookies', async ({ page, context }) => {
+  await page.goto('/contact-us/');
+  await acceptAll(page);
+  await page.evaluate(() => {
+    for (const name of ['_ga', '_ga_FIXTURE', '_gcl_au', '_gcl_aw', 'unrelated_cookie']) document.cookie = `${name}=1; Path=/`;
+  });
+  const names = async () => (await context.cookies()).map(cookie => cookie.name).sort();
+  const save = async (analytics: boolean, advertising: boolean) => {
+    await page.getByRole('button', { name: 'Privacy choices' }).click();
+    await page.locator('[data-consent-analytics]').setChecked(analytics);
+    await page.locator('[data-consent-advertising]').setChecked(advertising);
+    await page.getByRole('button', { name: 'Save preferences' }).click();
+  };
+  await save(true, false);
+  expect((await names()).filter(name => !name.startsWith('zq_'))).toEqual(['_ga', '_ga_FIXTURE', 'unrelated_cookie']);
+  await save(false, false);
+  expect((await names()).filter(name => !name.startsWith('zq_'))).toEqual(['unrelated_cookie']);
+});
+
+test('campaign attribution survives a multi-page enquiry journey after consent', async ({ page }) => {
+  let payload: Record<string, unknown> | undefined;
+  await page.route(WEB3FORMS, async route => {
+    payload = route.request().postDataJSON();
+    await route.fulfill({ json: { success: false, message: 'Fixture rejected' } });
+  });
+  await page.goto('/?utm_source=google&utm_campaign=journey&gclid=journey-gclid');
+  await acceptAll(page);
+  await page.goto('/removalists-adelaide-prices/');
+  await page.goto('/contact-us/');
+  await fillForm(page);
+  await expect.poll(() => payload?.gclid).toBe('journey-gclid');
+  expect(payload?.utm_source).toBe('google');
+  expect(payload?.utm_campaign).toBe('journey');
+  expect(String(payload?.landing_page)).toContain('gclid=journey-gclid');
+});

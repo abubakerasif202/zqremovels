@@ -240,3 +240,81 @@ for (const width of [320, 360, 390, 768, 1366]) {
     expect(clipped).toEqual([]);
   });
 }
+
+test('the crew dropdown text is readable against its background', async ({ page }) => {
+  await page.goto('/');
+  const ratio = await page.locator('#heroCrew').evaluate((select: HTMLSelectElement) => {
+    const parse = (value: string) => value.match(/[\d.]+/g)!.map(Number);
+    let node: HTMLElement | null = select;
+    let background = [255, 255, 255, 0];
+    while (node) {
+      const colour = parse(getComputedStyle(node).backgroundColor);
+      if (colour.length < 4 || colour[3] === 1) { background = colour; break; }
+      node = node.parentElement;
+    }
+    const luminance = (rgb: number[]) => rgb.slice(0, 3).map(v => v / 255).map(v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
+      .reduce((total, v, i) => total + v * [0.2126, 0.7152, 0.0722][i], 0);
+    // An image layer over the colour would invalidate the measurement.
+    if (/gradient\([^)]*(?:255,\s*255,\s*255|#fff)/i.test(getComputedStyle(select).backgroundImage)) return 0;
+    const [a, b] = [luminance(parse(getComputedStyle(select).color)), luminance(background)];
+    return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+  });
+  expect(ratio).toBeGreaterThanOrEqual(4.5);
+  // WebKit reports the CSS colours but paints a light native control unless the native appearance is removed.
+  await expect(page.locator('#heroCrew')).toHaveCSS('appearance', 'none');
+});
+
+test('office and interstate enquiries never show or submit the small-truck rate', async ({ page }) => {
+  let payload: Record<string, unknown> | undefined;
+  await page.route('https://api.web3forms.com/submit', async route => {
+    payload = route.request().postDataJSON();
+    await route.fulfill({ json: { success: false, message: 'Fixture rejected' } });
+  });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Reject optional' }).click();
+  const form = page.locator('#quote-form');
+  const small = page.getByRole('radio', { name: /Small truck/i });
+  await small.click();
+  await page.locator('#scope-office').click();
+  await expect(page.locator('#heroEstPrice')).not.toContainText('$71.50');
+  await expect(small).toBeDisabled();
+  await page.locator('.hero-size-btn[data-size="0"]').click();
+  await expect(page.locator('#heroEstPrice')).not.toContainText('$71.50');
+  await page.locator('#scope-local').click();
+  await expect(small).toBeEnabled();
+  await small.click();
+  await page.locator('.hero-transfer-btn').click();
+  await expect(form.locator('[name="published_rate"]')).toHaveValue(/\$71\.50/);
+  for (const scope of ['Interstate move', 'Office move']) {
+    await form.locator('[name="move_scope"]').selectOption('House move');
+    await form.locator('[name="crew_package"]').selectOption({ index: 1 });
+    await form.locator('[name="move_scope"]').selectOption(scope);
+    await expect(form.locator('option[data-package="small"]')).toHaveJSProperty('disabled', true);
+    await form.locator('[name="name"]').fill('QA fixture');
+    await form.locator('[name="email"]').fill('qa@example.com');
+    await form.locator('[name="phone"]').fill('0400000000');
+    for (const name of ['pickup_suburb', 'dropoff_suburb']) await form.locator(`[name="${name}"]`).fill('Norwood');
+    await form.locator('[name="move_size"]').selectOption({ index: 1 });
+    payload = undefined;
+    await form.locator('button[type="submit"]').click();
+    await expect.poll(() => payload?.move_scope).toBe(scope);
+    const sent = payload as unknown as Record<string, unknown>;
+    expect(`${sent.crew_package} ${sent.published_rate} ${sent.truck_preference}`).not.toMatch(/small|71\.50/i);
+  }
+});
+
+test('the contact form disables the small-truck choice for office and interstate moves', async ({ page }) => {
+  await page.goto('/contact-us/');
+  await page.getByRole('button', { name: 'Reject optional' }).click();
+  const radio = page.locator('input[type="radio"][name="crew_package"]').first();
+  const scope = page.locator('form[data-quote-form="quote"] [name="move_scope"]').first();
+  for (const value of ['interstate-removal', 'office-relocation']) {
+    await scope.selectOption('house-removal');
+    await radio.check();
+    await scope.selectOption(value);
+    await expect(radio).toBeDisabled();
+    await expect(radio).not.toBeChecked();
+  }
+  await scope.selectOption('house-removal');
+  await expect(radio).toBeEnabled();
+});

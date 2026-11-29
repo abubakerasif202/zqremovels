@@ -123,7 +123,7 @@ test('generated sitemap and canonicals stay on the apex host', () => {
   assert.match(homepage, /<title>Removalists Adelaide \| From \$71\.50\/30 Min inc GST \| ZQ<\/title>/);
   assert.match(
     homepage,
-    /<meta name="description" content="Removalists Adelaide rated 5\.0 from \d+ Google reviews\. Small-truck moves from \$71\.50 per 30 min inc GST\. Free quote, call 0433 819 989\." \/>/,
+    /<meta name="description" content="Removalists Adelaide rated 5\.0 from \d+ Google reviews\. Small-truck moves from \$71\.50 per 30 min inc GST, plus 1-hour call-out\. Call 0433 819 989\." \/>/,
   );
   assert.match(
     interstateHub,
@@ -1001,7 +1001,7 @@ test('homepage targets Adelaide removalists and keeps above-fold conversion cont
   const hero = homepage.match(/<section class="zqh-hero[\s\S]*?<\/section>/i)?.[0] || '';
 
   assert.match(homepage, /<title>Removalists Adelaide \| From \$71\.50\/30 Min inc GST \| ZQ<\/title>/);
-  assert.match(homepage, /<meta name="description" content="Removalists Adelaide rated 5\.0 from \d+ Google reviews\. Small-truck moves from \$71\.50 per 30 min inc GST\. Free quote, call 0433 819 989\."/i);
+  assert.match(homepage, /<meta name="description" content="Removalists Adelaide rated 5\.0 from \d+ Google reviews\. Small-truck moves from \$71\.50 per 30 min inc GST, plus 1-hour call-out\. Call 0433 819 989\."/i);
   assert.match(hero, /<h1\b[^>]*>\s*Removalists Adelaide\b[\s\S]*?<\/h1>/);
   assert.match(hero, /Your Adelaide removalists for home, furniture, office and interstate moves/i);
   assert.match(hero, /href="#quote-form"[^>]*>Get a Free Quote/i);

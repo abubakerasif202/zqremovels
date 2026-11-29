@@ -12186,7 +12186,7 @@ body.page-home .zqh .zqh-hero .hero-truck-summary .zqh-note { text-align: left; 
 body #truck-selection .hero-truck-card.zq-entrance.animate__animated { animation-delay: 0ms; animation-fill-mode: backwards; }
 body #truck-selection .hero-truck-card:nth-child(2).zq-entrance.animate__animated { animation-delay: 140ms; }
 body.page-home .zqh .truck-selection .hero-crew > span { color: #fff; }
-body.page-home .zqh .truck-selection .hero-crew select { background: #0d2638; color: #fff; border-color: #70838e; }
+body.page-home .zqh .truck-selection .hero-crew select { -webkit-appearance: none; appearance: none; background: #0d2638 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center; color: #fff; border-color: #70838e; }
 .zqh .truck-price-main { position: relative; padding-top: 12px; }
 .zqh .truck-price-main small { position: absolute; top: -3px; left: 0; }
 @media (max-width: 374px) {

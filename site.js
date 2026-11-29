@@ -998,6 +998,32 @@ function setupServiceAreaLocator() {
   } else start();
 }
 
+const ASSESSED_MOVE_SCOPE = /interstate|office|commercial/i;
+
+// Disable (never block submission) the small-truck choice while the move type is individually assessed.
+function setupAssessedScopeGuard() {
+  document.querySelectorAll('form[data-quote-form="quote"]').forEach((form) => {
+    const scope = form.querySelector('[name="move_scope"]');
+    if (!scope) return;
+    const apply = () => {
+      const assessed = ASSESSED_MOVE_SCOPE.test(scope.value);
+      form.querySelectorAll('option[data-package="small"], input[type="radio"][name="crew_package"]').forEach((choice) => {
+        if (choice.tagName === "INPUT" && !/^small truck/i.test(choice.value)) return;
+        choice.disabled = assessed;
+        if (!assessed) return;
+        if (choice.tagName === "INPUT") choice.checked = false;
+        else if (choice.selected) {
+          choice.parentElement.value = "";
+          choice.parentElement.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+      });
+    };
+    scope.addEventListener("change", apply);
+    form.addEventListener("zq:move-scope-set", apply);
+    apply();
+  });
+}
+
 function setupHeroEstimator() {
   const form = document.querySelector(".zq-hero-estimator");
   if (!form) return;
@@ -1044,6 +1070,9 @@ function setupHeroEstimator() {
 
   const updateEstimates = () => {
     if (!priceDisplay) return;
+    const assessedScope = currentScope !== "local";
+    truckInputs.forEach((input) => { if (input.value === "small") input.disabled = assessedScope; });
+    if (assessedScope && selectedPackage === "small") selectedPackage = preferredLargePackage;
     const pack = PACKAGES[selectedPackage];
     const interstate = currentScope === "interstate";
     if (labelDisplay) labelDisplay.textContent = interstate ? "Interstate truck preference" : "Selected truck rate";
@@ -1152,6 +1181,7 @@ function setupHeroEstimator() {
       } else {
         scopeSelect.value = "House move";
       }
+      targetForm.dispatchEvent(new Event("zq:move-scope-set"));
     }
 
     const sizeSelect = targetForm.querySelector('select[name="move_size"]');
@@ -1692,6 +1722,7 @@ function setupInterstateMatrix() {
 
     const scopeSelect = targetForm.querySelector('select[name="move_scope"]');
     if (scopeSelect) scopeSelect.value = "Interstate move";
+    targetForm.dispatchEvent(new Event("zq:move-scope-set"));
 
     targetForm.scrollIntoView({ behavior: "smooth", block: "start" });
     const nameInput = targetForm.querySelector('input[name="name"]');
@@ -1737,6 +1768,7 @@ runWhenIdleFast(() => {
   setupServiceAreaLocator();
   setupFooterSocialLinks();
   setupHeroEstimator();
+  setupAssessedScopeGuard();
   setupInventoryCalculator();
   setupSuburbsExplorer();
   setupInterstateMatrix();
