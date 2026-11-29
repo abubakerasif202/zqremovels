@@ -43,11 +43,14 @@ export const CALCULATOR_TIERS = Object.freeze([
   { maxM3: Infinity, truckName: 'Semi-Trailer / Multiple Trips + 3 Men', truckCapacity: 65, packageKey: 'large3', minBaseHours: 5.5, m3PerHour: 7.0 },
 ]);
 
+// Owner-confirmed 2026-11-30: a 1-hour call-out/travel charge, at the selected rate, applies to every job.
+export const CALL_OUT_HALF_HOURS = 2;
+
 export const CALCULATOR_ACCESS_HOURS = Object.freeze({ easy: 0, stairs: 0.75, lift: 0.5, steep: 0.5 });
 
 // Indicative calculator estimate. `ratesExCents` maps a package key to its ex-GST cents per 30 minutes.
 // Returns null when nothing is selected. The low and high totals each carry { ex, gst, inc } cents, with GST
-// applied once to the ex-GST subtotal (half-hours x rate). Packing and any call-out/travel charge are not included.
+// applied once to the ex-GST subtotal: (time on site + call-out) half-hours x rate. Packing is not included.
 export function calculatorEstimate({ totalM3, access = 'easy', ratesExCents }) {
   if (!(totalM3 > 0)) return null;
   const tier = CALCULATOR_TIERS.find((candidate) => totalM3 <= candidate.maxM3);
@@ -66,7 +69,8 @@ export function calculatorEstimate({ totalM3, access = 'easy', ratesExCents }) {
     fillPct: Math.min(100, Math.round((totalM3 / tier.truckCapacity) * 100)),
     minHours,
     maxHours,
-    low: priceLines(minHalfHours * ratePerHalfHour),
-    high: priceLines(maxHalfHours * ratePerHalfHour),
+    callOut: priceLines(CALL_OUT_HALF_HOURS * ratePerHalfHour),
+    low: priceLines((minHalfHours + CALL_OUT_HALF_HOURS) * ratePerHalfHour),
+    high: priceLines((maxHalfHours + CALL_OUT_HALF_HOURS) * ratePerHalfHour),
   };
 }

@@ -66,6 +66,7 @@ test('rate phrases lead with the GST-inclusive figure and label the ex-GST figur
   assert.equal(movingRates.threeMenAndTruckHourly, '$195.80 per hour inc GST ($178 ex GST)');
   assert.equal(movingRates.smallTruckShort, '$71.50/30 Min inc GST');
   assert.equal(movingRates.priceRange, '$71.50-$97.90 per 30 minutes inc GST');
+  assert.match(movingRates.travelCharge, /applies to every job/);
   assert.match(movingRates.travelCharge, /one hour of the selected rate \(\$143, \$165 or \$195\.80 inc GST\)/);
   assert.doesNotMatch(movingRates.largeTruckSummary, /\$71\.50|\$65\b|\$143/);
   assert.equal(quotePackageValue('small'), 'Small truck, crew confirmed with quote — $71.50 / 30 min inc GST ($65 ex GST)');
@@ -79,15 +80,18 @@ test('calculator: ex-GST subtotal from half-hours x rate, GST once on the subtot
   assert.equal(small.truckName, '4.5T Truck + 2 Men');
   assert.equal(small.packageKey, 'large2');
   assert.deepEqual([small.minHours, small.maxHours], [2, 3]);
-  assert.deepEqual(small.low, { ex: 30000, gst: 3000, inc: 33000 });
-  assert.deepEqual(small.high, { ex: 45000, gst: 4500, inc: 49500 });
+  // 1-hour call-out (one hour of the rate) is part of every total: 2h on site + 1h call-out = 6 half-hours.
+  assert.deepEqual(small.callOut, { ex: 15000, gst: 1500, inc: 16500 });
+  assert.deepEqual(small.low, { ex: 45000, gst: 4500, inc: 49500 });
+  assert.deepEqual(small.high, { ex: 60000, gst: 6000, inc: 66000 });
 
   const large = calculatorEstimate({ totalM3: 30, access: 'stairs', ratesExCents: RATE_EX_GST_CENTS });
   assert.equal(large.packageKey, 'large3');
   assert.deepEqual([large.minHours, large.maxHours], [5, 6]);
-  assert.deepEqual(large.low, { ex: 89000, gst: 8900, inc: 97900 });
-  assert.deepEqual(large.high, { ex: 106800, gst: 10680, inc: 117480 });
-  assert.equal(`${formatMoney(large.high.ex)} / ${formatMoney(large.high.gst)} / ${formatMoney(large.high.inc)}`, '$1,068 / $106.80 / $1,174.80');
+  assert.deepEqual(large.callOut, { ex: 17800, gst: 1780, inc: 19580 });
+  assert.deepEqual(large.low, { ex: 106800, gst: 10680, inc: 117480 });
+  assert.deepEqual(large.high, { ex: 124600, gst: 12460, inc: 137060 });
+  assert.equal(`${formatMoney(large.high.ex)} / ${formatMoney(large.high.gst)} / ${formatMoney(large.high.inc)}`, '$1,246 / $124.60 / $1,370.60');
 
   // GST is applied once: the total is the subtotal plus 10%, never the GST-inclusive rate plus GST again.
   for (const totalM3 of [1, 16, 16.1, 28, 28.1, 45, 45.1, 80]) {
@@ -276,7 +280,7 @@ test('the homepage calculator shows ex-GST subtotal, GST and total, and no longe
   assert.doesNotMatch(home, /Blankets, straps &amp; GST|Blankets, straps & GST|inc\. GST/);
   assert.match(calculator, /<span>Blankets and straps<\/span>/);
   assert.match(calculator, /Packing is quoted separately and is not included\./);
-  assert.match(calculator, /call-out\/travel charge is additional where applicable/);
+  assert.match(calculator, /total includes the 1-hour call-out\/travel charge/i);
 });
 
 test('the built site.js bundle carries the rates injected from business.mjs', () => {
@@ -301,5 +305,50 @@ test('copy that mentions interstate work beside the small-truck rate limits that
       if (!/published local rates/i.test(text) || !/interstate moves need a route-specific quote/i.test(text)) offenders.push(`${rel(file)}: ${text.slice(0, 200)}`);
     }
   }
+  assert.deepEqual(offenders, []);
+});
+
+// Owner-confirmed: the 1-hour call-out/travel charge applies to every job, so nothing may present it as conditional.
+// Generic advice about comparing other removalists is not matched.
+const CONDITIONAL_CALLOUT = /call-?out(?:\/travel)?(?: or travel)?(?: charge)?[^.]{0,40}?(?:where applicable|may apply)|applicable 1-hour call-?out|applicable call-?out or travel charge in writing|whether (?:it|the call-?out) applies|before call-?out|no call-?out\/travel charge applies|assume the call-?out\/travel charge applies|call-?out\/travel charge is additional|any call-?out\/travel charge|travel charge applies where/i;
+
+test('no built page, text file or chat prompt presents the call-out/travel charge as conditional', () => {
+  const offenders = [];
+  const check = (name, text) => {
+    const match = text.match(CONDITIONAL_CALLOUT);
+    if (match) offenders.push(`${name}: ${text.slice(Math.max(0, match.index - 80), match.index + match[0].length + 20)}`);
+  };
+  for (const file of builtHtml()) check(rel(file), decodeEntities(readFileSync(file, 'utf8').replace(/<[^>]+(?<!content="[^"]*")>/g, ' ')));
+  for (const file of builtHtml()) {
+    const html = readFileSync(file, 'utf8');
+    for (const [, content] of html.matchAll(/<meta[^>]*content="([^"]*)"/gi)) check(`${rel(file)} meta`, content);
+    for (const { value } of jsonLdStrings(html)) check(`${rel(file)} json-ld`, value);
+  }
+  for (const name of ['pricing.md', 'llms.txt', 'llms-full.txt']) check(name, readFileSync(path.join(dist, name), 'utf8'));
+  check('api/ai-chat.js', read('api/ai-chat.js'));
+  assert.deepEqual([...new Set(offenders)], []);
+});
+
+test('every example total on the prices page includes the 1-hour call-out', () => {
+  const html = readFileSync(path.join(dist, 'removalists-adelaide-prices', 'index.html'), 'utf8');
+  const table = html.match(/<table class="rate-table">\s*<caption>Hypothetical example totals[\s\S]*?<\/table>/)?.[0];
+  assert.ok(table, 'example totals table');
+  assert.match(table, /including the 1-hour call-out\/travel charge/i);
+  for (const hours of [2, 3, 4]) {
+    for (const key of ['large2', 'large3']) {
+      const lines = priceLines(RATE_EX_GST_CENTS[key] * (hours + 1) * 2);
+      assert.ok(table.includes(`${formatMoney(lines.inc)} inc GST (${formatMoney(lines.ex)} ex GST)`), `${hours}h ${key}`);
+    }
+  }
+});
+
+// The call-out applies to every job, so a page that shows a package rate must also say so.
+test('every page that shows a package rate in its content also states the 1-hour call-out/travel charge', () => {
+  const rates = Object.values(ratePackages).map((pack) => formatMoney(pack.halfHour.inc));
+  const offenders = builtHtml().filter((file) => {
+    const body = (readFileSync(file, 'utf8').match(/<body[\s\S]*<\/body>/i)?.[0] || '')
+      .replace(/<(script|header)\b[\s\S]*?<\/\1>/gi, '').replace(/<[^>]+>/g, ' ');
+    return rates.some((amount) => body.includes(amount)) && !/call-?out/i.test(body);
+  }).map(rel);
   assert.deepEqual(offenders, []);
 });

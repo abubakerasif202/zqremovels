@@ -171,7 +171,7 @@ const verifiedPricingMetadata = new Map([
   }],
   ['removalists-kensington-gardens/index.html', {
     title: 'Removalists Kensington Gardens | Adelaide Movers',
-    description: 'Kensington Gardens removalists for family homes. 2 men + truck $82.50, 3 men + truck $97.90 per 30 minutes inc GST. Call-out/travel may apply.',
+    description: 'Kensington Gardens removalists for family homes. 2 men + truck $82.50, 3 men + truck $97.90 per 30 minutes inc GST. Plus 1-hour call-out.',
   }],
   ['removalists-parafield-gardens/index.html', {
     title: 'Removalists Parafield Gardens | Adelaide Movers',
@@ -183,7 +183,7 @@ const verifiedPricingMetadata = new Map([
   }],
   ['removalists-hyde-park/index.html', {
     title: 'Hyde Park Removalists | Local Home Movers | ZQ Removals',
-    description: 'Local removalists for Hyde Park houses, units and furniture. 2 men + truck $82.50, 3 men + truck $97.90 per 30 min inc GST. Call-out/travel may apply.',
+    description: 'Local removalists for Hyde Park houses, units and furniture. 2 men + truck $82.50, 3 men + truck $97.90 per 30 min inc GST. Plus 1-hour call-out.',
   }],
   ['removalists-adelaide-cbd/index.html', {
     title: 'Removalists Adelaide CBD | Apartment & Office Movers',
@@ -195,7 +195,7 @@ const verifiedPricingMetadata = new Map([
   }],
   ['removalists-toorak-gardens/index.html', {
     title: `Toorak Gardens Removalists | From ${smallTruckShortRate}`,
-    description: 'Toorak Gardens removalists for premium homes. 2 men + truck $82.50, 3 men + truck $97.90 per 30 minutes inc GST. Call-out/travel may apply.',
+    description: 'Toorak Gardens removalists for premium homes. 2 men + truck $82.50, 3 men + truck $97.90 per 30 minutes inc GST. Plus 1-hour call-out.',
   }],
   ['removalists-adelaide-prices/index.html', {
     // Leads with the cheapest published package (small truck), GST-inclusive; "/30min" keeps it at 60 characters.
@@ -4878,7 +4878,7 @@ function renderStrictFaqSection(page) {
         ]
       : [
           [`What details help with ${title}?`, 'The most useful details are pickup suburb, delivery suburb, property type, stairs, lifts, parking, carry distance, room count, large furniture, fragile items, packing needs, and move date.'],
-          ['Can I get a moving quote?', 'Moving quotes are reviewed after the route, access, inventory, timing and handling requirements are clear. Published rates are charged per 30 minutes; ask about the applicable 1-hour call-out/travel charge.'],
+          ['Can I get a moving quote?', 'Moving quotes are reviewed after the route, access, inventory, timing and handling requirements are clear. Published rates are charged per 30 minutes; a 1-hour call-out/travel charge applies to every job.'],
           ['Which service page should I compare?', 'Compare house removals, furniture removals, office removals, packing services, apartment removals, and interstate removals depending on the main risk in the job.'],
           ['Do suburb details affect the quote?', 'Yes. CBD loading windows, coastal parking, southern and northern corridors, stairs, lifts, and mixed-use access can all change the required plan.'],
         ];
@@ -5059,7 +5059,7 @@ function injectQuotePackageChoices(content) {
   const packageMarkup = `
 <fieldset class="quote-package-group">
   <legend>Crew and truck package</legend>
-  <p class="field-note">Choose the package you want included in your quote request.</p>
+  <p class="field-note">Choose the package you want included in your quote request. A 1-hour call-out/travel charge applies to every job.</p>
   <div class="quote-package-options">
 ${renderQuotePackageOption('small', 'Small Truck', ' · crew confirmed with quote')}
 ${renderQuotePackageOption('large2', '2 Men + Truck')}

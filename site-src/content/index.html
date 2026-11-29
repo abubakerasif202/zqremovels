@@ -310,6 +310,10 @@
               <strong class="text-emerald">Included</strong>
             </div>
             <div class="calc-breakdown-item">
+              <span>1-hour call-out/travel charge</span>
+              <strong id="calcCallOut">—</strong>
+            </div>
+            <div class="calc-breakdown-item">
               <span>Subtotal ex GST</span>
               <strong id="calcSubtotalExGst">—</strong>
             </div>
@@ -322,7 +326,7 @@
           <div class="calc-total-card">
             <div class="calc-total-label">Indicative local Adelaide total inc GST</div>
             <div id="calcTotalCostRange" class="calc-total-range">—</div>
-            <p class="calc-total-note">Packing is quoted separately and is not included. A one-hour call-out/travel charge is additional where applicable.</p>
+            <p class="calc-total-note">The total includes the 1-hour call-out/travel charge, which applies to every job. Packing is quoted separately and is not included.</p>
             <p class="calc-total-note">Moving interstate? Include this <span id="calcInterstateM3Text">28.4 m³</span> load size in your quote and we will review the route options with you.</p>
           </div>
 
@@ -559,7 +563,7 @@
             <label class="zqh-field-full"><span>Move type</span><select name="move_scope" required><option value="">Select an option</option><option>House move</option><option>Apartment move</option><option>Office move</option><option>Interstate move</option><option>Furniture or selected items</option><option>Packing or other support</option></select></label>
             <label class="zqh-field-full"><span>Property size</span><select name="move_size" required><option value="">Select an option</option><option>Studio or one bedroom</option><option>Two bedrooms</option><option>Three bedrooms</option><option>Four or more bedrooms</option><option>Office or commercial</option><option>Furniture or selected items</option></select></label>
             <label class="zqh-field-full"><span>Message</span><textarea name="message" rows="3" placeholder="Access, stairs, heavy items or anything else we should know"></textarea></label>
-            <label class="zqh-field-full"><span>Truck &amp; crew preference</span><select name="crew_package" id="quoteTruckPackage"><option value="">Please recommend a truck</option><option data-package="small">Small truck — {{rates.smallTruckCompact}}; crew confirmed with quote</option><option data-package="large2">Large truck — 2 movers — {{rates.twoMenAndTruckCompact}}</option><option data-package="large3">Large truck — 3 movers — {{rates.threeMenAndTruckCompact}}</option></select><small>Published local rates, not a total quote. Interstate pricing is route-specific. A one-hour call-out/travel charge applies where applicable.</small></label>
+            <label class="zqh-field-full"><span>Truck &amp; crew preference</span><select name="crew_package" id="quoteTruckPackage"><option value="">Please recommend a truck</option><option data-package="small">Small truck — {{rates.smallTruckCompact}}; crew confirmed with quote</option><option data-package="large2">Large truck — 2 movers — {{rates.twoMenAndTruckCompact}}</option><option data-package="large3">Large truck — 3 movers — {{rates.threeMenAndTruckCompact}}</option></select><small>Published local rates, not a total quote. Interstate pricing is route-specific. A one-hour call-out/travel charge applies to every job.</small></label>
           </div>
           <div class="zqh-form-footer">
             <button class="zq-v2-button zq-v2-button-primary" type="submit">Request my quote <svg aria-hidden="true"><use href="#zq-i-arrow" /></svg></button>

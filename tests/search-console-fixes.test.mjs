@@ -332,7 +332,7 @@ test('live-audit commercial snippets and guide publication schema stay fixed', (
   assert.match(pricing, /<title>Removalists Adelaide Prices \| From \$71\.50\/30min inc GST \| ZQ<\/title>/i);
   assert.match(pricing, /\$82\.50 per 30 minutes inc GST \(\$75 ex GST\)/i);
   assert.match(pricing, /\$97\.90 per 30 minutes inc GST \(\$89 ex GST\)/i);
-  assert.match(pricing, /1-hour call-out(?: or travel|\/travel) charge applies where applicable/i);
+  assert.match(pricing, /1-hour call-out(?: or travel|\/travel) charge applies to every job/i);
   assert.match(office, /<title>Office Removalists Adelaide\s*\|[^<]*Commercial Moves[^<]*ZQ<\/title>/i);
   // S6: no grand-piano promise in the snippet; piano moves are assessed case by case.
   assert.match(piano, /<title>Piano Movers Adelaide \| Assessed Case by Case \| ZQ<\/title>/i);
@@ -901,7 +901,7 @@ test('priority Adelaide suburb pages are substantial and keep service, nearby, F
       assert.match(main, /Where Toorak Gardens sits/);
       assert.match(main, /\$82\.50 per 30 minutes inc GST \(\$75 ex GST\)/);
       assert.match(main, /\$97\.90 per 30 minutes inc GST \(\$89 ex GST\)/);
-      assert.match(main, /1-hour call-out\/travel charge applies where applicable/);
+      assert.match(main, /1-hour call-out\/travel charge applies to every job/);
       assert.ok(links.includes('/removalists-adelaide/'));
       assert.ok(links.includes('/removalists-norwood/'));
       assert.ok((main.match(/class="faq-item/g) || []).length >= 5, 'toorak-gardens missing FAQ depth');
@@ -912,7 +912,7 @@ test('priority Adelaide suburb pages are substantial and keep service, nearby, F
       assert.match(main, /Parking and loading around Hyde Park|Streets, driveways and stairs in Unley Park/i);
       assert.match(main, /\$82\.50 per 30 minutes inc GST \(\$75 ex GST\)/);
       assert.match(main, /\$97\.90 per 30 minutes inc GST \(\$89 ex GST\)/);
-      assert.match(main, /1-hour call-out\/travel charge applies where applicable/);
+      assert.match(main, /1-hour call-out\/travel charge applies to every job/);
       assert.ok(links.includes('/removalists-adelaide/'));
       assert.ok(links.includes('/contact-us/#quote-form'));
       assert.ok(links.includes('/removalists-' + (slug === 'hyde-park' ? 'unley-park' : 'hyde-park') + '/'));
