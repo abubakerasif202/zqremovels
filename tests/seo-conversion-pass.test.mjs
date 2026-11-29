@@ -126,7 +126,7 @@ test('quote forms use protected receipt endpoint and preserve non-JS provider fa
   assert.match(clientScript, /Object\.fromEntries\(formData\.entries\(\)\)/);
   assert.match(clientScript, /fetch\("https:\/\/api\.web3forms\.com\/submit"/);
   assert.match(clientScript, /delete payload\.redirect/);
-  assert.match(clientScript, /analytics\.trackFormSuccess\(sourceForm, submissionId, resume\)/);
+  assert.match(clientScript, /analytics\.trackFormSuccess\(sourceForm, submissionId\)/);
   assert.match(clientScript, /function updateFormStepAccessibility\(form, activeStepIndex\)/);
   assert.match(clientScript, /fieldset\.setAttribute\("aria-hidden", "true"\)/);
   assert.match(clientScript, /el\.setAttribute\("tabindex", "-1"\)/);

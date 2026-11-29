@@ -4,6 +4,8 @@ import { calculatorEstimate, formatMoney, incExPhrase, priceLines } from "./site
 const RATE_EX_GST_CENTS = __ZQ_RATE_EX_GST_CENTS__;
 // "<inc> / 30 min inc GST (<ex> ex GST)": the GST-inclusive rate leads, the ex-GST rate follows, labelled.
 const packageRateText = (key) => incExPhrase(priceLines(RATE_EX_GST_CENTS[key]), "/ 30 min");
+// Observed Ads conversion requests started 0.16-1s after an accepted submission.
+const CONVERSION_HOLD_MS = 1500;
 const ATTRIBUTION_STORAGE_KEY = "zq_attribution_v7";
 const ATTRIBUTION_KEYS = [
   "utm_source",
@@ -466,6 +468,8 @@ function syncQuoteFormHiddenFields() {
     utm_content: attribution.utm_content || "",
     utm_term: attribution.utm_term || "",
     gclid: attribution.gclid || "",
+    gbraid: attribution.gbraid || "",
+    wbraid: attribution.wbraid || "",
     fbclid: attribution.fbclid || "",
     landing_page: attribution.landing_page || "",
     captured_at: attribution.captured_at || "",
@@ -650,17 +654,11 @@ function setupQuoteForms() {
       const sourceForm = form.getAttribute("data-form-name") || form.id || "quote_form";
       try {
         const analytics = await loadAnalyticsModule();
-        await new Promise((resolve) => {
-          let resumed = false;
-          const resume = () => {
-            if (resumed) return;
-            resumed = true;
-            window.clearTimeout(timeout);
-            resolve();
-          };
-          const timeout = window.setTimeout(resume, 1600);
-          if (!analytics.trackFormSuccess(sourceForm, submissionId, resume)) resume();
-        });
+        if (analytics.trackFormSuccess(sourceForm, submissionId) && analytics.conversionHoldRequired()) {
+          // The Ads tag sends its request after the data layer callback, so leaving on that callback cancels it.
+          setQuoteFormFeedback(form, "Request received. Opening your confirmation page…", "success");
+          await new Promise((resolve) => window.setTimeout(resolve, CONVERSION_HOLD_MS));
+        }
       } catch {
         // A provider-confirmed submission must still reach its confirmation page if analytics is blocked.
       }
