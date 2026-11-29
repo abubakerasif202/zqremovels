@@ -116,14 +116,6 @@ test('site.js uses the shared calculator and injected rates, with no hard-coded 
 });
 
 test('files the build does not template carry the amounts derived from business.mjs', () => {
-  const chat = read('api/ai-chat.js');
-  for (const pack of Object.values(ratePackages)) {
-    assert.ok(chat.includes(`A${formatMoney(pack.halfHour.inc)} per 30 minutes inc GST (A${formatMoney(pack.halfHour.ex)} ex GST)`), `ai-chat prompt is missing ${pack.name}`);
-    assert.ok(chat.includes(`A${formatMoney(pack.callOut.inc)}`), `ai-chat prompt is missing the ${pack.name} call-out`);
-  }
-  assert.doesNotMatch(chat, /A\$(?:65|75|89) per 30 minutes/);
-  assert.match(chat, /PIANOS: piano moves are assessed case by case\./);
-
   const astro = read('src/components/QuoteForm.astro');
   const values = [...astro.matchAll(/name="crew_package"[^>]*value="([^"]+)"/g)].map((match) => match[1]);
   assert.deepEqual(values, ['small', 'large2', 'large3'].map(quotePackageValue));
@@ -312,7 +304,7 @@ test('copy that mentions interstate work beside the small-truck rate limits that
 // Generic advice about comparing other removalists is not matched.
 const CONDITIONAL_CALLOUT = /call-?out(?:\/travel)?(?: or travel)?(?: charge)?[^.]{0,40}?(?:where applicable|may apply)|applicable 1-hour call-?out|applicable call-?out or travel charge in writing|whether (?:it|the call-?out) applies|before call-?out|no call-?out\/travel charge applies|assume the call-?out\/travel charge applies|call-?out\/travel charge is additional|any call-?out\/travel charge|travel charge applies where/i;
 
-test('no built page, text file or chat prompt presents the call-out/travel charge as conditional', () => {
+test('no built page or text file presents the call-out/travel charge as conditional', () => {
   const offenders = [];
   const check = (name, text) => {
     const match = text.match(CONDITIONAL_CALLOUT);
@@ -325,7 +317,6 @@ test('no built page, text file or chat prompt presents the call-out/travel charg
     for (const { value } of jsonLdStrings(html)) check(`${rel(file)} json-ld`, value);
   }
   for (const name of ['pricing.md', 'llms.txt', 'llms-full.txt']) check(name, readFileSync(path.join(dist, name), 'utf8'));
-  check('api/ai-chat.js', read('api/ai-chat.js'));
   assert.deepEqual([...new Set(offenders)], []);
 });
 
@@ -386,7 +377,7 @@ test('individually assessed pages carry no company-wide price range, and elsewhe
 
 test('the privacy policy describes the verified services and drops obsolete or unverified claims', () => {
   const text = htmlPassages(readFileSync(path.join(dist, 'privacy-policy', 'index.html'), 'utf8').match(/<main[\s\S]*<\/main>/i)[0]).join(' ');
-  for (const fact of [/Google Analytics/, /Google Ads/, /Google Tag Manager/, /Web3Forms/, /Vercel/, /Google Cloud/, /24 hours/, /7 days/, /180 days/, /Privacy choices/, /without (?:using )?(?:advertising )?cookies/i]) {
+  for (const fact of [/Google Analytics/, /Google Ads/, /Google Tag Manager/, /Web3Forms/, /Vercel/, /180 days/, /Privacy choices/, /without (?:using )?(?:advertising )?cookies/i]) {
     assert.match(text, fact);
   }
   assert.doesNotMatch(text, /netlify|honeypot|in line with Australian Privacy Principles|compliant|fully complies/i);

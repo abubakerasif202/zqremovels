@@ -6,7 +6,7 @@ async function expectClearOfUtilities(target: Locator, { scroll = false } = {}) 
   if (scroll) {
     await target.scrollIntoViewIfNeeded();
     // Chromium can stop about 1px short on fractional layouts. Finish the scroll while keeping the control at the
-    // bottom edge, which is the hardest position for the floating chat launcher.
+    // bottom edge, which is the hardest position for floating utilities.
     await target.evaluate((element) => {
       const below = element.getBoundingClientRect().bottom - window.innerHeight;
       if (below > 0) window.scrollBy(0, Math.ceil(below));
@@ -15,7 +15,7 @@ async function expectClearOfUtilities(target: Locator, { scroll = false } = {}) 
   await expect(target).toBeInViewport({ ratio: 1 });
   await expect.poll(() => target.evaluate((element) => {
     const target = element.getBoundingClientRect();
-    return [...document.querySelectorAll('[data-consent-banner]:not([hidden]), #zq-chat-launcher')]
+    return [...document.querySelectorAll('[data-consent-banner]:not([hidden]), [data-consent-manage]:not([hidden])')]
       .filter((utility) => {
         const rect = utility.getBoundingClientRect();
         const style = getComputedStyle(utility);
@@ -28,7 +28,7 @@ async function expectClearOfUtilities(target: Locator, { scroll = false } = {}) 
   await target.click({ trial: true });
 }
 
-test('first-visit privacy notice and chat leave home call and quote controls unobstructed', async ({ page }) => {
+test('first-visit privacy notice leaves home call and quote controls unobstructed', async ({ page }) => {
   await page.route('**/*', (route) => {
     const url = new URL(route.request().url());
     return url.hostname === '127.0.0.1' || url.hostname === 'localhost' ? route.continue() : route.abort();
@@ -39,7 +39,6 @@ test('first-visit privacy notice and chat leave home call and quote controls uno
   await expect(banner).toBeVisible();
   await expect(banner.getByRole('button', { name: 'Accept all' })).toBeInViewport({ ratio: 1 });
   await expect(banner.getByRole('button', { name: 'Reject optional' })).toBeInViewport({ ratio: 1 });
-  await expect(page.locator('#zq-chat-launcher')).toBeInViewport({ ratio: 1 });
   // The site header must never be drawn across the notice.
   const overlap = await page.evaluate(() => {
     const notice = document.querySelector('[data-consent-banner]')!.getBoundingClientRect();
@@ -53,5 +52,4 @@ test('first-visit privacy notice and chat leave home call and quote controls uno
   await expectClearOfUtilities(heroActions.getByRole('link', { name: 'Call 0433 819 989' }), { scroll: true });
   await expectClearOfUtilities(page.locator('#quote-form button[type="submit"]'), { scroll: true });
   await expect(banner).toBeVisible();
-  await expect(page.locator('#zq-chat-launcher')).toBeVisible();
 });

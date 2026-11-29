@@ -108,7 +108,7 @@ async function run(label, { api = "ok", consent = true, action = "submit", landi
     }
     if (url.startsWith(`${ORIGIN}/api/`)) return route.abort();
     // Serve the local build: site.js, its hashed chunks (site.js loads analytics from
-    // /chunks/analytics-<hash>.js) and analytics.mjs (imported directly by the chat widget).
+    // /chunks/analytics-<hash>.js) and analytics.mjs (imported directly).
     const localPath = LOCAL && /^\/(site\.js|analytics\.mjs|chunks\/[\w.-]+\.js)$/.exec(new URL(url).pathname)?.[1];
     if (localPath && url.startsWith(ORIGIN)) return route.fulfill({ contentType: "text/javascript", body: readFileSync(`site-dist/${localPath}`, "utf8") });
     if (LOCAL && request.resourceType() === "document" && url.startsWith(ORIGIN)) {
@@ -137,8 +137,6 @@ async function run(label, { api = "ok", consent = true, action = "submit", landi
   if (action === "idle") {
     await page.waitForTimeout(3000);
     if (path === "/thank-you/") { await page.reload(); await page.waitForTimeout(3000); }
-  } else if (action === "chat") {
-    await pushFromUserEvent(`import("/analytics.mjs").then((m) => m.trackFormSuccess("ai_chat_enquiry", crypto.randomUUID()));`);
     await page.waitForTimeout(3500);
   } else if (action === "bridge") {
     await pushFromUserEvent(`import("/analytics.mjs").then((m) => m.trackFormSuccess("contact-us_quote_1", crypto.randomUUID()));`);
@@ -186,7 +184,6 @@ const results = [
   await run("consent + accepted from ad landing (gclid)", { landing: "?gclid=TESTSYNTHGCLID&utm_source=google", expectEvents: 1 }),
   await run("consent + accepted, double submit is not suppressed", { action: "double", expectEvents: 2 }),
   await run("consent + accepted, then back + reload", { action: "replay", expectEvents: 1 }),
-  await run("consent + AI chat accepted, no navigation", { action: "chat", expectEvents: 1 }),
   await run("consent + accepted, then legacy-bridge bare push", { action: "bridge", expectEvents: 1 }),
   await run("NO consent + accepted (event must stay queued)", { consent: false, expectEvents: 0 }),
   await run("consent + HTTP 422 rejected", { api: "rejected" }),
