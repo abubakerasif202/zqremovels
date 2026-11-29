@@ -1,0 +1,36 @@
+query,clicks,impressions,ctr,position,current_landing_page,recommended_page,action
+removalists adelaide,1,24,4.17,11.0,/,/,Keep homepage as owner; strengthen internal links to it; do not retarget /removalists-adelaide/
+adelaide removalists,0,5,0,10.2,/,/,Same owner as 'removalists adelaide'; no separate page
+removal companies adelaide,no data,no data,no data,no data,none in 28d (90d: /removalists-adelaide/ 2 impr pos 59.5),/removalists-adelaide/,Existing redirect consolidates here (local vercel.json); monitor
+movers adelaide,0,4,0,36.5,/,/,Monitor; volume too small to act
+furniture removalists adelaide,0,8,0,27.3,/ (5 of 8 impr),/furniture-removalists-adelaide/,Own page pos 90.5 on 2 impr; add internal links to it; last crawl 2026-10-23
+house removalists adelaide,0,2,0,12.0,/,/house-removals-adelaide/,Monitor; related 'house removals adelaide' is 38 impr pos 23.3
+affordable removalists adelaide,0,15,0,13.7,/cheap-removalists-adelaide/,/cheap-removalists-adelaide/,Keep owner; strengthen links
+cheap removalists adelaide,0,38,0,23.3,/cheap-removalists-adelaide/ (20 impr; prices page 12 impr),/cheap-removalists-adelaide/,Resolve overlap with prices page: link budget wording from prices to cheap page
+removalists adelaide prices,0,81,0,12.7,/removalists-adelaide-prices/ (57 impr; cost guide 30 impr),/removalists-adelaide-prices/,Cannibalised: make prices page the owner; cost guide targets cost factors and links up
+removalist cost adelaide,0,16,0,56.9,split 8/8: cost guide and /removalists-adelaide-prices/,/adelaide-moving-guides/removalists-cost-adelaide/,Differentiate intents (judgement call); keep rates on prices page
+hourly removalists adelaide,no data,no data,no data,no data,none,/removalists-adelaide-prices/,No action until impressions appear
+how much do removalists cost adelaide,no data,no data,no data,no data,none,/adelaide-moving-guides/removalists-cost-adelaide/,No action until impressions appear
+small removalists adelaide,no data,no data,no data,no data,none,/removalists-adelaide/,Existing redirect target of /small-removalists-adelaide/; no new page ('small removals adelaide' 12 impr pos 51.4)
+office removalists adelaide,0,85,0,3.9,/office-removals-adelaide/ (85 impr; / also 12 impr pos 1.2),/office-removals-adelaide/,Check live SERP layout and snippet; 0 clicks also over 90d (236 impr pos 5.1)
+commercial removalists adelaide,0,14,0,52.4,/office-removals-adelaide/,/office-removals-adelaide/,Monitor
+apartment removalists adelaide,no data,no data,no data,no data,none,/apartment-removalists-adelaide/,No action on this evidence
+interstate removalists adelaide,0,2,0,33.0,/interstate-removals-adelaide/,/interstate-removals-adelaide/,Monitor; volume too small
+piano movers adelaide,0,51,0,80.1,/services/piano-movers-adelaide/,/services/piano-movers-adelaide/,Large position decline (derived prior 28d 63.9); confirm service scope before expanding
+packing services adelaide,0,23,0,48.1,/packing-services-adelaide/,/packing-services-adelaide/,Legacy 6m position 11.7 vs 48.1 now; compare page content and links with legacy version
+same day removalists adelaide,no data,no data,no data,no data,none,/same-day-removalists-adelaide/,Exact query absent; generic 'same day removalists' is 116 impr pos 17.8
+adelaide to melbourne removals,0,1,0,95.0,/adelaide-to-melbourne-removalists/,/adelaide-to-melbourne-removalists/,Weak ranking; last crawl 2026-10-26
+adelaide to sydney removals,no data,no data,no data,no data,none,/adelaide-to-sydney-removalists/,Variant 'adelaide to sydney removalist' 33 impr pos 59.4
+adelaide to brisbane removals,no data,no data,no data,no data,none,/adelaide-to-brisbane-removals/,Variant 'removalist adelaide to brisbane' 33 impr pos 25.2
+melbourne to adelaide removals,no data,no data,no data,no data,none on new domain (legacy 6m: 1 impr pos 71),/adelaide-to-melbourne-removalists/,Reverse route redirects here (local vercel.json); no new page on this evidence
+sydney to adelaide removals,no data,no data,no data,no data,none on new domain (legacy 6m: 2 impr pos 78),/interstate-removals-adelaide/,Reverse route redirects here (local vercel.json); no new page on this evidence
+office relocation adelaide,0,38,0,4.5,/office-removals-adelaide/ (38 impr; / 7 impr),/office-removals-adelaide/,Same SERP and snippet check as 'office removalists adelaide'
+office movers adelaide,0,45,0,11.4,/office-removals-adelaide/,/office-removals-adelaide/,Page one candidate
+same day removalists,0,116,0,17.8,unavailable (not returned at query-page level),/same-day-removalists-adelaide/,Emerging (derived prior 28d 29 impr); improve to page one
+removals prices,0,32,0,15.0,/removalists-adelaide-prices/ (27 impr),/removalists-adelaide-prices/,Same prices-page work
+business removals adelaide,0,27,0,12.5,unavailable (not returned at query-page level),/office-removals-adelaide/,Near page one
+removalist unley park,0,38,0,11.9,/removalists-unley-park/ (also /removalists-unley/),/removalists-unley-park/,Keep owner; reduce Unley Park targeting on /removalists-unley/
+removalist hyde park,0,28,0,9.0,/removalists-hyde-park/ (25 impr; / 6 impr),/removalists-hyde-park/,Snippet check
+removalist medindie,0,35,0,9.6,/removalists-medindie/,/removalists-medindie/,Snippet check
+removalists toorak gardens,0,24,0,9.0,/removalists-toorak-gardens/,/removalists-toorak-gardens/,Snippet check
+queens park removalists,0,64,0,25.5,split: / and /removalists-queens-park/,/removalists-queens-park/,Verify suburb intent (Queens Park exists in several cities) before work
