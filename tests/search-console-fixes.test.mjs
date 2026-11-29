@@ -131,7 +131,9 @@ test('generated sitemap and canonicals stay on the apex host', () => {
   assert.match(robots, /Sitemap: https:\/\/zqremovalsadelaide\.com\.au\/sitemap\.xml/);
   assert.match(llms, /Website: https:\/\/zqremovalsadelaide\.com\.au/);
   assert.match(llms, /^> Adelaide moving company/m, 'llms.txt needs a description blockquote');
-  assert.match(llms, /^## Priority money pages$/m);
+  // Renamed 2026-11-29: the old heading published internal SEO-strategy wording.
+  assert.match(llms, /^## Moving services and planning resources$/m);
+  assert.doesNotMatch(llms, /money pages/i);
   assert.match(homepage, /<meta property="og:image:width" content="1536" \/>/);
   assert.match(homepage, /<meta property="og:image:height" content="1024" \/>/);
   assert.match(llms, /\[Local Removalists Adelaide \| Suburbs & Access \| ZQ Removals\]\(https:\/\/zqremovalsadelaide\.com\.au\/removalists-adelaide\/\)/);
@@ -197,7 +199,7 @@ test('visible breadcrumbs are rendered on key page types and align with JSON-LD'
     ['index.html', ['aria-label="Breadcrumb"', 'li aria-current="page">Home']],
     [path.join('removalists-adelaide', 'index.html'), ['aria-label="Breadcrumb"', '/">Home</a>', 'Removalists Adelaide']],
     [path.join('removalists-salisbury', 'index.html'), ['aria-label="Breadcrumb"', '/">Home</a>', 'Salisbury']],
-    [path.join('adelaide-moving-guides', 'removalists-cost-adelaide', 'index.html'), ['aria-label="Breadcrumb"', 'Adelaide Moving Guides', 'How Much Do Removalists Cost in Adelaide?']],
+    [path.join('adelaide-moving-guides', 'removalists-cost-adelaide', 'index.html'), ['aria-label="Breadcrumb"', 'Adelaide Moving Guides', 'What changes the cost of an Adelaide removal']],
     [path.join('adelaide-to-sydney-removals', 'index.html'), ['aria-label="Breadcrumb"', 'Interstate Removals', 'Adelaide to Sydney Removals']],
     [path.join('adelaide-moving-guides', 'moving-house-checklist-adelaide', 'index.html'), ['aria-label="Breadcrumb"', 'Adelaide Moving Guides', 'Moving house checklist Adelaide']],
   ];

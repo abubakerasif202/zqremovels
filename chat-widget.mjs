@@ -3,7 +3,7 @@
 (function initZqReceptionist() {
   if (typeof document === "undefined" || document.getElementById("zq-chat-launcher")) return;
   const css = `
-  .zq-chat-launcher{position:fixed;bottom:var(--zq-chat-launcher-bottom,24px);right:20px;z-index:9998;display:flex;align-items:center;gap:9px;border:2px solid #fff;border-radius:999px;padding:13px 19px;background:#14324f;color:#fff;box-shadow:0 8px 30px #08192955;cursor:pointer;font:700 14px/1.2 system-ui,-apple-system,sans-serif}
+  .zq-chat-launcher{position:fixed;bottom:var(--zq-chat-launcher-bottom,24px);margin-bottom:var(--zq-chat-launcher-lift,0px);right:20px;z-index:9998;display:flex;align-items:center;gap:9px;border:2px solid #fff;border-radius:999px;padding:13px 19px;background:#14324f;color:#fff;box-shadow:0 8px 30px #08192955;cursor:pointer;font:700 14px/1.2 system-ui,-apple-system,sans-serif}
   .zq-chat-launcher:hover,.zq-chat-launcher:focus-visible{background:#20577d;outline:3px solid #ffcb57;outline-offset:2px}
   .zq-chat-window{position:fixed;right:20px;bottom:calc(var(--zq-chat-launcher-bottom,24px) + 67px);z-index:10030;width:min(390px,calc(100vw - 24px));height:min(580px,calc(100dvh - var(--zq-chat-launcher-bottom,24px) - 96px));display:flex;flex-direction:column;overflow:hidden;border:1px solid #b4c9d4;border-radius:18px;background:#fff;color:#152839;box-shadow:0 16px 55px #071b2d66;font:400 14px/1.55 system-ui,-apple-system,sans-serif}
   .zq-chat-window[hidden]{display:none!important}
@@ -148,8 +148,9 @@
       && style?.display !== "none";
     // Ignore its entrance transform: class mutations arrive before it finishes.
     const stickyClearance = visible ? Math.max(24, rect.height + (parseFloat(style.bottom) || 0) + 12) : 24;
-    // The consent banner stacks above the launcher, so lift the launcher clear of it.
-    const bannerRect = consentBanner && !consentBanner.hidden ? consentBanner.getBoundingClientRect() : null;
+    // Only the explicitly opened, floating privacy settings need launcher clearance.
+    const bannerRect = consentBanner && !consentBanner.hidden && getComputedStyle(consentBanner).position === "fixed"
+      ? consentBanner.getBoundingClientRect() : null;
     const bannerClearance = bannerRect?.height > 0 ? window.innerHeight - bannerRect.top + 12 : 24;
     const clearance = Math.max(stickyClearance, bannerClearance);
     document.documentElement.style.setProperty("--zq-chat-launcher-bottom", `${clearance}px`);
@@ -165,6 +166,37 @@
   window.addEventListener("resize", syncLauncherClearance, { passive: true });
   window.addEventListener("pageshow", syncLauncherClearance);
   syncLauncherClearance();
+
+  // Lift the launcher above any quote, call or submit control it would cover. It stays visible and clickable.
+  const protectedControls = document.querySelectorAll('main .zqh-actions a, main .zq-v2-button, main a.button, main a.btn, main button[type="submit"]');
+  let liftFrame = 0;
+  const syncLauncherLift = () => {
+    liftFrame = 0;
+    const lift = parseFloat(document.documentElement.style.getPropertyValue("--zq-chat-launcher-lift")) || 0;
+    const own = launcher.getBoundingClientRect();
+    if (!own.height) return;
+    // Work from the resting position, so an existing lift does not feed back into the next measurement.
+    const restingBottom = window.innerHeight - (parseFloat(getComputedStyle(launcher).bottom) || 0);
+    const boxes = [...protectedControls].map((control) => control.getBoundingClientRect())
+      .filter((box) => box.height > 0 && box.right > own.left && box.left < own.right)
+      .sort((a, b) => b.top - a.top);
+    let bottomEdge = restingBottom;
+    for (const box of boxes) {
+      if (box.bottom > bottomEdge - own.height - 8 && box.top < bottomEdge + 8) bottomEdge = box.top - 10;
+    }
+    // Never push it off the top of a short screen; rest in place if there is no clear slot.
+    const next = bottomEdge - own.height > 96 ? Math.round(restingBottom - bottomEdge) : 0;
+    if (next !== lift) document.documentElement.style.setProperty("--zq-chat-launcher-lift", `${next}px`);
+  };
+  const queueLauncherLift = () => { if (!liftFrame) liftFrame = requestAnimationFrame(syncLauncherLift); };
+  window.addEventListener("scroll", queueLauncherLift, { passive: true });
+  window.addEventListener("resize", queueLauncherLift, { passive: true });
+  window.addEventListener("load", queueLauncherLift);
+  // The launcher and the controls both move with transitions, so measure again once they settle.
+  document.addEventListener("transitionend", queueLauncherLift, { passive: true });
+  document.addEventListener("click", queueLauncherLift, { passive: true });
+  new ResizeObserver(queueLauncherLift).observe(document.body);
+  queueLauncherLift();
   const messages = panel.querySelector(".zq-chat-messages");
   const input = panel.querySelector(".zq-chat-input");
   const form = panel.querySelector(".zq-chat-form");
@@ -191,7 +223,7 @@
     ["pickup_suburb", "Pickup suburb", "text", 120],
     ["dropoff_suburb", "Delivery suburb", "text", 120],
     ["move_date", "Preferred move date (optional)", "date", 10],
-    ["crew_package", "Preferred crew", ["2 men + truck", "3 men + truck", "Not sure"], 120],
+    ["crew_package", "Preferred crew", ["Small truck", "2 men + truck", "3 men + truck", "Not sure"], 120],
     ["move_scope", "Move type", ["Local move", "Interstate move", "Office move", "Other", "Not sure"], 120],
     ["property_type", "Property type", ["House", "Apartment", "Office", "Other"], 120],
     ["move_size", "Move size", ["Studio", "1 bedroom", "2 bedrooms", "3 bedrooms", "4+ bedrooms", "Office", "Not sure"], 120],

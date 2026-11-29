@@ -1,0 +1,278 @@
+[
+  {
+    "label": "base",
+    "form": "desktop",
+    "route": "/",
+    "performance": 100,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100,
+    "lcp": 724,
+    "cls": 0,
+    "tbt": 0,
+    "lcpElement": "<h1 id=\\\"home-hero-title\\\">",
+    "performanceRuns": [
+      100,
+      100,
+      100
+    ],
+    "lcpRuns": [
+      711,
+      724,
+      725
+    ]
+  },
+  {
+    "label": "base",
+    "form": "desktop",
+    "route": "/removalists-adelaide-prices/",
+    "performance": 100,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100,
+    "lcp": 486,
+    "cls": 0,
+    "tbt": 0,
+    "lcpElement": "<img alt=\\\"ZQ Removals Removalists Adelaide Prices | Truck Rates | ZQ Removals planni…\\\" decoding=\\\"async\\\" fetchp",
+    "performanceRuns": [
+      100,
+      100,
+      100
+    ],
+    "lcpRuns": [
+      485,
+      488,
+      486
+    ]
+  },
+  {
+    "label": "base",
+    "form": "desktop",
+    "route": "/contact-us/",
+    "performance": 100,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100,
+    "lcp": 447,
+    "cls": 0,
+    "tbt": 0,
+    "lcpElement": "<h1>",
+    "performanceRuns": [
+      100,
+      100,
+      100
+    ],
+    "lcpRuns": [
+      447,
+      475,
+      446
+    ]
+  },
+  {
+    "label": "base",
+    "form": "mobile",
+    "route": "/",
+    "performance": 95,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100,
+    "lcp": 2335,
+    "cls": 0,
+    "tbt": 131,
+    "lcpElement": "<h1 id=\\\"home-hero-title\\\">",
+    "performanceRuns": [
+      88,
+      97,
+      95
+    ],
+    "lcpRuns": [
+      2446,
+      2262,
+      2335
+    ]
+  },
+  {
+    "label": "base",
+    "form": "mobile",
+    "route": "/removalists-adelaide-prices/",
+    "performance": 98,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100,
+    "lcp": 2257,
+    "cls": 0,
+    "tbt": 31,
+    "lcpElement": "<p class=\\\"lede\\\">",
+    "performanceRuns": [
+      98,
+      98,
+      98
+    ],
+    "lcpRuns": [
+      2256,
+      2261,
+      2257
+    ]
+  },
+  {
+    "label": "base",
+    "form": "mobile",
+    "route": "/contact-us/",
+    "performance": 99,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100,
+    "lcp": 1955,
+    "cls": 0,
+    "tbt": 0,
+    "lcpElement": "<p class=\\\"lede\\\">",
+    "performanceRuns": [
+      99,
+      99,
+      99
+    ],
+    "lcpRuns": [
+      1881,
+      1956,
+      1955
+    ]
+  },
+  {
+    "label": "new",
+    "form": "desktop",
+    "route": "/",
+    "performance": 100,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100,
+    "lcp": 728,
+    "cls": 0,
+    "tbt": 0,
+    "lcpElement": "<section class=\\\"zqh-hero\\\" aria-labelledby=\\\"home-hero-title\\\">",
+    "performanceRuns": [
+      100,
+      100,
+      100
+    ],
+    "lcpRuns": [
+      730,
+      728,
+      728
+    ]
+  },
+  {
+    "label": "new",
+    "form": "desktop",
+    "route": "/removalists-adelaide-prices/",
+    "performance": 100,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100,
+    "lcp": 485,
+    "cls": 0,
+    "tbt": 0,
+    "lcpElement": "<img alt=\\\"ZQ Removals Removalists Adelaide Prices | Truck Rates | ZQ Removals planni…\\\" decoding=\\\"async\\\" fetchp",
+    "performanceRuns": [
+      100,
+      100,
+      100
+    ],
+    "lcpRuns": [
+      485,
+      485,
+      485
+    ]
+  },
+  {
+    "label": "new",
+    "form": "desktop",
+    "route": "/contact-us/",
+    "performance": 100,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100,
+    "lcp": 466,
+    "cls": 0,
+    "tbt": 0,
+    "lcpElement": "<h1>",
+    "performanceRuns": [
+      100,
+      100,
+      100
+    ],
+    "lcpRuns": [
+      466,
+      469,
+      464
+    ]
+  },
+  {
+    "label": "new",
+    "form": "mobile",
+    "route": "/",
+    "performance": 98,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100,
+    "lcp": 2261,
+    "cls": 0,
+    "tbt": 63,
+    "lcpElement": "<section class=\\\"zqh-hero\\\" aria-labelledby=\\\"home-hero-title\\\">",
+    "performanceRuns": [
+      98,
+      98,
+      96
+    ],
+    "lcpRuns": [
+      2261,
+      2258,
+      2331
+    ]
+  },
+  {
+    "label": "new",
+    "form": "mobile",
+    "route": "/removalists-adelaide-prices/",
+    "performance": 98,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100,
+    "lcp": 2233,
+    "cls": 0,
+    "tbt": 47,
+    "lcpElement": "<p class=\\\"lede\\\">",
+    "performanceRuns": [
+      97,
+      99,
+      98
+    ],
+    "lcpRuns": [
+      2233,
+      2104,
+      2256
+    ]
+  },
+  {
+    "label": "new",
+    "form": "mobile",
+    "route": "/contact-us/",
+    "performance": 99,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100,
+    "lcp": 1880,
+    "cls": 0,
+    "tbt": 27,
+    "lcpElement": "<p class=\\\"lede\\\">",
+    "performanceRuns": [
+      99,
+      99,
+      99
+    ],
+    "lcpRuns": [
+      1880,
+      1880,
+      1881
+    ]
+  }
+]

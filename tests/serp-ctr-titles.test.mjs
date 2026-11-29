@@ -16,7 +16,8 @@ const metaOf = (html, attr, name) =>
   decode(html.match(new RegExp(`<meta[^>]*${attr}="${name}"[^>]*content="([^"]*)"`, 'i'))[1]);
 
 const expectations = [
-  ['removalists-toorak-gardens/index.html', 'Toorak Gardens Removalists | From $75/30 min | ZQ'],
+  ['removalists-toorak-gardens/index.html', // 2026-11-29: "From $75" was inaccurate; the lowest published rate is the $65 small truck.
+  'Toorak Gardens Removalists | Large Truck $75/30 min'],
   ['removalists-adelaide-prices/index.html', 'Removalists Adelaide Prices | From $65/30 Min | ZQ'],
   ['services/piano-movers-adelaide/index.html', 'Piano Movers Adelaide | Upright & Grand Pianos | ZQ'],
 ];

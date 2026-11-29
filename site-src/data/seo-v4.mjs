@@ -13,7 +13,7 @@ import {
   zqServicePages,
   zqServiceSitemapOutputs,
 } from './zq-services.mjs';
-import {
+import { companyAreaServed,
   buildPostalAddressSchema,
   businessIdentity,
   businessIdentifiers,
@@ -145,10 +145,7 @@ const localBusinessSchema = {
     value: businessIdentity.abn.machine,
   },
   address: buildPostalAddressSchema(),
-  areaServed: [
-    { '@type': 'City', name: 'Adelaide' },
-    { '@type': 'State', name: 'South Australia' },
-  ],
+  areaServed: companyAreaServed,
   knowsAbout: [
     'House Removals',
     'Apartment Moving',
@@ -1602,7 +1599,7 @@ const affordableRemovalistsFaqItems = [
   ...semrushQuoteFaqItems,
   {
     question: 'How much do removalists cost in Adelaide?',
-    answer: 'ZQ Removals charges $75 per 30 minutes for 2 men and a truck, or $89 per 30 minutes for 3 men and a truck. A 1-hour call-out/travel charge applies where applicable. Home size, inventory, access and packing needs affect the time required.',
+    answer: 'ZQ Removals large-truck rates are $75 per 30 minutes for 2 men and a truck, or $89 per 30 minutes for 3 men and a truck. A 1-hour call-out/travel charge applies where applicable. Home size, inventory, access and packing needs affect the time required.',
   },
   {
     question: 'What is the cheapest way to move house in Adelaide?',
@@ -1996,7 +1993,7 @@ const commercialPages = [
     type: 'money',
     hero: 'Compare current Adelaide removalist rates before booking. We confirm the crew package, access, route and any applicable call-out or travel charge in writing.',
     sections: [
-      'ZQ Removals charges $75 per 30 minutes for 2 men and a truck, or $89 per 30 minutes for 3 men and a truck. A 1-hour call-out or travel charge applies where applicable.',
+      'ZQ Removals large-truck rates are $75 per 30 minutes for 2 men and a truck, or $89 per 30 minutes for 3 men and a truck. A 1-hour call-out or travel charge applies where applicable.',
       'Furniture volume, stairs, lifts, parking, carry distance, packing and the route can change the crew and time required. We review those details before booking so the applicable charges are clear.',
     ],
     faq: [
@@ -3325,8 +3322,8 @@ function renderTextSection({ id = '', module, eyebrow, heading, intro = '', para
     <a class="button button-secondary hvr-pulse" href="tel:+61433819989">${escapeHtml('Call Specialist Now')}</a>
   </div>
   <div class="cta-reassurance" aria-label="Quote reassurance">
-    <p>$75 per 30 minutes for 2 men and a truck</p>
-    <p>$89 per 30 minutes for 3 men and a truck</p>
+    <p>Large truck: $75 per 30 minutes for 2 men</p>
+    <p>Large truck: $89 per 30 minutes for 3 men</p>
     <p>Fast response after brief review</p>
     <p>Planned around your actual move details</p>
   </div>
@@ -5554,7 +5551,10 @@ function buildSuburbInterstateCards(suburb) {
 }
 
 
-const priorityRateFaq = { question: 'What are the published ZQ Removals rates?', answer: '2 men + truck costs $75 per 30 minutes. 3 men + truck costs $89 per 30 minutes. A 1-hour call-out/travel charge applies where applicable.' };
+const priorityRateFaq = { question: 'What are the published ZQ Removals rates?', answer: movingRates.summary };
+const priorityLargeTruckRateFaq = { question: 'What are the published ZQ Removals rates?', answer: movingRates.largeTruckSummary };
+const FULL_RATE_FAQ_SLUGS = new Set(['removalists-adelaide', 'removalists-adelaide-prices', 'cheap-removalists-adelaide', 'apartment-removalists-adelaide']);
+const rateFaqFor = (slug) => (FULL_RATE_FAQ_SLUGS.has(slug) ? priorityRateFaq : priorityLargeTruckRateFaq);
 const priorityQuoteFaq = { question: 'What details should I send for a moving quote?', answer: 'Send both addresses, your preferred date, a furniture and box list, stairs or lift access, parking restrictions and any packing requirements. These details help estimate moving time and applicable charges.' };
 
 // Hyde Park and Unley Park are separate inner-south suburbs with their own landing pages, so each carries its
@@ -5630,7 +5630,7 @@ const prioritySuburbProfiles = {
       { eyebrow: 'Moving service', title: 'Interstate removals', copy: 'Moving from Andrews Farm to another state? Check what to send first.', href: '/interstate-removals-adelaide/', cta: 'Interstate moving information' },
     ],
     faqs: [
-      { question: 'What affects the price of an Andrews Farm move?', answer: 'Andrews Farm moves are charged by time on site, so the total depends on the volume of items, access, stairs, carry distance and packing. ZQ Removals gives a transparent-rate quote using its published hourly rates: 2 men + truck $75 per 30 minutes and 3 men + truck $89 per 30 minutes. A 1-hour call-out/travel charge applies where applicable.' },
+      { question: 'What affects the price of an Andrews Farm move?', answer: 'Andrews Farm moves are charged by time on site, so the total depends on the volume of items, access, stairs, carry distance and packing. ZQ Removals gives a transparent-rate quote using its published large-truck rates: 2 men + truck $75 per 30 minutes and 3 men + truck $89 per 30 minutes. A 1-hour call-out/travel charge applies where applicable.' },
       { question: 'Do you service Andrews Farm?', answer: 'Yes. Andrews Farm is where ZQ Removals is based, and the crew moves homes, units and furniture across Andrews Farm, the northern suburbs and metropolitan Adelaide.' },
       { question: 'Can you move furniture in Andrews Farm?', answer: 'Yes. Single pieces and furniture-only moves can be quoted. Send the item list, dimensions and access notes for both addresses.' },
       { question: 'Can you do a same-day or last-minute move from Andrews Farm?', answer: 'Availability for a same-day, urgent or last-minute move depends on the crew calendar. Call 0433 819 989 to check availability before you book.' },
@@ -5686,7 +5686,7 @@ const prioritySuburbProfiles = {
         heading: 'Moving services available in Gawler',
         intro: 'Choose the service that matches your move, then send both addresses.',
         paragraphs: [
-          'ZQ Removals can quote house and unit moves, furniture-only moves, packing help and interstate removals for Gawler addresses. Published rates are $75 per 30 minutes for 2 men and a truck and $89 per 30 minutes for 3 men and a truck, with a 1-hour call-out/travel charge where applicable.',
+          'ZQ Removals can quote house and unit moves, furniture-only moves, packing help and interstate removals for Gawler addresses. Published large-truck rates are $75 per 30 minutes for 2 men and a truck and $89 per 30 minutes for 3 men and a truck, with a 1-hour call-out/travel charge where applicable.',
         ],
       },
       {
@@ -5729,7 +5729,7 @@ const prioritySuburbProfiles = {
       { eyebrow: 'Moving service', title: 'Interstate removals', copy: 'Moving from Gawler to another state? Check what to send first.', href: '/interstate-removals-adelaide/', cta: 'Interstate moving information' },
     ],
     faqs: [
-      { question: 'What affects the price of a Gawler move?', answer: 'Gawler moves are charged by time on site, so the total depends on the volume of items, access, stairs, carry distance and the drive from your other address. ZQ Removals gives a transparent-rate quote using its published rates: 2 men + truck $75 per 30 minutes and 3 men + truck $89 per 30 minutes. A 1-hour call-out/travel charge applies where applicable.' },
+      { question: 'What affects the price of a Gawler move?', answer: 'Gawler moves are charged by time on site, so the total depends on the volume of items, access, stairs, carry distance and the drive from your other address. ZQ Removals gives a transparent-rate quote using its published large-truck rates: 2 men + truck $75 per 30 minutes and 3 men + truck $89 per 30 minutes. A 1-hour call-out/travel charge applies where applicable.' },
       { question: 'Do you offer removalists in Gawler?', answer: 'Yes. ZQ Removals moves homes, units and furniture in Gawler and across the northern suburbs. A 1-hour call-out/travel charge applies where applicable, so confirm it when you ask for a quote.' },
       { question: 'Can you move furniture out of an older stone home in Gawler?', answer: 'Yes. Tell us about steps, narrow doorways, timber floors and heavy or antique pieces when you request a quote, so protection and crew size can be planned.' },
       { question: 'Can you move a piano or antique furniture in Gawler?', answer: 'Yes, when it is disclosed before booking. Send the piano type, the steps at both addresses and photos of any antique or heavy timber pieces, and we will confirm the handling plan before the day.' },
@@ -5781,7 +5781,7 @@ const prioritySuburbProfiles = {
         heading: 'Moving services available in Mount Barker',
         intro: 'Choose the service that matches your move, then send both addresses.',
         paragraphs: [
-          'ZQ Removals can quote house and unit moves, furniture-only moves, packing help and interstate removals for Mount Barker addresses. Published rates are $75 per 30 minutes for 2 men and a truck and $89 per 30 minutes for 3 men and a truck, with a 1-hour call-out/travel charge where applicable.',
+          'ZQ Removals can quote house and unit moves, furniture-only moves, packing help and interstate removals for Mount Barker addresses. Published large-truck rates are $75 per 30 minutes for 2 men and a truck and $89 per 30 minutes for 3 men and a truck, with a 1-hour call-out/travel charge where applicable.',
         ],
       },
       {
@@ -5824,7 +5824,7 @@ const prioritySuburbProfiles = {
       { eyebrow: 'Moving service', title: 'Interstate removals', copy: 'Moving from Mount Barker to another state? Check what to send first.', href: '/interstate-removals-adelaide/', cta: 'Interstate moving information' },
     ],
     faqs: [
-      { question: 'What affects the price of a Mount Barker move?', answer: 'Mount Barker moves are charged by time on site, so the total depends on the volume of items, driveway access, carry distance and the drive between the Hills and your other address. ZQ Removals gives a transparent-rate quote using its published rates: 2 men + truck $75 per 30 minutes and 3 men + truck $89 per 30 minutes. A 1-hour call-out/travel charge applies where applicable.' },
+      { question: 'What affects the price of a Mount Barker move?', answer: 'Mount Barker moves are charged by time on site, so the total depends on the volume of items, driveway access, carry distance and the drive between the Hills and your other address. ZQ Removals gives a transparent-rate quote using its published large-truck rates: 2 men + truck $75 per 30 minutes and 3 men + truck $89 per 30 minutes. A 1-hour call-out/travel charge applies where applicable.' },
       { question: 'Do you offer removalists in Mount Barker?', answer: 'Yes. ZQ Removals moves homes, units and furniture in Mount Barker and across the Adelaide Hills and metropolitan Adelaide. A 1-hour call-out/travel charge applies where applicable, so confirm it when you ask for a quote.' },
       { question: 'Can you move from a sloping or gravel driveway?', answer: 'Yes. Tell us about the slope, the surface and the carry distance when you request a quote, so the time allowed matches the access.' },
       { question: 'Can you move shed and outdoor items as well as the house?', answer: 'Yes. List shed contents, garden equipment, outdoor settings and any items that need dismantling in the brief, so the time allowed matches the work.' },
@@ -6103,6 +6103,30 @@ const suburbMoveBriefs = {
 };
 
 const suburbHeroOverrides = {
+  grange: {
+    lead: 'For a Grange address, start with the street parking nearest the entrance. If that space is unavailable, measure the carry from the next legal stop so the quote reflects the longer walk.',
+    supporting: ['For coastal frontage, tell us where a loaded trolley can turn from the footpath into the property. Leave loose outdoor items off that route.'],
+  },
+  'west-beach': {
+    lead: 'For an airport-side West Beach move, send the pickup street and the entrance the crew should use. A side entrance may change where the truck parks and how items reach it.',
+    supporting: ['Before packing, separate outdoor items that need cleaning or dismantling. Include their dimensions and their path to the truck in the inventory.'],
+  },
+  'st-peters': {
+    lead: 'For a St Peters house move, list the large pieces early: measure cabinets, tables and sofas against the doorways they need to pass through.',
+    supporting: ['Flag older finishes or tight internal turns that need protection, and tell us which pieces can be dismantled before collection.'],
+  },
+  'linden-park': {
+    lead: 'A Linden Park quote should distinguish driveway slope from the walk to the front door. Send a driveway photo and note whether a truck can stop there on level ground.',
+    supporting: ['If loading needs to happen from the street, measure the turning space at the gate and count any steps between the kerb and the entrance.'],
+  },
+  goodwood: {
+    lead: 'For a Goodwood address with a shared driveway, tell us when the lane must remain open and where the truck can wait without blocking access.',
+    supporting: ['If the road-side entrance and the address on your booking differ, send the actual access point and tell us who can open it.'],
+  },
+  woodcroft: {
+    lead: 'For a Woodcroft family move, inventory the garage and shed separately from the house. Note tool benches, shelving and garden gear that need dismantling or a separate carry.',
+    supporting: ['If a storage stop is part of the move, list it as a separate drop and identify which items need to be loaded last for that stop.'],
+  },
   malvern: {
     title: 'Removalists in Malvern, Adelaide, SA 5061',
     lead: 'ZQ Removals moves villas, townhouses and furniture in Malvern, Adelaide, SA 5061, and the surrounding inner-south suburbs. Send both addresses and the inventory, and we will discuss the crew and moving time.',
@@ -6207,7 +6231,7 @@ function hasPrioritySuburbProfile(slug) {
 
 function getPrioritySuburbFaqItems(slug) {
   const profile = prioritySuburbProfiles[slug];
-  return [...(profile?.faqs || []), priorityRateFaq, priorityQuoteFaq];
+  return [...(profile?.faqs || []), rateFaqFor(slug), priorityQuoteFaq];
 }
 
 function renderPriorityPlanningFaq(slug) {
@@ -6220,7 +6244,7 @@ function renderPrioritySuburb({ slug, suburb, image }) {
 ${renderPageHero({ eyebrow: 'Local Adelaide moves', title: profile.h1, lead: profile.lead, supporting: [], points: profile.points, primaryCta: { href: '/contact-us/?move_scope=house-removal&property_type=house#quote-form', label: 'Request a moving quote' }, secondaryCta: { href: 'tel:+61433819989', label: 'Call 0433 819 989' }, image, breadcrumbs: [{ href: '/', label: 'Home' }, { href: '/removalists-adelaide/', label: 'Adelaide removals' }, { label: suburb }], pageType: 'suburb' })}
 ${profile.sections.map((section) => renderTextSection(section)).join('\n')}
 ${renderSuburbMoveBrief(slug)}
-${renderTextSection({ module: 'pricing', eyebrow: 'Published local rates', heading: `What does ${withArticle(suburb)} move cost?`, intro: '2 men + truck: $75 per 30 minutes. 3 men + truck: $89 per 30 minutes.', paragraphs: ['A 1-hour call-out/travel charge applies where applicable. Total cost depends on moving time, the volume of items, access, travel and packing requirements. See the Adelaide removalist prices page for the full rate breakdown, then confirm the applicable charges with ZQ Removals before booking.'] })}
+${renderTextSection({ module: 'pricing', eyebrow: 'Published local rates', heading: `What does ${withArticle(suburb)} move cost?`, intro: 'Large truck: 2 men $75 per 30 minutes. 3 men $89 per 30 minutes.', paragraphs: ['A 1-hour call-out/travel charge applies where applicable. Total cost depends on moving time, the volume of items, access, travel and packing requirements. See the Adelaide removalist prices page for the full rate breakdown, then confirm the applicable charges with ZQ Removals before booking.'] })}
 ${renderRouteCardSection({ module: 'related-services', eyebrow: 'Plan your move', heading: 'Nearby suburbs and related moving services', intro: 'Choose the page that matches your move.', cards: [...profile.nearby.map((card) => ({ eyebrow: 'Nearby suburb', ...card })), { eyebrow: 'Moving service', title: 'Furniture moving', copy: 'Discuss large items, dimensions and access before booking.', href: '/furniture-removalists-adelaide/', cta: 'Furniture moving advice' }, { eyebrow: 'Rates', title: 'Rates and charges', copy: 'Check the published crew rates and what affects total moving time.', href: '/removalists-adelaide-prices/', cta: 'View moving rates' }] })}
 ${renderPriorityPlanningFaq(slug)}${renderQuoteStrip({ eyebrow: 'Talk to ZQ Removals', heading: `Request your ${suburb} moving quote`, copy: 'Send your addresses, date, inventory and access notes, or call to discuss the move.', primaryCta:{href:'/contact-us/?move_scope=house-removal&property_type=house#quote-form',label:'Request a quote'},secondaryCta:{href:'tel:+61433819989',label:'Call 0433 819 989'},pageType:'suburb' })}
 </main>`;
@@ -6332,7 +6356,7 @@ const priorityCommercialProfiles = {
     faqs: [
       { question: 'How can I reduce the cost of a removalist in Adelaide?', answer: 'Reduce the time on site. Pack and label before the crew arrives, dismantle what you can, arrange legal loading access and keep the path from the truck to the door clear.' },
       { question: 'Can packing services help with a budget move?', answer: 'Tell us which rooms or fragile items need packing and which boxes you will prepare yourself. Ask for packing work and materials to be identified in your quote so you can compare that scope with a move-only enquiry.' },
-      { question: 'Does ZQ Removals publish its rates?', answer: 'Yes. 2 men and a truck is $75 per 30 minutes and 3 men and a truck is $89 per 30 minutes, with a 1-hour call-out/travel charge where applicable.' },
+      { question: 'Does ZQ Removals publish its rates?', answer: 'Yes. With the large truck, 2 men is $75 per 30 minutes and 3 men and a truck is $89 per 30 minutes, with a 1-hour call-out/travel charge where applicable.' },
       { question: 'How do I compare affordable movers near me?', answer: 'Give each mover the same pickup and delivery suburbs, inventory and access details. Compare crew size, estimated time, packing scope, travel or call-out charges and exclusions before choosing a quote.' },
     ],
     links: [
@@ -6362,7 +6386,7 @@ const priorityCommercialProfiles = {
 
 function getPriorityCommercialFaqItems(slug) {
   const profile = priorityCommercialProfiles[slug];
-  return [...(profile?.faqs || []), priorityRateFaq, priorityQuoteFaq];
+  return [...(profile?.faqs || []), rateFaqFor(slug), priorityQuoteFaq];
 }
 
 function renderPriorityCommercial(page, image) {
@@ -6423,7 +6447,7 @@ ${renderPageHero({
   eyebrow: `Removalists ${suburb}`,
   title: heroOverride.title || `${suburb} removalists for ${logisticsLabel} and clearer Adelaide route planning`,
   lead: heroOverride.lead || `${suburb} moves work best when the route, the access pattern, and the inventory mix are reviewed together before the quote is approved.`,
-  supporting: [
+  supporting: heroOverride.supporting || [
     `Check truck parking, stairs, lifts and the carrying distance at both properties before your ${suburb} move.`,
     `People comparing ${suburb} moves often want access notes, route context, and a moving quote before they book.`,
   ],
@@ -6739,7 +6763,7 @@ function renderGuideAuthorBox() {
 function renderQuoteModelComparison({ module = 'quote-model-comparison', soft = false } = {}) {
   return `<section class="section${soft ? ' section-soft' : ''}" data-generated-module="${escapeAttribute(module)}"><div class="container">
 ${renderSectionHeading('Rates and charges', 'Published ZQ Removals rates', 'Total cost depends on moving time, access, inventory and the agreed requirements.')}
-<div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable comparison table"><table><caption>Published crew rates</caption><thead><tr><th scope="col">Crew</th><th scope="col">Rate</th></tr></thead><tbody><tr><th scope="row">2 men + truck</th><td>$75 per 30 minutes</td></tr><tr><th scope="row">3 men + truck</th><td>$89 per 30 minutes</td></tr></tbody></table></div>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable comparison table"><table><caption>Published large-truck crew rates</caption><thead><tr><th scope="col">Crew</th><th scope="col">Rate</th></tr></thead><tbody><tr><th scope="row">2 men + truck</th><td>$75 per 30 minutes</td></tr><tr><th scope="row">3 men + truck</th><td>$89 per 30 minutes</td></tr></tbody></table></div>
 <p>A 1-hour call-out/travel charge applies where applicable. Confirm moving time and applicable charges before booking.</p>
 </div></section>`;
 }
@@ -7132,7 +7156,7 @@ ${renderValueCardSection({
     },
     {
       title: 'Moving costs',
-      copy: 'Published rates are $75 per 30 minutes for 2 men + truck and $89 per 30 minutes for 3 men + truck. A 1-hour call-out/travel charge applies where applicable.',
+      copy: 'Published large-truck rates are $75 per 30 minutes for 2 men + truck and $89 per 30 minutes for 3 men + truck. A 1-hour call-out/travel charge applies where applicable.',
     },
   ],
   soft: true,

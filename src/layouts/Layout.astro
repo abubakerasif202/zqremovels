@@ -114,11 +114,9 @@ const trackingConfigStr = JSON.stringify(
       <a class="skip-link" href="#main-content">Skip to content</a>
     )}
 
-    <slot />
-
     <section class="zq-consent" data-consent-banner aria-label="Privacy preferences" hidden>
       <div class="zq-consent__content">
-        <h2>Privacy preferences</h2>
+        <p class="zq-consent__title">Privacy preferences</p>
         <p>We use optional analytics and advertising storage only with your permission. You can change your choice at any time. <a href="/privacy-policy/">Read our privacy policy.</a></p>
         <div class="zq-consent__preferences" data-consent-preferences hidden>
           <label><input type="checkbox" data-consent-analytics /> Analytics</label>
@@ -132,6 +130,12 @@ const trackingConfigStr = JSON.stringify(
         </div>
       </div>
     </section>
+    <!-- Revealed during parsing, before first paint: an in-flow notice shown later shifts the whole page. -->
+    {(layout === 'standard' || layout === 'bare') && (
+      <script is:inline>if (!window.__zqConsentChoice) document.querySelector('[data-consent-banner]').hidden = false;</script>
+    )}
+    <slot />
+
     <button class="zq-consent-manage" type="button" data-consent-manage hidden>Privacy choices</button>
 
     {layout === 'standard' && (

@@ -11,8 +11,11 @@ test('contact page matches the homepage design system and remains readable', asy
   await expect(page.locator('h1')).toHaveCount(1);
   await expect(page.locator('.contact-hero-shell a.zq-v2-button-primary')).toContainText('Get My Moving Quote');
   await expect(page.locator('.contact-hero-shell .zq-v2-button-outline')).toContainText('Call 0433 819 989');
-  await expect(page.locator('.quote-form-premium label span')).toHaveCount(15);
+  await expect(page.locator('.quote-form-premium label span')).toHaveCount(16);
 
+  const smallPackage = page.locator('input[name="crew_package"][value="Small truck — $65 / 30 min (crew confirmed with quote)"]');
+  await expect(smallPackage.locator('xpath=ancestor::label')).toContainText('Small Truck$65 / 30 min · crew confirmed with quote');
+  await expect(smallPackage).not.toBeChecked();
   const twoPersonPackage = page.locator('input[name="crew_package"][value="2 Men + Truck — $75 / 30 min"]');
   const threePersonPackage = page.locator('input[name="crew_package"][value="3 Men + Truck — $89 / 30 min"]');
   await expect(twoPersonPackage.locator('xpath=ancestor::label')).toContainText('2 Men + Truck$75 / 30 min');

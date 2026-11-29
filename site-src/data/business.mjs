@@ -107,15 +107,28 @@ export const businessIdentifiers = {
   abnMachine: businessIdentity.abn.machine,
 };
 
-export const movingRates = {
+const publishedRates = {
   // Small truck confirmed as a real published package by the owner on 2026-11-21 (crew confirmed with the quote).
   smallTruck: '$65 per 30 minutes',
   priceRange: '$65-$89 per 30 minutes',
   twoMenAndTruck: '$75 per 30 minutes',
   threeMenAndTruck: '$89 per 30 minutes',
   travelCharge: 'A 1-hour call-out/travel charge applies where applicable.',
-  summary: 'Small truck: $65 per 30 minutes (crew confirmed with the quote). 2 men and a truck: $75 per 30 minutes. 3 men and a truck: $89 per 30 minutes. A 1-hour call-out/travel charge applies where applicable.',
+  smallTruckHourly: '$130 per hour',
+  twoMenAndTruckHourly: '$150 per hour',
+  threeMenAndTruckHourly: '$178 per hour',
 };
+
+export const movingRates = {
+  ...publishedRates,
+  // For specialist, interstate, office and suburb pages, where the small-truck starting rate is deliberately
+  // not advertised (owner decision, 2026-11-21). The label keeps it from reading as the complete price list.
+  largeTruckSummary: `Large-truck rates: 2 men + truck ${publishedRates.twoMenAndTruck} (${publishedRates.twoMenAndTruckHourly.replace(' per ', '/')}) and 3 men + truck ${publishedRates.threeMenAndTruck} (${publishedRates.threeMenAndTruckHourly.replace(' per ', '/')}). ${publishedRates.travelCharge} See the prices page for the small-truck package.`,
+  summary: `Small truck: ${publishedRates.smallTruck} (crew confirmed with the quote). 2 men and a truck: ${publishedRates.twoMenAndTruck}. 3 men and a truck: ${publishedRates.threeMenAndTruck}. ${publishedRates.travelCharge}`,
+};
+
+// One service-area list for the #movingcompany entity, so every page describes it the same way.
+export const companyAreaServed = [...businessIdentity.serviceAreas, 'Western suburbs', 'Eastern suburbs'];
 
 // Opening hours match the Google Business Profile (owner-confirmed 2026-11-21): Monday to Sunday, 07:00-19:00.
 export const businessOpeningHours = {

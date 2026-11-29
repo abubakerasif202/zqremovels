@@ -1,0 +1,3064 @@
+{
+  "checkedAt": "2026-11-29T11:00:26.902Z",
+  "counts": {
+    "sitemapPageUrls": 79,
+    "childSitemaps": 5,
+    "aiSitemapUrls": 79,
+    "uniqueInternalLinkTargets": 83,
+    "externalLinks": 6,
+    "imageSitemapUniqueImages": 14,
+    "imageSitemapReferences": 228,
+    "redirectTraces": 28
+  },
+  "passed": [
+    "all sitemap URLs 200, exact apex self-canonical and og:url, robots index,follow,max-image-preview:large, no X-Robots-Tag",
+    "no missing/duplicate titles or descriptions",
+    "exactly one H1 per page",
+    "all JSON-LD parses; FAQ question/answer text found in visible text",
+    "no broken or redirecting internal links, no broken fragments, no orphans",
+    "all external links resolve 200",
+    "all image sitemap URLs 200 image/webp and referenced in page HTML",
+    "ai-sitemap.xml matches the 79 sitemap URLs",
+    "made-up trailing-slash URLs return 404 noindex",
+    "privacy-policy and terms-and-conditions noindex,follow and not in sitemap",
+    "security headers present: HSTS preload, CSP, nosniff, X-Frame-Options, Referrer-Policy, Permissions-Policy",
+    "visible/meta/JSON-LD/site.js moving rates are 65/75/89 (130/150/178 hourly); other amounts are correct worked totals"
+  ],
+  "confirmed": [
+    {
+      "id": "P1",
+      "title": "$75/$89 listed in visible text without $65",
+      "count": 73,
+      "urls": [
+        "https://zqremovalsadelaide.com.au/about/",
+        "https://zqremovalsadelaide.com.au/contact-us/",
+        "https://zqremovalsadelaide.com.au/insurance-and-coverage/",
+        "https://zqremovalsadelaide.com.au/adelaide-movers-and-packers/",
+        "https://zqremovalsadelaide.com.au/adelaide-to-brisbane-removals/",
+        "https://zqremovalsadelaide.com.au/adelaide-to-canberra-removals/",
+        "https://zqremovalsadelaide.com.au/adelaide-to-perth-removals/",
+        "https://zqremovalsadelaide.com.au/furniture-removalists-adelaide/",
+        "https://zqremovalsadelaide.com.au/interstate-removals-adelaide/",
+        "https://zqremovalsadelaide.com.au/office-removals-adelaide/",
+        "https://zqremovalsadelaide.com.au/packing-services-adelaide/",
+        "https://zqremovalsadelaide.com.au/house-removals-adelaide/",
+        "https://zqremovalsadelaide.com.au/adelaide-to-sydney-removalists/",
+        "https://zqremovalsadelaide.com.au/adelaide-to-melbourne-removalists/",
+        "https://zqremovalsadelaide.com.au/same-day-removalists-adelaide/",
+        "https://zqremovalsadelaide.com.au/moving-company-adelaide/",
+        "https://zqremovalsadelaide.com.au/services/piano-movers-adelaide/",
+        "https://zqremovalsadelaide.com.au/removalists-adelaide-cbd/",
+        "https://zqremovalsadelaide.com.au/removalists-andrews-farm/",
+        "https://zqremovalsadelaide.com.au/removalists-elizabeth/",
+        "https://zqremovalsadelaide.com.au/removalists-gawler/",
+        "https://zqremovalsadelaide.com.au/removalists-glenelg/",
+        "https://zqremovalsadelaide.com.au/removalists-marion/",
+        "https://zqremovalsadelaide.com.au/removalists-mawson-lakes/",
+        "https://zqremovalsadelaide.com.au/removalists-northern-adelaide/",
+        "https://zqremovalsadelaide.com.au/removalists-norwood/",
+        "https://zqremovalsadelaide.com.au/removalists-salisbury/",
+        "https://zqremovalsadelaide.com.au/removalists-southern-adelaide/",
+        "https://zqremovalsadelaide.com.au/removalists-adelaide-hills/",
+        "https://zqremovalsadelaide.com.au/removalists-burnside/",
+        "https://zqremovalsadelaide.com.au/removalists-prospect/",
+        "https://zqremovalsadelaide.com.au/removalists-unley/",
+        "https://zqremovalsadelaide.com.au/removalists-goodwood/",
+        "https://zqremovalsadelaide.com.au/removalists-kensington-gardens/",
+        "https://zqremovalsadelaide.com.au/removalists-stepney/",
+        "https://zqremovalsadelaide.com.au/removalists-st-peters/",
+        "https://zqremovalsadelaide.com.au/removalists-magill/",
+        "https://zqremovalsadelaide.com.au/removalists-campbelltown/",
+        "https://zqremovalsadelaide.com.au/removalists-modbury/",
+        "https://zqremovalsadelaide.com.au/removalists-munno-para/",
+        "https://zqremovalsadelaide.com.au/removalists-pennington/",
+        "https://zqremovalsadelaide.com.au/removalists-port-adelaide/",
+        "https://zqremovalsadelaide.com.au/removalists-west-lakes/",
+        "https://zqremovalsadelaide.com.au/removalists-henley-beach/",
+        "https://zqremovalsadelaide.com.au/removalists-grange/",
+        "https://zqremovalsadelaide.com.au/removalists-semaphore/",
+        "https://zqremovalsadelaide.com.au/removalists-brighton/",
+        "https://zqremovalsadelaide.com.au/removalists-woodcroft/",
+        "https://zqremovalsadelaide.com.au/removalists-medindie/",
+        "https://zqremovalsadelaide.com.au/removalists-walkerville/",
+        "https://zqremovalsadelaide.com.au/removalists-mitcham/",
+        "https://zqremovalsadelaide.com.au/removalists-west-beach/",
+        "https://zqremovalsadelaide.com.au/removalists-henley-beach-south/",
+        "https://zqremovalsadelaide.com.au/removalists-linden-park/",
+        "https://zqremovalsadelaide.com.au/removalists-toorak-gardens/",
+        "https://zqremovalsadelaide.com.au/removalists-hyde-park/",
+        "https://zqremovalsadelaide.com.au/removalists-malvern/",
+        "https://zqremovalsadelaide.com.au/removalists-unley-park/",
+        "https://zqremovalsadelaide.com.au/removalists-allenby-gardens/",
+        "https://zqremovalsadelaide.com.au/removalists-golden-grove/",
+        "https://zqremovalsadelaide.com.au/removalists-tea-tree-gully/",
+        "https://zqremovalsadelaide.com.au/removalists-mount-barker/",
+        "https://zqremovalsadelaide.com.au/removalists-queens-park/",
+        "https://zqremovalsadelaide.com.au/adelaide-moving-guides/",
+        "https://zqremovalsadelaide.com.au/adelaide-moving-guides/office-relocation-checklist-adelaide/",
+        "https://zqremovalsadelaide.com.au/adelaide-moving-guides/prepare-house-move-adelaide/",
+        "https://zqremovalsadelaide.com.au/adelaide-moving-guides/removalists-cost-adelaide/",
+        "https://zqremovalsadelaide.com.au/adelaide-moving-guides/best-time-to-move-adelaide/",
+        "https://zqremovalsadelaide.com.au/adelaide-moving-guides/apartment-moving-tips-adelaide/",
+        "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/",
+        "https://zqremovalsadelaide.com.au/adelaide-moving-guides/how-to-choose-removalists-adelaide/",
+        "https://zqremovalsadelaide.com.au/adelaide-moving-guides/best-time-to-book-removalists-adelaide/",
+        "https://zqremovalsadelaide.com.au/adelaide-moving-guides/how-to-prepare-furniture-for-moving/"
+      ],
+      "templateGroups": {
+        "shared \"Published rates and applicable charges\" block": {
+          "count": 30,
+          "urls": [
+            "https://zqremovalsadelaide.com.au/about/",
+            "https://zqremovalsadelaide.com.au/insurance-and-coverage/",
+            "https://zqremovalsadelaide.com.au/adelaide-movers-and-packers/",
+            "https://zqremovalsadelaide.com.au/adelaide-to-brisbane-removals/",
+            "https://zqremovalsadelaide.com.au/adelaide-to-canberra-removals/",
+            "https://zqremovalsadelaide.com.au/adelaide-to-perth-removals/",
+            "https://zqremovalsadelaide.com.au/furniture-removalists-adelaide/",
+            "https://zqremovalsadelaide.com.au/interstate-removals-adelaide/",
+            "https://zqremovalsadelaide.com.au/office-removals-adelaide/",
+            "https://zqremovalsadelaide.com.au/packing-services-adelaide/",
+            "https://zqremovalsadelaide.com.au/house-removals-adelaide/",
+            "https://zqremovalsadelaide.com.au/adelaide-to-sydney-removalists/",
+            "https://zqremovalsadelaide.com.au/adelaide-to-melbourne-removalists/",
+            "https://zqremovalsadelaide.com.au/same-day-removalists-adelaide/",
+            "https://zqremovalsadelaide.com.au/moving-company-adelaide/",
+            "https://zqremovalsadelaide.com.au/services/piano-movers-adelaide/",
+            "https://zqremovalsadelaide.com.au/removalists-northern-adelaide/",
+            "https://zqremovalsadelaide.com.au/removalists-southern-adelaide/",
+            "https://zqremovalsadelaide.com.au/removalists-adelaide-hills/",
+            "https://zqremovalsadelaide.com.au/removalists-queens-park/",
+            "https://zqremovalsadelaide.com.au/adelaide-moving-guides/",
+            "https://zqremovalsadelaide.com.au/adelaide-moving-guides/office-relocation-checklist-adelaide/",
+            "https://zqremovalsadelaide.com.au/adelaide-moving-guides/prepare-house-move-adelaide/",
+            "https://zqremovalsadelaide.com.au/adelaide-moving-guides/removalists-cost-adelaide/",
+            "https://zqremovalsadelaide.com.au/adelaide-moving-guides/best-time-to-move-adelaide/",
+            "https://zqremovalsadelaide.com.au/adelaide-moving-guides/apartment-moving-tips-adelaide/",
+            "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/",
+            "https://zqremovalsadelaide.com.au/adelaide-moving-guides/how-to-choose-removalists-adelaide/",
+            "https://zqremovalsadelaide.com.au/adelaide-moving-guides/best-time-to-book-removalists-adelaide/",
+            "https://zqremovalsadelaide.com.au/adelaide-moving-guides/how-to-prepare-furniture-for-moving/"
+          ]
+        },
+        "CTA \"Call Specialist Now $75 per 30 minutes...\"": {
+          "count": 49,
+          "urls": [
+            "https://zqremovalsadelaide.com.au/same-day-removalists-adelaide/",
+            "https://zqremovalsadelaide.com.au/services/piano-movers-adelaide/",
+            "https://zqremovalsadelaide.com.au/removalists-adelaide-cbd/",
+            "https://zqremovalsadelaide.com.au/removalists-andrews-farm/",
+            "https://zqremovalsadelaide.com.au/removalists-elizabeth/",
+            "https://zqremovalsadelaide.com.au/removalists-gawler/",
+            "https://zqremovalsadelaide.com.au/removalists-glenelg/",
+            "https://zqremovalsadelaide.com.au/removalists-marion/",
+            "https://zqremovalsadelaide.com.au/removalists-mawson-lakes/",
+            "https://zqremovalsadelaide.com.au/removalists-norwood/",
+            "https://zqremovalsadelaide.com.au/removalists-salisbury/",
+            "https://zqremovalsadelaide.com.au/removalists-burnside/",
+            "https://zqremovalsadelaide.com.au/removalists-prospect/",
+            "https://zqremovalsadelaide.com.au/removalists-unley/",
+            "https://zqremovalsadelaide.com.au/removalists-goodwood/",
+            "https://zqremovalsadelaide.com.au/removalists-kensington-gardens/",
+            "https://zqremovalsadelaide.com.au/removalists-stepney/",
+            "https://zqremovalsadelaide.com.au/removalists-st-peters/",
+            "https://zqremovalsadelaide.com.au/removalists-magill/",
+            "https://zqremovalsadelaide.com.au/removalists-campbelltown/",
+            "https://zqremovalsadelaide.com.au/removalists-modbury/",
+            "https://zqremovalsadelaide.com.au/removalists-munno-para/",
+            "https://zqremovalsadelaide.com.au/removalists-pennington/",
+            "https://zqremovalsadelaide.com.au/removalists-port-adelaide/",
+            "https://zqremovalsadelaide.com.au/removalists-west-lakes/",
+            "https://zqremovalsadelaide.com.au/removalists-henley-beach/",
+            "https://zqremovalsadelaide.com.au/removalists-grange/",
+            "https://zqremovalsadelaide.com.au/removalists-semaphore/",
+            "https://zqremovalsadelaide.com.au/removalists-brighton/",
+            "https://zqremovalsadelaide.com.au/removalists-woodcroft/",
+            "https://zqremovalsadelaide.com.au/removalists-medindie/",
+            "https://zqremovalsadelaide.com.au/removalists-walkerville/",
+            "https://zqremovalsadelaide.com.au/removalists-mitcham/",
+            "https://zqremovalsadelaide.com.au/removalists-west-beach/",
+            "https://zqremovalsadelaide.com.au/removalists-henley-beach-south/",
+            "https://zqremovalsadelaide.com.au/removalists-linden-park/",
+            "https://zqremovalsadelaide.com.au/removalists-toorak-gardens/",
+            "https://zqremovalsadelaide.com.au/removalists-hyde-park/",
+            "https://zqremovalsadelaide.com.au/removalists-malvern/",
+            "https://zqremovalsadelaide.com.au/removalists-unley-park/",
+            "https://zqremovalsadelaide.com.au/removalists-allenby-gardens/",
+            "https://zqremovalsadelaide.com.au/removalists-golden-grove/",
+            "https://zqremovalsadelaide.com.au/removalists-tea-tree-gully/",
+            "https://zqremovalsadelaide.com.au/removalists-mount-barker/",
+            "https://zqremovalsadelaide.com.au/adelaide-moving-guides/apartment-moving-tips-adelaide/",
+            "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/",
+            "https://zqremovalsadelaide.com.au/adelaide-moving-guides/how-to-choose-removalists-adelaide/",
+            "https://zqremovalsadelaide.com.au/adelaide-moving-guides/best-time-to-book-removalists-adelaide/",
+            "https://zqremovalsadelaide.com.au/adelaide-moving-guides/how-to-prepare-furniture-for-moving/"
+          ]
+        },
+        "package cards \"2 Men + Truck $75 / 30 min\"": {
+          "count": 2,
+          "urls": [
+            "https://zqremovalsadelaide.com.au/contact-us/",
+            "https://zqremovalsadelaide.com.au/removalists-southern-adelaide/"
+          ]
+        }
+      },
+      "otherCopyOnly": []
+    },
+    {
+      "id": "P2",
+      "title": "pricing.md and llms-full.txt list $75/$89 without $65",
+      "urls": [
+        "https://zqremovalsadelaide.com.au/pricing.md",
+        "https://zqremovalsadelaide.com.au/llms-full.txt"
+      ]
+    },
+    {
+      "id": "P3",
+      "title": "Wrong \"from $75\" starting price although $65 tier exists",
+      "urls": [
+        "https://zqremovalsadelaide.com.au/removalists-toorak-gardens/",
+        "https://zqremovalsadelaide.com.au/removalists-unley-park/"
+      ],
+      "evidence": [
+        "Title: Toorak Gardens Removalists | From $75/30 min | ZQ",
+        "Unley Park description: 2 men + truck from $75 per 30 min."
+      ]
+    },
+    {
+      "id": "P4",
+      "title": "Individual meta/JSON-LD fields state $75/$89 without $65 (priceRange elsewhere in the block does include 65)",
+      "urls": [
+        "https://zqremovalsadelaide.com.au/office-removals-adelaide/",
+        "https://zqremovalsadelaide.com.au/cheap-removalists-adelaide/",
+        "https://zqremovalsadelaide.com.au/moving-company-adelaide/",
+        "https://zqremovalsadelaide.com.au/services/piano-movers-adelaide/",
+        "https://zqremovalsadelaide.com.au/removalists-andrews-farm/",
+        "https://zqremovalsadelaide.com.au/removalists-gawler/",
+        "https://zqremovalsadelaide.com.au/removalists-kensington-gardens/",
+        "https://zqremovalsadelaide.com.au/removalists-brighton/",
+        "https://zqremovalsadelaide.com.au/removalists-medindie/",
+        "https://zqremovalsadelaide.com.au/removalists-toorak-gardens/",
+        "https://zqremovalsadelaide.com.au/removalists-hyde-park/",
+        "https://zqremovalsadelaide.com.au/removalists-malvern/",
+        "https://zqremovalsadelaide.com.au/removalists-unley-park/",
+        "https://zqremovalsadelaide.com.au/removalists-mount-barker/",
+        "https://zqremovalsadelaide.com.au/removalists-adelaide-prices/"
+      ],
+      "fields": [
+        {
+          "url": "https://zqremovalsadelaide.com.au/office-removals-adelaide/",
+          "field": "jsonld Offer.description",
+          "value": "Office removals quoted from the move brief: inventory, access, timing and crew size. Published crew rates are $75 per 30 minutes (2 men and a truck) and $89 per 30 minutes (3 men and a truck); a 1-hour call-out/travel charge applies where applicable."
+        },
+        {
+          "url": "https://zqremovalsadelaide.com.au/office-removals-adelaide/",
+          "field": "jsonld Answer.text",
+          "value": "ZQ Removals publishes 2 men and a truck at $75 per 30 minutes and 3 men and a truck at $89 per 30 minutes, with a 1-hour call-out/travel charge where applicable. The total depends on moving time, volume, access, travel and packing, so send the brief to discuss the right crew size."
+        },
+        {
+          "url": "https://zqremovalsadelaide.com.au/cheap-removalists-adelaide/",
+          "field": "jsonld Answer.text",
+          "value": "Yes. 2 men and a truck is $75 per 30 minutes and 3 men and a truck is $89 per 30 minutes, with a 1-hour call-out/travel charge where applicable."
+        },
+        {
+          "url": "https://zqremovalsadelaide.com.au/cheap-removalists-adelaide/",
+          "field": "jsonld Answer.text",
+          "value": "2 men + truck costs $75 per 30 minutes. 3 men + truck costs $89 per 30 minutes. A 1-hour call-out/travel charge applies where applicable."
+        },
+        {
+          "url": "https://zqremovalsadelaide.com.au/moving-company-adelaide/",
+          "field": "jsonld Answer.text",
+          "value": "2 men + truck costs $75 per 30 minutes. 3 men + truck costs $89 per 30 minutes. A 1-hour call-out/travel charge applies where applicable."
+        },
+        {
+          "url": "https://zqremovalsadelaide.com.au/services/piano-movers-adelaide/",
+          "field": "jsonld Answer.text",
+          "value": "Published large-truck crew rates are 2 men and a truck $75 per 30 minutes, or 3 men and a truck $89 per 30 minutes. A 1-hour call-out/travel charge applies where applicable. There is no separate piano price. Send the instrument type, dimensions and access photos so the team can confirm the crew and the likely time."
+        },
+        {
+          "url": "https://zqremovalsadelaide.com.au/removalists-andrews-farm/",
+          "field": "jsonld Answer.text",
+          "value": "Andrews Farm moves are charged by time on site, so the total depends on the volume of items, access, stairs, carry distance and packing. ZQ Removals gives a transparent-rate quote using its published hourly rates: 2 men + truck $75 per 30 minutes and 3 men + truck $89 per 30 minutes. A 1-hour call-out/travel charge applies where applicable."
+        },
+        {
+          "url": "https://zqremovalsadelaide.com.au/removalists-andrews-farm/",
+          "field": "jsonld Answer.text",
+          "value": "2 men + truck costs $75 per 30 minutes. 3 men + truck costs $89 per 30 minutes. A 1-hour call-out/travel charge applies where applicable."
+        },
+        {
+          "url": "https://zqremovalsadelaide.com.au/removalists-gawler/",
+          "field": "jsonld Answer.text",
+          "value": "Gawler moves are charged by time on site, so the total depends on the volume of items, access, stairs, carry distance and the drive from your other address. ZQ Removals gives a transparent-rate quote using its published rates: 2 men + truck $75 per 30 minutes and 3 men + truck $89 per 30 minutes. A 1-hour call-out/travel charge applies where applicable."
+        },
+        {
+          "url": "https://zqremovalsadelaide.com.au/removalists-gawler/",
+          "field": "jsonld Answer.text",
+          "value": "2 men + truck costs $75 per 30 minutes. 3 men + truck costs $89 per 30 minutes. A 1-hour call-out/travel charge applies where applicable."
+        },
+        {
+          "url": "https://zqremovalsadelaide.com.au/removalists-kensington-gardens/",
+          "field": "jsonld WebPage.description",
+          "value": "Kensington Gardens removalists for family homes. 2 men + truck $75 per 30 minutes, 3 men + truck $89 per 30 minutes. Call-out/travel may apply."
+        },
+        {
+          "url": "https://zqremovalsadelaide.com.au/removalists-kensington-gardens/",
+          "field": "meta description",
+          "value": "Kensington Gardens removalists for family homes. 2 men + truck $75 per 30 minutes, 3 men + truck $89 per 30 minutes. Call-out/travel may apply."
+        },
+        {
+          "url": "https://zqremovalsadelaide.com.au/removalists-brighton/",
+          "field": "jsonld Offer.description",
+          "value": "Brighton SA removalists for family homes and apartments. 2 men + truck $75 per 30 minutes, 3 men + truck $89 per 30 minutes. Call-out/travel may apply."
+        },
+        {
+          "url": "https://zqremovalsadelaide.com.au/removalists-brighton/",
+          "field": "jsonld WebPage.description",
+          "value": "Brighton SA removalists for family homes and apartments. 2 men + truck $75 per 30 minutes, 3 men + truck $89 per 30 minutes. Call-out/travel may apply."
+        },
+        {
+          "url": "https://zqremovalsadelaide.com.au/removalists-brighton/",
+          "field": "meta description",
+          "value": "Brighton SA removalists for family homes and apartments. 2 men + truck $75 per 30 minutes, 3 men + truck $89 per 30 minutes. Call-out/travel may apply."
+        },
+        {
+          "url": "https://zqremovalsadelaide.com.au/removalists-medindie/",
+          "field": "jsonld Offer.description",
+          "value": "Medindie removalists for larger homes. 2 men + truck $75 per 30 minutes, 3 men + truck $89 per 30 minutes. Call-out/travel may apply. Send access details."
+        },
+        {
+          "url": "https://zqremovalsadelaide.com.au/removalists-medindie/",
+          "field": "jsonld WebPage.description",
+          "value": "Medindie removalists for larger homes. 2 men + truck $75 per 30 minutes, 3 men + truck $89 per 30 minutes. Call-out/travel may apply. Send access details."
+        },
+        {
+          "url": "https://zqremovalsadelaide.com.au/removalists-medindie/",
+          "field": "meta description",
+          "value": "Medindie removalists for larger homes. 2 men + truck $75 per 30 minutes, 3 men + truck $89 per 30 minutes. Call-out/travel may apply. Send access details."
+        },
+        {
+          "url": "https://zqremovalsadelaide.com.au/removalists-toorak-gardens/",
+          "field": "jsonld Offer.description",
+          "value": "Toorak Gardens removalists for premium homes. 2 men + truck $75 per 30 minutes, 3 men + truck $89 per 30 minutes. Call-out/travel may apply."
+        },
+        {
+          "url": "https://zqremovalsadelaide.com.au/removalists-toorak-gardens/",
+          "field": "jsonld Answer.text",
+          "value": "2 men + truck costs $75 per 30 minutes. 3 men + truck costs $89 per 30 minutes. A 1-hour call-out/travel charge applies where applicable."
+        },
+        {
+          "url": "https://zqremovalsadelaide.com.au/removalists-toorak-gardens/",
+          "field": "jsonld WebPage.name",
+          "value": "Toorak Gardens Removalists | From $75/30 min | ZQ"
+        },
+        {
+          "url": "https://zqremovalsadelaide.com.au/removalists-toorak-gardens/",
+          "field": "jsonld WebPage.description",
+          "value": "Toorak Gardens removalists for premium homes. 2 men + truck $75 per 30 minutes, 3 men + truck $89 per 30 minutes. Call-out/travel may apply."
+        },
+        {
+          "url": "https://zqremovalsadelaide.com.au/removalists-toorak-gardens/",
+          "field": "title",
+          "value": "Toorak Gardens Removalists | From $75/30 min | ZQ"
+        },
+        {
+          "url": "https://zqremovalsadelaide.com.au/removalists-toorak-gardens/",
+          "field": "meta description",
+          "value": "Toorak Gardens removalists for premium homes. 2 men + truck $75 per 30 minutes, 3 men + truck $89 per 30 minutes. Call-out/travel may apply."
+        },
+        {
+          "url": "https://zqremovalsadelaide.com.au/removalists-hyde-park/",
+          "field": "jsonld Offer.description",
+          "value": "Hyde Park removalists for character homes and street parking. 2 men + truck $75 per 30 min, 3 men + truck $89 per 30 min. Call-out may apply."
+        },
+        {
+          "url": "https://zqremovalsadelaide.com.au/removalists-hyde-park/",
+          "field": "jsonld Answer.text",
+          "value": "2 men + truck costs $75 per 30 minutes. 3 men + truck costs $89 per 30 minutes. A 1-hour call-out/travel charge applies where applicable."
+        },
+        {
+          "url": "https://zqremovalsadelaide.com.au/removalists-hyde-park/",
+          "field": "jsonld WebPage.description",
+          "value": "Local removalists for Hyde Park houses, units and furniture. 2 men + truck $75 per 30 min, 3 men + truck $89 per 30 min. Call-out/travel may apply."
+        },
+        {
+          "url": "https://zqremovalsadelaide.com.au/removalists-hyde-park/",
+          "field": "meta description",
+          "value": "Local removalists for Hyde Park houses, units and furniture. 2 men + truck $75 per 30 min, 3 men + truck $89 per 30 min. Call-out/travel may apply."
+        },
+        {
+          "url": "https://zqremovalsadelaide.com.au/removalists-malvern/",
+          "field": "jsonld Offer.description",
+          "value": "Malvern, Adelaide, SA 5061 removalists for villas and townhouses. 2 men + truck $75 per 30 minutes, 3 men + truck $89 per 30 minutes. Call-out/travel may apply."
+        },
+        {
+          "url": "https://zqremovalsadelaide.com.au/removalists-malvern/",
+          "field": "jsonld WebPage.description",
+          "value": "Malvern, Adelaide, SA 5061 removalists for villas and townhouses. 2 men + truck $75 per 30 minutes, 3 men + truck $89 per 30 minutes. Call-out/travel may apply."
+        },
+        {
+          "url": "https://zqremovalsadelaide.com.au/removalists-malvern/",
+          "field": "meta description",
+          "value": "Malvern, Adelaide, SA 5061 removalists for villas and townhouses. 2 men + truck $75 per 30 minutes, 3 men + truck $89 per 30 minutes. Call-out/travel may apply."
+        },
+        {
+          "url": "https://zqremovalsadelaide.com.au/removalists-unley-park/",
+          "field": "jsonld Offer.description",
+          "value": "Unley Park removalists for homes and townhouses. 2 men + truck $75 per 30 min, 3 men + truck $89 per 30 min. Share parking and stairs for a quote."
+        },
+        {
+          "url": "https://zqremovalsadelaide.com.au/removalists-unley-park/",
+          "field": "jsonld Answer.text",
+          "value": "2 men + truck costs $75 per 30 minutes. 3 men + truck costs $89 per 30 minutes. A 1-hour call-out/travel charge applies where applicable."
+        },
+        {
+          "url": "https://zqremovalsadelaide.com.au/removalists-unley-park/",
+          "field": "jsonld WebPage.description",
+          "value": "Unley Park removalists for homes, townhouses and furniture. Share parking, stairs and fragile items for a quote. 2 men + truck from $75 per 30 min."
+        },
+        {
+          "url": "https://zqremovalsadelaide.com.au/removalists-unley-park/",
+          "field": "meta description",
+          "value": "Unley Park removalists for homes, townhouses and furniture. Share parking, stairs and fragile items for a quote. 2 men + truck from $75 per 30 min."
+        },
+        {
+          "url": "https://zqremovalsadelaide.com.au/removalists-mount-barker/",
+          "field": "jsonld Answer.text",
+          "value": "Mount Barker moves are charged by time on site, so the total depends on the volume of items, driveway access, carry distance and the drive between the Hills and your other address. ZQ Removals gives a transparent-rate quote using its published rates: 2 men + truck $75 per 30 minutes and 3 men + truck $89 per 30 minutes. A 1-hour call-out/travel charge applies where applicable."
+        },
+        {
+          "url": "https://zqremovalsadelaide.com.au/removalists-mount-barker/",
+          "field": "jsonld Answer.text",
+          "value": "2 men + truck costs $75 per 30 minutes. 3 men + truck costs $89 per 30 minutes. A 1-hour call-out/travel charge applies where applicable."
+        },
+        {
+          "url": "https://zqremovalsadelaide.com.au/removalists-adelaide-prices/",
+          "field": "jsonld Answer.text",
+          "value": "2 men + truck costs $75 per 30 minutes. 3 men + truck costs $89 per 30 minutes. A 1-hour call-out/travel charge applies where applicable."
+        }
+      ]
+    },
+    {
+      "id": "S1",
+      "title": "serviceType on MovingCompany (not a property of Organization/LocalBusiness types)",
+      "count": 63,
+      "urls": [
+        "https://zqremovalsadelaide.com.au/about/",
+        "https://zqremovalsadelaide.com.au/contact-us/",
+        "https://zqremovalsadelaide.com.au/",
+        "https://zqremovalsadelaide.com.au/adelaide-to-brisbane-removals/",
+        "https://zqremovalsadelaide.com.au/adelaide-to-canberra-removals/",
+        "https://zqremovalsadelaide.com.au/adelaide-to-perth-removals/",
+        "https://zqremovalsadelaide.com.au/furniture-removalists-adelaide/",
+        "https://zqremovalsadelaide.com.au/interstate-removals-adelaide/",
+        "https://zqremovalsadelaide.com.au/office-removals-adelaide/",
+        "https://zqremovalsadelaide.com.au/packing-services-adelaide/",
+        "https://zqremovalsadelaide.com.au/adelaide-to-sydney-removalists/",
+        "https://zqremovalsadelaide.com.au/adelaide-to-melbourne-removalists/",
+        "https://zqremovalsadelaide.com.au/cheap-removalists-adelaide/",
+        "https://zqremovalsadelaide.com.au/same-day-removalists-adelaide/",
+        "https://zqremovalsadelaide.com.au/apartment-removalists-adelaide/",
+        "https://zqremovalsadelaide.com.au/moving-company-adelaide/",
+        "https://zqremovalsadelaide.com.au/services/piano-movers-adelaide/",
+        "https://zqremovalsadelaide.com.au/removalists-adelaide/",
+        "https://zqremovalsadelaide.com.au/removalists-adelaide-cbd/",
+        "https://zqremovalsadelaide.com.au/removalists-andrews-farm/",
+        "https://zqremovalsadelaide.com.au/removalists-elizabeth/",
+        "https://zqremovalsadelaide.com.au/removalists-gawler/",
+        "https://zqremovalsadelaide.com.au/removalists-glenelg/",
+        "https://zqremovalsadelaide.com.au/removalists-marion/",
+        "https://zqremovalsadelaide.com.au/removalists-mawson-lakes/",
+        "https://zqremovalsadelaide.com.au/removalists-norwood/",
+        "https://zqremovalsadelaide.com.au/removalists-salisbury/",
+        "https://zqremovalsadelaide.com.au/removalists-southern-adelaide/",
+        "https://zqremovalsadelaide.com.au/removalists-burnside/",
+        "https://zqremovalsadelaide.com.au/removalists-prospect/",
+        "https://zqremovalsadelaide.com.au/removalists-unley/",
+        "https://zqremovalsadelaide.com.au/removalists-goodwood/",
+        "https://zqremovalsadelaide.com.au/removalists-kensington-gardens/",
+        "https://zqremovalsadelaide.com.au/removalists-stepney/",
+        "https://zqremovalsadelaide.com.au/removalists-st-peters/",
+        "https://zqremovalsadelaide.com.au/removalists-magill/",
+        "https://zqremovalsadelaide.com.au/removalists-campbelltown/",
+        "https://zqremovalsadelaide.com.au/removalists-modbury/",
+        "https://zqremovalsadelaide.com.au/removalists-munno-para/",
+        "https://zqremovalsadelaide.com.au/removalists-pennington/",
+        "https://zqremovalsadelaide.com.au/removalists-port-adelaide/",
+        "https://zqremovalsadelaide.com.au/removalists-west-lakes/",
+        "https://zqremovalsadelaide.com.au/removalists-henley-beach/",
+        "https://zqremovalsadelaide.com.au/removalists-grange/",
+        "https://zqremovalsadelaide.com.au/removalists-semaphore/",
+        "https://zqremovalsadelaide.com.au/removalists-brighton/",
+        "https://zqremovalsadelaide.com.au/removalists-woodcroft/",
+        "https://zqremovalsadelaide.com.au/removalists-medindie/",
+        "https://zqremovalsadelaide.com.au/removalists-walkerville/",
+        "https://zqremovalsadelaide.com.au/removalists-mitcham/",
+        "https://zqremovalsadelaide.com.au/removalists-west-beach/",
+        "https://zqremovalsadelaide.com.au/removalists-henley-beach-south/",
+        "https://zqremovalsadelaide.com.au/removalists-linden-park/",
+        "https://zqremovalsadelaide.com.au/removalists-toorak-gardens/",
+        "https://zqremovalsadelaide.com.au/removalists-hyde-park/",
+        "https://zqremovalsadelaide.com.au/removalists-malvern/",
+        "https://zqremovalsadelaide.com.au/removalists-unley-park/",
+        "https://zqremovalsadelaide.com.au/removalists-allenby-gardens/",
+        "https://zqremovalsadelaide.com.au/removalists-golden-grove/",
+        "https://zqremovalsadelaide.com.au/removalists-tea-tree-gully/",
+        "https://zqremovalsadelaide.com.au/removalists-mount-barker/",
+        "https://zqremovalsadelaide.com.au/removalists-adelaide-prices/",
+        "https://zqremovalsadelaide.com.au/door-2-door-movers-alternative-adelaide/"
+      ]
+    },
+    {
+      "id": "S2",
+      "title": "Article headline differs materially from H1",
+      "urls": [
+        "https://zqremovalsadelaide.com.au/adelaide-moving-guides/removalists-cost-adelaide/"
+      ],
+      "evidence": [
+        "headline: How Much Do Removalists Cost in Adelaide?",
+        "H1: What changes the cost of an Adelaide removal"
+      ]
+    },
+    {
+      "id": "H1",
+      "title": "H2 precedes the H1",
+      "urls": [
+        "https://zqremovalsadelaide.com.au/adelaide-moving-guides/office-relocation-checklist-adelaide/",
+        "https://zqremovalsadelaide.com.au/adelaide-moving-guides/prepare-house-move-adelaide/",
+        "https://zqremovalsadelaide.com.au/adelaide-moving-guides/removalists-cost-adelaide/",
+        "https://zqremovalsadelaide.com.au/adelaide-moving-guides/best-time-to-move-adelaide/"
+      ]
+    }
+  ],
+  "advisory": [
+    {
+      "title": "Minor headline/H1 wording or punctuation differences",
+      "urls": [
+        "https://zqremovalsadelaide.com.au/adelaide-moving-guides/office-relocation-checklist-adelaide/",
+        "https://zqremovalsadelaide.com.au/adelaide-moving-guides/prepare-house-move-adelaide/",
+        "https://zqremovalsadelaide.com.au/adelaide-moving-guides/best-time-to-move-adelaide/"
+      ]
+    },
+    {
+      "title": "Article lacks datePublished",
+      "urls": [
+        "https://zqremovalsadelaide.com.au/adelaide-moving-guides/removalists-cost-adelaide/"
+      ]
+    },
+    {
+      "title": "Articles without image",
+      "urls": [
+        "https://zqremovalsadelaide.com.au/adelaide-moving-guides/office-relocation-checklist-adelaide/",
+        "https://zqremovalsadelaide.com.au/adelaide-moving-guides/prepare-house-move-adelaide/",
+        "https://zqremovalsadelaide.com.au/adelaide-moving-guides/best-time-to-move-adelaide/"
+      ]
+    },
+    {
+      "title": "Image sitemap lists decorative images on all 79 entries: /brand-logo-96.webp and /branding/ab-digital-solutions-watermark.webp (agency watermark); other images reused",
+      "evidence": [
+        {
+          "image": "https://zqremovalsadelaide.com.au/brand-logo-96.webp",
+          "pages": 79
+        },
+        {
+          "image": "https://zqremovalsadelaide.com.au/media/home-local-hero-branded.webp",
+          "pages": 16
+        },
+        {
+          "image": "https://zqremovalsadelaide.com.au/branding/ab-digital-solutions-watermark.webp",
+          "pages": 79
+        },
+        {
+          "image": "https://zqremovalsadelaide.com.au/media/zq-service-premium.webp",
+          "pages": 8
+        },
+        {
+          "image": "https://zqremovalsadelaide.com.au/media/zq-operations-premium.webp",
+          "pages": 4
+        },
+        {
+          "image": "https://zqremovalsadelaide.com.au/media/zq-local-premium.webp",
+          "pages": 28
+        },
+        {
+          "image": "https://zqremovalsadelaide.com.au/media/zq-interstate-premium.webp",
+          "pages": 3
+        },
+        {
+          "image": "https://zqremovalsadelaide.com.au/media/packing-station-hero.webp",
+          "pages": 2
+        },
+        {
+          "image": "https://zqremovalsadelaide.com.au/media/local-move-hero.webp",
+          "pages": 4
+        }
+      ]
+    },
+    {
+      "title": "Only two linking pages",
+      "urls": [
+        "https://zqremovalsadelaide.com.au/door-2-door-movers-alternative-adelaide/"
+      ]
+    },
+    {
+      "title": "robots.txt lists ai-sitemap.xml duplicating the sitemap-index URL set",
+      "urls": [
+        "https://zqremovalsadelaide.com.au/ai-sitemap.xml"
+      ]
+    },
+    {
+      "title": "llms.txt has no explicit rate line ($65 appears only in a page title); links pricing.md"
+    },
+    {
+      "title": "Multi-hop chains (up to 3x 308) for http / no-slash / legacy combinations; legacy status is now 308, earlier legacy-redirect-audit.csv recorded 301"
+    },
+    {
+      "title": "CSP script-src permits unsafe-inline"
+    },
+    {
+      "title": "Homepage declares 5 Service nodes whose @id belongs to other routes (cross-page entity duplication; AGENTS.md schema policy)",
+      "urls": [
+        "https://zqremovalsadelaide.com.au/"
+      ]
+    }
+  ],
+  "notChecked": [
+    "/api/* and api.web3forms.com not requested",
+    "text inside images other than truck-selection artwork not inspected"
+  ],
+  "hostTests": [
+    {
+      "start": "http://zqremovalsadelaide.com.au/",
+      "hops": [
+        {
+          "url": "http://zqremovalsadelaide.com.au/",
+          "status": 308,
+          "location": "https://zqremovalsadelaide.com.au/",
+          "type": "text/plain"
+        },
+        {
+          "url": "https://zqremovalsadelaide.com.au/",
+          "status": 200,
+          "location": null,
+          "type": "text/html; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "start": "http://zqremovalsadelaide.com.au/contact-us/?utm_source=test",
+      "hops": [
+        {
+          "url": "http://zqremovalsadelaide.com.au/contact-us/?utm_source=test",
+          "status": 308,
+          "location": "https://zqremovalsadelaide.com.au/contact-us/?utm_source=test",
+          "type": "text/plain"
+        },
+        {
+          "url": "https://zqremovalsadelaide.com.au/contact-us/?utm_source=test",
+          "status": 200,
+          "location": null,
+          "type": "text/html; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "start": "http://www.zqremovalsadelaide.com.au/",
+      "hops": [
+        {
+          "url": "http://www.zqremovalsadelaide.com.au/",
+          "status": 308,
+          "location": "https://www.zqremovalsadelaide.com.au/",
+          "type": "text/plain"
+        },
+        {
+          "url": "https://www.zqremovalsadelaide.com.au/",
+          "status": 308,
+          "location": "https://zqremovalsadelaide.com.au/",
+          "type": "text/plain"
+        },
+        {
+          "url": "https://zqremovalsadelaide.com.au/",
+          "status": 200,
+          "location": null,
+          "type": "text/html; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "start": "http://www.zqremovalsadelaide.com.au/contact-us/?utm_source=test",
+      "hops": [
+        {
+          "url": "http://www.zqremovalsadelaide.com.au/contact-us/?utm_source=test",
+          "status": 308,
+          "location": "https://www.zqremovalsadelaide.com.au/contact-us/?utm_source=test",
+          "type": "text/plain"
+        },
+        {
+          "url": "https://www.zqremovalsadelaide.com.au/contact-us/?utm_source=test",
+          "status": 308,
+          "location": "https://zqremovalsadelaide.com.au/contact-us/?utm_source=test",
+          "type": "text/plain"
+        },
+        {
+          "url": "https://zqremovalsadelaide.com.au/contact-us/?utm_source=test",
+          "status": 200,
+          "location": null,
+          "type": "text/html; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "start": "https://www.zqremovalsadelaide.com.au/",
+      "hops": [
+        {
+          "url": "https://www.zqremovalsadelaide.com.au/",
+          "status": 308,
+          "location": "https://zqremovalsadelaide.com.au/",
+          "type": "text/plain"
+        },
+        {
+          "url": "https://zqremovalsadelaide.com.au/",
+          "status": 200,
+          "location": null,
+          "type": "text/html; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "start": "https://www.zqremovalsadelaide.com.au/contact-us/?utm_source=test",
+      "hops": [
+        {
+          "url": "https://www.zqremovalsadelaide.com.au/contact-us/?utm_source=test",
+          "status": 308,
+          "location": "https://zqremovalsadelaide.com.au/contact-us/?utm_source=test",
+          "type": "text/plain"
+        },
+        {
+          "url": "https://zqremovalsadelaide.com.au/contact-us/?utm_source=test",
+          "status": 200,
+          "location": null,
+          "type": "text/html; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "start": "http://zqremovals.au/",
+      "hops": [
+        {
+          "url": "http://zqremovals.au/",
+          "status": 308,
+          "location": "https://zqremovals.au/",
+          "type": "text/plain"
+        },
+        {
+          "url": "https://zqremovals.au/",
+          "status": 308,
+          "location": "https://zqremovalsadelaide.com.au/",
+          "type": "text/plain"
+        },
+        {
+          "url": "https://zqremovalsadelaide.com.au/",
+          "status": 200,
+          "location": null,
+          "type": "text/html; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "start": "http://zqremovals.au/contact-us/?utm_source=test",
+      "hops": [
+        {
+          "url": "http://zqremovals.au/contact-us/?utm_source=test",
+          "status": 308,
+          "location": "https://zqremovals.au/contact-us/?utm_source=test",
+          "type": "text/plain"
+        },
+        {
+          "url": "https://zqremovals.au/contact-us/?utm_source=test",
+          "status": 308,
+          "location": "https://zqremovalsadelaide.com.au/contact-us/?utm_source=test",
+          "type": "text/plain"
+        },
+        {
+          "url": "https://zqremovalsadelaide.com.au/contact-us/?utm_source=test",
+          "status": 200,
+          "location": null,
+          "type": "text/html; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "start": "http://www.zqremovals.au/",
+      "hops": [
+        {
+          "url": "http://www.zqremovals.au/",
+          "status": 308,
+          "location": "https://www.zqremovals.au/",
+          "type": "text/plain"
+        },
+        {
+          "url": "https://www.zqremovals.au/",
+          "status": 308,
+          "location": "https://zqremovalsadelaide.com.au/",
+          "type": "text/plain"
+        },
+        {
+          "url": "https://zqremovalsadelaide.com.au/",
+          "status": 200,
+          "location": null,
+          "type": "text/html; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "start": "http://www.zqremovals.au/contact-us/?utm_source=test",
+      "hops": [
+        {
+          "url": "http://www.zqremovals.au/contact-us/?utm_source=test",
+          "status": 308,
+          "location": "https://www.zqremovals.au/contact-us/?utm_source=test",
+          "type": "text/plain"
+        },
+        {
+          "url": "https://www.zqremovals.au/contact-us/?utm_source=test",
+          "status": 308,
+          "location": "https://zqremovalsadelaide.com.au/contact-us/?utm_source=test",
+          "type": "text/plain"
+        },
+        {
+          "url": "https://zqremovalsadelaide.com.au/contact-us/?utm_source=test",
+          "status": 200,
+          "location": null,
+          "type": "text/html; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "start": "https://zqremovals.au/",
+      "hops": [
+        {
+          "url": "https://zqremovals.au/",
+          "status": 308,
+          "location": "https://zqremovalsadelaide.com.au/",
+          "type": "text/plain"
+        },
+        {
+          "url": "https://zqremovalsadelaide.com.au/",
+          "status": 200,
+          "location": null,
+          "type": "text/html; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "start": "https://zqremovals.au/contact-us/?utm_source=test",
+      "hops": [
+        {
+          "url": "https://zqremovals.au/contact-us/?utm_source=test",
+          "status": 308,
+          "location": "https://zqremovalsadelaide.com.au/contact-us/?utm_source=test",
+          "type": "text/plain"
+        },
+        {
+          "url": "https://zqremovalsadelaide.com.au/contact-us/?utm_source=test",
+          "status": 200,
+          "location": null,
+          "type": "text/html; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "start": "https://www.zqremovals.au/",
+      "hops": [
+        {
+          "url": "https://www.zqremovals.au/",
+          "status": 308,
+          "location": "https://zqremovalsadelaide.com.au/",
+          "type": "text/plain"
+        },
+        {
+          "url": "https://zqremovalsadelaide.com.au/",
+          "status": 200,
+          "location": null,
+          "type": "text/html; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "start": "https://www.zqremovals.au/contact-us/?utm_source=test",
+      "hops": [
+        {
+          "url": "https://www.zqremovals.au/contact-us/?utm_source=test",
+          "status": 308,
+          "location": "https://zqremovalsadelaide.com.au/contact-us/?utm_source=test",
+          "type": "text/plain"
+        },
+        {
+          "url": "https://zqremovalsadelaide.com.au/contact-us/?utm_source=test",
+          "status": 200,
+          "location": null,
+          "type": "text/html; charset=utf-8"
+        }
+      ]
+    }
+  ],
+  "soft404": [
+    {
+      "url": "https://zqremovalsadelaide.com.au/zz-made-up-page-9f3k2/",
+      "status": 404,
+      "title": [
+        "Page Not Found | ZQ Removals"
+      ],
+      "robots": [
+        "noindex,follow"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/zz-made-up-page-9f3k2",
+      "status": 308,
+      "location": "/zz-made-up-page-9f3k2/",
+      "title": [],
+      "robots": []
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/removalists-zz-nowhere-9f3k2/",
+      "status": 404,
+      "title": [
+        "Page Not Found | ZQ Removals"
+      ],
+      "robots": [
+        "noindex,follow"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/zz-made-up-9f3k2/",
+      "status": 404,
+      "title": [
+        "Page Not Found | ZQ Removals"
+      ],
+      "robots": [
+        "noindex,follow"
+      ]
+    }
+  ],
+  "redirectTraces": [
+    {
+      "start": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide",
+      "hops": [
+        {
+          "url": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide",
+          "status": 308,
+          "location": "/adelaide-moving-guides/moving-house-checklist-adelaide/",
+          "type": "text/plain"
+        },
+        {
+          "url": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/",
+          "status": 200,
+          "location": null,
+          "type": "text/html; charset=utf-8"
+        }
+      ],
+      "final": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/",
+      "queryPreserved": null
+    },
+    {
+      "start": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide?utm_source=test",
+      "hops": [
+        {
+          "url": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide?utm_source=test",
+          "status": 308,
+          "location": "/adelaide-moving-guides/moving-house-checklist-adelaide/?utm_source=test",
+          "type": "text/plain"
+        },
+        {
+          "url": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/?utm_source=test",
+          "status": 200,
+          "location": null,
+          "type": "text/html; charset=utf-8"
+        }
+      ],
+      "final": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/?utm_source=test",
+      "queryPreserved": true
+    },
+    {
+      "start": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/",
+      "hops": [
+        {
+          "url": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/",
+          "status": 200,
+          "location": null,
+          "type": "text/html; charset=utf-8"
+        }
+      ],
+      "final": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/",
+      "queryPreserved": null
+    },
+    {
+      "start": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/?utm_source=test",
+      "hops": [
+        {
+          "url": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/?utm_source=test",
+          "status": 200,
+          "location": null,
+          "type": "text/html; charset=utf-8"
+        }
+      ],
+      "final": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/?utm_source=test",
+      "queryPreserved": true
+    },
+    {
+      "start": "https://zqremovals.au/adelaide-moving-guides/moving-house-checklist-adelaide",
+      "hops": [
+        {
+          "url": "https://zqremovals.au/adelaide-moving-guides/moving-house-checklist-adelaide",
+          "status": 308,
+          "location": "/adelaide-moving-guides/moving-house-checklist-adelaide/",
+          "type": "text/plain"
+        },
+        {
+          "url": "https://zqremovals.au/adelaide-moving-guides/moving-house-checklist-adelaide/",
+          "status": 308,
+          "location": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/",
+          "type": "text/plain"
+        },
+        {
+          "url": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/",
+          "status": 200,
+          "location": null,
+          "type": "text/html; charset=utf-8"
+        }
+      ],
+      "final": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/",
+      "queryPreserved": null
+    },
+    {
+      "start": "https://zqremovals.au/adelaide-moving-guides/moving-house-checklist-adelaide?utm_source=test",
+      "hops": [
+        {
+          "url": "https://zqremovals.au/adelaide-moving-guides/moving-house-checklist-adelaide?utm_source=test",
+          "status": 308,
+          "location": "/adelaide-moving-guides/moving-house-checklist-adelaide/?utm_source=test",
+          "type": "text/plain"
+        },
+        {
+          "url": "https://zqremovals.au/adelaide-moving-guides/moving-house-checklist-adelaide/?utm_source=test",
+          "status": 308,
+          "location": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/?utm_source=test",
+          "type": "text/plain"
+        },
+        {
+          "url": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/?utm_source=test",
+          "status": 200,
+          "location": null,
+          "type": "text/html; charset=utf-8"
+        }
+      ],
+      "final": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/?utm_source=test",
+      "queryPreserved": true
+    },
+    {
+      "start": "https://zqremovals.au/adelaide-moving-guides/moving-house-checklist-adelaide/",
+      "hops": [
+        {
+          "url": "https://zqremovals.au/adelaide-moving-guides/moving-house-checklist-adelaide/",
+          "status": 308,
+          "location": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/",
+          "type": "text/plain"
+        },
+        {
+          "url": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/",
+          "status": 200,
+          "location": null,
+          "type": "text/html; charset=utf-8"
+        }
+      ],
+      "final": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/",
+      "queryPreserved": null
+    },
+    {
+      "start": "https://zqremovals.au/adelaide-moving-guides/moving-house-checklist-adelaide/?utm_source=test",
+      "hops": [
+        {
+          "url": "https://zqremovals.au/adelaide-moving-guides/moving-house-checklist-adelaide/?utm_source=test",
+          "status": 308,
+          "location": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/?utm_source=test",
+          "type": "text/plain"
+        },
+        {
+          "url": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/?utm_source=test",
+          "status": 200,
+          "location": null,
+          "type": "text/html; charset=utf-8"
+        }
+      ],
+      "final": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/?utm_source=test",
+      "queryPreserved": true
+    },
+    {
+      "start": "https://www.zqremovals.au/adelaide-moving-guides/moving-house-checklist-adelaide",
+      "hops": [
+        {
+          "url": "https://www.zqremovals.au/adelaide-moving-guides/moving-house-checklist-adelaide",
+          "status": 308,
+          "location": "/adelaide-moving-guides/moving-house-checklist-adelaide/",
+          "type": "text/plain"
+        },
+        {
+          "url": "https://www.zqremovals.au/adelaide-moving-guides/moving-house-checklist-adelaide/",
+          "status": 308,
+          "location": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/",
+          "type": "text/plain"
+        },
+        {
+          "url": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/",
+          "status": 200,
+          "location": null,
+          "type": "text/html; charset=utf-8"
+        }
+      ],
+      "final": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/",
+      "queryPreserved": null
+    },
+    {
+      "start": "https://www.zqremovals.au/adelaide-moving-guides/moving-house-checklist-adelaide?utm_source=test",
+      "hops": [
+        {
+          "url": "https://www.zqremovals.au/adelaide-moving-guides/moving-house-checklist-adelaide?utm_source=test",
+          "status": 308,
+          "location": "/adelaide-moving-guides/moving-house-checklist-adelaide/?utm_source=test",
+          "type": "text/plain"
+        },
+        {
+          "url": "https://www.zqremovals.au/adelaide-moving-guides/moving-house-checklist-adelaide/?utm_source=test",
+          "status": 308,
+          "location": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/?utm_source=test",
+          "type": "text/plain"
+        },
+        {
+          "url": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/?utm_source=test",
+          "status": 200,
+          "location": null,
+          "type": "text/html; charset=utf-8"
+        }
+      ],
+      "final": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/?utm_source=test",
+      "queryPreserved": true
+    },
+    {
+      "start": "https://www.zqremovals.au/adelaide-moving-guides/moving-house-checklist-adelaide/",
+      "hops": [
+        {
+          "url": "https://www.zqremovals.au/adelaide-moving-guides/moving-house-checklist-adelaide/",
+          "status": 308,
+          "location": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/",
+          "type": "text/plain"
+        },
+        {
+          "url": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/",
+          "status": 200,
+          "location": null,
+          "type": "text/html; charset=utf-8"
+        }
+      ],
+      "final": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/",
+      "queryPreserved": null
+    },
+    {
+      "start": "https://www.zqremovals.au/adelaide-moving-guides/moving-house-checklist-adelaide/?utm_source=test",
+      "hops": [
+        {
+          "url": "https://www.zqremovals.au/adelaide-moving-guides/moving-house-checklist-adelaide/?utm_source=test",
+          "status": 308,
+          "location": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/?utm_source=test",
+          "type": "text/plain"
+        },
+        {
+          "url": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/?utm_source=test",
+          "status": 200,
+          "location": null,
+          "type": "text/html; charset=utf-8"
+        }
+      ],
+      "final": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/?utm_source=test",
+      "queryPreserved": true
+    },
+    {
+      "start": "https://www.zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide",
+      "hops": [
+        {
+          "url": "https://www.zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide",
+          "status": 308,
+          "location": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide",
+          "type": "text/plain"
+        },
+        {
+          "url": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide",
+          "status": 308,
+          "location": "/adelaide-moving-guides/moving-house-checklist-adelaide/",
+          "type": "text/plain"
+        },
+        {
+          "url": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/",
+          "status": 200,
+          "location": null,
+          "type": "text/html; charset=utf-8"
+        }
+      ],
+      "final": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/",
+      "queryPreserved": null
+    },
+    {
+      "start": "https://www.zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide?utm_source=test",
+      "hops": [
+        {
+          "url": "https://www.zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide?utm_source=test",
+          "status": 308,
+          "location": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide?utm_source=test",
+          "type": "text/plain"
+        },
+        {
+          "url": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide?utm_source=test",
+          "status": 308,
+          "location": "/adelaide-moving-guides/moving-house-checklist-adelaide/?utm_source=test",
+          "type": "text/plain"
+        },
+        {
+          "url": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/?utm_source=test",
+          "status": 200,
+          "location": null,
+          "type": "text/html; charset=utf-8"
+        }
+      ],
+      "final": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/?utm_source=test",
+      "queryPreserved": true
+    },
+    {
+      "start": "https://www.zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/",
+      "hops": [
+        {
+          "url": "https://www.zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/",
+          "status": 308,
+          "location": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/",
+          "type": "text/plain"
+        },
+        {
+          "url": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/",
+          "status": 200,
+          "location": null,
+          "type": "text/html; charset=utf-8"
+        }
+      ],
+      "final": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/",
+      "queryPreserved": null
+    },
+    {
+      "start": "https://www.zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/?utm_source=test",
+      "hops": [
+        {
+          "url": "https://www.zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/?utm_source=test",
+          "status": 308,
+          "location": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/?utm_source=test",
+          "type": "text/plain"
+        },
+        {
+          "url": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/?utm_source=test",
+          "status": 200,
+          "location": null,
+          "type": "text/html; charset=utf-8"
+        }
+      ],
+      "final": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/?utm_source=test",
+      "queryPreserved": true
+    },
+    {
+      "start": "http://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide",
+      "hops": [
+        {
+          "url": "http://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide",
+          "status": 308,
+          "location": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide",
+          "type": "text/plain"
+        },
+        {
+          "url": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide",
+          "status": 308,
+          "location": "/adelaide-moving-guides/moving-house-checklist-adelaide/",
+          "type": "text/plain"
+        },
+        {
+          "url": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/",
+          "status": 200,
+          "location": null,
+          "type": "text/html; charset=utf-8"
+        }
+      ],
+      "final": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/",
+      "queryPreserved": null
+    },
+    {
+      "start": "http://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide?utm_source=test",
+      "hops": [
+        {
+          "url": "http://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide?utm_source=test",
+          "status": 308,
+          "location": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide?utm_source=test",
+          "type": "text/plain"
+        },
+        {
+          "url": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide?utm_source=test",
+          "status": 308,
+          "location": "/adelaide-moving-guides/moving-house-checklist-adelaide/?utm_source=test",
+          "type": "text/plain"
+        },
+        {
+          "url": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/?utm_source=test",
+          "status": 200,
+          "location": null,
+          "type": "text/html; charset=utf-8"
+        }
+      ],
+      "final": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/?utm_source=test",
+      "queryPreserved": true
+    },
+    {
+      "start": "http://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/",
+      "hops": [
+        {
+          "url": "http://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/",
+          "status": 308,
+          "location": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/",
+          "type": "text/plain"
+        },
+        {
+          "url": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/",
+          "status": 200,
+          "location": null,
+          "type": "text/html; charset=utf-8"
+        }
+      ],
+      "final": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/",
+      "queryPreserved": null
+    },
+    {
+      "start": "http://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/?utm_source=test",
+      "hops": [
+        {
+          "url": "http://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/?utm_source=test",
+          "status": 308,
+          "location": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/?utm_source=test",
+          "type": "text/plain"
+        },
+        {
+          "url": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/?utm_source=test",
+          "status": 200,
+          "location": null,
+          "type": "text/html; charset=utf-8"
+        }
+      ],
+      "final": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/?utm_source=test",
+      "queryPreserved": true
+    },
+    {
+      "start": "http://zqremovals.au/adelaide-moving-guides/moving-house-checklist-adelaide",
+      "hops": [
+        {
+          "url": "http://zqremovals.au/adelaide-moving-guides/moving-house-checklist-adelaide",
+          "status": 308,
+          "location": "https://zqremovals.au/adelaide-moving-guides/moving-house-checklist-adelaide",
+          "type": "text/plain"
+        },
+        {
+          "url": "https://zqremovals.au/adelaide-moving-guides/moving-house-checklist-adelaide",
+          "status": 308,
+          "location": "/adelaide-moving-guides/moving-house-checklist-adelaide/",
+          "type": "text/plain"
+        },
+        {
+          "url": "https://zqremovals.au/adelaide-moving-guides/moving-house-checklist-adelaide/",
+          "status": 308,
+          "location": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/",
+          "type": "text/plain"
+        },
+        {
+          "url": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/",
+          "status": 200,
+          "location": null,
+          "type": "text/html; charset=utf-8"
+        }
+      ],
+      "final": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/",
+      "queryPreserved": null
+    },
+    {
+      "start": "http://zqremovals.au/adelaide-moving-guides/moving-house-checklist-adelaide?utm_source=test",
+      "hops": [
+        {
+          "url": "http://zqremovals.au/adelaide-moving-guides/moving-house-checklist-adelaide?utm_source=test",
+          "status": 308,
+          "location": "https://zqremovals.au/adelaide-moving-guides/moving-house-checklist-adelaide?utm_source=test",
+          "type": "text/plain"
+        },
+        {
+          "url": "https://zqremovals.au/adelaide-moving-guides/moving-house-checklist-adelaide?utm_source=test",
+          "status": 308,
+          "location": "/adelaide-moving-guides/moving-house-checklist-adelaide/?utm_source=test",
+          "type": "text/plain"
+        },
+        {
+          "url": "https://zqremovals.au/adelaide-moving-guides/moving-house-checklist-adelaide/?utm_source=test",
+          "status": 308,
+          "location": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/?utm_source=test",
+          "type": "text/plain"
+        },
+        {
+          "url": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/?utm_source=test",
+          "status": 200,
+          "location": null,
+          "type": "text/html; charset=utf-8"
+        }
+      ],
+      "final": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/?utm_source=test",
+      "queryPreserved": true
+    },
+    {
+      "start": "http://zqremovals.au/adelaide-moving-guides/moving-house-checklist-adelaide/",
+      "hops": [
+        {
+          "url": "http://zqremovals.au/adelaide-moving-guides/moving-house-checklist-adelaide/",
+          "status": 308,
+          "location": "https://zqremovals.au/adelaide-moving-guides/moving-house-checklist-adelaide/",
+          "type": "text/plain"
+        },
+        {
+          "url": "https://zqremovals.au/adelaide-moving-guides/moving-house-checklist-adelaide/",
+          "status": 308,
+          "location": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/",
+          "type": "text/plain"
+        },
+        {
+          "url": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/",
+          "status": 200,
+          "location": null,
+          "type": "text/html; charset=utf-8"
+        }
+      ],
+      "final": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/",
+      "queryPreserved": null
+    },
+    {
+      "start": "http://zqremovals.au/adelaide-moving-guides/moving-house-checklist-adelaide/?utm_source=test",
+      "hops": [
+        {
+          "url": "http://zqremovals.au/adelaide-moving-guides/moving-house-checklist-adelaide/?utm_source=test",
+          "status": 308,
+          "location": "https://zqremovals.au/adelaide-moving-guides/moving-house-checklist-adelaide/?utm_source=test",
+          "type": "text/plain"
+        },
+        {
+          "url": "https://zqremovals.au/adelaide-moving-guides/moving-house-checklist-adelaide/?utm_source=test",
+          "status": 308,
+          "location": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/?utm_source=test",
+          "type": "text/plain"
+        },
+        {
+          "url": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/?utm_source=test",
+          "status": 200,
+          "location": null,
+          "type": "text/html; charset=utf-8"
+        }
+      ],
+      "final": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/?utm_source=test",
+      "queryPreserved": true
+    },
+    {
+      "start": "http://www.zqremovals.au/adelaide-moving-guides/moving-house-checklist-adelaide",
+      "hops": [
+        {
+          "url": "http://www.zqremovals.au/adelaide-moving-guides/moving-house-checklist-adelaide",
+          "status": 308,
+          "location": "https://www.zqremovals.au/adelaide-moving-guides/moving-house-checklist-adelaide",
+          "type": "text/plain"
+        },
+        {
+          "url": "https://www.zqremovals.au/adelaide-moving-guides/moving-house-checklist-adelaide",
+          "status": 308,
+          "location": "/adelaide-moving-guides/moving-house-checklist-adelaide/",
+          "type": "text/plain"
+        },
+        {
+          "url": "https://www.zqremovals.au/adelaide-moving-guides/moving-house-checklist-adelaide/",
+          "status": 308,
+          "location": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/",
+          "type": "text/plain"
+        },
+        {
+          "url": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/",
+          "status": 200,
+          "location": null,
+          "type": "text/html; charset=utf-8"
+        }
+      ],
+      "final": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/",
+      "queryPreserved": null
+    },
+    {
+      "start": "http://www.zqremovals.au/adelaide-moving-guides/moving-house-checklist-adelaide?utm_source=test",
+      "hops": [
+        {
+          "url": "http://www.zqremovals.au/adelaide-moving-guides/moving-house-checklist-adelaide?utm_source=test",
+          "status": 308,
+          "location": "https://www.zqremovals.au/adelaide-moving-guides/moving-house-checklist-adelaide?utm_source=test",
+          "type": "text/plain"
+        },
+        {
+          "url": "https://www.zqremovals.au/adelaide-moving-guides/moving-house-checklist-adelaide?utm_source=test",
+          "status": 308,
+          "location": "/adelaide-moving-guides/moving-house-checklist-adelaide/?utm_source=test",
+          "type": "text/plain"
+        },
+        {
+          "url": "https://www.zqremovals.au/adelaide-moving-guides/moving-house-checklist-adelaide/?utm_source=test",
+          "status": 308,
+          "location": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/?utm_source=test",
+          "type": "text/plain"
+        },
+        {
+          "url": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/?utm_source=test",
+          "status": 200,
+          "location": null,
+          "type": "text/html; charset=utf-8"
+        }
+      ],
+      "final": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/?utm_source=test",
+      "queryPreserved": true
+    },
+    {
+      "start": "http://www.zqremovals.au/adelaide-moving-guides/moving-house-checklist-adelaide/",
+      "hops": [
+        {
+          "url": "http://www.zqremovals.au/adelaide-moving-guides/moving-house-checklist-adelaide/",
+          "status": 308,
+          "location": "https://www.zqremovals.au/adelaide-moving-guides/moving-house-checklist-adelaide/",
+          "type": "text/plain"
+        },
+        {
+          "url": "https://www.zqremovals.au/adelaide-moving-guides/moving-house-checklist-adelaide/",
+          "status": 308,
+          "location": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/",
+          "type": "text/plain"
+        },
+        {
+          "url": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/",
+          "status": 200,
+          "location": null,
+          "type": "text/html; charset=utf-8"
+        }
+      ],
+      "final": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/",
+      "queryPreserved": null
+    },
+    {
+      "start": "http://www.zqremovals.au/adelaide-moving-guides/moving-house-checklist-adelaide/?utm_source=test",
+      "hops": [
+        {
+          "url": "http://www.zqremovals.au/adelaide-moving-guides/moving-house-checklist-adelaide/?utm_source=test",
+          "status": 308,
+          "location": "https://www.zqremovals.au/adelaide-moving-guides/moving-house-checklist-adelaide/?utm_source=test",
+          "type": "text/plain"
+        },
+        {
+          "url": "https://www.zqremovals.au/adelaide-moving-guides/moving-house-checklist-adelaide/?utm_source=test",
+          "status": 308,
+          "location": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/?utm_source=test",
+          "type": "text/plain"
+        },
+        {
+          "url": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/?utm_source=test",
+          "status": 200,
+          "location": null,
+          "type": "text/html; charset=utf-8"
+        }
+      ],
+      "final": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/?utm_source=test",
+      "queryPreserved": true
+    }
+  ],
+  "externalLinks": [
+    {
+      "url": "https://share.google/afUxDQxO7PBWGSsxP",
+      "internal": false,
+      "hops": [
+        {
+          "url": "https://share.google/afUxDQxO7PBWGSsxP",
+          "status": 302,
+          "location": "https://www.google.com/share.google?q=afUxDQxO7PBWGSsxP",
+          "type": "text/html; charset=UTF-8"
+        },
+        {
+          "url": "https://www.google.com/share.google?q=afUxDQxO7PBWGSsxP",
+          "status": 200,
+          "location": null,
+          "type": "text/html; charset=UTF-8"
+        }
+      ],
+      "sourceCount": 14,
+      "sources": [
+        "https://zqremovalsadelaide.com.au/about/",
+        "https://zqremovalsadelaide.com.au/contact-us/",
+        "https://zqremovalsadelaide.com.au/",
+        "https://zqremovalsadelaide.com.au/furniture-removalists-adelaide/",
+        "https://zqremovalsadelaide.com.au/interstate-removals-adelaide/"
+      ],
+      "frags": []
+    },
+    {
+      "url": "https://facebook.com/zqremovals",
+      "internal": false,
+      "hops": [
+        {
+          "url": "https://facebook.com/zqremovals",
+          "status": 301,
+          "location": "https://www.facebook.com/zqremovals",
+          "type": "text/html; charset=\"utf-8\""
+        },
+        {
+          "url": "https://www.facebook.com/zqremovals",
+          "status": 200,
+          "location": null,
+          "type": "text/html; charset=\"utf-8\""
+        }
+      ],
+      "sourceCount": 79,
+      "sources": [
+        "https://zqremovalsadelaide.com.au/about/",
+        "https://zqremovalsadelaide.com.au/contact-us/",
+        "https://zqremovalsadelaide.com.au/",
+        "https://zqremovalsadelaide.com.au/insurance-and-coverage/",
+        "https://zqremovalsadelaide.com.au/adelaide-movers-and-packers/"
+      ],
+      "frags": []
+    },
+    {
+      "url": "https://www.abwebstudio.com.au/",
+      "internal": false,
+      "hops": [
+        {
+          "url": "https://www.abwebstudio.com.au/",
+          "status": 200,
+          "location": null,
+          "type": "text/html; charset=utf-8"
+        }
+      ],
+      "sourceCount": 79,
+      "sources": [
+        "https://zqremovalsadelaide.com.au/about/",
+        "https://zqremovalsadelaide.com.au/contact-us/",
+        "https://zqremovalsadelaide.com.au/",
+        "https://zqremovalsadelaide.com.au/insurance-and-coverage/",
+        "https://zqremovalsadelaide.com.au/adelaide-movers-and-packers/"
+      ],
+      "frags": []
+    },
+    {
+      "url": "https://g.page/r/Cb5kWH_Fcs9LEBM/review",
+      "internal": false,
+      "hops": [
+        {
+          "url": "https://g.page/r/Cb5kWH_Fcs9LEBM/review",
+          "status": 302,
+          "location": "https://g.page/r/Cb5kWH_Fcs9LEBM/review/",
+          "type": "application/binary"
+        },
+        {
+          "url": "https://g.page/r/Cb5kWH_Fcs9LEBM/review/",
+          "status": 302,
+          "location": "https://www.google.com/maps/place//data=!4m3!3m2!1s0x6ab0adbcba06c8a1:0x4bcf72c57f5864be!12e1?source=g.page.m.ia._&laa=nmx-review-solicitation-ia2",
+          "type": "application/binary"
+        },
+        {
+          "url": "https://www.google.com/maps/place//data=!4m3!3m2!1s0x6ab0adbcba06c8a1:0x4bcf72c57f5864be!12e1?source=g.page.m.ia._&laa=nmx-review-solicitation-ia2",
+          "status": 200,
+          "location": null,
+          "type": "text/html; charset=UTF-8"
+        }
+      ],
+      "sourceCount": 79,
+      "sources": [
+        "https://zqremovalsadelaide.com.au/about/",
+        "https://zqremovalsadelaide.com.au/contact-us/",
+        "https://zqremovalsadelaide.com.au/",
+        "https://zqremovalsadelaide.com.au/insurance-and-coverage/",
+        "https://zqremovalsadelaide.com.au/adelaide-movers-and-packers/"
+      ],
+      "frags": []
+    },
+    {
+      "url": "https://door2doormovers.com.au/",
+      "internal": false,
+      "hops": [
+        {
+          "url": "https://door2doormovers.com.au/",
+          "status": 200,
+          "location": null,
+          "type": "text/html; charset=utf-8"
+        }
+      ],
+      "sourceCount": 1,
+      "sources": [
+        "https://zqremovalsadelaide.com.au/door-2-door-movers-alternative-adelaide/"
+      ],
+      "frags": []
+    },
+    {
+      "url": "https://door2doormovers.com.au/services/",
+      "internal": false,
+      "hops": [
+        {
+          "url": "https://door2doormovers.com.au/services/",
+          "status": 200,
+          "location": null,
+          "type": "text/html; charset=utf-8"
+        }
+      ],
+      "sourceCount": 1,
+      "sources": [
+        "https://zqremovalsadelaide.com.au/door-2-door-movers-alternative-adelaide/"
+      ],
+      "frags": []
+    }
+  ],
+  "imageResults": [
+    {
+      "url": "https://zqremovalsadelaide.com.au/brand-logo-96.webp",
+      "status": 200,
+      "finalStatus": 200,
+      "type": "image/webp",
+      "pages": [
+        "https://zqremovalsadelaide.com.au/about/",
+        "https://zqremovalsadelaide.com.au/adelaide-moving-guides/",
+        "https://zqremovalsadelaide.com.au/adelaide-moving-guides/office-relocation-checklist-adelaide/",
+        "https://zqremovalsadelaide.com.au/adelaide-moving-guides/prepare-house-move-adelaide/",
+        "https://zqremovalsadelaide.com.au/adelaide-moving-guides/removalists-cost-adelaide/",
+        "https://zqremovalsadelaide.com.au/adelaide-moving-guides/best-time-to-move-adelaide/",
+        "https://zqremovalsadelaide.com.au/adelaide-to-brisbane-removals/",
+        "https://zqremovalsadelaide.com.au/adelaide-to-canberra-removals/",
+        "https://zqremovalsadelaide.com.au/adelaide-to-perth-removals/",
+        "https://zqremovalsadelaide.com.au/contact-us/",
+        "https://zqremovalsadelaide.com.au/furniture-removalists-adelaide/",
+        "https://zqremovalsadelaide.com.au/",
+        "https://zqremovalsadelaide.com.au/interstate-removals-adelaide/",
+        "https://zqremovalsadelaide.com.au/office-removals-adelaide/",
+        "https://zqremovalsadelaide.com.au/packing-services-adelaide/",
+        "https://zqremovalsadelaide.com.au/house-removals-adelaide/",
+        "https://zqremovalsadelaide.com.au/insurance-and-coverage/",
+        "https://zqremovalsadelaide.com.au/removalists-adelaide/",
+        "https://zqremovalsadelaide.com.au/removalists-adelaide-cbd/",
+        "https://zqremovalsadelaide.com.au/removalists-andrews-farm/",
+        "https://zqremovalsadelaide.com.au/removalists-elizabeth/",
+        "https://zqremovalsadelaide.com.au/removalists-gawler/",
+        "https://zqremovalsadelaide.com.au/removalists-glenelg/",
+        "https://zqremovalsadelaide.com.au/removalists-marion/",
+        "https://zqremovalsadelaide.com.au/removalists-mawson-lakes/",
+        "https://zqremovalsadelaide.com.au/removalists-northern-adelaide/",
+        "https://zqremovalsadelaide.com.au/removalists-norwood/",
+        "https://zqremovalsadelaide.com.au/removalists-salisbury/",
+        "https://zqremovalsadelaide.com.au/removalists-southern-adelaide/",
+        "https://zqremovalsadelaide.com.au/adelaide-movers-and-packers/",
+        "https://zqremovalsadelaide.com.au/removalists-adelaide-hills/",
+        "https://zqremovalsadelaide.com.au/removalists-burnside/",
+        "https://zqremovalsadelaide.com.au/removalists-prospect/",
+        "https://zqremovalsadelaide.com.au/removalists-unley/",
+        "https://zqremovalsadelaide.com.au/removalists-goodwood/",
+        "https://zqremovalsadelaide.com.au/removalists-kensington-gardens/",
+        "https://zqremovalsadelaide.com.au/removalists-stepney/",
+        "https://zqremovalsadelaide.com.au/removalists-st-peters/",
+        "https://zqremovalsadelaide.com.au/removalists-magill/",
+        "https://zqremovalsadelaide.com.au/removalists-campbelltown/",
+        "https://zqremovalsadelaide.com.au/removalists-modbury/",
+        "https://zqremovalsadelaide.com.au/removalists-munno-para/",
+        "https://zqremovalsadelaide.com.au/removalists-pennington/",
+        "https://zqremovalsadelaide.com.au/removalists-port-adelaide/",
+        "https://zqremovalsadelaide.com.au/removalists-west-lakes/",
+        "https://zqremovalsadelaide.com.au/removalists-henley-beach/",
+        "https://zqremovalsadelaide.com.au/removalists-grange/",
+        "https://zqremovalsadelaide.com.au/removalists-semaphore/",
+        "https://zqremovalsadelaide.com.au/removalists-brighton/",
+        "https://zqremovalsadelaide.com.au/removalists-woodcroft/",
+        "https://zqremovalsadelaide.com.au/removalists-medindie/",
+        "https://zqremovalsadelaide.com.au/removalists-walkerville/",
+        "https://zqremovalsadelaide.com.au/removalists-mitcham/",
+        "https://zqremovalsadelaide.com.au/removalists-west-beach/",
+        "https://zqremovalsadelaide.com.au/removalists-henley-beach-south/",
+        "https://zqremovalsadelaide.com.au/removalists-linden-park/",
+        "https://zqremovalsadelaide.com.au/removalists-toorak-gardens/",
+        "https://zqremovalsadelaide.com.au/removalists-hyde-park/",
+        "https://zqremovalsadelaide.com.au/removalists-malvern/",
+        "https://zqremovalsadelaide.com.au/removalists-unley-park/",
+        "https://zqremovalsadelaide.com.au/removalists-allenby-gardens/",
+        "https://zqremovalsadelaide.com.au/removalists-golden-grove/",
+        "https://zqremovalsadelaide.com.au/removalists-tea-tree-gully/",
+        "https://zqremovalsadelaide.com.au/removalists-mount-barker/",
+        "https://zqremovalsadelaide.com.au/removalists-queens-park/",
+        "https://zqremovalsadelaide.com.au/adelaide-to-sydney-removalists/",
+        "https://zqremovalsadelaide.com.au/adelaide-to-melbourne-removalists/",
+        "https://zqremovalsadelaide.com.au/door-2-door-movers-alternative-adelaide/",
+        "https://zqremovalsadelaide.com.au/adelaide-moving-guides/apartment-moving-tips-adelaide/",
+        "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/",
+        "https://zqremovalsadelaide.com.au/adelaide-moving-guides/how-to-choose-removalists-adelaide/",
+        "https://zqremovalsadelaide.com.au/adelaide-moving-guides/best-time-to-book-removalists-adelaide/",
+        "https://zqremovalsadelaide.com.au/adelaide-moving-guides/how-to-prepare-furniture-for-moving/",
+        "https://zqremovalsadelaide.com.au/cheap-removalists-adelaide/",
+        "https://zqremovalsadelaide.com.au/same-day-removalists-adelaide/",
+        "https://zqremovalsadelaide.com.au/apartment-removalists-adelaide/",
+        "https://zqremovalsadelaide.com.au/removalists-adelaide-prices/",
+        "https://zqremovalsadelaide.com.au/moving-company-adelaide/",
+        "https://zqremovalsadelaide.com.au/services/piano-movers-adelaide/"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/media/home-local-hero-branded.webp",
+      "status": 200,
+      "finalStatus": 200,
+      "type": "image/webp",
+      "pages": [
+        "https://zqremovalsadelaide.com.au/about/",
+        "https://zqremovalsadelaide.com.au/removalists-andrews-farm/",
+        "https://zqremovalsadelaide.com.au/removalists-elizabeth/",
+        "https://zqremovalsadelaide.com.au/removalists-gawler/",
+        "https://zqremovalsadelaide.com.au/removalists-mawson-lakes/",
+        "https://zqremovalsadelaide.com.au/removalists-salisbury/",
+        "https://zqremovalsadelaide.com.au/removalists-prospect/",
+        "https://zqremovalsadelaide.com.au/removalists-modbury/",
+        "https://zqremovalsadelaide.com.au/removalists-munno-para/",
+        "https://zqremovalsadelaide.com.au/removalists-golden-grove/",
+        "https://zqremovalsadelaide.com.au/removalists-tea-tree-gully/",
+        "https://zqremovalsadelaide.com.au/cheap-removalists-adelaide/",
+        "https://zqremovalsadelaide.com.au/same-day-removalists-adelaide/",
+        "https://zqremovalsadelaide.com.au/removalists-adelaide-prices/",
+        "https://zqremovalsadelaide.com.au/moving-company-adelaide/",
+        "https://zqremovalsadelaide.com.au/services/piano-movers-adelaide/"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/media/qasim-ali-director.webp",
+      "status": 200,
+      "finalStatus": 200,
+      "type": "image/webp",
+      "pages": [
+        "https://zqremovalsadelaide.com.au/about/"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/branding/ab-digital-solutions-watermark.webp",
+      "status": 200,
+      "finalStatus": 200,
+      "type": "image/webp",
+      "pages": [
+        "https://zqremovalsadelaide.com.au/about/",
+        "https://zqremovalsadelaide.com.au/adelaide-moving-guides/",
+        "https://zqremovalsadelaide.com.au/adelaide-moving-guides/office-relocation-checklist-adelaide/",
+        "https://zqremovalsadelaide.com.au/adelaide-moving-guides/prepare-house-move-adelaide/",
+        "https://zqremovalsadelaide.com.au/adelaide-moving-guides/removalists-cost-adelaide/",
+        "https://zqremovalsadelaide.com.au/adelaide-moving-guides/best-time-to-move-adelaide/",
+        "https://zqremovalsadelaide.com.au/adelaide-to-brisbane-removals/",
+        "https://zqremovalsadelaide.com.au/adelaide-to-canberra-removals/",
+        "https://zqremovalsadelaide.com.au/adelaide-to-perth-removals/",
+        "https://zqremovalsadelaide.com.au/contact-us/",
+        "https://zqremovalsadelaide.com.au/furniture-removalists-adelaide/",
+        "https://zqremovalsadelaide.com.au/",
+        "https://zqremovalsadelaide.com.au/interstate-removals-adelaide/",
+        "https://zqremovalsadelaide.com.au/office-removals-adelaide/",
+        "https://zqremovalsadelaide.com.au/packing-services-adelaide/",
+        "https://zqremovalsadelaide.com.au/house-removals-adelaide/",
+        "https://zqremovalsadelaide.com.au/insurance-and-coverage/",
+        "https://zqremovalsadelaide.com.au/removalists-adelaide/",
+        "https://zqremovalsadelaide.com.au/removalists-adelaide-cbd/",
+        "https://zqremovalsadelaide.com.au/removalists-andrews-farm/",
+        "https://zqremovalsadelaide.com.au/removalists-elizabeth/",
+        "https://zqremovalsadelaide.com.au/removalists-gawler/",
+        "https://zqremovalsadelaide.com.au/removalists-glenelg/",
+        "https://zqremovalsadelaide.com.au/removalists-marion/",
+        "https://zqremovalsadelaide.com.au/removalists-mawson-lakes/",
+        "https://zqremovalsadelaide.com.au/removalists-northern-adelaide/",
+        "https://zqremovalsadelaide.com.au/removalists-norwood/",
+        "https://zqremovalsadelaide.com.au/removalists-salisbury/",
+        "https://zqremovalsadelaide.com.au/removalists-southern-adelaide/",
+        "https://zqremovalsadelaide.com.au/adelaide-movers-and-packers/",
+        "https://zqremovalsadelaide.com.au/removalists-adelaide-hills/",
+        "https://zqremovalsadelaide.com.au/removalists-burnside/",
+        "https://zqremovalsadelaide.com.au/removalists-prospect/",
+        "https://zqremovalsadelaide.com.au/removalists-unley/",
+        "https://zqremovalsadelaide.com.au/removalists-goodwood/",
+        "https://zqremovalsadelaide.com.au/removalists-kensington-gardens/",
+        "https://zqremovalsadelaide.com.au/removalists-stepney/",
+        "https://zqremovalsadelaide.com.au/removalists-st-peters/",
+        "https://zqremovalsadelaide.com.au/removalists-magill/",
+        "https://zqremovalsadelaide.com.au/removalists-campbelltown/",
+        "https://zqremovalsadelaide.com.au/removalists-modbury/",
+        "https://zqremovalsadelaide.com.au/removalists-munno-para/",
+        "https://zqremovalsadelaide.com.au/removalists-pennington/",
+        "https://zqremovalsadelaide.com.au/removalists-port-adelaide/",
+        "https://zqremovalsadelaide.com.au/removalists-west-lakes/",
+        "https://zqremovalsadelaide.com.au/removalists-henley-beach/",
+        "https://zqremovalsadelaide.com.au/removalists-grange/",
+        "https://zqremovalsadelaide.com.au/removalists-semaphore/",
+        "https://zqremovalsadelaide.com.au/removalists-brighton/",
+        "https://zqremovalsadelaide.com.au/removalists-woodcroft/",
+        "https://zqremovalsadelaide.com.au/removalists-medindie/",
+        "https://zqremovalsadelaide.com.au/removalists-walkerville/",
+        "https://zqremovalsadelaide.com.au/removalists-mitcham/",
+        "https://zqremovalsadelaide.com.au/removalists-west-beach/",
+        "https://zqremovalsadelaide.com.au/removalists-henley-beach-south/",
+        "https://zqremovalsadelaide.com.au/removalists-linden-park/",
+        "https://zqremovalsadelaide.com.au/removalists-toorak-gardens/",
+        "https://zqremovalsadelaide.com.au/removalists-hyde-park/",
+        "https://zqremovalsadelaide.com.au/removalists-malvern/",
+        "https://zqremovalsadelaide.com.au/removalists-unley-park/",
+        "https://zqremovalsadelaide.com.au/removalists-allenby-gardens/",
+        "https://zqremovalsadelaide.com.au/removalists-golden-grove/",
+        "https://zqremovalsadelaide.com.au/removalists-tea-tree-gully/",
+        "https://zqremovalsadelaide.com.au/removalists-mount-barker/",
+        "https://zqremovalsadelaide.com.au/removalists-queens-park/",
+        "https://zqremovalsadelaide.com.au/adelaide-to-sydney-removalists/",
+        "https://zqremovalsadelaide.com.au/adelaide-to-melbourne-removalists/",
+        "https://zqremovalsadelaide.com.au/door-2-door-movers-alternative-adelaide/",
+        "https://zqremovalsadelaide.com.au/adelaide-moving-guides/apartment-moving-tips-adelaide/",
+        "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/",
+        "https://zqremovalsadelaide.com.au/adelaide-moving-guides/how-to-choose-removalists-adelaide/",
+        "https://zqremovalsadelaide.com.au/adelaide-moving-guides/best-time-to-book-removalists-adelaide/",
+        "https://zqremovalsadelaide.com.au/adelaide-moving-guides/how-to-prepare-furniture-for-moving/",
+        "https://zqremovalsadelaide.com.au/cheap-removalists-adelaide/",
+        "https://zqremovalsadelaide.com.au/same-day-removalists-adelaide/",
+        "https://zqremovalsadelaide.com.au/apartment-removalists-adelaide/",
+        "https://zqremovalsadelaide.com.au/removalists-adelaide-prices/",
+        "https://zqremovalsadelaide.com.au/moving-company-adelaide/",
+        "https://zqremovalsadelaide.com.au/services/piano-movers-adelaide/"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/media/zq-service-premium.webp",
+      "status": 200,
+      "finalStatus": 200,
+      "type": "image/webp",
+      "pages": [
+        "https://zqremovalsadelaide.com.au/adelaide-moving-guides/",
+        "https://zqremovalsadelaide.com.au/",
+        "https://zqremovalsadelaide.com.au/adelaide-moving-guides/apartment-moving-tips-adelaide/",
+        "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/",
+        "https://zqremovalsadelaide.com.au/adelaide-moving-guides/how-to-choose-removalists-adelaide/",
+        "https://zqremovalsadelaide.com.au/adelaide-moving-guides/best-time-to-book-removalists-adelaide/",
+        "https://zqremovalsadelaide.com.au/adelaide-moving-guides/how-to-prepare-furniture-for-moving/",
+        "https://zqremovalsadelaide.com.au/apartment-removalists-adelaide/"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/media/furniture-wrapping-hero.webp",
+      "status": 200,
+      "finalStatus": 200,
+      "type": "image/webp",
+      "pages": [
+        "https://zqremovalsadelaide.com.au/furniture-removalists-adelaide/"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/media/truck-selection/approved-artwork.webp",
+      "status": 200,
+      "finalStatus": 200,
+      "type": "image/webp",
+      "pages": [
+        "https://zqremovalsadelaide.com.au/"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/media/zq-operations-premium.webp",
+      "status": 200,
+      "finalStatus": 200,
+      "type": "image/webp",
+      "pages": [
+        "https://zqremovalsadelaide.com.au/",
+        "https://zqremovalsadelaide.com.au/removalists-adelaide-cbd/",
+        "https://zqremovalsadelaide.com.au/removalists-medindie/",
+        "https://zqremovalsadelaide.com.au/removalists-walkerville/"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/media/zq-local-premium.webp",
+      "status": 200,
+      "finalStatus": 200,
+      "type": "image/webp",
+      "pages": [
+        "https://zqremovalsadelaide.com.au/",
+        "https://zqremovalsadelaide.com.au/removalists-glenelg/",
+        "https://zqremovalsadelaide.com.au/removalists-marion/",
+        "https://zqremovalsadelaide.com.au/removalists-norwood/",
+        "https://zqremovalsadelaide.com.au/removalists-burnside/",
+        "https://zqremovalsadelaide.com.au/removalists-unley/",
+        "https://zqremovalsadelaide.com.au/removalists-goodwood/",
+        "https://zqremovalsadelaide.com.au/removalists-kensington-gardens/",
+        "https://zqremovalsadelaide.com.au/removalists-stepney/",
+        "https://zqremovalsadelaide.com.au/removalists-st-peters/",
+        "https://zqremovalsadelaide.com.au/removalists-magill/",
+        "https://zqremovalsadelaide.com.au/removalists-campbelltown/",
+        "https://zqremovalsadelaide.com.au/removalists-pennington/",
+        "https://zqremovalsadelaide.com.au/removalists-port-adelaide/",
+        "https://zqremovalsadelaide.com.au/removalists-west-lakes/",
+        "https://zqremovalsadelaide.com.au/removalists-henley-beach/",
+        "https://zqremovalsadelaide.com.au/removalists-grange/",
+        "https://zqremovalsadelaide.com.au/removalists-semaphore/",
+        "https://zqremovalsadelaide.com.au/removalists-brighton/",
+        "https://zqremovalsadelaide.com.au/removalists-woodcroft/",
+        "https://zqremovalsadelaide.com.au/removalists-west-beach/",
+        "https://zqremovalsadelaide.com.au/removalists-henley-beach-south/",
+        "https://zqremovalsadelaide.com.au/removalists-linden-park/",
+        "https://zqremovalsadelaide.com.au/removalists-toorak-gardens/",
+        "https://zqremovalsadelaide.com.au/removalists-hyde-park/",
+        "https://zqremovalsadelaide.com.au/removalists-malvern/",
+        "https://zqremovalsadelaide.com.au/removalists-unley-park/",
+        "https://zqremovalsadelaide.com.au/removalists-allenby-gardens/"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/media/zq-interstate-premium.webp",
+      "status": 200,
+      "finalStatus": 200,
+      "type": "image/webp",
+      "pages": [
+        "https://zqremovalsadelaide.com.au/",
+        "https://zqremovalsadelaide.com.au/removalists-mitcham/",
+        "https://zqremovalsadelaide.com.au/removalists-mount-barker/"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/media/interstate-route-hero.webp",
+      "status": 200,
+      "finalStatus": 200,
+      "type": "image/webp",
+      "pages": [
+        "https://zqremovalsadelaide.com.au/interstate-removals-adelaide/"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/media/office-relocation-hero.webp",
+      "status": 200,
+      "finalStatus": 200,
+      "type": "image/webp",
+      "pages": [
+        "https://zqremovalsadelaide.com.au/office-removals-adelaide/"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/media/packing-station-hero.webp",
+      "status": 200,
+      "finalStatus": 200,
+      "type": "image/webp",
+      "pages": [
+        "https://zqremovalsadelaide.com.au/packing-services-adelaide/",
+        "https://zqremovalsadelaide.com.au/adelaide-movers-and-packers/"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/media/local-move-hero.webp",
+      "status": 200,
+      "finalStatus": 200,
+      "type": "image/webp",
+      "pages": [
+        "https://zqremovalsadelaide.com.au/house-removals-adelaide/",
+        "https://zqremovalsadelaide.com.au/removalists-adelaide/",
+        "https://zqremovalsadelaide.com.au/removalists-southern-adelaide/",
+        "https://zqremovalsadelaide.com.au/removalists-adelaide-hills/"
+      ]
+    }
+  ],
+  "securityHeaders": {
+    "access-control-allow-origin": "*",
+    "age": "24314",
+    "cache-control": "public, max-age=0, must-revalidate",
+    "content-disposition": "inline",
+    "content-encoding": "br",
+    "content-security-policy": "default-src 'self'; base-uri 'self'; form-action 'self' https://api.web3forms.com; frame-ancestors 'self'; img-src 'self' data: https:; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com https://www.googleadservices.com https://maps.googleapis.com https://maps.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://www.google-analytics.com https://analytics.google.com https://www.googletagmanager.com https://region1.google-analytics.com https://stats.g.doubleclick.net https://pagead2.googlesyndication.com https://www.googleadservices.com https://ad.doubleclick.net https://www.google.com https://api.web3forms.com https://maps.googleapis.com; frame-src 'self' https://www.google.com https://www.google.com.au; object-src 'none'; upgrade-insecure-requests",
+    "content-type": "text/html; charset=utf-8",
+    "date": "Sun, 29 Nov 2026 11:00:17 GMT",
+    "etag": "W/\"177d3c2353016eab1bf39a497899d234\"",
+    "last-modified": "Sun, 29 Nov 2026 04:15:02 GMT",
+    "permissions-policy": "geolocation=(), microphone=(), camera=()",
+    "referrer-policy": "strict-origin-when-cross-origin",
+    "server": "Vercel",
+    "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+    "transfer-encoding": "chunked",
+    "x-content-type-options": "nosniff",
+    "x-frame-options": "SAMEORIGIN",
+    "x-vercel-cache": "HIT",
+    "x-vercel-id": "syd1::tdskr-1795950017630-1380e69e9031"
+  },
+  "siteFiles": {
+    "/robots.txt": {
+      "status": 200,
+      "type": "text/plain; charset=utf-8",
+      "bytes": 256
+    },
+    "/llms.txt": {
+      "status": 200,
+      "type": "text/plain; charset=utf-8",
+      "bytes": 5754
+    },
+    "/llms-full.txt": {
+      "status": 200,
+      "type": "text/plain; charset=utf-8",
+      "bytes": 2500
+    },
+    "/pricing.md": {
+      "status": 200,
+      "type": "text/markdown; charset=utf-8",
+      "bytes": 1403
+    }
+  },
+  "pages": [
+    {
+      "url": "https://zqremovalsadelaide.com.au/about/",
+      "status": 200,
+      "canonical": "https://zqremovalsadelaide.com.au/about/",
+      "robots": "index,follow,max-image-preview:large",
+      "xRobots": null,
+      "title": "About ZQ Removals | Adelaide's Premium Relocation Experts",
+      "description": "About ZQ Removals: operational history, zero-damage focus, fleet capabilities, and how local and interstate quotes are scoped.",
+      "h1": [
+        "About ZQ Removals"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/contact-us/",
+      "status": 200,
+      "canonical": "https://zqremovalsadelaide.com.au/contact-us/",
+      "robots": "index,follow,max-image-preview:large",
+      "xRobots": null,
+      "title": "Get a Moving Quote Adelaide | ZQ Removals",
+      "description": "Request a ZQ Removals quote for Adelaide house moves, furniture removals, office relocations, packing services, and interstate moves.",
+      "h1": [
+        "Request a moving quote for Adelaide or interstate moves."
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/",
+      "status": 200,
+      "canonical": "https://zqremovalsadelaide.com.au/",
+      "robots": "index,follow,max-image-preview:large",
+      "xRobots": null,
+      "title": "Removalists Adelaide | From $65/30 Min | ZQ Removals",
+      "description": "Removalists Adelaide rated 5.0 from 110 Google reviews. Small-truck moves from $65 per 30 minutes. Free quote, call 0433 819 989.",
+      "h1": [
+        "Removalists Adelaide, planned properly."
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/insurance-and-coverage/",
+      "status": 200,
+      "canonical": "https://zqremovalsadelaide.com.au/insurance-and-coverage/",
+      "robots": "index,follow,max-image-preview:large",
+      "xRobots": null,
+      "title": "Insurance & Coverage | ZQ Removals",
+      "description": "Questions to ask about current insurance documentation, public liability and transit cover before booking an Adelaide move. Ask before booking.",
+      "h1": [
+        "Insurance & Coverage"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/adelaide-movers-and-packers/",
+      "status": 200,
+      "canonical": "https://zqremovalsadelaide.com.au/adelaide-movers-and-packers/",
+      "robots": "index,follow,max-image-preview:large",
+      "xRobots": null,
+      "title": "Adelaide Movers and Packers | ZQ Removals",
+      "description": "Need movers and packers in Adelaide? ZQ Removals offers careful furniture protection, boxing, and moving support. Get a moving quote today.",
+      "h1": [
+        "Adelaide Movers and Packers for Careful Moving Support"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/adelaide-to-brisbane-removals/",
+      "status": 200,
+      "canonical": "https://zqremovalsadelaide.com.au/adelaide-to-brisbane-removals/",
+      "robots": "index,follow,max-image-preview:large",
+      "xRobots": null,
+      "title": "Adelaide to Brisbane Removalists | Interstate Movers",
+      "description": "Adelaide to Brisbane removalists with route-based planning, packing support, and Brisbane delivery access reviewed before quoting.",
+      "h1": [
+        "Adelaide to Brisbane Removalists"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/adelaide-to-canberra-removals/",
+      "status": 200,
+      "canonical": "https://zqremovalsadelaide.com.au/adelaide-to-canberra-removals/",
+      "robots": "index,follow,max-image-preview:large",
+      "xRobots": null,
+      "title": "Adelaide to Canberra Removals | Direct Interstate Moving",
+      "description": "Adelaide to Canberra removals with inventory review, packing notes, pickup access checks and destination handover planning before quoting.",
+      "h1": [
+        "Adelaide to Canberra Removals with route-specific planning"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/adelaide-to-perth-removals/",
+      "status": 200,
+      "canonical": "https://zqremovalsadelaide.com.au/adelaide-to-perth-removals/",
+      "robots": "index,follow,max-image-preview:large",
+      "xRobots": null,
+      "title": "Adelaide to Perth Removals | Direct Interstate Moving",
+      "description": "Adelaide to Perth removals with inventory review, packing notes, pickup access checks and destination handover planning before quoting.",
+      "h1": [
+        "Adelaide to Perth Removals with route-specific planning"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/furniture-removalists-adelaide/",
+      "status": 200,
+      "canonical": "https://zqremovalsadelaide.com.au/furniture-removalists-adelaide/",
+      "robots": "index,follow,max-image-preview:large",
+      "xRobots": null,
+      "title": "Furniture Removalists Adelaide | Careful Moves | ZQ Removals",
+      "description": "Furniture removalists Adelaide for sofas, beds, antiques and fragile pieces. Careful handling, local suburb coverage and free moving quote.",
+      "h1": [
+        "Furniture Removalists Adelaide for Careful Furniture Moves"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/interstate-removals-adelaide/",
+      "status": 200,
+      "canonical": "https://zqremovalsadelaide.com.au/interstate-removals-adelaide/",
+      "robots": "index,follow,max-image-preview:large",
+      "xRobots": null,
+      "title": "Interstate Removalists Adelaide | Long-Distance Movers",
+      "description": "Interstate removalists Adelaide for planned long-distance moves with route, access and inventory review before your tailored moving quote is prepared.",
+      "h1": [
+        "Interstate Removalists Adelaide With Clear Route Quotes"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/office-removals-adelaide/",
+      "status": 200,
+      "canonical": "https://zqremovalsadelaide.com.au/office-removals-adelaide/",
+      "robots": "index,follow,max-image-preview:large",
+      "xRobots": null,
+      "title": "Office Removalists Adelaide | Commercial Moves | ZQ",
+      "description": "Moving an Adelaide office, clinic or studio? Plan lift and loading dock access, IT equipment transport and the order teams need to restart. Get a quote.",
+      "h1": [
+        "Office Removalists Adelaide"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/packing-services-adelaide/",
+      "status": 200,
+      "canonical": "https://zqremovalsadelaide.com.au/packing-services-adelaide/",
+      "robots": "index,follow,max-image-preview:large",
+      "xRobots": null,
+      "title": "Packing Services Adelaide | Professional Packing Help",
+      "description": "Professional packing services Adelaide for local and interstate moves. Fragile-item protection, full-home packing, and premium materials included.",
+      "h1": [
+        "Packing Services Adelaide for Fragile and Full-Home Packing"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/house-removals-adelaide/",
+      "status": 200,
+      "canonical": "https://zqremovalsadelaide.com.au/house-removals-adelaide/",
+      "robots": "index,follow,max-image-preview:large",
+      "xRobots": null,
+      "title": "House Removalists Adelaide | Local Home Moves | ZQ Removals",
+      "description": "House removalists Adelaide for family homes, apartments and townhouse moves. Careful local movers, clear moving quote and furniture protection.",
+      "h1": [
+        "House Removals Adelaide for Professional Home Moves"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/adelaide-to-sydney-removalists/",
+      "status": 200,
+      "canonical": "https://zqremovalsadelaide.com.au/adelaide-to-sydney-removalists/",
+      "robots": "index,follow,max-image-preview:large",
+      "xRobots": null,
+      "title": "Adelaide to Sydney Removalists | ZQ Removals",
+      "description": "Adelaide to Sydney removalists with pickup access, packing, route timing, and Sydney delivery notes reviewed before quoting.",
+      "h1": [
+        "Adelaide to Sydney Removalists"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/adelaide-to-melbourne-removalists/",
+      "status": 200,
+      "canonical": "https://zqremovalsadelaide.com.au/adelaide-to-melbourne-removalists/",
+      "robots": "index,follow,max-image-preview:large",
+      "xRobots": null,
+      "title": "Adelaide to Melbourne Removalists | ZQ Removals",
+      "description": "Adelaide to Melbourne removalists for interstate moves starting in Adelaide, with access, packing, timing, and Melbourne delivery notes scoped before booking.",
+      "h1": [
+        "Adelaide to Melbourne Removalists"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/cheap-removalists-adelaide/",
+      "status": 200,
+      "canonical": "https://zqremovalsadelaide.com.au/cheap-removalists-adelaide/",
+      "robots": "index,follow,max-image-preview:large",
+      "xRobots": null,
+      "title": "Cheap Removalists Adelaide | From $65/30 Min | ZQ",
+      "description": "Affordable Adelaide removalists with published rates from $65 per 30 minutes (small truck). Compare crew rates, travel charges and ways to cut moving time.",
+      "h1": [
+        "Affordable removalists Adelaide: plan a budget move"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/same-day-removalists-adelaide/",
+      "status": 200,
+      "canonical": "https://zqremovalsadelaide.com.au/same-day-removalists-adelaide/",
+      "robots": "index,follow,max-image-preview:large",
+      "xRobots": null,
+      "title": "Same Day Removalists Adelaide | Check Availability",
+      "description": "Need same-day removalists in Adelaide? Check current crew availability for urgent home, apartment and furniture moves after access and inventory review.",
+      "h1": [
+        "Same Day Removalists Adelaide"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/apartment-removalists-adelaide/",
+      "status": 200,
+      "canonical": "https://zqremovalsadelaide.com.au/apartment-removalists-adelaide/",
+      "robots": "index,follow,max-image-preview:large",
+      "xRobots": null,
+      "title": "Apartment Removalists Adelaide | Unit Movers | ZQ Removals",
+      "description": "Apartment removalists Adelaide for units, towers and townhouses. Plan stairs, lift bookings, loading access and inventory before requesting a quote.",
+      "h1": [
+        "Apartment Removalists Adelaide"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/moving-company-adelaide/",
+      "status": 200,
+      "canonical": "https://zqremovalsadelaide.com.au/moving-company-adelaide/",
+      "robots": "index,follow,max-image-preview:large",
+      "xRobots": null,
+      "title": "Moving Company Adelaide | Local Movers | ZQ Removals",
+      "description": "Moving company Adelaide for house, apartment, office, furniture, and packing support with careful planning before quote approval.",
+      "h1": [
+        "Choosing a moving company in Adelaide"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/services/piano-movers-adelaide/",
+      "status": 200,
+      "canonical": "https://zqremovalsadelaide.com.au/services/piano-movers-adelaide/",
+      "robots": "index,follow,max-image-preview:large",
+      "xRobots": null,
+      "title": "Piano Movers Adelaide | Upright & Grand Pianos | ZQ",
+      "description": "Piano movers Adelaide for upright, grand and digital pianos. Send dimensions and access photos so handling can be confirmed before you book.",
+      "h1": [
+        "Piano Movers Adelaide"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/removalists-adelaide/",
+      "status": 200,
+      "canonical": "https://zqremovalsadelaide.com.au/removalists-adelaide/",
+      "robots": "index,follow,max-image-preview:large",
+      "xRobots": null,
+      "title": "Local Removalists Adelaide | Suburbs & Access | ZQ Removals",
+      "description": "Local movers across Adelaide, based in Andrews Farm. Plan your suburb-to-suburb move, parking, stairs and lift access, then request a quote.",
+      "h1": [
+        "Local Removalists Adelaide: Plan Your Suburb-to-Suburb Move"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/removalists-adelaide-cbd/",
+      "status": 200,
+      "canonical": "https://zqremovalsadelaide.com.au/removalists-adelaide-cbd/",
+      "robots": "index,follow,max-image-preview:large",
+      "xRobots": null,
+      "title": "Removalists Adelaide CBD | Apartment & Office Movers",
+      "description": "Removalists Adelaide CBD for apartment, office and furniture moves. Plan lift bookings, loading zones, parking and access before requesting a clear quote.",
+      "h1": [
+        "Adelaide CBD removalists"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/removalists-andrews-farm/",
+      "status": 200,
+      "canonical": "https://zqremovalsadelaide.com.au/removalists-andrews-farm/",
+      "robots": "index,follow,max-image-preview:large",
+      "xRobots": null,
+      "title": "Andrews Farm Removalists | ZQ Removals",
+      "description": "Andrews Farm removalists for new-build and estate moves with driveway access, nearby north-side routes, and moving quote planning.",
+      "h1": [
+        "Andrews Farm removalists: local house, unit and furniture moves"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/removalists-elizabeth/",
+      "status": 200,
+      "canonical": "https://zqremovalsadelaide.com.au/removalists-elizabeth/",
+      "robots": "index,follow,max-image-preview:large",
+      "xRobots": null,
+      "title": "Elizabeth Removalists | ZQ Removals",
+      "description": "Elizabeth removalists for family-home access and staging. Share inventory, parking and access at both properties for a moving quote.",
+      "h1": [
+        "Elizabeth removalists"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/removalists-gawler/",
+      "status": 200,
+      "canonical": "https://zqremovalsadelaide.com.au/removalists-gawler/",
+      "robots": "index,follow,max-image-preview:large",
+      "xRobots": null,
+      "title": "Gawler Removalists | ZQ Removals",
+      "description": "Gawler removalists for townhouse and family-home staging. Share inventory, parking and access at both properties for a moving quote.",
+      "h1": [
+        "Gawler removalists: heritage homes, estates and northern moves"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/removalists-glenelg/",
+      "status": 200,
+      "canonical": "https://zqremovalsadelaide.com.au/removalists-glenelg/",
+      "robots": "index,follow,max-image-preview:large",
+      "xRobots": null,
+      "title": "Removalists Glenelg | Professional Adelaide Movers",
+      "description": "Glenelg removalists for coastal apartments and homes near Jetty Road and Anzac Highway, with parking, loading and furniture access planned early.",
+      "h1": [
+        "Glenelg removalists"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/removalists-marion/",
+      "status": 200,
+      "canonical": "https://zqremovalsadelaide.com.au/removalists-marion/",
+      "robots": "index,follow,max-image-preview:large",
+      "xRobots": null,
+      "title": "Marion Removalists | ZQ Removals",
+      "description": "Marion removalists for family homes and townhouse access. Share inventory, parking and access at both properties for a moving quote.",
+      "h1": [
+        "Marion removalists"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/removalists-mawson-lakes/",
+      "status": 200,
+      "canonical": "https://zqremovalsadelaide.com.au/removalists-mawson-lakes/",
+      "robots": "index,follow,max-image-preview:large",
+      "xRobots": null,
+      "title": "Removalists Mawson Lakes | Adelaide Moving Service",
+      "description": "Mawson Lakes removalists for apartments, family homes and business moves near Main North Road and Salisbury Highway. Request a transparent quote.",
+      "h1": [
+        "Mawson Lakes removalists"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/removalists-northern-adelaide/",
+      "status": 200,
+      "canonical": "https://zqremovalsadelaide.com.au/removalists-northern-adelaide/",
+      "robots": "index,follow,max-image-preview:large",
+      "xRobots": null,
+      "title": "Northern Adelaide Removalists | ZQ Removals",
+      "description": "Northern Adelaide removalists for Salisbury, Elizabeth, Andrews Farm, Blakeview, and Gawler moves with moving quote for homes, packing, and offices.",
+      "h1": [
+        "Northern Adelaide removalists for family homes and estates."
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/removalists-norwood/",
+      "status": 200,
+      "canonical": "https://zqremovalsadelaide.com.au/removalists-norwood/",
+      "robots": "index,follow,max-image-preview:large",
+      "xRobots": null,
+      "title": "Removalists Norwood | Local Adelaide Movers",
+      "description": "Norwood removalists for homes, apartments and townhouses near The Parade. Plan parking, loading, furniture access and Adelaide CBD connections.",
+      "h1": [
+        "Norwood removalists"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/removalists-salisbury/",
+      "status": 200,
+      "canonical": "https://zqremovalsadelaide.com.au/removalists-salisbury/",
+      "robots": "index,follow,max-image-preview:large",
+      "xRobots": null,
+      "title": "Salisbury Removalists | ZQ Removals",
+      "description": "Salisbury removalists for family homes and storage items. Share inventory, parking and access at both properties for a moving quote.",
+      "h1": [
+        "Salisbury removalists"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/removalists-southern-adelaide/",
+      "status": 200,
+      "canonical": "https://zqremovalsadelaide.com.au/removalists-southern-adelaide/",
+      "robots": "index,follow,max-image-preview:large",
+      "xRobots": null,
+      "title": "Removalists Southern Adelaide | Homes and Business Moves",
+      "description": "Southern Adelaide removalists for family homes, coastal suburbs, business moves, and interstate routes across Marion, Hallett Cove, Reynella, and Noarlunga.",
+      "h1": [
+        "Southern Adelaide removalists for coastal, family, and interstate moves."
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/removalists-adelaide-hills/",
+      "status": 200,
+      "canonical": "https://zqremovalsadelaide.com.au/removalists-adelaide-hills/",
+      "robots": "index,follow,max-image-preview:large",
+      "xRobots": null,
+      "title": "Removalists Adelaide Hills | Access-Planned Movers",
+      "description": "Experienced Adelaide Hills removalists with thorough access planning for sloped driveways, tight turns and carrying distances. Call ZQ Removals.",
+      "h1": [
+        "Removalists Adelaide Hills with Access Planning"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/removalists-burnside/",
+      "status": 200,
+      "canonical": "https://zqremovalsadelaide.com.au/removalists-burnside/",
+      "robots": "index,follow,max-image-preview:large",
+      "xRobots": null,
+      "title": "Burnside Removalists | ZQ Removals",
+      "description": "Burnside removalists for heritage and premium home moves. Share inventory, parking and access at both properties for a moving quote.",
+      "h1": [
+        "Burnside removalists"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/removalists-prospect/",
+      "status": 200,
+      "canonical": "https://zqremovalsadelaide.com.au/removalists-prospect/",
+      "robots": "index,follow,max-image-preview:large",
+      "xRobots": null,
+      "title": "Prospect Removalists | ZQ Removals",
+      "description": "Prospect removalists for character homes and apartment access. Share inventory, parking and access at both properties for a moving quote.",
+      "h1": [
+        "Prospect removalists"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/removalists-unley/",
+      "status": 200,
+      "canonical": "https://zqremovalsadelaide.com.au/removalists-unley/",
+      "robots": "index,follow,max-image-preview:large",
+      "xRobots": null,
+      "title": "Removalists Unley | Villa & Townhouse Movers | ZQ Removals",
+      "description": "Unley removalists for character homes, apartments and townhouses near Unley Road. Parking, access and furniture handling are planned before the quote.",
+      "h1": [
+        "Unley removalists"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/removalists-goodwood/",
+      "status": 200,
+      "canonical": "https://zqremovalsadelaide.com.au/removalists-goodwood/",
+      "robots": "index,follow,max-image-preview:large",
+      "xRobots": null,
+      "title": "Goodwood Removalists | ZQ Removals",
+      "description": "Goodwood removalists for rail corridor and shared access. Share inventory, parking and access at both properties for a moving quote.",
+      "h1": [
+        "Goodwood removalists"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/removalists-kensington-gardens/",
+      "status": 200,
+      "canonical": "https://zqremovalsadelaide.com.au/removalists-kensington-gardens/",
+      "robots": "index,follow,max-image-preview:large",
+      "xRobots": null,
+      "title": "Removalists Kensington Gardens | Adelaide Movers",
+      "description": "Kensington Gardens removalists for family homes. 2 men + truck $75 per 30 minutes, 3 men + truck $89 per 30 minutes. Call-out/travel may apply.",
+      "h1": [
+        "Kensington Gardens removalists"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/removalists-stepney/",
+      "status": 200,
+      "canonical": "https://zqremovalsadelaide.com.au/removalists-stepney/",
+      "robots": "index,follow,max-image-preview:large",
+      "xRobots": null,
+      "title": "Stepney Removalists | ZQ Removals",
+      "description": "Stepney removalists for mixed-use and compact streets. Share inventory, parking and access at both properties for a moving quote.",
+      "h1": [
+        "Stepney removalists"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/removalists-st-peters/",
+      "status": 200,
+      "canonical": "https://zqremovalsadelaide.com.au/removalists-st-peters/",
+      "robots": "index,follow,max-image-preview:large",
+      "xRobots": null,
+      "title": "St Peters Removalists | ZQ Removals",
+      "description": "St Peters removalists for heritage and larger home inventory. Share inventory, parking and access at both properties for a moving quote.",
+      "h1": [
+        "St Peters removalists"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/removalists-magill/",
+      "status": 200,
+      "canonical": "https://zqremovalsadelaide.com.au/removalists-magill/",
+      "robots": "index,follow,max-image-preview:large",
+      "xRobots": null,
+      "title": "Magill Removalists | ZQ Removals",
+      "description": "Magill removalists for family-home and university-adjacent moves. Share inventory, parking and access at both properties for a moving quote.",
+      "h1": [
+        "Magill removalists"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/removalists-campbelltown/",
+      "status": 200,
+      "canonical": "https://zqremovalsadelaide.com.au/removalists-campbelltown/",
+      "robots": "index,follow,max-image-preview:large",
+      "xRobots": null,
+      "title": "Campbelltown Removalists | ZQ Removals",
+      "description": "Campbelltown removalists for home and unit relocations. Share inventory, parking and access at both properties for a moving quote.",
+      "h1": [
+        "Campbelltown removalists"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/removalists-modbury/",
+      "status": 200,
+      "canonical": "https://zqremovalsadelaide.com.au/removalists-modbury/",
+      "robots": "index,follow,max-image-preview:large",
+      "xRobots": null,
+      "title": "Modbury Removalists | ZQ Removals",
+      "description": "Modbury removalists for family homes and shopping precinct access. Share inventory, parking and access at both properties for a moving quote.",
+      "h1": [
+        "Modbury removalists"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/removalists-munno-para/",
+      "status": 200,
+      "canonical": "https://zqremovalsadelaide.com.au/removalists-munno-para/",
+      "robots": "index,follow,max-image-preview:large",
+      "xRobots": null,
+      "title": "Munno Para Removalists | ZQ Removals",
+      "description": "Munno Para removalists for estate homes and new-build relocations. Share inventory, parking and access at both properties for a moving quote.",
+      "h1": [
+        "Munno Para removalists"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/removalists-pennington/",
+      "status": 200,
+      "canonical": "https://zqremovalsadelaide.com.au/removalists-pennington/",
+      "robots": "index,follow,max-image-preview:large",
+      "xRobots": null,
+      "title": "Pennington Removalists | ZQ Removals",
+      "description": "Pennington removalists for mixed residential and industrial access. Share inventory, parking and access at both properties for a moving quote.",
+      "h1": [
+        "Pennington removalists"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/removalists-port-adelaide/",
+      "status": 200,
+      "canonical": "https://zqremovalsadelaide.com.au/removalists-port-adelaide/",
+      "robots": "index,follow,max-image-preview:large",
+      "xRobots": null,
+      "title": "Port Adelaide Removalists | ZQ Removals",
+      "description": "Port Adelaide removalists for heritage and dockside access. Share inventory, parking and access at both properties for a moving quote.",
+      "h1": [
+        "Port Adelaide removalists"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/removalists-west-lakes/",
+      "status": 200,
+      "canonical": "https://zqremovalsadelaide.com.au/removalists-west-lakes/",
+      "robots": "index,follow,max-image-preview:large",
+      "xRobots": null,
+      "title": "West Lakes Removalists | ZQ Removals",
+      "description": "West Lakes removalists for waterfront homes and unit access. Share inventory, parking and access at both properties for a moving quote.",
+      "h1": [
+        "West Lakes removalists"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/removalists-henley-beach/",
+      "status": 200,
+      "canonical": "https://zqremovalsadelaide.com.au/removalists-henley-beach/",
+      "robots": "index,follow,max-image-preview:large",
+      "xRobots": null,
+      "title": "Henley Beach Removalists | ZQ Removals",
+      "description": "Henley Beach removalists for beachside apartments and homes. Share inventory, parking and access at both properties for a moving quote.",
+      "h1": [
+        "Henley Beach removalists"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/removalists-grange/",
+      "status": 200,
+      "canonical": "https://zqremovalsadelaide.com.au/removalists-grange/",
+      "robots": "index,follow,max-image-preview:large",
+      "xRobots": null,
+      "title": "Grange Removalists | ZQ Removals",
+      "description": "Grange removalists for premium coastal homes and parking. Share inventory, parking and access at both properties for a moving quote.",
+      "h1": [
+        "Grange removalists"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/removalists-semaphore/",
+      "status": 200,
+      "canonical": "https://zqremovalsadelaide.com.au/removalists-semaphore/",
+      "robots": "index,follow,max-image-preview:large",
+      "xRobots": null,
+      "title": "Semaphore Removalists | ZQ Removals",
+      "description": "Semaphore removalists for beachfront apartments and tight access. Share inventory, parking and access at both properties for a moving quote.",
+      "h1": [
+        "Semaphore removalists"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/removalists-brighton/",
+      "status": 200,
+      "canonical": "https://zqremovalsadelaide.com.au/removalists-brighton/",
+      "robots": "index,follow,max-image-preview:large",
+      "xRobots": null,
+      "title": "Brighton SA Removalists | Local Movers | ZQ Removals",
+      "description": "Brighton SA removalists for family homes and apartments. 2 men + truck $75 per 30 minutes, 3 men + truck $89 per 30 minutes. Call-out/travel may apply.",
+      "h1": [
+        "Brighton removalists"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/removalists-woodcroft/",
+      "status": 200,
+      "canonical": "https://zqremovalsadelaide.com.au/removalists-woodcroft/",
+      "robots": "index,follow,max-image-preview:large",
+      "xRobots": null,
+      "title": "Woodcroft Removalists | ZQ Removals",
+      "description": "Woodcroft removalists for family homes and storage. Share inventory, parking and access at both properties for a moving quote.",
+      "h1": [
+        "Woodcroft removalists"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/removalists-medindie/",
+      "status": 200,
+      "canonical": "https://zqremovalsadelaide.com.au/removalists-medindie/",
+      "robots": "index,follow,max-image-preview:large",
+      "xRobots": null,
+      "title": "Medindie Removalists | Local House Movers | ZQ Removals",
+      "description": "Medindie removalists for larger homes. 2 men + truck $75 per 30 minutes, 3 men + truck $89 per 30 minutes. Call-out/travel may apply. Send access details.",
+      "h1": [
+        "Medindie removalists"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/removalists-walkerville/",
+      "status": 200,
+      "canonical": "https://zqremovalsadelaide.com.au/removalists-walkerville/",
+      "robots": "index,follow,max-image-preview:large",
+      "xRobots": null,
+      "title": "Walkerville Removalists | ZQ Removals",
+      "description": "Walkerville removalists for house and villa moves. Share inventory, parking and access at both properties for a moving quote.",
+      "h1": [
+        "Walkerville removalists"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/removalists-mitcham/",
+      "status": 200,
+      "canonical": "https://zqremovalsadelaide.com.au/removalists-mitcham/",
+      "robots": "index,follow,max-image-preview:large",
+      "xRobots": null,
+      "title": "Mitcham Removalists | ZQ Removals",
+      "description": "Mitcham removalists for premium home and driveway planning. Share inventory, parking and access at both properties for a moving quote.",
+      "h1": [
+        "Mitcham removalists"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/removalists-west-beach/",
+      "status": 200,
+      "canonical": "https://zqremovalsadelaide.com.au/removalists-west-beach/",
+      "robots": "index,follow,max-image-preview:large",
+      "xRobots": null,
+      "title": "West Beach Removalists | ZQ Removals",
+      "description": "West Beach removalists for coastal homes and airport-side access. Share inventory, parking and access at both properties for a moving quote.",
+      "h1": [
+        "West Beach removalists"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/removalists-henley-beach-south/",
+      "status": 200,
+      "canonical": "https://zqremovalsadelaide.com.au/removalists-henley-beach-south/",
+      "robots": "index,follow,max-image-preview:large",
+      "xRobots": null,
+      "title": "Henley Beach South Removalists | ZQ Removals",
+      "description": "Henley Beach South removalists for beachfront apartment moves. Share inventory, parking and access at both properties for a moving quote.",
+      "h1": [
+        "Henley Beach South removalists"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/removalists-linden-park/",
+      "status": 200,
+      "canonical": "https://zqremovalsadelaide.com.au/removalists-linden-park/",
+      "robots": "index,follow,max-image-preview:large",
+      "xRobots": null,
+      "title": "Linden Park Removalists | ZQ Removals",
+      "description": "Linden Park removalists for premium homes and driveways. Share inventory, parking and access at both properties for a moving quote.",
+      "h1": [
+        "Linden Park removalists"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/removalists-toorak-gardens/",
+      "status": 200,
+      "canonical": "https://zqremovalsadelaide.com.au/removalists-toorak-gardens/",
+      "robots": "index,follow,max-image-preview:large",
+      "xRobots": null,
+      "title": "Toorak Gardens Removalists | From $75/30 min | ZQ",
+      "description": "Toorak Gardens removalists for premium homes. 2 men + truck $75 per 30 minutes, 3 men + truck $89 per 30 minutes. Call-out/travel may apply.",
+      "h1": [
+        "Toorak Gardens removalists: careful moves"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/removalists-hyde-park/",
+      "status": 200,
+      "canonical": "https://zqremovalsadelaide.com.au/removalists-hyde-park/",
+      "robots": "index,follow,max-image-preview:large",
+      "xRobots": null,
+      "title": "Hyde Park Removalists | Local Home Movers | ZQ Removals",
+      "description": "Local removalists for Hyde Park houses, units and furniture. 2 men + truck $75 per 30 min, 3 men + truck $89 per 30 min. Call-out/travel may apply.",
+      "h1": [
+        "Hyde Park removalists: local home and furniture moves"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/removalists-malvern/",
+      "status": 200,
+      "canonical": "https://zqremovalsadelaide.com.au/removalists-malvern/",
+      "robots": "index,follow,max-image-preview:large",
+      "xRobots": null,
+      "title": "Removalists Malvern, Adelaide, SA 5061 | ZQ Removals",
+      "description": "Malvern, Adelaide, SA 5061 removalists for villas and townhouses. 2 men + truck $75 per 30 minutes, 3 men + truck $89 per 30 minutes. Call-out/travel may apply.",
+      "h1": [
+        "Removalists in Malvern, Adelaide, SA 5061"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/removalists-unley-park/",
+      "status": 200,
+      "canonical": "https://zqremovalsadelaide.com.au/removalists-unley-park/",
+      "robots": "index,follow,max-image-preview:large",
+      "xRobots": null,
+      "title": "Unley Park Removalists | Local Home Moves | ZQ Removals",
+      "description": "Unley Park removalists for homes, townhouses and furniture. Share parking, stairs and fragile items for a quote. 2 men + truck from $75 per 30 min.",
+      "h1": [
+        "Unley Park removalists: home, townhouse and furniture moves"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/removalists-allenby-gardens/",
+      "status": 200,
+      "canonical": "https://zqremovalsadelaide.com.au/removalists-allenby-gardens/",
+      "robots": "index,follow,max-image-preview:large",
+      "xRobots": null,
+      "title": "Allenby Gardens Removalists | ZQ Removals",
+      "description": "Allenby Gardens removalists for family homes and units. Share inventory, parking and access at both properties for a moving quote.",
+      "h1": [
+        "Allenby Gardens removalists"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/removalists-golden-grove/",
+      "status": 200,
+      "canonical": "https://zqremovalsadelaide.com.au/removalists-golden-grove/",
+      "robots": "index,follow,max-image-preview:large",
+      "xRobots": null,
+      "title": "Golden Grove Removalists | ZQ Removals",
+      "description": "Golden Grove removalists for family estate and wide access. Share inventory, parking and access at both properties for a moving quote.",
+      "h1": [
+        "Golden Grove removalists"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/removalists-tea-tree-gully/",
+      "status": 200,
+      "canonical": "https://zqremovalsadelaide.com.au/removalists-tea-tree-gully/",
+      "robots": "index,follow,max-image-preview:large",
+      "xRobots": null,
+      "title": "Tea Tree Gully Removalists | ZQ Removals",
+      "description": "Tea Tree Gully removalists for hillside and sloped driveway moves. Share inventory, parking and access at both properties for a moving quote.",
+      "h1": [
+        "Tea Tree Gully removalists"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/removalists-mount-barker/",
+      "status": 200,
+      "canonical": "https://zqremovalsadelaide.com.au/removalists-mount-barker/",
+      "robots": "index,follow,max-image-preview:large",
+      "xRobots": null,
+      "title": "Removalists Mount Barker | Adelaide Hills Movers",
+      "description": "Mount Barker removalists for Adelaide Hills homes and metro-to-Hills moves, with freeway routing, property access and larger inventories planned.",
+      "h1": [
+        "Mount Barker removalists: Hills house and furniture moves"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/removalists-queens-park/",
+      "status": 200,
+      "canonical": "https://zqremovalsadelaide.com.au/removalists-queens-park/",
+      "robots": "index,follow,max-image-preview:large",
+      "xRobots": null,
+      "title": "Queens Park NSW to Adelaide Moves | ZQ Removals",
+      "description": "Planning a move from Queens Park NSW to Adelaide? Discuss inventory, pickup access and Adelaide delivery details with ZQ Removals before booking.",
+      "h1": [
+        "Moving from Queens Park NSW to Adelaide"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/removalists-adelaide-prices/",
+      "status": 200,
+      "canonical": "https://zqremovalsadelaide.com.au/removalists-adelaide-prices/",
+      "robots": "index,follow,max-image-preview:large",
+      "xRobots": null,
+      "title": "Removalists Adelaide Prices | From $65/30 Min | ZQ",
+      "description": "Compare Adelaide small truck $65/30 min and large truck $75 or $89/30 min packages. Confirm crew, call-out/travel and inclusions in your quote.",
+      "h1": [
+        "Removalists Adelaide prices: truck and crew rates"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/",
+      "status": 200,
+      "canonical": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/",
+      "robots": "index,follow,max-image-preview:large",
+      "xRobots": null,
+      "title": "Adelaide Moving Guides | ZQ Removals",
+      "description": "Adelaide moving costs, suburb pricing, packing checklists, apartment moves, and interstate or office planning from ZQ Removals.",
+      "h1": [
+        "Adelaide moving guides"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/office-relocation-checklist-adelaide/",
+      "status": 200,
+      "canonical": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/office-relocation-checklist-adelaide/",
+      "robots": "index,follow,max-image-preview:large",
+      "xRobots": null,
+      "title": "Office Relocation Checklist Adelaide | ZQ Removals Guide",
+      "description": "Use this office relocation checklist for Adelaide businesses to prepare inventory, access, downtime, staff communication, and move-day sequencing.",
+      "h1": [
+        "Office relocation checklist for Adelaide businesses."
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/prepare-house-move-adelaide/",
+      "status": 200,
+      "canonical": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/prepare-house-move-adelaide/",
+      "robots": "index,follow,max-image-preview:large",
+      "xRobots": null,
+      "title": "Prepare for a House Move in Adelaide | ZQ Removals",
+      "description": "Use this Adelaide house-move guide to prepare inventory, packing, access, fragile items, and move-day instructions before the booking is confirmed.",
+      "h1": [
+        "How to prepare for a house move in Adelaide."
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/removalists-cost-adelaide/",
+      "status": 200,
+      "canonical": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/removalists-cost-adelaide/",
+      "robots": "index,follow,max-image-preview:large",
+      "xRobots": null,
+      "title": "What Affects Removalist Costs in Adelaide? | ZQ Removals",
+      "description": "Inventory, stairs, lifts, parking, carry distance and packing all change how long a move takes. A practical guide to Adelaide removalist cost factors.",
+      "h1": [
+        "What changes the cost of an Adelaide removal"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/best-time-to-move-adelaide/",
+      "status": 200,
+      "canonical": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/best-time-to-move-adelaide/",
+      "robots": "index,follow,max-image-preview:large",
+      "xRobots": null,
+      "title": "Best Time to Move Adelaide | ZQ Removals Guide",
+      "description": "A practical Adelaide guide for choosing weekdays, weekends, month-end windows, and access-friendly move times for your upcoming relocation.",
+      "h1": [
+        "Best time to move in Adelaide."
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/door-2-door-movers-alternative-adelaide/",
+      "status": 200,
+      "canonical": "https://zqremovalsadelaide.com.au/door-2-door-movers-alternative-adelaide/",
+      "robots": "index,follow,max-image-preview:large",
+      "xRobots": null,
+      "title": "Door 2 Door Movers Adelaide Alternative | Compare ZQ",
+      "description": "Comparing Door 2 Door Movers in Adelaide? Review ZQ Removals for local planning, furniture care, transparent rates and direct quote support.",
+      "h1": [
+        "Door 2 Door Movers alternative"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/apartment-moving-tips-adelaide/",
+      "status": 200,
+      "canonical": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/apartment-moving-tips-adelaide/",
+      "robots": "index,follow,max-image-preview:large",
+      "xRobots": null,
+      "title": "Apartment Moving Tips Adelaide Access Guide | ZQ Removals",
+      "description": "Plan an Adelaide apartment move: book the service lift, check loading access, measure furniture and confirm building rules before moving day.",
+      "h1": [
+        "Apartment Moving Tips Adelaide Access Guide"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/",
+      "status": 200,
+      "canonical": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/",
+      "robots": "index,follow,max-image-preview:large",
+      "xRobots": null,
+      "title": "Moving house checklist Adelaide | ZQ Removals",
+      "description": "Adelaide moving house checklist: organise your booking, utilities, packing, keys and access, then confirm the inventory and essentials for moving day.",
+      "h1": [
+        "Moving house checklist Adelaide"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/how-to-choose-removalists-adelaide/",
+      "status": 200,
+      "canonical": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/how-to-choose-removalists-adelaide/",
+      "robots": "index,follow,max-image-preview:large",
+      "xRobots": null,
+      "title": "How to Choose Removalists Adelaide | ZQ Removals",
+      "description": "Compare Adelaide removalists by written quote scope, crew rates, applicable charges, insurance documents and access planning before you book.",
+      "h1": [
+        "How to Choose Removalists Adelaide"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/best-time-to-book-removalists-adelaide/",
+      "status": 200,
+      "canonical": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/best-time-to-book-removalists-adelaide/",
+      "robots": "index,follow,max-image-preview:large",
+      "xRobots": null,
+      "title": "Best Time to Book Removalists Adelaide | ZQ Removals",
+      "description": "When should you book Adelaide removalists? Plan around moving dates, lift reservations, settlement timing and crew availability before confirming.",
+      "h1": [
+        "Best Time to Book Removalists Adelaide"
+      ]
+    },
+    {
+      "url": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/how-to-prepare-furniture-for-moving/",
+      "status": 200,
+      "canonical": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/how-to-prepare-furniture-for-moving/",
+      "robots": "index,follow,max-image-preview:large",
+      "xRobots": null,
+      "title": "How to Prepare Furniture for Moving | ZQ Removals",
+      "description": "Prepare furniture for moving: measure doorways, empty drawers, label dismantled parts and plan wrapping. Get access and handling notes ready for a quote.",
+      "h1": [
+        "How to Prepare Furniture for Moving"
+      ]
+    }
+  ]
+}
