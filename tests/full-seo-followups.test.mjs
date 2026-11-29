@@ -109,3 +109,22 @@ test('the privacy notice adds no heading ahead of the H1 and stays closed on red
     assert.doesNotMatch(stub, /querySelector\('\[data-consent-banner\]'\)\.hidden = false/);
   }
 });
+
+// All moving scenes in media/ are generated artwork, so visitors must be told they are not job photography.
+test('generated moving scenes are visibly disclosed as illustrations', () => {
+  const scene = /\ssrc="\/media\/(?:zq-(?:local|service|operations|interstate)-premium|home-local-hero-branded)\.webp"/;
+  let framed = 0;
+  for (const file of readdirSync('site-dist', { recursive: true }).map(String).filter((f) => f.endsWith('.html'))) {
+    const html = dist(file);
+    for (const [figure] of html.matchAll(/<figure\b[^>]*>(?:(?!<\/figure>)[\s\S])*<\/figure>/g)) {
+      if (!scene.test(figure)) continue;
+      framed += 1;
+      assert.match(figure, /class="[^"]*\bzq-illustrated\b/, file);
+      assert.match(figure, /<span class="zq-illustration-label">Illustration<\/span>/, file);
+    }
+    // Standalone noindex Astro pages skip the generator; they need the note only if they show a scene.
+    const needsNote = html.includes('footer-bottom') && (scene.test(html) || !/name="robots" content="noindex/.test(html));
+    if (needsNote) assert.match(html, /illustrations, not photographs of ZQ staff or completed jobs/, file);
+  }
+  assert.ok(framed > 20, `expected framed scenes, found ${framed}`);
+});

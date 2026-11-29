@@ -2815,7 +2815,7 @@ export async function runLegacyGenerator() {
         const responsiveHtml = responsiveVariants.size > 0
           ? injectResponsiveSrcset(trackedHtml, responsiveVariants)
           : trackedHtml;
-        const finalHtml = retainVisibleFaqSchema(versionPerformanceAssetReferences(responsiveHtml, assetVersion));
+        const finalHtml = retainVisibleFaqSchema(versionPerformanceAssetReferences(discloseIllustrations(responsiveHtml), assetVersion));
 
         await writeFile(actualPath, `${finalHtml}\n`, 'utf8');
         renderedHtmlByOutput.set(page.output.replace(/\\/g, '/'), finalHtml);
@@ -5013,6 +5013,24 @@ function renderCommercialServiceCta(page) {
 
 function renderStarIcons(label = '5 out of 5 stars') {
   return `<span class="google-review-stars" role="img" aria-label="${escapeAttribute(label)}">${Array.from({ length: 5 }, () => '<span aria-hidden="true">&#9733;</span>').join('')}</span>`;
+}
+
+// The moving scenes in media/ are generated artwork (docs/stitch-integration/recon.md), not ZQ photography. Alt text
+// alone does not tell sighted visitors, so say so on each framed scene and once in the footer (backgrounds, cards).
+function discloseIllustrations(html) {
+  // Declared here: the build runs while this module is still loading, before later top-level constants exist.
+  const generatedScenePattern = /\ssrc="\/media\/(?:zq-(?:local|service|operations|interstate)-premium|home-local-hero-branded|about-team-branded|contact-quote-branded|custom-operations-source|premium-template-hero(?:-mobile)?)\.webp"/;
+  const framed = html.replace(/<figure\b([^>]*)>((?:(?!<\/figure>)[\s\S])*)<\/figure>/g, (figure, attributes, inner) => {
+    if (!generatedScenePattern.test(inner)) return figure;
+    const marked = /\sclass="/.test(attributes)
+      ? attributes.replace(/\sclass="/, ' class="zq-illustrated ')
+      : `${attributes} class="zq-illustrated"`;
+    return `<figure${marked}>${inner}<span class="zq-illustration-label">Illustration</span></figure>`;
+  });
+  return framed.replace(
+    /<div class="container footer-bottom">/,
+    '<p class="container zq-illustration-note">Moving scenes pictured on this website are illustrations, not photographs of ZQ staff or completed jobs.</p>\n  $&',
+  );
 }
 
 function injectQuotePackageChoices(content) {

@@ -111,7 +111,7 @@ A GET-only crawl of production before this release (`reports/seo/2026-11-29/craw
 - Conversion tracking: existing automated conversion tests pass; no separate GA4 or Google Ads account audit was done.
 - ESLint: not run. TypeScript (`tsc --noEmit`) passes.
 - INP and field Core Web Vitals: not measured.
-- Image replacement: no new photography; existing artwork was reused. The replacement images look like real uniformed crews and only their alt text says "Illustration". The owner should confirm they are acceptable.
+- Image replacement: no new photography; existing generated artwork was reused. `docs/stitch-integration/recon.md` records that the scenes in `media/` are AI-generated and that none is verified ZQ photography.
 - The chat button moves clear of buttons, but not of form fields, and stays put if there is no clear space.
 - The older audit score was not recalculated.
 
@@ -122,7 +122,7 @@ A GET-only crawl of production before this release (`reports/seo/2026-11-29/craw
 3. Confirm accepted piano types, including grand pianos.
 4. Check the Google Business Profile website and booking links.
 5. The original checkout has uncommitted changes, including a piano page text edit, that are not part of this release.
-6. Confirm the replacement service images, or supply real photographs.
+6. Supply real ZQ photographs to replace the generated scenes.
 
 ## Pull request and deployment
 
@@ -139,6 +139,10 @@ A GET-only crawl of production before this release (`reports/seo/2026-11-29/craw
 - 45 browser checks (Chromium, Firefox, WebKit; 320, 375, 390, 768, 1440 px; home, contact, prices): no problems. Rejecting optional storage saved the choice. All third-party and non-GET requests were blocked, so no enquiry or analytics hit was sent.
 - Live Lighthouse, median of 3: desktop performance 100; mobile 92 on home (runs 92, 92, 99), 99 on prices and contact. Accessibility, best practices and SEO 100; CLS 0; LCP 1.8 to 2.2 s mobile. The home mobile median is below the 95 target; its total blocking time median was 277 ms.
 - The repository's own `npm run lhci` serves without compression and warns at 0.80 to 0.92 locally on both the old and new build.
+
+## Illustration disclosure (follow-up release)
+
+The generated scenes look like photographs of uniformed crews, and only their alt text said otherwise. Each framed scene now carries a visible "Illustration" label, and the shared footer states that the moving scenes are not photographs of ZQ staff or completed jobs. The footer line also covers scenes used as backgrounds or in cards. The standalone `noindex` booking page shows no scenes and has no footer line. This follow-up post-dates the browser and Lighthouse figures above; it was checked with node tests, label colour checks and pull request CI.
 
 ## Rollback
 
