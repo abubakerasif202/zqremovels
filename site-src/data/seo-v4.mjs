@@ -5879,7 +5879,7 @@ const prioritySuburbProfiles = {
       },
     ],
     nearby: [
-      { title: 'Removalists Unley Park', copy: 'Moving between Hyde Park and Unley Park? Include the access details for both addresses.', href: '/removalists-unley-park/', cta: 'View Unley Park moving information' },
+      { title: 'Removalists Unley Park', copy: 'Moving between Hyde Park and Unley Park? Include the access details for both addresses.', href: '/removalists-unley-park/', cta: 'View Unley Park removalists' },
       { title: 'Removalists Unley', copy: 'Unley moves along Unley Road have their own parking and building-access checks.', href: '/removalists-unley/', cta: 'View Unley removalists' },
       { title: 'Removalists Malvern', copy: 'A nearby inner-south suburb with villa and townhouse moves.', href: '/removalists-malvern/', cta: 'View Malvern removalists' },
       { title: 'Removalists Goodwood', copy: 'Planning a move that starts or ends in Goodwood? Check the local access notes.', href: '/removalists-goodwood/', cta: 'View Goodwood removalists' },
@@ -5922,7 +5922,7 @@ const prioritySuburbProfiles = {
       },
     ],
     nearby: [
-      { title: 'Removalists Hyde Park', copy: 'Moving between Unley Park and Hyde Park? Include the access details for that address too.', href: '/removalists-hyde-park/', cta: 'View Hyde Park moving information' },
+      { title: 'Removalists Hyde Park', copy: 'Moving between Unley Park and Hyde Park? Include the access details for that address too.', href: '/removalists-hyde-park/', cta: 'View Hyde Park removalists' },
       { title: 'Removalists Unley', copy: 'Unley is a separate suburb with its own page, covering moves around Unley Road.', href: '/removalists-unley/', cta: 'View Unley removalists' },
       { title: 'Removalists Malvern', copy: 'Villa and townhouse moves in nearby Malvern.', href: '/removalists-malvern/', cta: 'View Malvern removalists' },
       { title: 'Removalists Mitcham', copy: 'Planning a move to or from Mitcham? Check the Mitcham page.', href: '/removalists-mitcham/', cta: 'View Mitcham removalists' },
