@@ -349,7 +349,7 @@ test('every page that shows a package rate in its content also states the 1-hour
 // too. Titles and structured-data names are exempt: they are limited to about 60 characters.
 test('descriptions and structured-data text that show a package rate also state the call-out', () => {
   const rates = new RegExp(Object.values(ratePackages).flatMap((pack) => [pack.halfHour.inc, pack.hourly.inc])
-    .map((cents) => formatMoney(cents).replace('$', '\\$').replace('.', '\\.')).join('|'));
+    .map((cents) => formatMoney(cents).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'));
   const offenders = [];
   for (const file of builtHtml()) {
     const html = readFileSync(file, 'utf8');

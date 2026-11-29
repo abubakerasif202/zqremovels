@@ -12085,8 +12085,15 @@ body .footer-shell.footer-shell .footer-brand-panel .btn.btn-primary { backgroun
 .zq-consent__actions [data-consent-accept] { border-color: #ff6426; color: #071525; background: #ff6426; }
 .zq-consent__actions button:hover, .zq-consent-manage:hover { filter: brightness(1.12); }
 .zq-consent :focus-visible, .zq-consent-manage:focus-visible { outline: 3px solid #ffb38f; outline-offset: 3px; }
-/* Bottom corner on desktop; on narrow screens it sits above the sticky call and quote bar. */
+/* Bottom corner on desktop; wherever the sticky call and quote bar can show (below 1024px) it sits above that bar. */
 .zq-consent-manage { position: fixed; z-index: 10019; right: 20px; bottom: 24px; box-shadow: 0 3px 16px rgb(0 0 0 / 30%); }
+@media (max-width: 1023px) {
+  .zq-consent-manage { bottom: calc(96px + env(safe-area-inset-bottom)); }
+}
+/* The tablet bar is taller. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .zq-consent-manage { bottom: calc(128px + env(safe-area-inset-bottom)); }
+}
 @media (max-width: 680px) {
   .zq-consent-manage { right: 12px; bottom: calc(96px + env(safe-area-inset-bottom)); }
 }
