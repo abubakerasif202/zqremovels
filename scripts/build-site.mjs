@@ -4468,6 +4468,8 @@ function injectLeadMachineHiddenFields(content) {
     { name: 'utm_content', value: '', attr: 'data-attribution-field="utm_content"' },
     { name: 'utm_term', value: '', attr: 'data-attribution-field="utm_term"' },
     { name: 'gclid', value: '', attr: 'data-attribution-field="gclid"' },
+    { name: 'gbraid', value: '', attr: 'data-attribution-field="gbraid"' },
+    { name: 'wbraid', value: '', attr: 'data-attribution-field="wbraid"' },
     { name: 'fbclid', value: '', attr: 'data-attribution-field="fbclid"' },
     { name: 'landing_page', value: '', attr: 'data-attribution-field="landing_page"' },
     { name: 'captured_at', value: '', attr: 'data-attribution-field="captured_at"' },

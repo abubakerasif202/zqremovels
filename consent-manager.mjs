@@ -79,7 +79,8 @@ function initConsentManager() {
     window.__zqConsentChoice = choice;
     const updates = consentUpdate(choice);
     window.dataLayer = window.dataLayer || [];
-    window.dataLayer.push(["consent", "update", updates]);
+    // Google tags only honour a consent command pushed as an arguments object, as gtag() does; arrays are ignored.
+    window.dataLayer.push((function () { return arguments; })("consent", "update", updates));
     for (const key of GOOGLE_CONSENT_KEYS) {
       if (!(key in updates)) throw new Error(`Missing consent state for ${key}`);
     }

@@ -27,7 +27,7 @@ test('quote forms post JSON directly to Web3Forms with attribution and no redire
 
 test('only an HTTP-success response with boolean success true can emit conversion or redirect', () => {
   const acceptedCheck = client.indexOf('if (!response.ok || result?.success !== true)');
-  const conversion = client.indexOf('analytics.trackFormSuccess(sourceForm, submissionId, resume)');
+  const conversion = client.indexOf('analytics.trackFormSuccess(sourceForm, submissionId)');
   const redirect = client.indexOf('window.location.assign("/thank-you/")', conversion);
   assert.ok(acceptedCheck >= 0, 'provider acceptance must be checked explicitly');
   assert.ok(conversion > acceptedCheck, 'conversion must follow the accepted provider response');

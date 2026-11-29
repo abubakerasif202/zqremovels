@@ -184,11 +184,23 @@ export function trackPageView(path = "") {
   sendMetaTrack("PageView", { page_path: pagePath });
 }
 
+// The GTM container has no tag for contact clicks, so GA4 receives them straight from gtag. Do not also add a GTM
+// GA4 tag for phone_click or email_click without removing this, or each click is counted twice.
+function sendContactToGa(eventName, params) {
+  const measurementId = getConfig().gaMeasurementId;
+  if (!measurementId || !analyticsAllowed()) return;
+  // Queue the GA4 config ahead of the event when the click happens before the delayed tag load.
+  safeWindow()?.__loadGtag?.();
+  sendGaEvent(eventName, { ...params, send_to: measurementId });
+}
+
 export function trackCallClick(location = "") {
-  sendGtmEvent("phone_click", {
+  const payload = {
     contact_method: "phone", link_location: location,
     page_path: safeWindow()?.location.pathname || "/",
-  });
+  };
+  sendGtmEvent("phone_click", payload);
+  sendContactToGa("phone_click", payload);
 }
 
 export function trackWhatsAppClick(location = "") {
@@ -224,6 +236,10 @@ export function trackFormSubmit(formName = "quote_form") {
 }
 
 const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+export function conversionHoldRequired() {
+  return optionalTrackingAllowed();
+}
 
 export function trackFormSuccess(formName = "quote_form", leadId = "", onQueued) {
   const win = safeWindow();
@@ -274,6 +290,8 @@ function clearAcceptedQuoteKeys() {
 export function trackEmailClick(location = "") {
   const payload = withAttribution({ category: "conversion", label: "email_click", location });
   dispatchEvent("email_click", payload);
+  // Without GTM, dispatchEvent already used gtag.
+  if (getConfig().gtmId) sendContactToGa("email_click", payload);
   sendMetaTrack("Contact", payload);
 }
 
