@@ -5700,7 +5700,7 @@ const prioritySuburbProfiles = {
         heading: 'Moving services available in Gawler',
         intro: 'Choose the service that matches your move, then send both addresses.',
         paragraphs: [
-          'ZQ Removals can quote house and unit moves, furniture-only moves, packing help and interstate removals for Gawler addresses. Published rates: ' + movingRates.summary,
+          'ZQ Removals can quote house and unit moves, furniture-only moves, packing help and interstate removals for Gawler addresses. Published local rates: ' + movingRates.summary + ' Interstate moves need a route-specific quote.',
         ],
       },
       {
@@ -5795,7 +5795,7 @@ const prioritySuburbProfiles = {
         heading: 'Moving services available in Mount Barker',
         intro: 'Choose the service that matches your move, then send both addresses.',
         paragraphs: [
-          'ZQ Removals can quote house and unit moves, furniture-only moves, packing help and interstate removals for Mount Barker addresses. Published rates: ' + movingRates.summary,
+          'ZQ Removals can quote house and unit moves, furniture-only moves, packing help and interstate removals for Mount Barker addresses. Published local rates: ' + movingRates.summary + ' Interstate moves need a route-specific quote.',
         ],
       },
       {

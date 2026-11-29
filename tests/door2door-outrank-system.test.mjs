@@ -57,14 +57,12 @@ function readDist(relativePath) {
 
 // Approved amounts, derived from business.mjs: each package's 30-minute and hourly rate (the hourly rate is also the
 // call-out) ex and inc GST, plus the prices page's example-duration totals (2-4 hours at the large-truck rates).
-const approvedPriceCents = new Set([
-  ...Object.values(ratePackages).flatMap((pack) => [pack.halfHour.ex, pack.halfHour.inc, pack.hourly.ex, pack.hourly.inc]),
-  ...['large2', 'large3'].flatMap((key) => [2, 3, 4].flatMap((hours) => {
-    const lines = priceLines(RATE_EX_GST_CENTS[key] * hours * 2);
-    return [lines.ex, lines.inc];
-  })),
-]);
-const approvedAmount = `\\$(?:${[...approvedPriceCents].map((cents) => formatMoney(cents).slice(1).replace('.', '\\.')).join('|')})(?![\\d.]*\\d)`;
+const amountPattern = (centsList) => `\\$(?:${[...new Set(centsList)].map((cents) => formatMoney(cents).slice(1).replace('.', '\\.')).join('|')})(?![\\d.]*\\d)`;
+const approvedAmount = amountPattern(Object.values(ratePackages).flatMap((pack) => [pack.halfHour.ex, pack.halfHour.inc, pack.hourly.ex, pack.hourly.inc]));
+const exampleTotal = amountPattern(['large2', 'large3'].flatMap((key) => [2, 3, 4].flatMap((hours) => {
+  const lines = priceLines(RATE_EX_GST_CENTS[key] * hours * 2);
+  return [lines.ex, lines.inc];
+})));
 
 function stripApprovedQuotePackagePricing(html) {
   return html
@@ -73,7 +71,9 @@ function stripApprovedQuotePackagePricing(html) {
     .replace(new RegExp(`${approvedAmount}\\s*(?:inc GST\\s*)?(?:per|\\/)\\s*(?:30 min(?:utes)?|hour|hr)(?:\\s*inc GST)?`, 'gi'), '')
     // Hypothetical worked examples that include the call-out/travel charge carry their assumptions as data attributes.
     .replace(/<tr\b[^>]*data-half-hours[\s\S]*?<\/tr>/g, '')
-    // Approved rates, example-duration totals and the call-out amounts derived from them.
+    // Example-duration totals, only inside table cells.
+    .replace(/<td\b[^>]*>[\s\S]*?<\/td>/gi, (cell) => cell.replace(new RegExp(exampleTotal, 'g'), ''))
+    // Approved rates and the call-out amounts derived from them.
     .replace(new RegExp(approvedAmount, 'g'), '');
 }
 

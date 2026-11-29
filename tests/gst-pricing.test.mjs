@@ -285,3 +285,21 @@ test('the built site.js bundle carries the rates injected from business.mjs', ()
   assert.ok(bundles.some((code) => code.includes(injected)), 'injected rate object not found in the bundle');
   assert.ok(bundles.every((code) => !code.includes('__ZQ_RATE_EX_GST_CENTS__') && !/from\s*["'][^"']*site-src/.test(code)), 'unresolved rate define or source import');
 });
+
+test('no built page keeps the old piano handling promise in shared navigation', () => {
+  const offenders = builtHtml().filter((file) => /grand and digital piano handling/i.test(readFileSync(file, 'utf8'))).map(rel);
+  assert.deepEqual(offenders, []);
+});
+
+test('copy that mentions interstate work beside the small-truck rate limits that rate to local moves', () => {
+  const offenders = [];
+  for (const file of builtHtml()) {
+    const html = readFileSync(file, 'utf8');
+    const texts = [...htmlPassages(html.match(/<body[\s\S]*<\/body>/i)?.[0] || ''), ...jsonLdStrings(html).map((entry) => entry.value)];
+    for (const text of texts) {
+      if (!text.includes(movingRates.smallTruck) || !/interstate removals/i.test(text)) continue;
+      if (!/published local rates/i.test(text) || !/interstate moves need a route-specific quote/i.test(text)) offenders.push(`${rel(file)}: ${text.slice(0, 200)}`);
+    }
+  }
+  assert.deepEqual(offenders, []);
+});

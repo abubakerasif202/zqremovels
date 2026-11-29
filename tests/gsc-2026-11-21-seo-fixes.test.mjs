@@ -267,7 +267,7 @@ test('the confirmed small-truck rate is consistent and comes from the shared con
     .sort();
   // Denylist (owner decision 2026-11-30, S5): the small-truck starting rate may appear on any relevant page, but never
   // on interstate, piano, office or commercial pages, which are individually assessed.
-  const denied = withRate.filter((file) => /interstate|adelaide-to-|piano|office|commercial/.test(file));
+  const denied = withRate.filter((file) => /interstate|adelaide-to-|-to-adelaide|piano|office|commercial|business-relocation/.test(file));
   assert.deepEqual(denied, []);
   for (const page of ['apartment-removalists-adelaide/index.html', 'cheap-removalists-adelaide/index.html', 'index.html', 'removalists-adelaide-prices/index.html', 'removalists-adelaide/index.html']) {
     assert.ok(withRate.includes(page), `${page} should show the small-truck starting rate`);

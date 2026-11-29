@@ -48,6 +48,9 @@ test('calculator updates and preserves attached inventory in the actual quote en
   await increase.click();
   await expect(page.locator('#calcTotalM3')).toHaveText((volume * 2).toFixed(1));
   const beforePacking = await page.locator('#calcTotalCostRange').textContent();
+  // Self-packing is not a quoted service, so the attached enquiry text must not say it is.
+  await page.locator('.calc-attach-btn').click();
+  await expect(page.locator('#quote-form [name="message"]')).toHaveValue(/Packing: Self-Packed \(Ready to Load\)\]/);
   await page.locator('#calcPacking').selectOption('full');
   // Packing is quoted separately, so choosing it must not move the total.
   await expect(page.locator('#calcTotalCostRange')).toHaveText(beforePacking!);
@@ -75,7 +78,8 @@ test('calculator updates and preserves attached inventory in the actual quote en
   expect(payload?.attached_inventory).toBe(inventory);
   expect(payload?.message).toContain('Selected items:');
   expect(payload?.message).toMatch(/Ex GST \$.* · GST \$.* · Total \$.*inc GST/);
-  expect(payload?.message).toContain('quoted separately');
+  expect(String(payload?.message).match(/Packing: [^\]]*quoted separately/)).not.toBeNull();
+  expect(String(payload?.message)).not.toMatch(/quoted separately\), quoted separately/);
   await expect(form.locator('[name="attached_inventory"]')).toHaveValue(inventory);
 });
 
