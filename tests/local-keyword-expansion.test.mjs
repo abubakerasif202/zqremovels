@@ -10,10 +10,11 @@ const text = html => visibleText(html).replace(/\s+/g, ' ');
 test('commercial entry pages retain distinct primary titles and customer intent', () => {
   const titles = routes.map(route => read(route).match(/<title>(.*?)<\/title>/)[1]);
   assert.equal(new Set(titles).size, routes.length);
-  assert.match(titles[0], /^Removalists Adelaide \| From \$65\/30 Min/);
+  // Titles quote the GST-inclusive small-truck rate (rates exclude GST; owner-confirmed 2026-11-30).
+  assert.match(titles[0], /^Removalists Adelaide \| From \$71\.50\/30 Min inc GST/);
   assert.match(titles[1], /Local Removalists Adelaide/);
-  assert.match(titles[2], /^Cheap Removalists Adelaide \| From \$65\/30 Min/);
-  assert.match(titles[3], /Prices \| From \$65\/30 Min/);
+  assert.match(titles[2], /^Cheap Removalists Adelaide \| From \$71\.50\/30 Min inc GST/);
+  assert.match(titles[3], /Prices \| From \$71\.50\/30min inc GST/);
   assert.match(text(read('/removalists-adelaide/')), /both suburbs and postcodes/);
   assert.match(text(read('/cheap-removalists-adelaide/')), /total cost, not just the advertised rate/);
 });
@@ -25,8 +26,8 @@ test('entry pages preserve canonical indexing, valid schema, rates and conversio
     assert.doesNotMatch(html, /<meta name="robots" content="[^"]*noindex/);
     assert.match(html, /href="tel:\+61433819989"/);
     assert.match(html, /href="\/contact-us\/#quote-form"/);
-    assert.match(text(html), /\$75 per 30 min/);
-    assert.match(text(html), /\$89 per 30 min/);
+    assert.match(text(html), /\$82\.50 per 30 min(?:utes)? inc GST \(\$75 ex GST\)/);
+    assert.match(text(html), /\$97\.90 per 30 min(?:utes)? inc GST \(\$89 ex GST\)/);
     assert.match(text(html), /call-out\/travel charge/i);
     for (const match of html.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)) JSON.parse(match[1]);
     const main = html.match(/<main\b[\s\S]*?<\/main>/)?.[0] || '';

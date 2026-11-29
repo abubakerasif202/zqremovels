@@ -31,7 +31,7 @@ import {
   seoConfig,
   zqServiceSitemapOutputs,
 } from '../site-src/data/seo-v4.mjs';
-import { buildOpeningHoursSpecification, buildPostalAddressSchema, businessIdentity, companyAreaServed, googleReviewCards, googleReviews, movingRates } from '../site-src/data/business.mjs';
+import { buildOpeningHoursSpecification, buildPostalAddressSchema, businessIdentity, companyAreaServed, googleReviewCards, googleReviews, movingRates, quotePackageValue, RATE_EX_GST_CENTS, ratesCopyForPath } from '../site-src/data/business.mjs';
 import { zqSuburbGeoData } from '../site-src/data/zq-suburbs.mjs';
 import { getGoogleMapsBrowserConfig } from '../site-src/data/maps.mjs';
 
@@ -149,15 +149,17 @@ const defaultLogoImage = seoConfig.defaultLogo;
 const companySameAsProfiles = businessIdentity.socialProfiles;
 const confirmedTrustCredentialText = `${businessIdentity.name} ABN ${businessIdentifiers.abnFormatted}. Ask about current cover details, building requirements, and move protection before booking.`;
 
-// "$65 per 30 minutes" -> "$65/30 Min" for titles. The $65 rate is the small-truck package only.
-const smallTruckShortRate = movingRates.smallTruck.replace(' per 30 minutes', '/30 Min');
+// GST-inclusive small-truck rate for titles ("$71.50/30 Min inc GST"). It is the small-truck package only.
+const smallTruckShortRate = movingRates.smallTruckShort;
+// Meta-description form of the same GST-inclusive rate ("$71.50 per 30 min inc GST").
+const smallTruckSnippetRate = movingRates.smallTruckShort.replace('/30 Min', ' per 30 min');
 
 const verifiedPricingMetadata = new Map([
   // Homepage: "removalists adelaide" is the home page's main non-brand query (word order matches the H1). The rate and
   // review count come from the shared business data so they cannot drift from the on-page figures.
   ['index.html', {
-    title: `Removalists Adelaide | From ${smallTruckShortRate} | ZQ Removals`,
-    description: `Removalists Adelaide rated ${Number(googleReviews.rating).toFixed(1)} from ${googleReviews.reviewCount} Google reviews. Small-truck moves from ${movingRates.smallTruck}. Free quote, call ${businessIdentity.phone.display}.`,
+    title: `Removalists Adelaide | From ${smallTruckShortRate} | ZQ`,
+    description: `Removalists Adelaide rated ${Number(googleReviews.rating).toFixed(1)} from ${googleReviews.reviewCount} Google reviews. Small-truck moves from ${smallTruckSnippetRate}. Free quote, call ${businessIdentity.phone.display}.`,
   }],
   ['services/furniture-removals-adelaide/index.html', {
     title: 'Furniture Removals Adelaide | Careful Movers',
@@ -169,7 +171,7 @@ const verifiedPricingMetadata = new Map([
   }],
   ['removalists-kensington-gardens/index.html', {
     title: 'Removalists Kensington Gardens | Adelaide Movers',
-    description: 'Kensington Gardens removalists for family homes. 2 men + truck $75 per 30 minutes, 3 men + truck $89 per 30 minutes. Call-out/travel may apply.',
+    description: 'Kensington Gardens removalists for family homes. 2 men + truck $82.50, 3 men + truck $97.90 per 30 minutes inc GST. Call-out/travel may apply.',
   }],
   ['removalists-parafield-gardens/index.html', {
     title: 'Removalists Parafield Gardens | Adelaide Movers',
@@ -181,7 +183,7 @@ const verifiedPricingMetadata = new Map([
   }],
   ['removalists-hyde-park/index.html', {
     title: 'Hyde Park Removalists | Local Home Movers | ZQ Removals',
-    description: 'Local removalists for Hyde Park houses, units and furniture. 2 men + truck $75 per 30 min, 3 men + truck $89 per 30 min. Call-out/travel may apply.',
+    description: 'Local removalists for Hyde Park houses, units and furniture. 2 men + truck $82.50, 3 men + truck $97.90 per 30 min inc GST. Call-out/travel may apply.',
   }],
   ['removalists-adelaide-cbd/index.html', {
     title: 'Removalists Adelaide CBD | Apartment & Office Movers',
@@ -189,20 +191,20 @@ const verifiedPricingMetadata = new Map([
   }],
   ['removalists-unley-park/index.html', {
     title: 'Unley Park Removalists | Local Home Moves | ZQ Removals',
-    description: 'Unley Park removalists for homes, townhouses and furniture. Share parking, stairs and fragile items for a quote. 2 men + truck $75 per 30 min.',
+    description: 'Unley Park removalists for homes, townhouses and furniture. Share parking, stairs and fragile items for a quote. 2 men + truck $82.50 per 30 min inc GST.',
   }],
   ['removalists-toorak-gardens/index.html', {
-    title: 'Toorak Gardens Removalists | Large Truck $75/30 min',
-    description: 'Toorak Gardens removalists for premium homes. 2 men + truck $75 per 30 minutes, 3 men + truck $89 per 30 minutes. Call-out/travel may apply.',
+    title: `Toorak Gardens Removalists | From ${smallTruckShortRate}`,
+    description: 'Toorak Gardens removalists for premium homes. 2 men + truck $82.50, 3 men + truck $97.90 per 30 minutes inc GST. Call-out/travel may apply.',
   }],
   ['removalists-adelaide-prices/index.html', {
-    // The title previously advertised only the large-truck rates; the cheapest published package is the $65 small truck.
-    title: `Removalists Adelaide Prices | From ${smallTruckShortRate} | ZQ`,
-    description: 'Compare Adelaide small truck $65/30 min and large truck $75 or $89/30 min packages. Confirm crew, call-out/travel and inclusions in your quote.',
+    // Leads with the cheapest published package (small truck), GST-inclusive; "/30min" keeps it at 60 characters.
+    title: `Removalists Adelaide Prices | From ${smallTruckShortRate.replace('/30 Min', '/30min')} | ZQ`,
+    description: 'Compare Adelaide small truck $71.50 and large truck $82.50 or $97.90 per 30 min packages, inc GST. Confirm crew, call-out/travel and inclusions in your quote.',
   }],
   ['services/piano-movers-adelaide/index.html', {
-    title: 'Piano Movers Adelaide | Upright & Grand Pianos | ZQ',
-    description: 'Piano movers Adelaide for upright, grand and digital pianos. Send dimensions and access photos so handling can be confirmed before you book.',
+    title: 'Piano Movers Adelaide | Assessed Case by Case | ZQ',
+    description: 'Piano movers Adelaide, assessed case by case. Send the piano type, dimensions, photos and access details so we can confirm whether we can quote the move.',
   }],
   ['same-day-removalists-adelaide/index.html', {
     title: 'Same Day Removalists Adelaide | Check Availability',
@@ -222,7 +224,7 @@ const verifiedPricingMetadata = new Map([
   }],
   ['cheap-removalists-adelaide/index.html', {
     title: `Cheap Removalists Adelaide | From ${smallTruckShortRate} | ZQ`,
-    description: `Affordable Adelaide removalists with published rates from ${movingRates.smallTruck} (small truck). Compare crew rates, travel charges and ways to cut moving time.`,
+    description: `Affordable Adelaide removalists with published rates from ${smallTruckSnippetRate} (small truck). Compare crew rates, travel charges and ways to cut moving time.`,
   }],
   ['budget-removalists-adelaide/index.html', {
     title: 'Budget Removalists Adelaide | Efficient Planning | ZQ Removals',
@@ -2752,6 +2754,9 @@ export async function runLegacyGenerator() {
     const assetVersion = createHash('sha256')
       .update(premiumSiteCss)
       .update(siteScript)
+      // site.js bundles pricing-math.mjs and the injected rates, so a rate change must change the asset version too.
+      .update(await readFile(path.join(projectRoot, 'site-src', 'data', 'pricing-math.mjs'), 'utf8'))
+      .update(JSON.stringify(RATE_EX_GST_CENTS))
       .digest('hex')
       .slice(0, 12);
 
@@ -3528,10 +3533,11 @@ function sanitizeTrustClaimText(value = '') {
     .replace(/\{\{\s*business\.addressLocality\s*\}\}/gi, businessIdentity.address.locality)
     .replace(/\{\{\s*business\.addressRegion\s*\}\}/gi, businessIdentity.address.region)
     .replace(/\{\{\s*business\.postalCode\s*\}\}/gi, businessIdentity.address.postalCode)
-    .replace(/\{\{\s*rates\.smallTruck\s*\}\}/gi, movingRates.smallTruck)
-    .replace(/\{\{\s*rates\.twoMenAndTruck\s*\}\}/gi, movingRates.twoMenAndTruck)
-    .replace(/\{\{\s*rates\.threeMenAndTruck\s*\}\}/gi, movingRates.threeMenAndTruck)
-    .replace(/\{\{\s*rates\.travelCharge\s*\}\}/gi, movingRates.travelCharge)
+    // {{rates.<name>}} -> the derived movingRates string (business.mjs). A function replacer keeps "$" literal.
+    .replace(/\{\{\s*rates\.(\w+)\s*\}\}/g, (token, key) => {
+      if (typeof movingRates[key] !== 'string') throw new Error(`Unknown rates token ${token}`);
+      return movingRates[key];
+    })
     .replace(/\{\{\s*google\.rating\s*\}\}/gi, Number(googleReviews.rating).toFixed(1))
     .replace(/\{\{\s*google\.reviewCount\s*\}\}/gi, String(googleReviews.reviewCount))
     .replace(/\{\{\s*google\.profileUrl\s*\}\}/gi, googleReviews.profileUrl)
@@ -4786,7 +4792,7 @@ function renderStrictGuideDepthSection(page) {
       </article>
       <article class="value-card reveal-on-scroll">
         <h3>Quote inputs</h3>
-        <p>The most reliable quote requests include pickup and delivery suburbs, property type, stairs, lifts, truck parking, carry distance, inventory, heavy items, fragile pieces, packing needs, date flexibility, and any building rules. These details help estimate the time needed. ${escapeHtml(movingRates.largeTruckSummary)}</p>
+        <p>The most reliable quote requests include pickup and delivery suburbs, property type, stairs, lifts, truck parking, carry distance, inventory, heavy items, fragile pieces, packing needs, date flexibility, and any building rules. These details help estimate the time needed. ${escapeHtml(ratesSummaryFor(page))}</p>
       </article>
       <article class="value-card reveal-on-scroll">
         <h3>Booking decision</h3>
@@ -5033,24 +5039,29 @@ function discloseIllustrations(html) {
   );
 }
 
+// All three packages, large-truck rates only on office, commercial and interstate pages, no rates on piano pages.
+function ratesSummaryFor(page) {
+  return ratesCopyForPath(page?.output || page?.canonical || '');
+}
+
+// Option labels and submitted values carry both the GST-inclusive and the ex-GST rate (they reach the business by email).
+function renderQuotePackageOption(key, title, detail = '') {
+  const compactRate = { small: movingRates.smallTruckCompact, large2: movingRates.twoMenAndTruckCompact, large3: movingRates.threeMenAndTruckCompact }[key];
+  return `    <label class="quote-package-option">
+      <input name="crew_package" required type="radio" value="${escapeAttribute(quotePackageValue(key))}" />
+      <span><strong>${title}</strong><small>${escapeHtml(compactRate)}${detail}</small></span>
+    </label>`;
+}
+
 function injectQuotePackageChoices(content) {
   const packageMarkup = `
 <fieldset class="quote-package-group">
   <legend>Crew and truck package</legend>
   <p class="field-note">Choose the package you want included in your quote request.</p>
   <div class="quote-package-options">
-    <label class="quote-package-option">
-      <input name="crew_package" required type="radio" value="Small truck — $65 / 30 min (crew confirmed with quote)" />
-      <span><strong>Small Truck</strong><small>$65 / 30 min · crew confirmed with quote</small></span>
-    </label>
-    <label class="quote-package-option">
-      <input name="crew_package" required type="radio" value="2 Men + Truck — $75 / 30 min" />
-      <span><strong>2 Men + Truck</strong><small>$75 / 30 min</small></span>
-    </label>
-    <label class="quote-package-option">
-      <input name="crew_package" required type="radio" value="3 Men + Truck — $89 / 30 min" />
-      <span><strong>3 Men + Truck</strong><small>$89 / 30 min</small></span>
-    </label>
+${renderQuotePackageOption('small', 'Small Truck', ' · crew confirmed with quote')}
+${renderQuotePackageOption('large2', '2 Men + Truck')}
+${renderQuotePackageOption('large3', '3 Men + Truck')}
   </div>
   <small class="field-error" data-error-for="crew_package"></small>
 </fieldset>`;
@@ -5909,7 +5920,7 @@ function renderAuthoritySection(page) {
       <article class="proof-card reveal-on-scroll">
         <span class="proof-label">Moving Value</span>
         <h3>Published rates and applicable charges</h3>
-        <p>${escapeHtml(movingRates.largeTruckSummary)} Total cost depends on moving time and the agreed requirements.</p>
+        <p>${escapeHtml(ratesSummaryFor(page))} Total cost depends on moving time and the agreed requirements.</p>
       </article>
       <article class="proof-card reveal-on-scroll">
         <span class="proof-label">Accountability</span>
@@ -7021,6 +7032,8 @@ async function copyStaticAssets() {
     await esbuild.build({
       entryPoints: [path.join(projectRoot, 'site.js')],
       bundle: true,
+      // site.js cannot import business.mjs (it reads files with node:fs), so the ex-GST rates are injected from it here.
+      define: { __ZQ_RATE_EX_GST_CENTS__: JSON.stringify(RATE_EX_GST_CENTS) },
       minify: true,
       sourcemap: false,
       splitting: true,
@@ -7268,6 +7281,8 @@ function renderPricingMarkdown() {
     `${seoConfig.businessName} publishes its Adelaide crew rates. The final cost depends on how long the move takes, so each quote is reviewed against the move brief before booking.`,
     '',
     '## Published rates',
+    'Rates are shown including GST, with the GST-exclusive amount in brackets. GST is 10%.',
+    '',
     `- **Small truck:** ${movingRates.smallTruck}, equivalent to ${movingRates.smallTruckHourly} (crew confirmed with the quote)`,
     `- **2 men and a truck:** ${movingRates.twoMenAndTruck}, equivalent to ${movingRates.twoMenAndTruckHourly}`,
     `- **3 men and a truck:** ${movingRates.threeMenAndTruck}, equivalent to ${movingRates.threeMenAndTruckHourly}`,

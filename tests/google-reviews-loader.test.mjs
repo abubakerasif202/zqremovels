@@ -19,6 +19,8 @@ function makeSandbox() {
   const bundleDir = path.join(root, 'bundle');
   mkdirSync(bundleDir, { recursive: true });
   copyFileSync(businessSource, path.join(bundleDir, 'business.mjs'));
+  // business.mjs imports the pure pricing arithmetic; a bundle would inline it, so it travels with the copy.
+  copyFileSync(new URL('../site-src/data/pricing-math.mjs', import.meta.url), path.join(bundleDir, 'pricing-math.mjs'));
   return {
     root,
     bundleModule: pathToFileURL(path.join(bundleDir, 'business.mjs')).href,

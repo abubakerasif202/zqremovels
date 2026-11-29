@@ -41,14 +41,15 @@ test('quote forms retain crew choices without duplicating homepage truck selecti
       formCount += 1;
       if (form.includes('id="quoteTruckPackage"')) {
         assert.equal((form.match(/name="crew_package"/g) || []).length, 1);
-        assert.match(form, /data-package="small">Small truck — \$65/);
-        assert.match(form, /data-package="large2">Large truck — 2 movers — \$75/);
-        assert.match(form, /data-package="large3">Large truck — 3 movers — \$89/);
+        // Option text is the submitted value: GST-inclusive rate first, ex-GST rate labelled.
+        assert.match(form, /data-package="small">Small truck — \$71\.50 \/ 30 min inc GST \(\$65 ex GST\)/);
+        assert.match(form, /data-package="large2">Large truck — 2 movers — \$82\.50 \/ 30 min inc GST \(\$75 ex GST\)/);
+        assert.match(form, /data-package="large3">Large truck — 3 movers — \$97\.90 \/ 30 min inc GST \(\$89 ex GST\)/);
         assert.doesNotMatch(form, /quote-package-group|<option[^>]*selected/);
         continue;
       }
-      assert.match(form, /name="crew_package"[^>]*required[^>]*value="2 Men \+ Truck — \$75 \/ 30 min"/i);
-      assert.match(form, /name="crew_package"[^>]*required[^>]*value="3 Men \+ Truck — \$89 \/ 30 min"/i);
+      assert.match(form, /name="crew_package"[^>]*required[^>]*value="2 Men \+ Truck — \$82\.50 \/ 30 min inc GST \(\$75 ex GST\)"/i);
+      assert.match(form, /name="crew_package"[^>]*required[^>]*value="3 Men \+ Truck — \$97\.90 \/ 30 min inc GST \(\$89 ex GST\)"/i);
       assert.doesNotMatch(form, /name="crew_package"[^>]*checked/i, 'package must not be preselected');
     }
   }

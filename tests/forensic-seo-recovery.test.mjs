@@ -42,8 +42,9 @@ test('priority commercial and suburb pages avoid unsupported pricing and insuran
 
 test('lower-cost page keeps verified rates; budget/quote aliases are consolidated', () => {
   const cheap = readRoute('cheap-removalists-adelaide');
-  assert.match(cheap, /\$75 per 30 minutes/i);
-  assert.match(cheap, /\$89 per 30 minutes/i);
+  // Rates exclude GST: the GST-inclusive rate leads and the ex-GST rate is labelled (owner-confirmed 2026-11-30).
+  assert.match(cheap, /\$82\.50 per 30 minutes inc GST \(\$75 ex GST\)/i);
+  assert.match(cheap, /\$97\.90 per 30 minutes inc GST \(\$89 ex GST\)/i);
   assert.match(cheap, /1-hour call-out\/travel charge applies where applicable/i);
 
   const redirects = readVercelConfig().redirects;

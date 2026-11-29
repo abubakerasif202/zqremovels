@@ -129,8 +129,12 @@ test("a ready cue is hidden from the customer, stored without the marker and rep
   assert.doesNotMatch(res.body.reply, /ENQUIRY_READY/);
   assert.doesNotMatch(JSON.stringify(res.body.turns), /ENQUIRY_READY/);
   assert.match(h.runs[0], /Do not call submit_lead/);
-  assert.match(h.runs[0], /A\$75 per 30 minutes/);
-  assert.match(h.runs[0], /A\$89 per 30 minutes/);
+  // The published rates exclude GST, so the prompt leads with the GST-inclusive rate and labels the ex-GST rate.
+  assert.match(h.runs[0], /A\$82\.50 per 30 minutes inc GST \(A\$75 ex GST\)/);
+  assert.match(h.runs[0], /A\$97\.90 per 30 minutes inc GST \(A\$89 ex GST\)/);
+  assert.match(h.runs[0], /add GST \(10%\) once to the ex-GST subtotal/);
+  assert.match(h.runs[0], /piano moves are assessed case by case/);
+  assert.match(h.runs[0], /never promise grand piano transport, special lifting equipment or a fixed price/);
 });
 
 test("ordinary replies are not marked enquiry_ready", async () => {

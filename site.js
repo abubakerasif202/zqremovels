@@ -1,3 +1,9 @@
+import { calculatorEstimate, formatMoney, incExPhrase, priceLines } from "./site-src/data/pricing-math.mjs";
+
+// Ex-GST cents per 30 minutes, injected at build time from site-src/data/business.mjs (see scripts/build-site.mjs).
+const RATE_EX_GST_CENTS = __ZQ_RATE_EX_GST_CENTS__;
+// "<inc> / 30 min inc GST (<ex> ex GST)": the GST-inclusive rate leads, the ex-GST rate follows, labelled.
+const packageRateText = (key) => incExPhrase(priceLines(RATE_EX_GST_CENTS[key]), "/ 30 min");
 const ATTRIBUTION_STORAGE_KEY = "zq_attribution_v7";
 const ATTRIBUTION_KEYS = [
   "utm_source",
@@ -1016,9 +1022,9 @@ function setupHeroEstimator() {
   const quotePackage = document.getElementById("quoteTruckPackage");
   const quoteForm = quotePackage?.form;
   const PACKAGES = {
-    small: { truck: "Small truck", crew: "Confirmed with quote", rate: "$65 / 30 min ($130/hr)" },
-    large2: { truck: "Large truck", crew: "2 movers", rate: "$75 / 30 min ($150/hr)" },
-    large3: { truck: "Large truck", crew: "3 movers", rate: "$89 / 30 min ($178/hr)" },
+    small: { truck: "Small truck", crew: "Confirmed with quote", rate: packageRateText("small") },
+    large2: { truck: "Large truck", crew: "2 movers", rate: packageRateText("large2") },
+    large3: { truck: "Large truck", crew: "3 movers", rate: packageRateText("large3") },
   };
 
   const SIZES = [
@@ -1043,7 +1049,13 @@ function setupHeroEstimator() {
     const pack = PACKAGES[selectedPackage];
     const interstate = currentScope === "interstate";
     if (labelDisplay) labelDisplay.textContent = interstate ? "Interstate truck preference" : "Selected truck rate";
-    priceDisplay.textContent = interstate ? "Route-specific quote required" : pack.rate;
+    if (interstate) {
+      priceDisplay.textContent = "Route-specific quote required";
+    } else {
+      // The GST-inclusive rate leads at full size; the ex-GST rate is smaller and labelled.
+      const lines = priceLines(RATE_EX_GST_CENTS[selectedPackage]);
+      priceDisplay.innerHTML = `${formatMoney(lines.inc)} / 30 min inc GST <small>(${formatMoney(lines.ex)} ex GST)</small>`;
+    }
     if (subDisplay) subDisplay.textContent = `${pack.truck} · ${pack.crew}. ${interstate ? "Route and load reviewed before confirmation." : "Duration and final quote confirmed after review."}`;
     truckInputs.forEach(input => { input.checked = input.value === (selectedPackage === "small" ? "small" : "large"); });
     if (crewSelect) {
@@ -1326,68 +1338,17 @@ function setupInventoryCalculator() {
     const totalItems = Object.values(calcQuantities).reduce((acc, qty) => acc + qty, 0);
     calcCurrentTotalM3 = totalM3;
 
-    let truckName = "Select items to calculate";
-    let truckCapacity = 20;
-    let crewRate = 150;
-    let rateText = "$75 / 30 min ($150/hr)";
-    let baseHours = 0;
-
-    if (totalM3 > 0) {
-      if (totalM3 <= 16) {
-        truckName = "4.5T Truck + 2 Men";
-        truckCapacity = 20;
-        crewRate = 150;
-        rateText = "$75 / 30 min ($150/hr)";
-        baseHours = Math.max(2.0, totalM3 / 5.0);
-      } else if (totalM3 <= 28) {
-        truckName = "8-Tonne Pantech + 2 Men";
-        truckCapacity = 35;
-        crewRate = 150;
-        rateText = "$75 / 30 min ($150/hr)";
-        baseHours = Math.max(3.0, totalM3 / 5.5);
-      } else if (totalM3 <= 45) {
-        truckName = "10-12T Heavy Pantech + 3 Men";
-        truckCapacity = 50;
-        crewRate = 178;
-        rateText = "$89 / 30 min ($178/hr)";
-        baseHours = Math.max(4.0, totalM3 / 6.5);
-      } else {
-        truckName = "Semi-Trailer / Multiple Trips + 3 Men";
-        truckCapacity = 65;
-        crewRate = 178;
-        rateText = "$89 / 30 min ($178/hr)";
-        baseHours = Math.max(5.5, totalM3 / 7.0);
-      }
-    }
-
-    const accessSelect = document.getElementById("calcAccess");
-    const accessVal = accessSelect?.value || "easy";
-    let accessHours = 0;
-    if (accessVal === "stairs") accessHours = 0.75;
-    else if (accessVal === "lift") accessHours = 0.5;
-    else if (accessVal === "steep") accessHours = 0.5;
-
-    const packingSelect = document.getElementById("calcPacking");
-    const packingVal = packingSelect?.value || "none";
-    let packingCost = 0;
-    if (packingVal === "fragile") packingCost = 280;
-    else if (packingVal === "full") packingCost = 690;
-
-    let minHours = "2.0";
-    let maxHours = "3.0";
-    let minCost = 300;
-    let maxCost = 450;
-
-    if (totalM3 > 0) {
-      const computedMin = Math.max(2.0, Math.round((baseHours + accessHours - 0.4) * 2) / 2);
-      const computedMax = Math.max(computedMin + 1.0, Math.round((baseHours + accessHours + 0.6) * 2) / 2);
-      minHours = computedMin.toFixed(1);
-      maxHours = computedMax.toFixed(1);
-      minCost = Math.round(Number(minHours) * crewRate + packingCost);
-      maxCost = Math.round(Number(maxHours) * crewRate + packingCost);
-    }
-
-    const fillPct = totalM3 > 0 ? Math.min(100, Math.round((totalM3 / truckCapacity) * 100)) : 0;
+    // Pure estimate (site-src/data/pricing-math.mjs): ex-GST subtotal from half-hours x rate, GST once on that subtotal.
+    // Packing is quoted separately and any call-out/travel charge is additional, so neither is in the total.
+    const accessVal = document.getElementById("calcAccess")?.value || "easy";
+    const estimate = calculatorEstimate({ totalM3, access: accessVal, ratesExCents: RATE_EX_GST_CENTS });
+    const truckName = estimate ? estimate.truckName : "Select items to calculate";
+    const truckCapacity = estimate ? estimate.truckCapacity : 20;
+    const rateText = packageRateText(estimate ? estimate.packageKey : "large2");
+    const minHours = estimate ? estimate.minHours.toFixed(1) : "2.0";
+    const maxHours = estimate ? estimate.maxHours.toFixed(1) : "3.0";
+    const fillPct = estimate ? estimate.fillPct : 0;
+    const range = (key) => `${formatMoney(estimate.low[key])} – ${formatMoney(estimate.high[key])}`;
 
     const totalM3Node = document.getElementById("calcTotalM3");
     if (totalM3Node) totalM3Node.textContent = totalM3.toFixed(1);
@@ -1416,8 +1377,14 @@ function setupInventoryCalculator() {
     const hourlyRateNode = document.getElementById("calcHourlyRate");
     if (hourlyRateNode) hourlyRateNode.textContent = rateText;
 
+    const exNode = document.getElementById("calcSubtotalExGst");
+    if (exNode) exNode.textContent = estimate ? range("ex") : "—";
+
+    const gstNode = document.getElementById("calcGstAmount");
+    if (gstNode) gstNode.textContent = estimate ? range("gst") : "—";
+
     const totalCostNode = document.getElementById("calcTotalCostRange");
-    if (totalCostNode) totalCostNode.innerHTML = totalM3 > 0 ? `$${minCost} – $${maxCost} <small>inc. GST</small>` : "—";
+    if (totalCostNode) totalCostNode.innerHTML = estimate ? `${range("inc")} <small>inc GST</small>` : "—";
   };
 
   window.sendCalculatorToForm = () => {
@@ -1443,9 +1410,11 @@ function setupInventoryCalculator() {
 
     const truckName = document.getElementById("calcTruckName")?.textContent || "Truck";
     const estHours = document.getElementById("calcEstHours")?.textContent || "";
-    const totalCost = document.getElementById("calcTotalCostRange")?.textContent?.replace(/\s+/g, " ") || "";
+    const readCost = (id) => document.getElementById(id)?.textContent?.replace(/\s+/g, " ").trim() || "";
+    // Submitted with the enquiry: the ex-GST subtotal, the GST and the GST-inclusive total, exactly as displayed.
+    const totalCost = `Ex GST ${readCost("calcSubtotalExGst")} · GST ${readCost("calcGstAmount")} · Total ${readCost("calcTotalCostRange")}`;
 
-    const inventorySummary = `[Attached Inventory: ${calcCurrentTotalM3.toFixed(1)} m³ | ${truckName} | Est: ${estHours} (${totalCost}) | Access: ${accessLabel} | Packing: ${packingLabel}]\nSelected items: ${activeList}`;
+    const inventorySummary = `[Attached Inventory: ${calcCurrentTotalM3.toFixed(1)} m³ | ${truckName} | Est: ${estHours} (${totalCost}) | Access: ${accessLabel} | Packing: ${packingLabel}, quoted separately]\nSelected items: ${activeList}`;
 
     const messageField = targetForm.querySelector('textarea[name="message"]');
     if (messageField) {

@@ -8,10 +8,11 @@ const page = route => pages.get(route + '/index.html');
 
 test('pricing distinguishes published truck packages without inventing a small-truck crew', () => {
   const prices = page('removalists-adelaide-prices');
-  assert.match(prices.contentHtml, /Small truck[\s\S]*?\$65 \/ 30 min[\s\S]*?\$130\/hour/);
+  // Rates exclude GST: each cell leads with the GST-inclusive amount and labels the ex-GST amount.
+  assert.match(prices.contentHtml, /Small truck[\s\S]*?\$71\.50 inc GST \(\$65 ex GST\)[\s\S]*?\$143 inc GST \(\$130 ex GST\)/);
   assert.match(prices.contentHtml, /Crew confirmed with your quote/);
-  assert.match(prices.contentHtml, /Large truck[\s\S]*?\$75 \/ 30 min[\s\S]*?\$150\/hour/);
-  assert.match(prices.contentHtml, /\$89 \/ 30 min[\s\S]*?\$178\/hour/);
+  assert.match(prices.contentHtml, /Large truck[\s\S]*?\$82\.50 inc GST \(\$75 ex GST\)[\s\S]*?\$165 inc GST \(\$150 ex GST\)/);
+  assert.match(prices.contentHtml, /\$97\.90 inc GST \(\$89 ex GST\)[\s\S]*?\$195\.80 inc GST \(\$178 ex GST\)/);
   assert.match(prices.contentHtml, /Hypothetical examples/);
   assert.match(prices.contentHtml, /1-hour call-out\/travel charge applies where applicable/);
   assert.match(prices.description, /small truck/i);
@@ -35,14 +36,17 @@ test('Port Adelaide offers a contextual Pennington planning link', () => {
   assert.match(page('removalists-port-adelaide').contentHtml, /href="\/removalists-pennington\/"/);
 });
 
-test('piano pricing identifies the large-truck package and retains booking assessment', () => {
+// Owner decision 2026-11-30 (S6): piano moves are assessed case by case, so the page no longer prices them from the
+// large-truck crew rates and makes no acceptance, grand-piano, equipment or fixed-price promise.
+test('piano pricing is assessed case by case and retains booking assessment', () => {
   const html = page('services/piano-movers-adelaide').contentHtml;
-  assert.match(html, /published large-truck crew rates/);
-  assert.match(html, /confirm the applicable truck, crew and handling plan/);
-  assert.match(html, /whether the instrument and access can be accepted before you book/);
+  assert.match(html, /Every piano move is assessed case by case/);
+  assert.match(html, /piano type, dimensions and approximate weight, pickup and delivery access, stairs, doorway clearances, lifts, the equipment needed, handling complexity and the availability of suitable movers/);
+  assert.match(html, /there is no fixed piano price/i);
+  assert.match(html, /whether the move can be accepted before you book/);
   assert.match(html, /own piano technician/);
-  assert.match(html, /\$75 per 30 minutes/);
-  assert.match(html, /\$89 per 30 minutes/);
+  assert.doesNotMatch(html, /\$\d/);
+  assert.doesNotMatch(html, /strapped to a solid board|walk it rather than roll it/);
 });
 
 test('same-day scope review does not promise instant confirmation', () => {
