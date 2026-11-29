@@ -26,6 +26,21 @@ function consentUpdate(choice) {
   };
 }
 
+// Google Analytics and Ads cookies are set on the site's registrable domain, so expire each candidate domain.
+function removeRevokedCookies(choice) {
+  const revoked = [];
+  if (!choice.analytics) revoked.push(/^_ga($|_)/);
+  if (!choice.advertising) revoked.push(/^_gcl_/);
+  if (!revoked.length) return;
+  const labels = window.location.hostname.split(".");
+  const domains = ["", ...labels.slice(0, -1).map((_, index) => `; Domain=.${labels.slice(index).join(".")}`)];
+  for (const part of document.cookie.split(";")) {
+    const name = part.split("=")[0].trim();
+    if (!revoked.some((pattern) => pattern.test(name))) continue;
+    for (const domain of domains) document.cookie = `${name}=; Path=/; Max-Age=0${domain}`;
+  }
+}
+
 function loadOptionalTags(choice) {
   const config = window.__analyticsConfig || {};
   const mayLoadGoogle = choice.analytics || choice.advertising;
@@ -89,6 +104,7 @@ function initConsentManager() {
     }
     window.dispatchEvent(new CustomEvent("zq:consent-updated", { detail: { ...choice } }));
     loadOptionalTags(choice);
+    removeRevokedCookies(choice);
     banner.hidden = true;
     manage.hidden = false;
     manage.focus({ preventScroll: true });

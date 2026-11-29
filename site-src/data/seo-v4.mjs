@@ -1050,7 +1050,7 @@ const suburbSeoOverrides = {
   },
   'unley-park': {
     title: 'Unley Park Removalists | Local Home Moves | ZQ Removals',
-    description: 'Unley Park removalists for homes and townhouses. 2 men + truck $82.50, 3 men + truck $97.90 per 30 min inc GST. Share parking and stairs for a quote.',
+    description: 'Unley Park removalists for homes and townhouses. 2 men + truck $82.50, 3 men + truck $97.90 per 30 min inc GST, plus call-out. Share parking and stairs for a quote.',
   },
   'toorak-gardens': {
     title: `Toorak Gardens Removalists | From ${movingRates.smallTruckShort}`,
@@ -6354,8 +6354,8 @@ const priorityCommercialProfiles = {
     ],
     faqs: [
       { question: 'What is the hourly rate for removalists in Adelaide?', answer: `The small truck is ${movingRates.smallTruck}, equivalent to ${movingRates.smallTruckHourly}, with crew confirmed in the quote. Large-truck packages are 2 movers at ${movingRates.twoMenAndTruck} (${movingRates.twoMenAndTruckHourly.replace(' per hour', '/hour')}) or 3 movers at ${movingRates.threeMenAndTruck} (${movingRates.threeMenAndTruckHourly.replace(' per hour', '/hour')}). ${movingRates.travelCharge}` },
-      { question: 'How is time billed?', answer: `Time is charged per 30 minutes at the agreed package rate: small truck ${movingRates.smallTruck} with crew confirmed in the quote, or large truck ${movingRates.twoMenAndTruck} for 2 movers or ${movingRates.threeMenAndTruck} for 3 movers. Confirm how a part-increment is counted when you request a quote.` },
-      { question: 'Is the call-out or travel charge always added?', answer: `Yes. It applies to every job and is one hour of the selected rate: ${incEx(ratePackages.small.callOut)} for the small truck, ${incEx(ratePackages.large2.callOut)} for 2 movers or ${incEx(ratePackages.large3.callOut)} for 3 movers.` },
+      { question: 'How is time billed?', answer: `A 1-hour call-out/travel charge applies to every job. Time is charged per 30 minutes at the agreed package rate: small truck ${movingRates.smallTruck} with crew confirmed in the quote, or large truck ${movingRates.twoMenAndTruck} for 2 movers or ${movingRates.threeMenAndTruck} for 3 movers. Confirm how a part-increment is counted when you request a quote.` },
+      { question: 'Is the call-out or travel charge always added?', answer: `Yes. The call-out applies to every job and is one hour of the selected rate: ${incEx(ratePackages.small.callOut)} for the small truck, ${incEx(ratePackages.large2.callOut)} for 2 movers or ${incEx(ratePackages.large3.callOut)} for 3 movers.` },
       { question: 'Can I get a fixed total from these rates?', answer: 'The published rates describe time-based charging. Request an estimate based on your inventory and access, then confirm the charging basis and inclusions with ZQ Removals.' },
       { question: 'How much does a removalist cost in Adelaide?', answer: `The cost is time-based. ZQ Removals charges ${movingRates.smallTruck} for the small truck, ${movingRates.twoMenAndTruck} for 2 men and a truck and ${movingRates.threeMenAndTruck} for 3 men and a truck, plus a 1-hour call-out/travel charge on every job. The total depends on how long your move takes.` },
       { question: 'How do I compare removal quotes?', answer: 'Give each company the same inventory, access notes and date, then compare the crew size, rate, call-out or travel treatment, how part-increments are counted and what is excluded.' },

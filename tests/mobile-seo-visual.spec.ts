@@ -25,62 +25,7 @@ async function expectReadableText(locator: Locator) {
   expect(ratio).toBeGreaterThanOrEqual(4.5);
 }
 
-test('mobile chat sends a mocked message and keeps its composer visible in a reduced viewport', async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== 'Mobile Chrome (390px)', 'Run the simulated keyboard viewport once.');
-  let submissions = 0;
-  await page.route('**/api/ai-chat/**', async route => {
-    if (route.request().method() === 'POST') {
-      submissions += 1;
-      expect(route.request().postDataJSON()).toEqual({ message: 'Can you help with packing?' });
-      await route.fulfill({ json: { reply: 'We can discuss packing when preparing your moving quote. '.repeat(20) } });
-    } else await route.fulfill({ json: { messages: [] } });
-  });
-  await page.goto('/');
-  await page.locator('#zq-chat-launcher').click();
-  const input = page.getByRole('textbox', { name: 'Your message', exact: true });
-  await input.fill('Can you help with packing?');
-  // This checks a reduced visual area; physical iOS/Android keyboard behavior remains a device check.
-  await page.setViewportSize({ width: 390, height: 430 });
-  await page.locator('.zq-chat-send').click();
-  await expect(page.locator('.zq-chat-bubble[data-role="assistant"]').last()).toContainText('We can discuss packing');
-  expect(submissions).toBe(1);
-  await expect(input).toBeFocused();
-  const box = await input.boundingBox();
-  expect(box).not.toBeNull();
-  expect(box!.y).toBeGreaterThanOrEqual(0);
-  expect(box!.y + box!.height).toBeLessThanOrEqual(430);
-  const send = await page.locator('.zq-chat-send').boundingBox();
-  expect(send!.y + send!.height).toBeLessThanOrEqual(430);
-  expect(send!.height).toBeLessThanOrEqual(56);
-  await expect(page.locator('.zq-chat-send')).toHaveCSS('border-radius', '12px');
-  expect(await page.locator('.zq-chat-send').evaluate(node => getComputedStyle(node, '::after').content)).toBe('none');
-  const scroll = await page.locator('.zq-chat-messages').evaluate(node => ({ top: node.scrollTop, height: node.scrollHeight, client: node.clientHeight }));
-  expect(scroll.height - scroll.client - scroll.top).toBeLessThanOrEqual(2);
-});
-
-test('chat keeps keyboard focus and enquiry controls inside the visible panel', async ({ page }) => {
-  await page.route('**/api/ai-chat/**', route => route.fulfill({ json: { messages: [] } }));
-  await page.goto('/');
-  const launcher = page.locator('#zq-chat-launcher');
-  await launcher.click();
-  const panel = page.locator('#zq-chat-window');
-  await expect(panel).toBeVisible();
-  await panel.getByRole('link', { name: 'Call us', exact: true }).focus();
-  await page.keyboard.press('Tab');
-  await expect(panel.getByRole('button', { name: 'Start a new conversation' })).toBeFocused();
-  await page.keyboard.press('Shift+Tab');
-  await expect(panel.getByRole('link', { name: 'Call us', exact: true })).toBeFocused();
-  await panel.getByRole('button', { name: 'Send enquiry', exact: true }).click();
-  await expect(panel.getByLabel('Full name', { exact: true })).toBeFocused();
-  await expect(panel.locator('.zq-chat-foot')).toHaveAttribute('inert', '');
-  await panel.getByRole('button', { name: 'Back to chat', exact: true }).last().click();
-  await expect(panel.locator('.zq-chat-foot')).not.toHaveAttribute('inert', '');
-  await page.keyboard.press('Escape');
-  await expect(panel).toBeHidden();
-  await expect(launcher).toBeFocused();
-});
-
-test('privacy choices button stays clear of the chat launcher and sticky CTA after a consent choice', async ({ page }) => {
+test('privacy choices button stays clear of the sticky CTA after a consent choice', async ({ page }) => {
   await page.goto('/');
   await page.locator('[data-consent-reject]').first().click();
   const manage = page.locator('[data-consent-manage]');
@@ -96,14 +41,13 @@ test('privacy choices button stays clear of the chat launcher and sticky CTA aft
     const hit = (a: DOMRect | null, b: DOMRect | null) => !!a && !!b && !(a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top);
     const manageBox = box('[data-consent-manage]');
     return {
-      launcher: hit(manageBox, box('#zq-chat-launcher')),
       sticky: hit(manageBox, box('.sticky-mobile-cta.is-visible')),
     };
   });
-  expect(await overlaps()).toEqual({ launcher: false, sticky: false });
+  expect(await overlaps()).toEqual({ sticky: false });
   await page.evaluate(() => window.scrollTo(0, 1200));
   await page.waitForTimeout(900);
-  expect(await overlaps()).toEqual({ launcher: false, sticky: false });
+  expect(await overlaps()).toEqual({ sticky: false });
 });
 
 const routes = [
@@ -293,7 +237,7 @@ test('cookie preferences stay inside a short phone viewport and all choices rema
   await expect(page.locator('[data-consent-manage]')).toBeVisible();
 });
 
-test('first-visit consent bar stays compact on small screens and does not stack the chat launcher on the hero', async ({ page }) => {
+test('first-visit consent bar stays compact on small screens', async ({ page }) => {
   await page.goto('/');
   const banner = page.locator('[data-consent-banner]');
   await expect(banner).toBeVisible();
@@ -303,15 +247,8 @@ test('first-visit consent bar stays compact on small screens and does not stack 
     // The bar used to cover about 45% of a 320px first screen and hid the quote call to action.
     expect(box.height / viewport.height).toBeLessThan(0.38);
   }
-  // The launcher stays reachable while the bar is open, but must not sit on the bar or the hero heading.
-  const launcher = (await page.locator('#zq-chat-launcher').boundingBox())!;
-  const heading = (await page.locator('h1').first().boundingBox())!;
-  const hits = (a: typeof box, b: typeof box) => !(a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y);
-  expect(hits(launcher, box)).toBe(false);
-  expect(hits(launcher, heading)).toBe(false);
   for (const button of await banner.locator('button:visible').all()) {
     expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   }
   await page.locator('[data-consent-reject]').first().click();
-  await expect(page.locator('#zq-chat-launcher')).toBeVisible();
 });

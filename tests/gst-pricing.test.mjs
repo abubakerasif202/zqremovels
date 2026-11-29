@@ -65,7 +65,7 @@ test('rate phrases lead with the GST-inclusive figure and label the ex-GST figur
   assert.equal(movingRates.threeMenAndTruck, '$97.90 per 30 minutes inc GST ($89 ex GST)');
   assert.equal(movingRates.threeMenAndTruckHourly, '$195.80 per hour inc GST ($178 ex GST)');
   assert.equal(movingRates.smallTruckShort, '$71.50/30 Min inc GST');
-  assert.equal(movingRates.priceRange, '$71.50-$97.90 per 30 minutes inc GST');
+  assert.equal(movingRates.priceRange, '$71.50-$97.90 per 30 minutes inc GST, plus 1-hour call-out');
   assert.match(movingRates.travelCharge, /applies to every job/);
   assert.match(movingRates.travelCharge, /one hour of the selected rate \(\$143, \$165 or \$195\.80 inc GST\)/);
   assert.doesNotMatch(movingRates.largeTruckSummary, /\$71\.50|\$65\b|\$143/);
@@ -116,14 +116,6 @@ test('site.js uses the shared calculator and injected rates, with no hard-coded 
 });
 
 test('files the build does not template carry the amounts derived from business.mjs', () => {
-  const chat = read('api/ai-chat.js');
-  for (const pack of Object.values(ratePackages)) {
-    assert.ok(chat.includes(`A${formatMoney(pack.halfHour.inc)} per 30 minutes inc GST (A${formatMoney(pack.halfHour.ex)} ex GST)`), `ai-chat prompt is missing ${pack.name}`);
-    assert.ok(chat.includes(`A${formatMoney(pack.callOut.inc)}`), `ai-chat prompt is missing the ${pack.name} call-out`);
-  }
-  assert.doesNotMatch(chat, /A\$(?:65|75|89) per 30 minutes/);
-  assert.match(chat, /PIANOS: piano moves are assessed case by case\./);
-
   const astro = read('src/components/QuoteForm.astro');
   const values = [...astro.matchAll(/name="crew_package"[^>]*value="([^"]+)"/g)].map((match) => match[1]);
   assert.deepEqual(values, ['small', 'large2', 'large3'].map(quotePackageValue));
@@ -312,7 +304,7 @@ test('copy that mentions interstate work beside the small-truck rate limits that
 // Generic advice about comparing other removalists is not matched.
 const CONDITIONAL_CALLOUT = /call-?out(?:\/travel)?(?: or travel)?(?: charge)?[^.]{0,40}?(?:where applicable|may apply)|applicable 1-hour call-?out|applicable call-?out or travel charge in writing|whether (?:it|the call-?out) applies|before call-?out|no call-?out\/travel charge applies|assume the call-?out\/travel charge applies|call-?out\/travel charge is additional|any call-?out\/travel charge|travel charge applies where/i;
 
-test('no built page, text file or chat prompt presents the call-out/travel charge as conditional', () => {
+test('no built page or text file presents the call-out/travel charge as conditional', () => {
   const offenders = [];
   const check = (name, text) => {
     const match = text.match(CONDITIONAL_CALLOUT);
@@ -325,7 +317,6 @@ test('no built page, text file or chat prompt presents the call-out/travel charg
     for (const { value } of jsonLdStrings(html)) check(`${rel(file)} json-ld`, value);
   }
   for (const name of ['pricing.md', 'llms.txt', 'llms-full.txt']) check(name, readFileSync(path.join(dist, name), 'utf8'));
-  check('api/ai-chat.js', read('api/ai-chat.js'));
   assert.deepEqual([...new Set(offenders)], []);
 });
 
@@ -352,4 +343,42 @@ test('every page that shows a package rate in its content also states the 1-hour
     return rates.some((amount) => body.includes(amount)) && !/call-?out/i.test(body);
   }).map(rel);
   assert.deepEqual(offenders, []);
+});
+
+// Descriptions and structured-data text are quoted by search results and AI answers, so a rate there needs the call-out
+// too. Titles and structured-data names are exempt: they are limited to about 60 characters.
+test('descriptions and structured-data text that show a package rate also state the call-out', () => {
+  const rates = new RegExp(Object.values(ratePackages).flatMap((pack) => [pack.halfHour.inc, pack.hourly.inc])
+    .map((cents) => formatMoney(cents).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'));
+  const offenders = [];
+  for (const file of builtHtml()) {
+    const html = readFileSync(file, 'utf8');
+    const descriptions = [...html.matchAll(/<meta[^>]*(?:name|property)="(?:description|og:description|twitter:description)"[^>]*content="([^"]*)"/gi)].map((m) => decodeEntities(m[1]));
+    const texts = jsonLdStrings(html).filter(({ key }) => key === 'text' || key === 'description').map(({ value }) => value);
+    for (const text of [...descriptions, ...texts]) if (rates.test(text) && !/call-?out/i.test(text)) offenders.push(`${rel(file)}: ${text.slice(0, 160)}`);
+    for (const description of descriptions) if (rates.test(description) && description.length > 160) offenders.push(`${rel(file)}: description is ${description.length} characters`);
+  }
+  assert.deepEqual([...new Set(offenders)], []);
+});
+
+const ASSESSED_ROUTE = /interstate|adelaide-to-|-to-adelaide|piano|office|commercial|business-relocation/i;
+
+test('individually assessed pages carry no company-wide price range, and elsewhere it states the call-out', () => {
+  assert.match(movingRates.priceRange, /plus 1-hour call-out/);
+  const offenders = [];
+  let assessed = 0;
+  for (const file of builtHtml()) {
+    const ranges = jsonLdStrings(readFileSync(file, 'utf8')).filter(({ key }) => key === 'priceRange');
+    if (ASSESSED_ROUTE.test(rel(file))) { assessed += 1; if (ranges.length) offenders.push(rel(file)); }
+  }
+  assert.ok(assessed > 10, 'expected the assessed pages');
+  assert.deepEqual(offenders, []);
+});
+
+test('the privacy policy describes the verified services and drops obsolete or unverified claims', () => {
+  const text = htmlPassages(readFileSync(path.join(dist, 'privacy-policy', 'index.html'), 'utf8').match(/<main[\s\S]*<\/main>/i)[0]).join(' ');
+  for (const fact of [/Google Analytics/, /Google Ads/, /Google Tag Manager/, /Web3Forms/, /Vercel/, /180 days/, /Privacy choices/, /without (?:using )?(?:advertising )?cookies/i]) {
+    assert.match(text, fact);
+  }
+  assert.doesNotMatch(text, /netlify|honeypot|in line with Australian Privacy Principles|compliant|fully complies/i);
 });

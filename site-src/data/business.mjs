@@ -164,7 +164,7 @@ const publishedRates = {
   smallTruckHourlyInc: money(small.hourly.inc),
   twoMenAndTruckHourlyInc: money(large2.hourly.inc),
   // Structured-data priceRange: GST-inclusive amounts.
-  priceRange: `${money(small.halfHour.inc)}-${money(large3.halfHour.inc)} per 30 minutes inc GST`,
+  priceRange: `${money(small.halfHour.inc)}-${money(large3.halfHour.inc)} per 30 minutes inc GST, plus 1-hour call-out`,
   travelCharge,
   largeTruckTravelCharge,
 };

@@ -12085,10 +12085,17 @@ body .footer-shell.footer-shell .footer-brand-panel .btn.btn-primary { backgroun
 .zq-consent__actions [data-consent-accept] { border-color: #ff6426; color: #071525; background: #ff6426; }
 .zq-consent__actions button:hover, .zq-consent-manage:hover { filter: brightness(1.12); }
 .zq-consent :focus-visible, .zq-consent-manage:focus-visible { outline: 3px solid #ffb38f; outline-offset: 3px; }
-/* Stacks above the chat launcher, which already clears the sticky CTA via --zq-chat-launcher-bottom. */
-.zq-consent-manage { position: fixed; z-index: 10019; margin-bottom: var(--zq-chat-launcher-lift, 0px); right: 20px; bottom: calc(var(--zq-chat-launcher-bottom, 24px) + 60px); box-shadow: 0 3px 16px rgb(0 0 0 / 30%); }
+/* Bottom corner on desktop; wherever the sticky call and quote bar can show (below 1024px) it sits above that bar. */
+.zq-consent-manage { position: fixed; z-index: 10019; right: 20px; bottom: 24px; box-shadow: 0 3px 16px rgb(0 0 0 / 30%); }
+@media (max-width: 1023px) {
+  .zq-consent-manage { bottom: calc(96px + env(safe-area-inset-bottom)); }
+}
+/* The tablet bar is taller. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .zq-consent-manage { bottom: calc(128px + env(safe-area-inset-bottom)); }
+}
 @media (max-width: 680px) {
-  .zq-consent-manage { right: 12px; bottom: calc(max(var(--zq-chat-launcher-bottom, 24px), 16px + env(safe-area-inset-bottom)) + 60px); }
+  .zq-consent-manage { right: 12px; bottom: calc(96px + env(safe-area-inset-bottom)); }
 }
 @media (max-width: 520px) {
   /* Compact bar: on a 320px screen the full-size banner covered nearly half of the first view and
@@ -12186,7 +12193,7 @@ body.page-home .zqh .zqh-hero .hero-truck-summary .zqh-note { text-align: left; 
 body #truck-selection .hero-truck-card.zq-entrance.animate__animated { animation-delay: 0ms; animation-fill-mode: backwards; }
 body #truck-selection .hero-truck-card:nth-child(2).zq-entrance.animate__animated { animation-delay: 140ms; }
 body.page-home .zqh .truck-selection .hero-crew > span { color: #fff; }
-body.page-home .zqh .truck-selection .hero-crew select { background: #0d2638; color: #fff; border-color: #70838e; }
+body.page-home .zqh .truck-selection .hero-crew select { -webkit-appearance: none; appearance: none; background: #0d2638 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center; color: #fff; border-color: #70838e; }
 .zqh .truck-price-main { position: relative; padding-top: 12px; }
 .zqh .truck-price-main small { position: absolute; top: -3px; left: 0; }
 @media (max-width: 374px) {
