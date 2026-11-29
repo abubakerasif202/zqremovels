@@ -241,15 +241,27 @@ test('striking-distance suburb pages keep their existing titles and H1s', () => 
 
 // The owner confirmed on 2026-11-21 that the $65 small-truck package is real. It is published only on the homepage
 // and the prices page (visible copy; JSON-LD priceRange is shared), always as the shared movingRates.smallTruck value, and no other small-truck rate exists.
+// Repeats until nothing changes, so removing one block cannot splice together a new, unremoved one.
+function removeBlocks(html, patterns) {
+  let output = html;
+  let previous;
+  do {
+    previous = output;
+    for (const pattern of patterns) output = output.replace(pattern, '');
+  } while (output !== previous);
+  return output;
+}
+
+// The owner confirmed on 2026-11-21 that the $65 small-truck package is real (allowlist rationale below).
 test('the confirmed small-truck rate is consistent and comes from the shared constant', () => {
   assert.equal(movingRates.smallTruck, '$65 per 30 minutes');
   const withRate = allIndexFiles()
     // Quote forms are excluded: the owner asked on 2026-11-29 for every form to offer all three packages
     // (covered by pricing-drift.test.mjs). The allowlist still governs page copy.
-    .filter((file) => readFileSync(file, 'utf8')
-      .replace(/<script[^>]*application\/ld\+json[\s\S]*?<\/script>/gi, '')
-      .replace(/<form\b[^>]*data-quote-form="quote"[\s\S]*?<\/form>/gi, '')
-      .includes('$65'))
+    .filter((file) => removeBlocks(readFileSync(file, 'utf8'), [
+      /<script[^>]*application\/ld\+json[\s\S]*?<\/script>/gi,
+      /<form\b[^>]*data-quote-form="quote"[\s\S]*?<\/form>/gi,
+    ]).includes('$65'))
     .map((file) => path.relative(distDir, file).replace(/\\/g, '/'))
     .sort();
   // Allowlist of pages that may show the small-truck starting rate. The owner asked for it on the home page, the

@@ -1,6 +1,6 @@
 import { expect, type Locator, test } from '@playwright/test';
 
-test.use({ reducedMotion: 'reduce' });
+test.use({ contextOptions: { reducedMotion: 'reduce' } });
 
 async function expectClearOfUtilities(target: Locator, { scroll = false } = {}) {
   if (scroll) {

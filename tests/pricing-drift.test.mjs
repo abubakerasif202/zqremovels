@@ -21,7 +21,7 @@ function walk(directory) {
 const files = walk(dist).filter((file) => /\.(html|txt|md)$/.test(file));
 const htmlFiles = files.filter((file) => file.endsWith('.html'));
 const name = (file) => path.relative(dist, file).replace(/\\/g, '/');
-const decode = (value) => value.replace(/&amp;/g, '&').replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"');
+const decode = (value) => value.replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&');
 const amounts = (text, unit) => [...text.matchAll(new RegExp(`\\$(\\d+)\\s*(?:${unit})`, 'gi'))].map((m) => Number(m[1]));
 // A passage quoting a large-truck half-hour rate must say it is the large truck, or show the small-truck rate too.
 const isIncomplete = (text) => /\$(75|89)\b/.test(text) && !/\$65\b/.test(text) && !/large[- ]truck/i.test(text);
