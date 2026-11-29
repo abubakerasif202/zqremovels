@@ -165,7 +165,12 @@ for (const width of [320, 375, 390, 768, 1366, 1920]) {
     const art = await photo.boundingBox();
     expect(art!.width).toBeGreaterThan(240);
     expect(art!.height).toBeGreaterThan(200);
-    await expect(section.locator('img').first()).toHaveJSProperty('naturalWidth', 1760);
+    // With srcset, naturalWidth is density-corrected, so check the file the browser chose: it must be an
+    // approved variant and wide enough for the size it is drawn at (capped by the 1760px master).
+    await expect.poll(() => section.locator('img').first().evaluate((img: HTMLImageElement) => {
+      const chosen = Number(img.currentSrc.match(/\/truck-selection\/approved-artwork-(768|1440|1760)w\.webp$/)?.[1] ?? 0);
+      return img.complete && img.naturalWidth > 0 && chosen >= Math.min(1760, Math.floor(img.getBoundingClientRect().width));
+    })).toBe(true);
     await expect(section.locator('.hero-truck-surface').first()).toHaveCSS('transition-duration', '0s');
     await section.screenshot({ path: `artifacts/truck-selection/premium-${width}.png` });
     if (width >= 768) {

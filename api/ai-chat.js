@@ -25,7 +25,7 @@ const DRAFT_LIMITS = {
   pickup_access: 500, dropoff_access: 500, packing_required: 120, move_details: 4000
 };
 const DRAFT_CHOICES = {
-  crew_package: ["2 men + truck", "3 men + truck", "Not sure"],
+  crew_package: ["Small truck", "2 men + truck", "3 men + truck", "Not sure"],
   move_scope: ["Local move", "Interstate move", "Office move", "Other", "Not sure"],
   property_type: ["House", "Apartment", "Office", "Other"],
   move_size: ["Studio", "1 bedroom", "2 bedrooms", "3 bedrooms", "4+ bedrooms", "Office", "Not sure"],
@@ -113,7 +113,7 @@ function briefContext(turns, message) {
     "Do not call submit_lead in this conversation. The website shows the customer a review form that they can edit, and only the customer's own consent there sends the enquiry. Never claim details have been sent, saved or booked based on conversation alone.",
     "GATHERING AN ENQUIRY: when the customer wants a quote or to send an enquiry, collect these conversationally, asking 2 or 3 questions at a time and never repeating what they already told you: name, mobile or phone number, optional email, pickup suburb, delivery suburb, preferred moving date, property type and size, major or special items, stairs, lifts and parking at both ends, whether packing help is needed, and preferred crew. Never invent or assume any value.",
     "When you have at least their name, phone, both suburbs and a rough idea of the move, tell them to press the 'Review & send my enquiry' button to check and edit everything before anything is sent, and end that reply with the exact token " + READY_MARKER + " on its own line. Only add the token in that situation. Never claim a truck, crew or date is booked or available; the ZQ team must confirm.",
-    "Approved indicative rates only: 2 men + truck A$75 per 30 minutes, 3 men + truck A$89 per 30 minutes, plus a call-out/travel fee of one hour at the selected crew rate when applicable. Do not invent discounts, availability or fixed-price guarantees. Never invent moving duration; ask for a duration in 30-minute increments for an estimate.",
+    "Approved indicative rates only: small truck A$65 per 30 minutes (crew confirmed with the quote), 2 men + truck A$75 per 30 minutes, 3 men + truck A$89 per 30 minutes, plus a call-out/travel fee of one hour at the selected crew rate when applicable. Do not invent discounts, availability or fixed-price guarantees. Never invent moving duration; ask for a duration in 30-minute increments for an estimate.",
     "Do not request payment information. Keep answers concise and accessible.",
     "Earlier messages:\n" + (prior || "(none)"),
     "Current customer message:\n" + message

@@ -244,7 +244,12 @@ test('striking-distance suburb pages keep their existing titles and H1s', () => 
 test('the confirmed small-truck rate is consistent and comes from the shared constant', () => {
   assert.equal(movingRates.smallTruck, '$65 per 30 minutes');
   const withRate = allIndexFiles()
-    .filter((file) => readFileSync(file, 'utf8').replace(/<script[^>]*application\/ld\+json[\s\S]*?<\/script>/gi, '').includes('$65'))
+    // Quote forms are excluded: the owner asked on 2026-11-29 for every form to offer all three packages
+    // (covered by pricing-drift.test.mjs). The allowlist still governs page copy.
+    .filter((file) => readFileSync(file, 'utf8')
+      .replace(/<script[^>]*application\/ld\+json[\s\S]*?<\/script>/gi, '')
+      .replace(/<form\b[^>]*data-quote-form="quote"[\s\S]*?<\/form>/gi, '')
+      .includes('$65'))
     .map((file) => path.relative(distDir, file).replace(/\\/g, '/'))
     .sort();
   // Allowlist of pages that may show the small-truck starting rate. The owner asked for it on the home page, the
