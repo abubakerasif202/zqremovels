@@ -346,8 +346,9 @@ test('every example total on the prices page includes the 1-hour call-out', () =
 test('every page that shows a package rate in its content also states the 1-hour call-out/travel charge', () => {
   const rates = Object.values(ratePackages).map((pack) => formatMoney(pack.halfHour.inc));
   const offenders = builtHtml().filter((file) => {
-    const body = (readFileSync(file, 'utf8').match(/<body[\s\S]*<\/body>/i)?.[0] || '')
-      .replace(/<(script|header)\b[\s\S]*?<\/\1>/gi, '').replace(/<[^>]+>/g, ' ');
+    // The site header is shared navigation; htmlPassages already leaves out scripts and styles.
+    const content = (readFileSync(file, 'utf8').match(/<body[\s\S]*<\/body>/i)?.[0] || '').replace(/<header\b[\s\S]*?<\/header>/gi, ' ');
+    const body = htmlPassages(content).join(' ');
     return rates.some((amount) => body.includes(amount)) && !/call-?out/i.test(body);
   }).map(rel);
   assert.deepEqual(offenders, []);
