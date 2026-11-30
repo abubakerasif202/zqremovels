@@ -6443,7 +6443,8 @@ function renderSuburbContent({ slug, suburb, region, intro, logisticsLabel, near
   const nearbyCards = nearby.map((item, index) => ({
     eyebrow: index === 0 ? 'Nearby suburb' : 'Compare the route',
     title: item.suburb,
-    copy: item.copy || `Researching removalists in ${item.suburb} often yields similar logistics to ${suburb} due to their proximity and shared property styles.`,
+    // Describes the move itself; naming "removalists in <neighbour>" here made suburb pages compete for each other's searches.
+    copy: item.copy || `Moving between ${suburb} and ${item.suburb}? Include stairs, parking and access details for both addresses.`,
     href: item.href,
     cta: item.label,
   }));
