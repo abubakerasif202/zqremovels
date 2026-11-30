@@ -14,7 +14,7 @@ ZQ Removals Adelaide (`zqremovalsadelaide.com.au`) is a generator-driven static 
 
 ## Development & Validation Commands
 
-Use Node.js 22.x (`engines` in `package.json`) and the committed lockfile. Run commands from the repository root.
+Use Node.js 22.23.4 or newer within 22.x (`engines` in `package.json`; Astro 7.4 refuses older versions) and the committed lockfile. Run commands from the repository root.
 
 | Command | Purpose |
 | --- | --- |
