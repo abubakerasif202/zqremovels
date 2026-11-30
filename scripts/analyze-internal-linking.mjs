@@ -1,12 +1,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { mergePagesByOutput, getGeneratedPages } from 'file:///C:/Users/abuba/zq/site-src/data/seo-v4.mjs';
+import { fileURLToPath } from 'node:url';
+import { mergePagesByOutput, getGeneratedPages } from '../site-src/data/seo-v4.mjs';
 
 // Define paths
-const projectRoot = 'C:/Users/abuba/zq';
+const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const srcRoot = path.join(projectRoot, 'site-src');
 const distRoot = path.join(projectRoot, 'site-dist');
-const artifactFile = 'C:/Users/abuba/.gemini/antigravity-cli/brain/44e2c487-b069-4fda-8e4c-927ea65abc76/internal_linking_analysis.md';
+const artifactFile = process.env.INTERNAL_LINKING_REPORT || path.join(projectRoot, 'tmp', 'internal-linking-analysis.md');
 
 function extractMainContent(html = '') {
   const mainMatch = html.match(/<main[\s\S]*?<\/main>/i);
@@ -489,7 +490,8 @@ async function analyze() {
   report += `- No utility pages, 404, or redirected aliases are included in the sitemaps.\n`;
   
   // Write the report file
-  fs.writeFileSync(artifactFile, report, 'utf8');
+  fs.mkdirSync(path.dirname(artifactFile), { recursive: true });
+fs.writeFileSync(artifactFile, report, 'utf8');
   console.log(`Report successfully written to ${artifactFile}`);
 }
 
