@@ -50,3 +50,12 @@ test('quote forms add no custom CAPTCHA or custom API abuse layer', () => {
   assert.doesNotMatch(client, /cf-turnstile-response|g-recaptcha-response|verifyRecaptcha|verifyTurnstile/);
   assert.doesNotMatch(client, /QUOTE_API_ENDPOINT|\/api\/quote\//);
 });
+
+test('the confirmed-submission window starts only after provider success and is capped at 2 seconds', () => {
+  const acceptedCheck = client.indexOf('if (!response.ok || result?.success !== true)');
+  const windowStart = client.indexOf('confirmedUntil = Date.now() + CONFIRMED_SUBMIT_WINDOW_MS');
+  assert.ok(windowStart > acceptedCheck, 'the window may only start after Web3Forms confirms success');
+  assert.match(client, /const CONFIRMED_SUBMIT_WINDOW_MS = 2000;/);
+  const guard = client.indexOf('if (Date.now() < confirmedUntil) return;');
+  assert.ok(guard > client.indexOf('event.preventDefault();', client.indexOf('function setupQuoteForms()')) && guard < acceptedCheck, 'the guard runs after preventDefault and before any request');
+});

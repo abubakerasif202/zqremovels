@@ -446,3 +446,36 @@ test('campaign attribution survives a multi-page enquiry journey after consent',
   expect(payload?.utm_campaign).toBe('journey');
   expect(String(payload?.landing_page)).toContain('gclid=journey-gclid');
 });
+
+// Owner-approved amendment (AGENTS.md): after Web3Forms confirms success, that form ignores further submits until the
+// thank-you navigation starts, for at most 2 seconds. Nothing changes before the provider responds.
+test('a second click after a confirmed submission sends no second enquiry or conversion', async ({ page }) => {
+  let requestCount = 0;
+  await page.route(WEB3FORMS, async route => { requestCount++; await route.fulfill({ json: { success: true } }); });
+  await page.goto('/contact-us/');
+  await acceptAll(page);
+  await fillForm(page);
+  await expect(page.locator('[data-form-feedback]').first()).toContainText('Request received');
+  await page.locator('form[data-quote-form="quote"]').first().evaluate((form: HTMLFormElement) => form.requestSubmit());
+  await page.waitForURL('**/thank-you/');
+  expect(requestCount).toBe(1);
+  expect((await events(page)).filter((item: any) => item.event === 'zq_quote_submitted')).toHaveLength(1);
+});
+
+test('the confirmed-submission window ends after 2 seconds', async ({ page }) => {
+  let requestCount = 0;
+  await page.route(WEB3FORMS, async route => { requestCount++; await route.fulfill({ json: { success: true } }); });
+  // Keep the page open so the form is still there when the window ends.
+  await page.route('**/thank-you/', route => route.fulfill({ status: 204 }));
+  await page.goto('/contact-us/');
+  await page.getByRole('button', { name: 'Reject optional' }).click();
+  await fillForm(page);
+  await expect.poll(() => requestCount).toBe(1);
+  const form = page.locator('form[data-quote-form="quote"]').first();
+  await form.evaluate((element: HTMLFormElement) => element.requestSubmit());
+  await page.waitForTimeout(300);
+  expect(requestCount).toBe(1);
+  await page.waitForTimeout(2000);
+  await form.evaluate((element: HTMLFormElement) => element.requestSubmit());
+  await expect.poll(() => requestCount).toBe(2);
+});
