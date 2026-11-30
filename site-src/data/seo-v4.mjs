@@ -5821,7 +5821,7 @@ const prioritySuburbProfiles = {
   // Batch 2 profiles (checked 2026-11-30). Every fact comes from the suburb's Wikipedia article ("<Suburb>, South
   // Australia": council, postcode, infobox adjoining suburbs, named roads and landmarks) and its ABS 2021 Census
   // QuickStats SAL page (dwelling structure and tenure). Sources and URLs:
-  // C:/Users/abuba/zqremovels-worktrees/phase2-research/suburb-facts-batch-2.md (outside the repo). No distances,
+  // the owner's private research notes (not in this repository). No distances,
   // travel times, parking rules or council permit requirements are claimed.
   // Golden Grove: City of Tea Tree Gully; 5125; developed from 1983 to 2003; adjoining Greenwith, Wynn Vale, Surrey
   // Downs, Fairview Park, Yatala Vale, Salisbury East, Salisbury Heights; The Golden Way, Golden Grove Road, Hancock
