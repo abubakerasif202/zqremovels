@@ -1,7 +1,7 @@
 # Genuine Google review acquisition kit
 
-Prepared 2026-11-25. Current Google Business Profile: **5.0 from 102 reviews** (owner-confirmed 2026-11-25).
-Official review link (already used on the site footer): <https://g.page/r/Cb5kWH_Fcs9LEBM/review>
+Prepared 2026-11-25, updated 2026-11-30. Current Google Business Profile: **5.0 from 109 reviews** (public listing, checked 2026-11-30).
+Official review link (already used on the site footer): <https://g.page/r/Cb5kWH_Fcs9LEBM/review>. Checked 2026-11-30: it opens the ZQ Removals Adelaide listing with the review form, and the QR code on the printable card decodes to exactly this link.
 
 Review-count targets (goals, not guarantees): **125**, **150**, **200** genuine reviews.
 
@@ -94,12 +94,12 @@ Rules for negative reviews: reply calmly and factually, do not argue, do not pub
 
 ## Tracking progress to the targets
 
-Re-check the profile review count monthly. The site reads the count from `site-src/data/google-reviews.json` (refreshed from the Google Places API when configured), so the on-site figure updates with the data file, not by editing page copy. Regression tests cover that data flow (`tests/google-reviews-loader.test.mjs`).
+Re-check the profile review count monthly. The site reads the count from `site-src/data/google-reviews.json`, which a weekly GitHub workflow refreshes from the Google Places API. The workflow can only publish the new figure if the repository allows GitHub Actions to create pull requests (Settings > Actions > General > Workflow permissions); otherwise the refreshed data waits on a `chore/google-reviews-*` branch. Regression tests cover that data flow (`tests/google-reviews-loader.test.mjs`).
 
-| Target | Reviews needed from 102 | At about 6 new reviews per month |
+| Target | Reviews needed from 109 | At about 6 new reviews per month |
 |---|---|---|
-| 125 | 23 | about 4 months |
-| 150 | 48 | about 8 months |
-| 200 | 98 | about 16 months |
+| 125 | 16 | about 3 months |
+| 150 | 41 | about 7 months |
+| 200 | 91 | about 15 months |
 
 The pace is an illustration, not a forecast; it depends entirely on how many customers choose to respond.
