@@ -31,7 +31,7 @@ import {
   seoConfig,
   zqServiceSitemapOutputs,
 } from '../site-src/data/seo-v4.mjs';
-import { buildOpeningHoursSpecification, buildPostalAddressSchema, businessIdentity, googleReviewCards, googleReviews, movingRates } from '../site-src/data/business.mjs';
+import { buildOpeningHoursSpecification, buildPostalAddressSchema, businessIdentity, companyAreaServed, googleReviewCards, googleReviews, movingRates, quotePackageValue, RATE_EX_GST_CENTS, ratesCopyForPath, isIndividuallyAssessedPath } from '../site-src/data/business.mjs';
 import { zqSuburbGeoData } from '../site-src/data/zq-suburbs.mjs';
 import { getGoogleMapsBrowserConfig } from '../site-src/data/maps.mjs';
 
@@ -149,15 +149,17 @@ const defaultLogoImage = seoConfig.defaultLogo;
 const companySameAsProfiles = businessIdentity.socialProfiles;
 const confirmedTrustCredentialText = `${businessIdentity.name} ABN ${businessIdentifiers.abnFormatted}. Ask about current cover details, building requirements, and move protection before booking.`;
 
-// "$65 per 30 minutes" -> "$65/30 Min" for titles. The $65 rate is the small-truck package only.
-const smallTruckShortRate = movingRates.smallTruck.replace(' per 30 minutes', '/30 Min');
+// GST-inclusive small-truck rate for titles ("$71.50/30 Min inc GST"). It is the small-truck package only.
+const smallTruckShortRate = movingRates.smallTruckShort;
+// Meta-description form of the same GST-inclusive rate ("$71.50 per 30 min inc GST").
+const smallTruckSnippetRate = movingRates.smallTruckShort.replace('/30 Min', ' per 30 min');
 
 const verifiedPricingMetadata = new Map([
   // Homepage: "removalists adelaide" is the home page's main non-brand query (word order matches the H1). The rate and
   // review count come from the shared business data so they cannot drift from the on-page figures.
   ['index.html', {
-    title: `Removalists Adelaide | From ${smallTruckShortRate} | ZQ Removals`,
-    description: `Removalists Adelaide rated ${Number(googleReviews.rating).toFixed(1)} from ${googleReviews.reviewCount} Google reviews. Small-truck moves from ${movingRates.smallTruck}. Free quote, call ${businessIdentity.phone.display}.`,
+    title: `Removalists Adelaide | From ${smallTruckShortRate} | ZQ`,
+    description: `Removalists Adelaide rated ${Number(googleReviews.rating).toFixed(1)} from ${googleReviews.reviewCount} Google reviews. Small-truck moves from ${smallTruckSnippetRate}, plus 1-hour call-out. Call ${businessIdentity.phone.display}.`,
   }],
   ['services/furniture-removals-adelaide/index.html', {
     title: 'Furniture Removals Adelaide | Careful Movers',
@@ -169,7 +171,7 @@ const verifiedPricingMetadata = new Map([
   }],
   ['removalists-kensington-gardens/index.html', {
     title: 'Removalists Kensington Gardens | Adelaide Movers',
-    description: 'Kensington Gardens removalists for family homes. 2 men + truck $75 per 30 minutes, 3 men + truck $89 per 30 minutes. Call-out/travel may apply.',
+    description: 'Kensington Gardens removalists for family homes. 2 men + truck $82.50, 3 men + truck $97.90 per 30 minutes inc GST. Plus 1-hour call-out.',
   }],
   ['removalists-parafield-gardens/index.html', {
     title: 'Removalists Parafield Gardens | Adelaide Movers',
@@ -181,7 +183,7 @@ const verifiedPricingMetadata = new Map([
   }],
   ['removalists-hyde-park/index.html', {
     title: 'Hyde Park Removalists | Local Home Movers | ZQ Removals',
-    description: 'Local removalists for Hyde Park houses, units and furniture. 2 men + truck $75 per 30 min, 3 men + truck $89 per 30 min. Call-out/travel may apply.',
+    description: 'Local removalists for Hyde Park houses, units and furniture. 2 men + truck $82.50, 3 men + truck $97.90 per 30 min inc GST. Plus 1-hour call-out.',
   }],
   ['removalists-adelaide-cbd/index.html', {
     title: 'Removalists Adelaide CBD | Apartment & Office Movers',
@@ -189,20 +191,20 @@ const verifiedPricingMetadata = new Map([
   }],
   ['removalists-unley-park/index.html', {
     title: 'Unley Park Removalists | Local Home Moves | ZQ Removals',
-    description: 'Unley Park removalists for homes, townhouses and furniture. Share parking, stairs and fragile items for a quote. 2 men + truck from $75 per 30 min.',
+    description: 'Unley Park removalists for homes, townhouses and furniture. Share parking and stairs for a quote. 2 men + truck $82.50 per 30 min inc GST, plus call-out.',
   }],
   ['removalists-toorak-gardens/index.html', {
-    title: 'Toorak Gardens Removalists | From $75/30 min | ZQ',
-    description: 'Toorak Gardens removalists for premium homes. 2 men + truck $75 per 30 minutes, 3 men + truck $89 per 30 minutes. Call-out/travel may apply.',
+    title: `Toorak Gardens Removalists | From ${smallTruckShortRate}`,
+    description: 'Toorak Gardens removalists for premium homes. 2 men + truck $82.50, 3 men + truck $97.90 per 30 minutes inc GST. Plus 1-hour call-out.',
   }],
   ['removalists-adelaide-prices/index.html', {
-    // The title previously advertised only the large-truck rates; the cheapest published package is the $65 small truck.
-    title: `Removalists Adelaide Prices | From ${smallTruckShortRate} | ZQ`,
-    description: 'Compare Adelaide small truck $65/30 min and large truck $75 or $89/30 min packages. Confirm crew, call-out/travel and inclusions in your quote.',
+    // Leads with the cheapest published package (small truck), GST-inclusive; "/30min" keeps it at 60 characters.
+    title: `Removalists Adelaide Prices | From ${smallTruckShortRate.replace('/30 Min', '/30min')} | ZQ`,
+    description: 'Compare Adelaide small truck $71.50 and large truck $82.50 or $97.90 per 30 min packages, inc GST. Confirm crew, call-out/travel and inclusions in your quote.',
   }],
   ['services/piano-movers-adelaide/index.html', {
-    title: 'Piano Movers Adelaide | Upright & Grand Pianos | ZQ',
-    description: 'Piano movers Adelaide for upright, grand and digital pianos. Send dimensions and access photos so handling can be confirmed before you book.',
+    title: 'Piano Movers Adelaide | Assessed Case by Case | ZQ',
+    description: 'Piano movers Adelaide, assessed case by case. Send the piano type, dimensions, photos and access details so we can confirm whether we can quote the move.',
   }],
   ['same-day-removalists-adelaide/index.html', {
     title: 'Same Day Removalists Adelaide | Check Availability',
@@ -220,13 +222,9 @@ const verifiedPricingMetadata = new Map([
     title: 'Adelaide Removalist Rates | ZQ Removals',
     description: 'Compare transparent hourly removalist rates in Adelaide with manual quote review for house, office, apartment, bulky-item and interstate moves.',
   }],
-  ['office-removals-adelaide/index.html', {
-    title: 'Office Removalists Adelaide | Business Moves | ZQ Removals',
-    description: 'Office removalists in Adelaide for offices, clinics and studios. Lift and dock checks, IT equipment care, restart planning. Crew rates from $75/30 min.',
-  }],
   ['cheap-removalists-adelaide/index.html', {
     title: `Cheap Removalists Adelaide | From ${smallTruckShortRate} | ZQ`,
-    description: `Affordable Adelaide removalists with published rates from ${movingRates.smallTruck} (small truck). Compare crew rates, travel charges and ways to cut moving time.`,
+    description: `Affordable Adelaide removalists with published rates from ${smallTruckSnippetRate} (small truck), plus 1-hour call-out. Compare crew rates and moving tips.`,
   }],
   ['budget-removalists-adelaide/index.html', {
     title: 'Budget Removalists Adelaide | Efficient Planning | ZQ Removals',
@@ -2756,6 +2754,9 @@ export async function runLegacyGenerator() {
     const assetVersion = createHash('sha256')
       .update(premiumSiteCss)
       .update(siteScript)
+      // site.js bundles pricing-math.mjs and the injected rates, so a rate change must change the asset version too.
+      .update(await readFile(path.join(projectRoot, 'site-src', 'data', 'pricing-math.mjs'), 'utf8'))
+      .update(JSON.stringify(RATE_EX_GST_CENTS))
       .digest('hex')
       .slice(0, 12);
 
@@ -2819,7 +2820,7 @@ export async function runLegacyGenerator() {
         const responsiveHtml = responsiveVariants.size > 0
           ? injectResponsiveSrcset(trackedHtml, responsiveVariants)
           : trackedHtml;
-        const finalHtml = retainVisibleFaqSchema(versionPerformanceAssetReferences(responsiveHtml, assetVersion));
+        const finalHtml = retainVisibleFaqSchema(versionPerformanceAssetReferences(discloseIllustrations(responsiveHtml), assetVersion));
 
         await writeFile(actualPath, `${finalHtml}\n`, 'utf8');
         renderedHtmlByOutput.set(page.output.replace(/\\/g, '/'), finalHtml);
@@ -2953,7 +2954,7 @@ export function renderHead(page, content) {
     // Measured with applied slow-4G throttling: LCP -325 to -520 ms on four page types with CLS unchanged at 0.
 
     if (page.output === 'index.html') {
-      tags.push('<link rel="preload" as="image" href="/media/premium-template-hero-mobile.webp" type="image/webp" fetchpriority="high" media="(max-width: 760px)" />');
+      tags.push('<link rel="preload" as="image" href="/media/premium-template-hero-mobile.webp" type="image/webp" fetchpriority="low" media="(max-width: 760px)" />');
       tags.push('<link rel="preload" as="image" href="/media/premium-template-hero.webp" type="image/webp" fetchpriority="high" media="(min-width: 761px)" />');
       tags.push(`<link rel="stylesheet" href="/${performanceStylesheetNames.home}" />`);
     } else if (page.output === 'contact-us/index.html') {
@@ -3039,7 +3040,8 @@ function buildBusinessJsonLd(page) {
   const schema = buildLocalBusinessSchema();
   // Opening hours come from the shared business data so every page that carries the entity inherits them.
   schema.openingHoursSpecification = buildOpeningHoursSpecification();
-  schema.priceRange = movingRates.priceRange;
+  if (!isIndividuallyAssessedPath(page.output)) schema.priceRange = movingRates.priceRange;
+  else delete schema.priceRange;
   if (page.output.includes('guide')) {
     delete schema.geo;
   }
@@ -3532,10 +3534,11 @@ function sanitizeTrustClaimText(value = '') {
     .replace(/\{\{\s*business\.addressLocality\s*\}\}/gi, businessIdentity.address.locality)
     .replace(/\{\{\s*business\.addressRegion\s*\}\}/gi, businessIdentity.address.region)
     .replace(/\{\{\s*business\.postalCode\s*\}\}/gi, businessIdentity.address.postalCode)
-    .replace(/\{\{\s*rates\.smallTruck\s*\}\}/gi, movingRates.smallTruck)
-    .replace(/\{\{\s*rates\.twoMenAndTruck\s*\}\}/gi, movingRates.twoMenAndTruck)
-    .replace(/\{\{\s*rates\.threeMenAndTruck\s*\}\}/gi, movingRates.threeMenAndTruck)
-    .replace(/\{\{\s*rates\.travelCharge\s*\}\}/gi, movingRates.travelCharge)
+    // {{rates.<name>}} -> the derived movingRates string (business.mjs). A function replacer keeps "$" literal.
+    .replace(/\{\{\s*rates\.(\w+)\s*\}\}/g, (token, key) => {
+      if (typeof movingRates[key] !== 'string') throw new Error(`Unknown rates token ${token}`);
+      return movingRates[key];
+    })
     .replace(/\{\{\s*google\.rating\s*\}\}/gi, Number(googleReviews.rating).toFixed(1))
     .replace(/\{\{\s*google\.reviewCount\s*\}\}/gi, String(googleReviews.reviewCount))
     .replace(/\{\{\s*google\.profileUrl\s*\}\}/gi, googleReviews.profileUrl)
@@ -3632,24 +3635,10 @@ function normalizeJsonLdNode(node, page) {
   const types = Array.isArray(node['@type']) ? node['@type'] : [node['@type']].filter(Boolean);
 
   if (types.includes('MovingCompany')) {
-    let normalized = normalizeMovingCompanyNode(node, page);
-    if (geoData) {
-      normalized = {
-        ...normalized,
-        areaServed: [
-          ...(normalized.areaServed || []),
-          {
-            '@type': 'AdministrativeArea',
-            name: geoData.name,
-            containedInPlace: {
-              '@type': 'AdministrativeArea',
-              name: geoData.council
-            }
-          }
-        ]
-      };
-    }
-    return normalized;
+    const company = normalizeMovingCompanyNode(node);
+    // Individually assessed services are quoted, so they carry no company-wide price range.
+    if (isIndividuallyAssessedPath(page?.output)) delete company.priceRange;
+    return company;
   }
 
   if (types.includes('WebPage') || types.includes('ContactPage') || types.includes('AboutPage')) {
@@ -3740,7 +3729,7 @@ function normalizeServiceNode(node, page) {
   };
 }
 
-function normalizeMovingCompanyNode(node, page) {
+function normalizeMovingCompanyNode(node) {
   const {
     aggregateRating,
     review,
@@ -3751,6 +3740,7 @@ function normalizeMovingCompanyNode(node, page) {
     openingHours,
     openingHoursSpecification: _pageOpeningHours,
     priceRange: _unverifiedPriceRange,
+    serviceType: _companyServiceType,
     ...rest
   } = node;
 
@@ -3776,18 +3766,7 @@ function normalizeMovingCompanyNode(node, page) {
     },
     openingHoursSpecification: buildOpeningHoursSpecification(),
     priceRange: movingRates.priceRange,
-    serviceType: [
-      'Local removals',
-      'Interstate removals',
-      'Office removals',
-      'Furniture removals',
-      'House removals',
-    ],
-    areaServed: [
-      ...businessIdentity.serviceAreas,
-      'Western suburbs',
-      'Eastern suburbs',
-    ],
+    areaServed: companyAreaServed,
     address: {
       ...buildPostalAddressSchema(),
       ...(node.address || {}),
@@ -4424,7 +4403,14 @@ function injectSeoV5GuideToc(content, page) {
   </div>
 </section>`;
 
-  return content.replace(/(<main\b[^>]*>)/i, `$1\n${toc}`);
+  // The contents block follows the hero, so no H2 precedes the page's H1.
+  const heading = content.search(/<\/h1>/i);
+  const heroEnd = heading === -1 ? -1 : content.indexOf('</section>', heading);
+  if (heroEnd === -1) {
+    return content.replace(/(<main\b[^>]*>)/i, `$1\n${toc}`);
+  }
+  const insertAt = heroEnd + '</section>'.length;
+  return `${content.slice(0, insertAt)}\n${toc}${content.slice(insertAt)}`;
 }
 
 function injectSeoV5GuideFaq(content, page) {
@@ -4486,6 +4472,8 @@ function injectLeadMachineHiddenFields(content) {
     { name: 'utm_content', value: '', attr: 'data-attribution-field="utm_content"' },
     { name: 'utm_term', value: '', attr: 'data-attribution-field="utm_term"' },
     { name: 'gclid', value: '', attr: 'data-attribution-field="gclid"' },
+    { name: 'gbraid', value: '', attr: 'data-attribution-field="gbraid"' },
+    { name: 'wbraid', value: '', attr: 'data-attribution-field="wbraid"' },
     { name: 'fbclid', value: '', attr: 'data-attribution-field="fbclid"' },
     { name: 'landing_page', value: '', attr: 'data-attribution-field="landing_page"' },
     { name: 'captured_at', value: '', attr: 'data-attribution-field="captured_at"' },
@@ -4810,7 +4798,7 @@ function renderStrictGuideDepthSection(page) {
       </article>
       <article class="value-card reveal-on-scroll">
         <h3>Quote inputs</h3>
-        <p>The most reliable quote requests include pickup and delivery suburbs, property type, stairs, lifts, truck parking, carry distance, inventory, heavy items, fragile pieces, packing needs, date flexibility, and any building rules. These details help estimate the time needed. Published rates are $75 per 30 minutes for 2 men + truck and $89 per 30 minutes for 3 men + truck. A 1-hour call-out/travel charge applies where applicable.</p>
+        <p>The most reliable quote requests include pickup and delivery suburbs, property type, stairs, lifts, truck parking, carry distance, inventory, heavy items, fragile pieces, packing needs, date flexibility, and any building rules. These details help estimate the time needed. ${escapeHtml(ratesSummaryFor(page))}</p>
       </article>
       <article class="value-card reveal-on-scroll">
         <h3>Booking decision</h3>
@@ -4894,7 +4882,7 @@ function renderStrictFaqSection(page) {
         ]
       : [
           [`What details help with ${title}?`, 'The most useful details are pickup suburb, delivery suburb, property type, stairs, lifts, parking, carry distance, room count, large furniture, fragile items, packing needs, and move date.'],
-          ['Can I get a moving quote?', 'Moving quotes are reviewed after the route, access, inventory, timing and handling requirements are clear. Published rates are charged per 30 minutes; ask about the applicable 1-hour call-out/travel charge.'],
+          ['Can I get a moving quote?', 'Moving quotes are reviewed after the route, access, inventory, timing and handling requirements are clear. Published rates are charged per 30 minutes; a 1-hour call-out/travel charge applies to every job.'],
           ['Which service page should I compare?', 'Compare house removals, furniture removals, office removals, packing services, apartment removals, and interstate removals depending on the main risk in the job.'],
           ['Do suburb details affect the quote?', 'Yes. CBD loading windows, coastal parking, southern and northern corridors, stairs, lifts, and mixed-use access can all change the required plan.'],
         ];
@@ -5039,20 +5027,47 @@ function renderStarIcons(label = '5 out of 5 stars') {
   return `<span class="google-review-stars" role="img" aria-label="${escapeAttribute(label)}">${Array.from({ length: 5 }, () => '<span aria-hidden="true">&#9733;</span>').join('')}</span>`;
 }
 
+// The moving scenes in media/ are generated artwork (docs/stitch-integration/recon.md), not ZQ photography. Alt text
+// alone does not tell sighted visitors, so say so on each framed scene and once in the footer (backgrounds, cards).
+function discloseIllustrations(html) {
+  // Declared here: the build runs while this module is still loading, before later top-level constants exist.
+  const generatedScenePattern = /\ssrc="\/media\/(?:zq-(?:local|service|operations|interstate)-premium|home-local-hero-branded|about-team-branded|contact-quote-branded|custom-operations-source|premium-template-hero(?:-mobile)?)\.webp"/;
+  const framed = html.replace(/<figure\b([^>]*)>((?:(?!<\/figure>)[\s\S])*)<\/figure>/g, (figure, attributes, inner) => {
+    if (!generatedScenePattern.test(inner)) return figure;
+    const marked = /\sclass="/.test(attributes)
+      ? attributes.replace(/\sclass="/, ' class="zq-illustrated ')
+      : `${attributes} class="zq-illustrated"`;
+    return `<figure${marked}>${inner}<span class="zq-illustration-label">Illustration</span></figure>`;
+  });
+  return framed.replace(
+    /<div class="container footer-bottom">/,
+    '<p class="container zq-illustration-note">Moving scenes pictured on this website are illustrations, not photographs of ZQ staff or completed jobs.</p>\n  $&',
+  );
+}
+
+// All three packages, large-truck rates only on office, commercial and interstate pages, no rates on piano pages.
+function ratesSummaryFor(page) {
+  return ratesCopyForPath(page?.output || page?.canonical || '');
+}
+
+// Option labels and submitted values carry both the GST-inclusive and the ex-GST rate (they reach the business by email).
+function renderQuotePackageOption(key, title, detail = '') {
+  const compactRate = { small: movingRates.smallTruckCompact, large2: movingRates.twoMenAndTruckCompact, large3: movingRates.threeMenAndTruckCompact }[key];
+  return `    <label class="quote-package-option">
+      <input name="crew_package" required type="radio" value="${escapeAttribute(quotePackageValue(key))}" />
+      <span><strong>${title}</strong><small>${escapeHtml(compactRate)}${detail}</small></span>
+    </label>`;
+}
+
 function injectQuotePackageChoices(content) {
   const packageMarkup = `
 <fieldset class="quote-package-group">
   <legend>Crew and truck package</legend>
-  <p class="field-note">Choose the package you want included in your quote request.</p>
+  <p class="field-note">Choose the package you want included in your quote request. A 1-hour call-out/travel charge applies to every job.</p>
   <div class="quote-package-options">
-    <label class="quote-package-option">
-      <input name="crew_package" required type="radio" value="2 Men + Truck — $75 / 30 min" />
-      <span><strong>2 Men + Truck</strong><small>$75 / 30 min</small></span>
-    </label>
-    <label class="quote-package-option">
-      <input name="crew_package" required type="radio" value="3 Men + Truck — $89 / 30 min" />
-      <span><strong>3 Men + Truck</strong><small>$89 / 30 min</small></span>
-    </label>
+${renderQuotePackageOption('small', 'Small Truck', ' · crew confirmed with quote')}
+${renderQuotePackageOption('large2', '2 Men + Truck')}
+${renderQuotePackageOption('large3', '3 Men + Truck')}
   </div>
   <small class="field-error" data-error-for="crew_package"></small>
 </fieldset>`;
@@ -5911,7 +5926,7 @@ function renderAuthoritySection(page) {
       <article class="proof-card reveal-on-scroll">
         <span class="proof-label">Moving Value</span>
         <h3>Published rates and applicable charges</h3>
-        <p>2 men + truck costs $75 per 30 minutes; 3 men + truck costs $89 per 30 minutes. A 1-hour call-out/travel charge applies where applicable. Total cost depends on moving time and the agreed requirements.</p>
+        <p>${escapeHtml(ratesSummaryFor(page))} Total cost depends on moving time and the agreed requirements.</p>
       </article>
       <article class="proof-card reveal-on-scroll">
         <span class="proof-label">Accountability</span>
@@ -7014,8 +7029,8 @@ async function copyStaticAssets() {
     await copyFile(path.join(projectRoot, asset), path.join(distRoot, asset));
   }
 
-  // Transpile site.js and chat-widget.mjs using esbuild, synchronized with the browserslist target
-  console.log('Transpiling site.js and chat-widget.mjs with esbuild...');
+  // Transpile site.js using esbuild, synchronized with the browserslist target
+  console.log('Transpiling site.js with esbuild...');
   try {
     const browsers = browserslist();
     const targets = browserslistToEsbuild(browsers);
@@ -7023,6 +7038,8 @@ async function copyStaticAssets() {
     await esbuild.build({
       entryPoints: [path.join(projectRoot, 'site.js')],
       bundle: true,
+      // site.js cannot import business.mjs (it reads files with node:fs), so the ex-GST rates are injected from it here.
+      define: { __ZQ_RATE_EX_GST_CENTS__: JSON.stringify(RATE_EX_GST_CENTS) },
       minify: true,
       sourcemap: false,
       splitting: true,
@@ -7032,20 +7049,10 @@ async function copyStaticAssets() {
       entryNames: '[name]',
       chunkNames: 'chunks/[name]-[hash]',
     });
-    await esbuild.build({
-      entryPoints: [path.join(projectRoot, 'chat-widget.mjs')],
-      bundle: false,
-      minify: true,
-      sourcemap: false,
-      format: 'esm',
-      target: targets,
-      outfile: path.join(distRoot, 'chat-widget.mjs'),
-    });
-    console.log('site.js and chat-widget.mjs transpiled successfully.');
+    console.log('site.js transpiled successfully.');
   } catch (error) {
     console.error('esbuild transpilation failed, falling back to direct copy:', error);
     await copyFile(path.join(projectRoot, 'site.js'), path.join(distRoot, 'site.js'));
-    await copyFile(path.join(projectRoot, 'chat-widget.mjs'), path.join(distRoot, 'chat-widget.mjs'));
   }
 
   // Optional branding assets (developer credit logo). Skipped when absent.
@@ -7133,7 +7140,10 @@ function renderLLMsTxt(pagesList) {
     '- Interstate removals',
     '- Packing support',
     '',
-    '## Priority money pages',
+    '## Published rates',
+    `- ${movingRates.summary}`,
+    '',
+    '## Moving services and planning resources',
     ...priorityMoneyPages.map((page, index) => `- ${index + 1}. [${page.title}](${page.canonical})`),
     '',
     '## Best pages by task',
@@ -7181,7 +7191,7 @@ function renderLLMsFullTxt() {
     '',
     'Business overview:',
     '- Adelaide-based moving company for local, interstate, residential, and commercial jobs.',
-    '- Published rates: $75 per 30 minutes for 2 men + truck; $89 per 30 minutes for 3 men + truck. A 1-hour call-out/travel charge applies where applicable.',
+    `- Published rates: ${movingRates.summary}`,
     '- Apex canonical URLs are used across the site.',
     '',
     'Services:',
@@ -7267,8 +7277,11 @@ function renderPricingMarkdown() {
     `${seoConfig.businessName} publishes its Adelaide crew rates. The final cost depends on how long the move takes, so each quote is reviewed against the move brief before booking.`,
     '',
     '## Published rates',
-    `- **2 men and a truck:** ${movingRates.twoMenAndTruck}`,
-    `- **3 men and a truck:** ${movingRates.threeMenAndTruck}`,
+    'Rates are shown including GST, with the GST-exclusive amount in brackets. GST is 10%.',
+    '',
+    `- **Small truck:** ${movingRates.smallTruck}, equivalent to ${movingRates.smallTruckHourly} (crew confirmed with the quote)`,
+    `- **2 men and a truck:** ${movingRates.twoMenAndTruck}, equivalent to ${movingRates.twoMenAndTruckHourly}`,
+    `- **3 men and a truck:** ${movingRates.threeMenAndTruck}, equivalent to ${movingRates.threeMenAndTruckHourly}`,
     `- **Call-out/travel:** ${movingRates.travelCharge}`,
     '',
     `Full rate table and inclusions: ${seoConfig.siteUrl}/removalists-adelaide-prices/`,
@@ -7350,7 +7363,10 @@ async function renderSitemaps(pages, renderedHtmlByOutput = new Map()) {
     if (page.output.startsWith('adelaide-moving-guides/') || page.output.startsWith('guides/') || page.generatedKind === 'comparison') {
       grouped['sitemap-guides.xml'].push(entry);
       sitemapLastmods['sitemap-guides.xml'].push(lastmod);
-    } else if (page.generatedKind === 'service-suburb') {
+    } else if (page.output === 'removalists-adelaide-prices/index.html') {
+      grouped['sitemap-pages.xml'].push(entry);
+      sitemapLastmods['sitemap-pages.xml'].push(lastmod);
+    } else if (page.generatedKind === 'service-suburb' || page.output === 'removalists-queens-park/index.html') {
       grouped['sitemap-services.xml'].push(entry);
       sitemapLastmods['sitemap-services.xml'].push(lastmod);
     } else if (page.output.startsWith('removalists-') || page.generatedKind === 'local-route') {
@@ -7445,7 +7461,8 @@ ${imageBlocks}
 }
 
 async function collectPageImagesForSitemap(html = '', page) {
-  const matches = [...html.matchAll(/<img\b[^>]*>/gi)];
+  const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1] || '';
+  const matches = [...main.matchAll(/<img\b[^>]*>/gi)];
   const images = [];
   const seen = new Set();
 

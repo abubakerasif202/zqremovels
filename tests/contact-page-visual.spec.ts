@@ -11,12 +11,15 @@ test('contact page matches the homepage design system and remains readable', asy
   await expect(page.locator('h1')).toHaveCount(1);
   await expect(page.locator('.contact-hero-shell a.zq-v2-button-primary')).toContainText('Get My Moving Quote');
   await expect(page.locator('.contact-hero-shell .zq-v2-button-outline')).toContainText('Call 0433 819 989');
-  await expect(page.locator('.quote-form-premium label span')).toHaveCount(15);
+  await expect(page.locator('.quote-form-premium label span')).toHaveCount(16);
 
-  const twoPersonPackage = page.locator('input[name="crew_package"][value="2 Men + Truck — $75 / 30 min"]');
-  const threePersonPackage = page.locator('input[name="crew_package"][value="3 Men + Truck — $89 / 30 min"]');
-  await expect(twoPersonPackage.locator('xpath=ancestor::label')).toContainText('2 Men + Truck$75 / 30 min');
-  await expect(threePersonPackage.locator('xpath=ancestor::label')).toContainText('3 Men + Truck$89 / 30 min');
+  const smallPackage = page.locator('input[name="crew_package"][value="Small truck, crew confirmed with quote — $71.50 / 30 min inc GST ($65 ex GST)"]');
+  await expect(smallPackage.locator('xpath=ancestor::label')).toContainText('Small Truck$71.50 / 30 min inc GST ($65 ex GST) · crew confirmed with quote');
+  await expect(smallPackage).not.toBeChecked();
+  const twoPersonPackage = page.locator('input[name="crew_package"][value="2 Men + Truck — $82.50 / 30 min inc GST ($75 ex GST)"]');
+  const threePersonPackage = page.locator('input[name="crew_package"][value="3 Men + Truck — $97.90 / 30 min inc GST ($89 ex GST)"]');
+  await expect(twoPersonPackage.locator('xpath=ancestor::label')).toContainText('2 Men + Truck$82.50 / 30 min inc GST ($75 ex GST)');
+  await expect(threePersonPackage.locator('xpath=ancestor::label')).toContainText('3 Men + Truck$97.90 / 30 min inc GST ($89 ex GST)');
   await expect(twoPersonPackage).not.toBeChecked();
   await expect(threePersonPackage).not.toBeChecked();
   await threePersonPackage.check();

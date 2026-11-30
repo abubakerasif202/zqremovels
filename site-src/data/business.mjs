@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { formatMoney, incExPhrase, priceLines } from './pricing-math.mjs';
 
 const googleProfileUrl = 'https://share.google/afUxDQxO7PBWGSsxP';
 const googleReviewUrl = 'https://g.page/r/Cb5kWH_Fcs9LEBM/review';
@@ -107,15 +108,101 @@ export const businessIdentifiers = {
   abnMachine: businessIdentity.abn.machine,
 };
 
-export const movingRates = {
-  // Small truck confirmed as a real published package by the owner on 2026-11-21 (crew confirmed with the quote).
-  smallTruck: '$65 per 30 minutes',
-  priceRange: '$65-$89 per 30 minutes',
-  twoMenAndTruck: '$75 per 30 minutes',
-  threeMenAndTruck: '$89 per 30 minutes',
-  travelCharge: 'A 1-hour call-out/travel charge applies where applicable.',
-  summary: 'Small truck: $65 per 30 minutes (crew confirmed with the quote). 2 men and a truck: $75 per 30 minutes. 3 men and a truck: $89 per 30 minutes. A 1-hour call-out/travel charge applies where applicable.',
+export { formatMoney, gstOnExCents, incExPhrase, priceLines } from './pricing-math.mjs';
+
+// The single pricing source. Owner-confirmed 2026-11-30: the advertised package rates EXCLUDE GST. They are held as
+// whole ex-GST cents per 30 minutes; GST, GST-inclusive amounts, hourly rates and the call-out charge are derived.
+// The small truck is a published package (owner-confirmed 2026-11-21); its crew is confirmed when the quote is prepared.
+export const RATE_EX_GST_CENTS = Object.freeze({ small: 6500, large2: 7500, large3: 8900 });
+
+const PACKAGE_LABELS = Object.freeze({
+  small: { name: 'Small truck', formName: 'Small truck', crew: 'crew confirmed with quote' },
+  large2: { name: '2 men and a truck', formName: '2 Men + Truck', crew: '2 movers' },
+  large3: { name: '3 men and a truck', formName: '3 Men + Truck', crew: '3 movers' },
+});
+
+// For each package: halfHour, hourly and callOut as { ex, gst, inc } cents. The call-out/travel charge applies to
+// every job (owner-confirmed 2026-11-30) and is one hour of the selected rate. GST is computed once on each ex-GST amount.
+export const ratePackages = Object.freeze(Object.fromEntries(Object.entries(RATE_EX_GST_CENTS).map(([key, exCents]) => {
+  const hourly = priceLines(exCents * 2);
+  return [key, Object.freeze({ key, ...PACKAGE_LABELS[key], halfHour: priceLines(exCents), hourly, callOut: hourly })];
+})));
+
+const { small, large2, large3 } = ratePackages;
+const money = (cents) => formatMoney(cents);
+const halfHourPhrase = (pack) => incExPhrase(pack.halfHour, 'per 30 minutes');
+const hourlyPhrase = (pack) => incExPhrase(pack.hourly, 'per hour');
+// Compact form for form options and price panels: "$71.50 / 30 min inc GST ($65 ex GST)".
+const compactPhrase = (pack) => incExPhrase(pack.halfHour, '/ 30 min');
+
+const travelCharge = `A 1-hour call-out/travel charge applies to every job: one hour of the selected rate (${money(small.callOut.inc)}, ${money(large2.callOut.inc)} or ${money(large3.callOut.inc)} inc GST).`;
+// Large-truck contexts (office, interstate, piano and other individually assessed work) never quote the small truck.
+const largeTruckTravelCharge = `A 1-hour call-out/travel charge applies to every job: one hour of the selected large-truck rate (${money(large2.callOut.inc)} or ${money(large3.callOut.inc)} inc GST).`;
+
+const publishedRates = {
+  smallTruck: halfHourPhrase(small),
+  twoMenAndTruck: halfHourPhrase(large2),
+  threeMenAndTruck: halfHourPhrase(large3),
+  smallTruckHourly: hourlyPhrase(small),
+  twoMenAndTruckHourly: hourlyPhrase(large2),
+  threeMenAndTruckHourly: hourlyPhrase(large3),
+  smallTruckCompact: compactPhrase(small),
+  twoMenAndTruckCompact: compactPhrase(large2),
+  threeMenAndTruckCompact: compactPhrase(large3),
+  // Inc-GST-only short forms for titles and meta descriptions (S2: snippets quote the GST-inclusive figure).
+  smallTruckShort: `${money(small.halfHour.inc)}/30 Min inc GST`,
+  twoMenAndTruckShort: `${money(large2.halfHour.inc)}/30 min inc GST`,
+  threeMenAndTruckShort: `${money(large3.halfHour.inc)}/30 min inc GST`,
+  // Bare amounts for price panels that style the two figures separately. An *Ex amount is only ever rendered in the
+  // same element as its *Inc amount, at no larger size (tests/gst-pricing.test.mjs guards the built output).
+  smallTruckInc: money(small.halfHour.inc),
+  smallTruckEx: money(small.halfHour.ex),
+  twoMenAndTruckInc: money(large2.halfHour.inc),
+  twoMenAndTruckEx: money(large2.halfHour.ex),
+  threeMenAndTruckInc: money(large3.halfHour.inc),
+  threeMenAndTruckEx: money(large3.halfHour.ex),
+  smallTruckHourlyInc: money(small.hourly.inc),
+  twoMenAndTruckHourlyInc: money(large2.hourly.inc),
+  // Structured-data priceRange: GST-inclusive amounts.
+  priceRange: `${money(small.halfHour.inc)}-${money(large3.halfHour.inc)} per 30 minutes inc GST, plus 1-hour call-out`,
+  travelCharge,
+  largeTruckTravelCharge,
 };
+
+export const movingRates = {
+  ...publishedRates,
+  // All three packages. Used wherever the small-truck starting rate is relevant (S5, owner decision 2026-11-30).
+  summary: `Small truck: ${publishedRates.smallTruck}, crew confirmed with the quote. 2 men and a truck: ${publishedRates.twoMenAndTruck}. 3 men and a truck: ${publishedRates.threeMenAndTruck}. ${travelCharge}`,
+  // Office, commercial, interstate and other individually assessed pages, where the small-truck starting rate must not
+  // read as applying. The label keeps it from reading as the complete price list.
+  largeTruckSummary: `Large-truck rates: 2 men and a truck ${publishedRates.twoMenAndTruck}; 3 men and a truck ${publishedRates.threeMenAndTruck}. ${largeTruckTravelCharge}`,
+};
+
+// Pages for work that is individually assessed (interstate, piano, office and commercial). They never advertise the
+// small-truck starting rate (S5).
+export function isIndividuallyAssessedPath(pathname = '') {
+  return /interstate|adelaide-to-|-to-adelaide|piano|office|commercial|business-relocation/i.test(String(pathname));
+}
+
+// Piano moves are assessed case by case (S6), so piano pages carry no package rate.
+export const pianoPricingNote = 'Piano moves are assessed case by case from photos and details, so there is no fixed piano price.';
+
+// The shared rates copy for a page: all three packages, large-truck rates only on individually assessed pages, and
+// the case-by-case note on piano pages.
+export function ratesCopyForPath(pathname = '') {
+  if (/piano/i.test(String(pathname))) return pianoPricingNote;
+  return isIndividuallyAssessedPath(pathname) ? movingRates.largeTruckSummary : movingRates.summary;
+}
+
+// Hidden published_rate / crew_package values reach the business by email (Web3Forms), so they stay readable.
+export function quotePackageValue(key) {
+  const pack = ratePackages[key];
+  const crew = key === 'small' ? ', crew confirmed with quote' : '';
+  return `${pack.formName}${crew} — ${compactPhrase(pack)}`;
+}
+
+// One service-area list for the #movingcompany entity, so every page describes it the same way.
+export const companyAreaServed = [...businessIdentity.serviceAreas, 'Western suburbs', 'Eastern suburbs'];
 
 // Opening hours match the Google Business Profile (owner-confirmed 2026-11-21): Monday to Sunday, 07:00-19:00.
 export const businessOpeningHours = {

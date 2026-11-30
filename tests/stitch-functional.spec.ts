@@ -48,8 +48,23 @@ test('calculator updates and preserves attached inventory in the actual quote en
   await increase.click();
   await expect(page.locator('#calcTotalM3')).toHaveText((volume * 2).toFixed(1));
   const beforePacking = await page.locator('#calcTotalCostRange').textContent();
+  // Self-packing is not a quoted service, so the attached enquiry text must not say it is.
+  await page.locator('.calc-attach-btn').click();
+  await expect(page.locator('#quote-form [name="message"]')).toHaveValue(/Packing: Self-Packed \(Ready to Load\)\]/);
   await page.locator('#calcPacking').selectOption('full');
-  await expect(page.locator('#calcTotalCostRange')).not.toHaveText(beforePacking!);
+  // Packing is quoted separately, so choosing it must not move the total.
+  await expect(page.locator('#calcTotalCostRange')).toHaveText(beforePacking!);
+  // GST is added once: the displayed total is the ex-GST subtotal plus GST.
+  const amounts = async (id: string) => ((await page.locator(id).textContent())!.match(/\$[\d,.]+/g) ?? []).map(value => Math.round(Number(value.slice(1).replace(/,/g, '')) * 100));
+  const [ex, gst, inc] = [await amounts('#calcSubtotalExGst'), await amounts('#calcGstAmount'), await amounts('#calcTotalCostRange')];
+  expect(ex).toHaveLength(2);
+  expect(gst).toEqual(ex.map(cents => Math.round(cents / 10)));
+  expect(inc).toEqual(ex.map((cents, index) => cents + gst[index]));
+  // Every total includes the 1-hour call-out: time on site plus one hour at the selected rate.
+  const [halfHourEx] = (await amounts('#calcHourlyRate')).slice(-1);
+  const hours = (await page.locator('#calcEstHours').textContent())!.match(/\d+(?:\.\d+)?/g)!.map(Number);
+  expect(ex).toEqual(hours.map(value => (value + 1) * 2 * halfHourEx));
+  expect((await amounts('#calcCallOut')).at(-1)).toBe(2 * halfHourEx);
   await page.locator('.calc-attach-btn').click();
   const form = page.locator('#quote-form');
   const inventory = await form.locator('[name="attached_inventory"]').inputValue();
@@ -67,6 +82,9 @@ test('calculator updates and preserves attached inventory in the actual quote en
   await expect(form.locator('[data-form-feedback]')).toContainText('Fixture rejected');
   expect(payload?.attached_inventory).toBe(inventory);
   expect(payload?.message).toContain('Selected items:');
+  expect(payload?.message).toMatch(/Ex GST \$.* · GST \$.* · Total \$.*inc GST/);
+  expect(String(payload?.message).match(/Packing: [^\]]*quoted separately/)).not.toBeNull();
+  expect(String(payload?.message)).not.toMatch(/quoted separately\), quoted separately/);
   await expect(form.locator('[name="attached_inventory"]')).toHaveValue(inventory);
 });
 
@@ -89,7 +107,7 @@ test('service-area filters and route selection produce usable quote inputs', asy
 test('quick estimator changes rates and transfers the chosen move into the quote', async ({ page }) => {
   await page.goto('/');
   await page.locator('.hero-size-btn[data-size="2"]').click();
-  await expect(page.locator('#heroEstPrice')).toContainText('$89 / 30 min');
+  await expect(page.locator('#heroEstPrice')).toContainText('$97.90 / 30 min inc GST');
   await page.locator('#scope-interstate').click();
   await expect(page.locator('#scope-interstate')).toHaveAttribute('aria-selected', 'true');
   await page.locator('#heroPickup').fill('Norwood');
@@ -115,41 +133,41 @@ for (const width of [320, 375, 390, 768, 1366, 1920]) {
     await expect(page.locator('#hero-estimator')).not.toContainText(/Typical total|m³|\d+T Truck/);
     const small = page.getByRole('radio', { name: /Small truck/i });
     const large = page.getByRole('radio', { name: /Large truck/i });
-    for (const [size, rate] of [[0, '$65'], [1, '$75'], [2, '$89'], [3, '$65']] as const) {
+    for (const [size, rate] of [[0, '$71.50'], [1, '$82.50'], [2, '$97.90'], [3, '$71.50']] as const) {
       await page.locator(`.hero-size-btn[data-size="${size}"]`).click();
       await expect(page.locator('#heroEstPrice')).toContainText(rate);
     }
     await small.click();
-    await expect(page.locator('#heroEstPrice')).toHaveText('$65 / 30 min ($130/hr)');
+    await expect(page.locator('#heroEstPrice')).toHaveText('$71.50 / 30 min inc GST ($65 ex GST)');
     await page.locator('.hero-size-btn[data-size="2"]').click();
     await expect(small).toBeChecked();
     await small.focus();
     await page.keyboard.press('ArrowRight');
     await expect(large).toBeChecked();
-    await expect(page.locator('#heroEstPrice')).toHaveText('$75 / 30 min ($150/hr)');
+    await expect(page.locator('#heroEstPrice')).toHaveText('$82.50 / 30 min inc GST ($75 ex GST)');
     await page.locator('#heroCrew').selectOption('large3');
-    await expect(page.locator('#heroEstPrice')).toHaveText('$89 / 30 min ($178/hr)');
+    await expect(page.locator('#heroEstPrice')).toHaveText('$97.90 / 30 min inc GST ($89 ex GST)');
     await page.locator('#scope-office').click();
-    await expect(page.locator('#heroEstPrice')).toHaveText('$89 / 30 min ($178/hr)');
+    await expect(page.locator('#heroEstPrice')).toHaveText('$97.90 / 30 min inc GST ($89 ex GST)');
     await page.locator('#scope-interstate').click();
     await expect(page.locator('#heroEstPrice')).toHaveText('Route-specific quote required');
     await page.locator('#scope-local').click();
-    await expect(page.locator('#heroEstPrice')).toHaveText('$89 / 30 min ($178/hr)');
+    await expect(page.locator('#heroEstPrice')).toHaveText('$97.90 / 30 min inc GST ($89 ex GST)');
     await page.locator('.hero-transfer-btn').click();
     const form = page.locator('#quote-form');
     await expect(form.locator('[name="crew_package"]')).toHaveValue(/Large truck.*3 movers/);
-    await form.locator('[name="crew_package"]').selectOption({ label: 'Small truck — $65 / 30 min ($130/hr); crew confirmed with quote' });
+    await form.locator('[name="crew_package"]').selectOption({ label: 'Small truck — $71.50 / 30 min inc GST ($65 ex GST); crew confirmed with quote' });
     await expect(small).toBeChecked();
-    await expect(form.locator('[name="published_rate"]')).toHaveValue('$65 / 30 min ($130/hr)');
+    await expect(form.locator('[name="published_rate"]')).toHaveValue('$71.50 / 30 min inc GST ($65 ex GST)');
     await form.locator('[name="name"]').fill('QA fixture');
     await form.locator('[name="email"]').fill('qa@example.com');
     await form.locator('[name="phone"]').fill('0400000000');
     await form.locator('button[type="submit"]').click();
     await expect(form.locator('[data-form-feedback]')).toContainText('Fixture rejected');
     expect(payload?.crew_package).toContain('Small truck');
-    expect(payload?.published_rate).toBe('$65 / 30 min ($130/hr)');
+    expect(payload?.published_rate).toBe('$71.50 / 30 min inc GST ($65 ex GST)');
     expect(payload?.crew_request).toBe('Confirmed with quote');
-    for (const [key, rate] of [['large2', '$75 / 30 min ($150/hr)'], ['large3', '$89 / 30 min ($178/hr)']]) {
+    for (const [key, rate] of [['large2', '$82.50 / 30 min inc GST ($75 ex GST)'], ['large3', '$97.90 / 30 min inc GST ($89 ex GST)']]) {
       const label = await form.locator(`option[data-package="${key}"]`).innerText();
       await form.locator('[name="crew_package"]').selectOption({ label });
       await form.locator('button[type="submit"]').click();
@@ -165,7 +183,12 @@ for (const width of [320, 375, 390, 768, 1366, 1920]) {
     const art = await photo.boundingBox();
     expect(art!.width).toBeGreaterThan(240);
     expect(art!.height).toBeGreaterThan(200);
-    await expect(section.locator('img').first()).toHaveJSProperty('naturalWidth', 1760);
+    // With srcset, naturalWidth is density-corrected, so check the file the browser chose: it must be an
+    // approved variant and wide enough for the size it is drawn at (capped by the 1760px master).
+    await expect.poll(() => section.locator('img').first().evaluate((img: HTMLImageElement) => {
+      const chosen = Number(img.currentSrc.match(/\/truck-selection\/approved-artwork-(768|1440|1760)w\.webp$/)?.[1] ?? 0);
+      return img.complete && img.naturalWidth > 0 && chosen >= Math.min(1760, Math.floor(img.getBoundingClientRect().width));
+    })).toBe(true);
     await expect(section.locator('.hero-truck-surface').first()).toHaveCSS('transition-duration', '0s');
     await section.screenshot({ path: `artifacts/truck-selection/premium-${width}.png` });
     if (width >= 768) {
@@ -198,4 +221,100 @@ test('truck cards reveal with a stagger and remain visible without scripting', a
   await expect(fallback.getByRole('radio', { name: 'Small Truck', exact: true })).toBeVisible();
   expect(await fallback.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await context.close();
+});
+
+// Long price strings must wrap inside the calculator card; the card clips overflow, so a page-width check misses it.
+for (const width of [320, 360, 390, 768, 1366]) {
+  test(`calculator price rows stay readable inside their card at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Reject optional' }).click();
+    await page.locator('.calc-preset-pill').filter({ hasText: /4 bed/i }).click();
+    const clipped = await page.locator('#calculator .calc-breakdown-item').evaluateAll(rows => rows.flatMap(row => {
+      const card = row.parentElement!.getBoundingClientRect();
+      return Array.from(row.children).filter(cell => {
+        const box = cell.getBoundingClientRect();
+        return box.width > 0 && (box.right > card.right + 0.5 || box.left < card.left - 0.5 || cell.scrollWidth > cell.clientWidth + 1 && cell.clientWidth > 0);
+      }).map(cell => cell.textContent!.trim());
+    }));
+    expect(clipped).toEqual([]);
+  });
+}
+
+test('the crew dropdown text is readable against its background', async ({ page }) => {
+  await page.goto('/');
+  const ratio = await page.locator('#heroCrew').evaluate((select: HTMLSelectElement) => {
+    const parse = (value: string) => value.match(/[\d.]+/g)!.map(Number);
+    let node: HTMLElement | null = select;
+    let background = [255, 255, 255, 0];
+    while (node) {
+      const colour = parse(getComputedStyle(node).backgroundColor);
+      if (colour.length < 4 || colour[3] === 1) { background = colour; break; }
+      node = node.parentElement;
+    }
+    const luminance = (rgb: number[]) => rgb.slice(0, 3).map(v => v / 255).map(v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
+      .reduce((total, v, i) => total + v * [0.2126, 0.7152, 0.0722][i], 0);
+    // An image layer over the colour would invalidate the measurement.
+    if (/gradient\([^)]*(?:255,\s*255,\s*255|#fff)/i.test(getComputedStyle(select).backgroundImage)) return 0;
+    const [a, b] = [luminance(parse(getComputedStyle(select).color)), luminance(background)];
+    return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+  });
+  expect(ratio).toBeGreaterThanOrEqual(4.5);
+  // WebKit reports the CSS colours but paints a light native control unless the native appearance is removed.
+  await expect(page.locator('#heroCrew')).toHaveCSS('appearance', 'none');
+});
+
+test('office and interstate enquiries never show or submit the small-truck rate', async ({ page }) => {
+  let payload: Record<string, unknown> | undefined;
+  await page.route('https://api.web3forms.com/submit', async route => {
+    payload = route.request().postDataJSON();
+    await route.fulfill({ json: { success: false, message: 'Fixture rejected' } });
+  });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Reject optional' }).click();
+  const form = page.locator('#quote-form');
+  const small = page.getByRole('radio', { name: /Small truck/i });
+  await small.click();
+  await page.locator('#scope-office').click();
+  await expect(page.locator('#heroEstPrice')).not.toContainText('$71.50');
+  await expect(small).toBeDisabled();
+  await page.locator('.hero-size-btn[data-size="0"]').click();
+  await expect(page.locator('#heroEstPrice')).not.toContainText('$71.50');
+  await page.locator('#scope-local').click();
+  await expect(small).toBeEnabled();
+  await small.click();
+  await page.locator('.hero-transfer-btn').click();
+  await expect(form.locator('[name="published_rate"]')).toHaveValue(/\$71\.50/);
+  for (const scope of ['Interstate move', 'Office move']) {
+    await form.locator('[name="move_scope"]').selectOption('House move');
+    await form.locator('[name="crew_package"]').selectOption({ index: 1 });
+    await form.locator('[name="move_scope"]').selectOption(scope);
+    await expect(form.locator('option[data-package="small"]')).toHaveJSProperty('disabled', true);
+    await form.locator('[name="name"]').fill('QA fixture');
+    await form.locator('[name="email"]').fill('qa@example.com');
+    await form.locator('[name="phone"]').fill('0400000000');
+    for (const name of ['pickup_suburb', 'dropoff_suburb']) await form.locator(`[name="${name}"]`).fill('Norwood');
+    await form.locator('[name="move_size"]').selectOption({ index: 1 });
+    payload = undefined;
+    await form.locator('button[type="submit"]').click();
+    await expect.poll(() => payload?.move_scope).toBe(scope);
+    const sent = payload as unknown as Record<string, unknown>;
+    expect(`${sent.crew_package} ${sent.published_rate} ${sent.truck_preference}`).not.toMatch(/small|71\.50/i);
+  }
+});
+
+test('the contact form disables the small-truck choice for office and interstate moves', async ({ page }) => {
+  await page.goto('/contact-us/');
+  await page.getByRole('button', { name: 'Reject optional' }).click();
+  const radio = page.locator('input[type="radio"][name="crew_package"]').first();
+  const scope = page.locator('form[data-quote-form="quote"] [name="move_scope"]').first();
+  for (const value of ['interstate-removal', 'office-relocation']) {
+    await scope.selectOption('house-removal');
+    await radio.check();
+    await scope.selectOption(value);
+    await expect(radio).toBeDisabled();
+    await expect(radio).not.toBeChecked();
+  }
+  await scope.selectOption('house-removal');
+  await expect(radio).toBeEnabled();
 });

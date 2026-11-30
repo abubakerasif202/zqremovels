@@ -1,0 +1,41 @@
+{
+  "checkedAt": "2026-11-29T14:18:39.710Z",
+  "problems": [],
+  "sitemapUrls": 79,
+  "uniqueSitemapImages": 7,
+  "redirects": [
+    {
+      "start": "https://zqremovals.au/",
+      "finalUrl": "https://zqremovalsadelaide.com.au/",
+      "hops": [
+        308,
+        200
+      ]
+    },
+    {
+      "start": "https://www.zqremovals.au/",
+      "finalUrl": "https://zqremovalsadelaide.com.au/",
+      "hops": [
+        308,
+        200
+      ]
+    },
+    {
+      "start": "https://www.zqremovalsadelaide.com.au/",
+      "finalUrl": "https://zqremovalsadelaide.com.au/",
+      "hops": [
+        308,
+        200
+      ]
+    },
+    {
+      "start": "https://zqremovals.au/adelaide-moving-guides/moving-house-checklist-adelaide/?utm_source=test",
+      "finalUrl": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/moving-house-checklist-adelaide/?utm_source=test",
+      "hops": [
+        308,
+        200
+      ]
+    }
+  ],
+  "browserPairs": 45
+}

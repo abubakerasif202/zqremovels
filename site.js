@@ -1,3 +1,14 @@
+import { calculatorEstimate, formatMoney, incExPhrase, priceLines } from "./site-src/data/pricing-math.mjs";
+
+// Ex-GST cents per 30 minutes, injected at build time from site-src/data/business.mjs (see scripts/build-site.mjs).
+const RATE_EX_GST_CENTS = __ZQ_RATE_EX_GST_CENTS__;
+// "<inc> / 30 min inc GST (<ex> ex GST)": the GST-inclusive rate leads, the ex-GST rate follows, labelled.
+const packageRateText = (key) => incExPhrase(priceLines(RATE_EX_GST_CENTS[key]), "/ 30 min");
+// Observed Ads conversion requests started 0.16-1s after an accepted submission.
+const CONVERSION_HOLD_MS = 1500;
+// Owner-approved (AGENTS.md): after Web3Forms confirms success, the form ignores further submits until the thank-you
+// navigation starts, for at most this long. Nothing is ignored before the provider responds.
+const CONFIRMED_SUBMIT_WINDOW_MS = 2000;
 const ATTRIBUTION_STORAGE_KEY = "zq_attribution_v7";
 const ATTRIBUTION_KEYS = [
   "utm_source",
@@ -460,6 +471,8 @@ function syncQuoteFormHiddenFields() {
     utm_content: attribution.utm_content || "",
     utm_term: attribution.utm_term || "",
     gclid: attribution.gclid || "",
+    gbraid: attribution.gbraid || "",
+    wbraid: attribution.wbraid || "",
     fbclid: attribution.fbclid || "",
     landing_page: attribution.landing_page || "",
     captured_at: attribution.captured_at || "",
@@ -592,9 +605,11 @@ function setupQuoteForms() {
       viewObserver.observe(form);
     }
 
+    let confirmedUntil = 0;
     form.addEventListener("submit", async (event) => {
       // The browser dispatches submit only after its native required/type validation passes.
       event.preventDefault();
+      if (Date.now() < confirmedUntil) return;
       setQuoteFormFeedback(form, "Sending your quote request…");
 
       const formData = new FormData(form);
@@ -640,21 +655,16 @@ function setupQuoteForms() {
         return;
       }
 
+      confirmedUntil = Date.now() + CONFIRMED_SUBMIT_WINDOW_MS;
       const submissionId = window.crypto.randomUUID();
       const sourceForm = form.getAttribute("data-form-name") || form.id || "quote_form";
       try {
         const analytics = await loadAnalyticsModule();
-        await new Promise((resolve) => {
-          let resumed = false;
-          const resume = () => {
-            if (resumed) return;
-            resumed = true;
-            window.clearTimeout(timeout);
-            resolve();
-          };
-          const timeout = window.setTimeout(resume, 1600);
-          if (!analytics.trackFormSuccess(sourceForm, submissionId, resume)) resume();
-        });
+        if (analytics.trackFormSuccess(sourceForm, submissionId) && analytics.conversionHoldRequired()) {
+          // The Ads tag sends its request after the data layer callback, so leaving on that callback cancels it.
+          setQuoteFormFeedback(form, "Request received. Opening your confirmation page…", "success");
+          await new Promise((resolve) => window.setTimeout(resolve, CONVERSION_HOLD_MS));
+        }
       } catch {
         // A provider-confirmed submission must still reach its confirmation page if analytics is blocked.
       }
@@ -994,6 +1004,32 @@ function setupServiceAreaLocator() {
   } else start();
 }
 
+const ASSESSED_MOVE_SCOPE = /interstate|office|commercial/i;
+
+// Disable (never block submission) the small-truck choice while the move type is individually assessed.
+function setupAssessedScopeGuard() {
+  document.querySelectorAll('form[data-quote-form="quote"]').forEach((form) => {
+    const scope = form.querySelector('[name="move_scope"]');
+    if (!scope) return;
+    const apply = () => {
+      const assessed = ASSESSED_MOVE_SCOPE.test(scope.value);
+      form.querySelectorAll('option[data-package="small"], input[type="radio"][name="crew_package"]').forEach((choice) => {
+        if (choice.tagName === "INPUT" && !/^small truck/i.test(choice.value)) return;
+        choice.disabled = assessed;
+        if (!assessed) return;
+        if (choice.tagName === "INPUT") choice.checked = false;
+        else if (choice.selected) {
+          choice.parentElement.value = "";
+          choice.parentElement.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+      });
+    };
+    scope.addEventListener("change", apply);
+    form.addEventListener("zq:move-scope-set", apply);
+    apply();
+  });
+}
+
 function setupHeroEstimator() {
   const form = document.querySelector(".zq-hero-estimator");
   if (!form) return;
@@ -1016,9 +1052,9 @@ function setupHeroEstimator() {
   const quotePackage = document.getElementById("quoteTruckPackage");
   const quoteForm = quotePackage?.form;
   const PACKAGES = {
-    small: { truck: "Small truck", crew: "Confirmed with quote", rate: "$65 / 30 min ($130/hr)" },
-    large2: { truck: "Large truck", crew: "2 movers", rate: "$75 / 30 min ($150/hr)" },
-    large3: { truck: "Large truck", crew: "3 movers", rate: "$89 / 30 min ($178/hr)" },
+    small: { truck: "Small truck", crew: "Confirmed with quote", rate: packageRateText("small") },
+    large2: { truck: "Large truck", crew: "2 movers", rate: packageRateText("large2") },
+    large3: { truck: "Large truck", crew: "3 movers", rate: packageRateText("large3") },
   };
 
   const SIZES = [
@@ -1040,10 +1076,19 @@ function setupHeroEstimator() {
 
   const updateEstimates = () => {
     if (!priceDisplay) return;
+    const assessedScope = currentScope !== "local";
+    truckInputs.forEach((input) => { if (input.value === "small") input.disabled = assessedScope; });
+    if (assessedScope && selectedPackage === "small") selectedPackage = preferredLargePackage;
     const pack = PACKAGES[selectedPackage];
     const interstate = currentScope === "interstate";
     if (labelDisplay) labelDisplay.textContent = interstate ? "Interstate truck preference" : "Selected truck rate";
-    priceDisplay.textContent = interstate ? "Route-specific quote required" : pack.rate;
+    if (interstate) {
+      priceDisplay.textContent = "Route-specific quote required";
+    } else {
+      // The GST-inclusive rate leads at full size; the ex-GST rate is smaller and labelled.
+      const lines = priceLines(RATE_EX_GST_CENTS[selectedPackage]);
+      priceDisplay.innerHTML = `${formatMoney(lines.inc)} / 30 min inc GST <small>(${formatMoney(lines.ex)} ex GST)</small>`;
+    }
     if (subDisplay) subDisplay.textContent = `${pack.truck} · ${pack.crew}. ${interstate ? "Route and load reviewed before confirmation." : "Duration and final quote confirmed after review."}`;
     truckInputs.forEach(input => { input.checked = input.value === (selectedPackage === "small" ? "small" : "large"); });
     if (crewSelect) {
@@ -1142,6 +1187,7 @@ function setupHeroEstimator() {
       } else {
         scopeSelect.value = "House move";
       }
+      targetForm.dispatchEvent(new Event("zq:move-scope-set"));
     }
 
     const sizeSelect = targetForm.querySelector('select[name="move_size"]');
@@ -1326,68 +1372,17 @@ function setupInventoryCalculator() {
     const totalItems = Object.values(calcQuantities).reduce((acc, qty) => acc + qty, 0);
     calcCurrentTotalM3 = totalM3;
 
-    let truckName = "Select items to calculate";
-    let truckCapacity = 20;
-    let crewRate = 150;
-    let rateText = "$75 / 30 min ($150/hr)";
-    let baseHours = 0;
-
-    if (totalM3 > 0) {
-      if (totalM3 <= 16) {
-        truckName = "4.5T Truck + 2 Men";
-        truckCapacity = 20;
-        crewRate = 150;
-        rateText = "$75 / 30 min ($150/hr)";
-        baseHours = Math.max(2.0, totalM3 / 5.0);
-      } else if (totalM3 <= 28) {
-        truckName = "8-Tonne Pantech + 2 Men";
-        truckCapacity = 35;
-        crewRate = 150;
-        rateText = "$75 / 30 min ($150/hr)";
-        baseHours = Math.max(3.0, totalM3 / 5.5);
-      } else if (totalM3 <= 45) {
-        truckName = "10-12T Heavy Pantech + 3 Men";
-        truckCapacity = 50;
-        crewRate = 178;
-        rateText = "$89 / 30 min ($178/hr)";
-        baseHours = Math.max(4.0, totalM3 / 6.5);
-      } else {
-        truckName = "Semi-Trailer / Multiple Trips + 3 Men";
-        truckCapacity = 65;
-        crewRate = 178;
-        rateText = "$89 / 30 min ($178/hr)";
-        baseHours = Math.max(5.5, totalM3 / 7.0);
-      }
-    }
-
-    const accessSelect = document.getElementById("calcAccess");
-    const accessVal = accessSelect?.value || "easy";
-    let accessHours = 0;
-    if (accessVal === "stairs") accessHours = 0.75;
-    else if (accessVal === "lift") accessHours = 0.5;
-    else if (accessVal === "steep") accessHours = 0.5;
-
-    const packingSelect = document.getElementById("calcPacking");
-    const packingVal = packingSelect?.value || "none";
-    let packingCost = 0;
-    if (packingVal === "fragile") packingCost = 280;
-    else if (packingVal === "full") packingCost = 690;
-
-    let minHours = "2.0";
-    let maxHours = "3.0";
-    let minCost = 300;
-    let maxCost = 450;
-
-    if (totalM3 > 0) {
-      const computedMin = Math.max(2.0, Math.round((baseHours + accessHours - 0.4) * 2) / 2);
-      const computedMax = Math.max(computedMin + 1.0, Math.round((baseHours + accessHours + 0.6) * 2) / 2);
-      minHours = computedMin.toFixed(1);
-      maxHours = computedMax.toFixed(1);
-      minCost = Math.round(Number(minHours) * crewRate + packingCost);
-      maxCost = Math.round(Number(maxHours) * crewRate + packingCost);
-    }
-
-    const fillPct = totalM3 > 0 ? Math.min(100, Math.round((totalM3 / truckCapacity) * 100)) : 0;
+    // Pure estimate (site-src/data/pricing-math.mjs): ex-GST subtotal from half-hours x rate, GST once on that subtotal.
+    // The 1-hour call-out applies to every job, so it is in the total. Packing is quoted separately and is not.
+    const accessVal = document.getElementById("calcAccess")?.value || "easy";
+    const estimate = calculatorEstimate({ totalM3, access: accessVal, ratesExCents: RATE_EX_GST_CENTS });
+    const truckName = estimate ? estimate.truckName : "Select items to calculate";
+    const truckCapacity = estimate ? estimate.truckCapacity : 20;
+    const rateText = packageRateText(estimate ? estimate.packageKey : "large2");
+    const minHours = estimate ? estimate.minHours.toFixed(1) : "2.0";
+    const maxHours = estimate ? estimate.maxHours.toFixed(1) : "3.0";
+    const fillPct = estimate ? estimate.fillPct : 0;
+    const range = (key) => `${formatMoney(estimate.low[key])} – ${formatMoney(estimate.high[key])}`;
 
     const totalM3Node = document.getElementById("calcTotalM3");
     if (totalM3Node) totalM3Node.textContent = totalM3.toFixed(1);
@@ -1416,8 +1411,17 @@ function setupInventoryCalculator() {
     const hourlyRateNode = document.getElementById("calcHourlyRate");
     if (hourlyRateNode) hourlyRateNode.textContent = rateText;
 
+    const callOutNode = document.getElementById("calcCallOut");
+    if (callOutNode) callOutNode.textContent = estimate ? `${formatMoney(estimate.callOut.inc)} inc GST (${formatMoney(estimate.callOut.ex)} ex GST)` : "—";
+
+    const exNode = document.getElementById("calcSubtotalExGst");
+    if (exNode) exNode.textContent = estimate ? range("ex") : "—";
+
+    const gstNode = document.getElementById("calcGstAmount");
+    if (gstNode) gstNode.textContent = estimate ? range("gst") : "—";
+
     const totalCostNode = document.getElementById("calcTotalCostRange");
-    if (totalCostNode) totalCostNode.innerHTML = totalM3 > 0 ? `$${minCost} – $${maxCost} <small>inc. GST</small>` : "—";
+    if (totalCostNode) totalCostNode.innerHTML = estimate ? `${range("inc")} <small>inc GST</small>` : "—";
   };
 
   window.sendCalculatorToForm = () => {
@@ -1443,7 +1447,9 @@ function setupInventoryCalculator() {
 
     const truckName = document.getElementById("calcTruckName")?.textContent || "Truck";
     const estHours = document.getElementById("calcEstHours")?.textContent || "";
-    const totalCost = document.getElementById("calcTotalCostRange")?.textContent?.replace(/\s+/g, " ") || "";
+    const readCost = (id) => document.getElementById(id)?.textContent?.replace(/\s+/g, " ").trim() || "";
+    // Submitted with the enquiry: the ex-GST subtotal, the GST and the GST-inclusive total, exactly as displayed.
+    const totalCost = `Ex GST ${readCost("calcSubtotalExGst")} · GST ${readCost("calcGstAmount")} · Total ${readCost("calcTotalCostRange")}, including the 1-hour call-out/travel charge`;
 
     const inventorySummary = `[Attached Inventory: ${calcCurrentTotalM3.toFixed(1)} m³ | ${truckName} | Est: ${estHours} (${totalCost}) | Access: ${accessLabel} | Packing: ${packingLabel}]\nSelected items: ${activeList}`;
 
@@ -1722,6 +1728,7 @@ function setupInterstateMatrix() {
 
     const scopeSelect = targetForm.querySelector('select[name="move_scope"]');
     if (scopeSelect) scopeSelect.value = "Interstate move";
+    targetForm.dispatchEvent(new Event("zq:move-scope-set"));
 
     targetForm.scrollIntoView({ behavior: "smooth", block: "start" });
     const nameInput = targetForm.querySelector('input[name="name"]');
@@ -1767,6 +1774,7 @@ runWhenIdleFast(() => {
   setupServiceAreaLocator();
   setupFooterSocialLinks();
   setupHeroEstimator();
+  setupAssessedScopeGuard();
   setupInventoryCalculator();
   setupSuburbsExplorer();
   setupInterstateMatrix();

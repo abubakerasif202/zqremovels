@@ -303,3 +303,179 @@ test('CMP late-choice hook captures grants and clears revoked attribution',async
   await expect(page.locator('input[name="gclid"]').first()).toHaveValue('');
   expect(await events(page)).toHaveLength(0);
 });
+
+// Google's tag runtime only honours consent commands pushed as an `arguments` object (what gtag() pushes);
+// a plain array is silently ignored, so same-page accept and revoke never reached the Google tags.
+test('consent updates reach Google tags as gtag commands on accept and on revoke', async ({ page }) => {
+  await page.goto('/contact-us/');
+  const lastUpdate = () => page.evaluate(() => {
+    const entry: any = window.dataLayer!.filter((item: any) => item?.[0] === 'consent' && item?.[1] === 'update').at(-1);
+    return { shape: Object.prototype.toString.call(entry), state: entry?.[2] };
+  });
+  await acceptAll(page);
+  expect(await lastUpdate()).toEqual({ shape: '[object Arguments]', state: {
+    ad_storage: 'granted', analytics_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted',
+  } });
+  await page.getByRole('button', { name: 'Privacy choices' }).click();
+  await page.locator('[data-consent-analytics]').uncheck();
+  await page.locator('[data-consent-advertising]').uncheck();
+  await page.getByRole('button', { name: 'Save preferences' }).click();
+  expect(await lastUpdate()).toEqual({ shape: '[object Arguments]', state: {
+    ad_storage: 'denied', analytics_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied',
+  } });
+});
+
+// The Google Ads tag sends its conversion request after the data layer callback has already fired, so leaving
+// the page as soon as the callback runs cancels it. With consent the redirect is held; without it, it is not.
+for (const scenario of [
+  { choice: 'Accept all', name: 'is held long enough for the conversion request when tracking is allowed', min: 1400, max: 6000 },
+  { choice: 'Reject optional', name: 'is not delayed when optional tracking is rejected', min: 0, max: 1000 },
+]) {
+  test(`the thank-you redirect ${scenario.name}`, async ({ page }) => {
+    let confirmedAt = 0;
+    let leftAt = 0;
+    await page.route(WEB3FORMS, async route => {
+      await route.fulfill({ json: { success: true } });
+      confirmedAt = Date.now();
+    });
+    page.on('request', request => {
+      if (!leftAt && request.isNavigationRequest() && new URL(request.url()).pathname === '/thank-you/') leftAt = Date.now();
+    });
+    await page.goto('/contact-us/');
+    await page.getByRole('button', { name: scenario.choice }).click();
+    // A data layer that acknowledges immediately, as the live container does before its Ads tag has sent anything.
+    await page.evaluate(() => {
+      const layer: any = window.dataLayer;
+      const push = layer.push.bind(layer);
+      layer.push = (...items: any[]) => {
+        const result = push(...items);
+        for (const item of items) if (typeof item?.eventCallback === 'function') setTimeout(item.eventCallback, 20);
+        return result;
+      };
+    });
+    await fillForm(page);
+    await page.waitForURL('**/thank-you/');
+    expect(leftAt - confirmedAt).toBeGreaterThanOrEqual(scenario.min);
+    expect(leftAt - confirmedAt).toBeLessThan(scenario.max);
+  });
+}
+
+// The live GTM container has no tag for phone or email clicks, so GA4 only receives them through gtag.
+test('phone and email clicks are sent to GA4 once each, and only with analytics consent', async ({ page }) => {
+  await page.goto('/contact-us/');
+  // Production sets the GA4 ID at build time; test builds have none, so provide one with the same gtag shim.
+  await page.evaluate(() => {
+    const win = window as any;
+    win.__analyticsConfig.gaMeasurementId ||= 'G-FIXTURE0000';
+    win.gtag ||= function () { win.dataLayer.push(arguments); };
+  });
+  await page.evaluate(() => document.addEventListener('click', event => {
+    if ((event.target as Element).closest('a[href^="tel:"],a[href^="mailto:"]')) event.preventDefault();
+  }));
+  const clickBoth = () => page.evaluate(() => {
+    for (const selector of ['a[href^="tel:"]', 'a[href^="mailto:"]']) document.querySelector<HTMLAnchorElement>(selector)!.click();
+  });
+  const gaEvents = () => page.evaluate(() => window.dataLayer!
+    .filter((item: any) => item?.[0] === 'event' && ['phone_click', 'email_click'].includes(item?.[1]))
+    .map((item: any) => ({ name: item[1], sendTo: item[2]?.send_to })));
+
+  await page.getByRole('button', { name: 'Set preferences' }).click();
+  await page.locator('[data-consent-advertising]').check();
+  await page.getByRole('button', { name: 'Save preferences' }).click();
+  await clickBoth();
+  await page.waitForTimeout(500);
+  expect(await gaEvents()).toEqual([]);
+
+  await page.getByRole('button', { name: 'Privacy choices' }).click();
+  await page.locator('[data-consent-analytics]').check();
+  await page.getByRole('button', { name: 'Save preferences' }).click();
+  await clickBoth();
+  await expect.poll(async () => (await gaEvents()).length).toBe(2);
+  await page.waitForTimeout(500);
+  const measurementId = await page.evaluate(() => (window as any).__analyticsConfig.gaMeasurementId);
+  expect(await gaEvents()).toEqual([{ name: 'phone_click', sendTo: measurementId }, { name: 'email_click', sendTo: measurementId }]);
+});
+
+for (const path of ['/contact-us/', '/']) {
+  test(`gbraid and wbraid reach the enquiry as their own fields from ${path}`, async ({ page }) => {
+    let payload: Record<string, unknown> | undefined;
+    await page.route(WEB3FORMS, async route => {
+      payload = route.request().postDataJSON();
+      await route.fulfill({ json: { success: false, message: 'Fixture rejected' } });
+    });
+    await page.goto(`${path}?gbraid=fixture-gbraid&wbraid=fixture-wbraid`);
+    await acceptAll(page);
+    await fillForm(page);
+    await expect.poll(() => payload?.gbraid).toBe('fixture-gbraid');
+    expect(payload?.wbraid).toBe('fixture-wbraid');
+  });
+}
+
+test('revoking consent removes the Google Analytics and Ads cookies', async ({ page, context }) => {
+  await page.goto('/contact-us/');
+  await acceptAll(page);
+  await page.evaluate(() => {
+    for (const name of ['_ga', '_ga_FIXTURE', '_gcl_au', '_gcl_aw', 'unrelated_cookie']) document.cookie = `${name}=1; Path=/`;
+  });
+  const names = async () => (await context.cookies()).map(cookie => cookie.name).sort();
+  const save = async (analytics: boolean, advertising: boolean) => {
+    await page.getByRole('button', { name: 'Privacy choices' }).click();
+    await page.locator('[data-consent-analytics]').setChecked(analytics);
+    await page.locator('[data-consent-advertising]').setChecked(advertising);
+    await page.getByRole('button', { name: 'Save preferences' }).click();
+  };
+  await save(true, false);
+  expect((await names()).filter(name => !name.startsWith('zq_'))).toEqual(['_ga', '_ga_FIXTURE', 'unrelated_cookie']);
+  await save(false, false);
+  expect((await names()).filter(name => !name.startsWith('zq_'))).toEqual(['unrelated_cookie']);
+});
+
+test('campaign attribution survives a multi-page enquiry journey after consent', async ({ page }) => {
+  let payload: Record<string, unknown> | undefined;
+  await page.route(WEB3FORMS, async route => {
+    payload = route.request().postDataJSON();
+    await route.fulfill({ json: { success: false, message: 'Fixture rejected' } });
+  });
+  await page.goto('/?utm_source=google&utm_campaign=journey&gclid=journey-gclid');
+  await acceptAll(page);
+  await page.goto('/removalists-adelaide-prices/');
+  await page.goto('/contact-us/');
+  await fillForm(page);
+  await expect.poll(() => payload?.gclid).toBe('journey-gclid');
+  expect(payload?.utm_source).toBe('google');
+  expect(payload?.utm_campaign).toBe('journey');
+  expect(String(payload?.landing_page)).toContain('gclid=journey-gclid');
+});
+
+// Owner-approved amendment (AGENTS.md): after Web3Forms confirms success, that form ignores further submits until the
+// thank-you navigation starts, for at most 2 seconds. Nothing changes before the provider responds.
+test('a second click after a confirmed submission sends no second enquiry or conversion', async ({ page }) => {
+  let requestCount = 0;
+  await page.route(WEB3FORMS, async route => { requestCount++; await route.fulfill({ json: { success: true } }); });
+  await page.goto('/contact-us/');
+  await acceptAll(page);
+  await fillForm(page);
+  await expect(page.locator('[data-form-feedback]').first()).toContainText('Request received');
+  await page.locator('form[data-quote-form="quote"]').first().evaluate((form: HTMLFormElement) => form.requestSubmit());
+  await page.waitForURL('**/thank-you/');
+  expect(requestCount).toBe(1);
+  expect((await events(page)).filter((item: any) => item.event === 'zq_quote_submitted')).toHaveLength(1);
+});
+
+test('the confirmed-submission window ends after 2 seconds', async ({ page }) => {
+  let requestCount = 0;
+  await page.route(WEB3FORMS, async route => { requestCount++; await route.fulfill({ json: { success: true } }); });
+  // Keep the page open so the form is still there when the window ends.
+  await page.route('**/thank-you/', route => route.fulfill({ status: 204 }));
+  await page.goto('/contact-us/');
+  await page.getByRole('button', { name: 'Reject optional' }).click();
+  await fillForm(page);
+  await expect.poll(() => requestCount).toBe(1);
+  const form = page.locator('form[data-quote-form="quote"]').first();
+  await form.evaluate((element: HTMLFormElement) => element.requestSubmit());
+  await page.waitForTimeout(300);
+  expect(requestCount).toBe(1);
+  await page.waitForTimeout(2000);
+  await form.evaluate((element: HTMLFormElement) => element.requestSubmit());
+  await expect.poll(() => requestCount).toBe(2);
+});

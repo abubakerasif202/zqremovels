@@ -1,0 +1,140 @@
+[
+  {
+    "label": "live",
+    "form": "mobile",
+    "route": "/",
+    "performance": 92,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100,
+    "lcp": 2163,
+    "cls": 0,
+    "tbt": 277,
+    "lcpElement": "<section class=\\\"zqh-hero\\\" aria-labelledby=\\\"home-hero-title\\\">",
+    "performanceRuns": [
+      92,
+      92,
+      99
+    ],
+    "lcpRuns": [
+      2163,
+      2203,
+      1883
+    ]
+  },
+  {
+    "label": "live",
+    "form": "mobile",
+    "route": "/removalists-adelaide-prices/",
+    "performance": 99,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100,
+    "lcp": 1994,
+    "cls": 0,
+    "tbt": 5,
+    "lcpElement": "<p class=\\\"lede\\\">",
+    "performanceRuns": [
+      100,
+      99,
+      96
+    ],
+    "lcpRuns": [
+      1916,
+      1994,
+      2069
+    ]
+  },
+  {
+    "label": "live",
+    "form": "mobile",
+    "route": "/contact-us/",
+    "performance": 99,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100,
+    "lcp": 1797,
+    "cls": 0,
+    "tbt": 101,
+    "lcpElement": "<p class=\\\"lede\\\">",
+    "performanceRuns": [
+      99,
+      99,
+      98
+    ],
+    "lcpRuns": [
+      1777,
+      1797,
+      1827
+    ]
+  },
+  {
+    "label": "live",
+    "form": "desktop",
+    "route": "/",
+    "performance": 100,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100,
+    "lcp": 690,
+    "cls": 0,
+    "tbt": 26,
+    "lcpElement": "<section class=\\\"zqh-hero\\\" aria-labelledby=\\\"home-hero-title\\\">",
+    "performanceRuns": [
+      100,
+      100,
+      100
+    ],
+    "lcpRuns": [
+      690,
+      695,
+      678
+    ]
+  },
+  {
+    "label": "live",
+    "form": "desktop",
+    "route": "/removalists-adelaide-prices/",
+    "performance": 100,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100,
+    "lcp": 474,
+    "cls": 0,
+    "tbt": 13,
+    "lcpElement": "<img alt=\\\"ZQ Removals Removalists Adelaide Prices | Truck Rates | ZQ Removals planni…\\\" decoding=\\\"async\\\" fetchp",
+    "performanceRuns": [
+      100,
+      100,
+      100
+    ],
+    "lcpRuns": [
+      474,
+      450,
+      496
+    ]
+  },
+  {
+    "label": "live",
+    "form": "desktop",
+    "route": "/contact-us/",
+    "performance": 100,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100,
+    "lcp": 445,
+    "cls": 0,
+    "tbt": 9,
+    "lcpElement": "<h1>",
+    "performanceRuns": [
+      100,
+      100,
+      100
+    ],
+    "lcpRuns": [
+      456,
+      445,
+      441
+    ]
+  }
+]

@@ -99,9 +99,9 @@ test('requested guide pages are useful, schema-backed, in the guide sitemap, and
     if (output === 'adelaide-moving-guides/removalists-cost-adelaide/index.html') {
       assert.ok(schema.has('Article') || schema.has('BlogPosting'));
       assert.ok(schema.has('BreadcrumbList'));
-      assert.match(main, /\$75 per 30 minutes/);
-      assert.match(main, /\$89 per 30 minutes/);
-      assert.match(main, /1-hour call-out\/travel charge applies where applicable/);
+      assert.match(main, /\$82\.50 per 30 minutes inc GST \(\$75 ex GST\)/);
+      assert.match(main, /\$97\.90 per 30 minutes inc GST \(\$89 ex GST\)/);
+      assert.match(main, /1-hour call-out\/travel charge applies to every job/);
       assert.match(main, /What affects the time your move takes\?/);
       assert.ok(links.includes('/removalists-adelaide-prices/'));
       assert.ok(links.includes('/contact-us/#quote-form'));
@@ -250,7 +250,7 @@ test('phones get a lighter hero image and the homepage skips the footer-only fon
   const stylesheet = readFileSync(path.join(root, 'premium-site.css'), 'utf8');
 
   assert.match(mobilePreload, /media="\(max-width: 760px\)"/i);
-  assert.match(mobilePreload, /fetchpriority="high"/i);
+  assert.match(mobilePreload, /fetchpriority="low"/i);
   assert.match(desktopPreload, /media="\(min-width: 761px\)"/i);
   assert.match(stylesheet, /@media \(max-width: 760px\)\s*\{\s*body\.page-home \.zqh \.zqh-hero::before[^}]*premium-template-hero-mobile\.webp/);
   assert.ok(statSync(path.join(distDir, 'media', 'premium-template-hero-mobile.webp')).size < 80 * 1024, 'mobile hero must stay under 80KB');

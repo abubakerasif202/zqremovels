@@ -10609,9 +10609,9 @@ body.page-home { background: #f5f7fa; }
   .zqh .hero-transfer-btn { width: 100%; }
   .zqh .calc-presets-row { justify-content: flex-start; }
   .zqh .calc-breakdown-list { grid-template-columns: minmax(0, 1fr); }
-  .zqh .calc-breakdown-item { display: flex; justify-content: space-between; gap: var(--zqh-s4); padding: 12px 0; font-size: 0.9rem; }
+  .zqh .calc-breakdown-item { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px var(--zqh-s4); padding: 12px 0; font-size: 0.9rem; }
   .zqh .calc-breakdown-item + .calc-breakdown-item { border-top: 1px solid var(--zqh-line); border-left: 0; }
-  .zqh .calc-breakdown-item strong { font-size: 0.95rem; text-align: right; white-space: nowrap; }
+  .zqh .calc-breakdown-item strong { margin-left: auto; font-size: 0.95rem; text-align: right; }
   .zqh .calc-attach-btn { width: 100%; padding-inline: 16px; font-size: 0.95rem; }
   .zqh .route-metric-card { padding: 10px 14px; }
 
@@ -12055,15 +12055,23 @@ body .footer-shell.footer-shell .footer-brand-panel .btn.btn-primary { backgroun
   body .site-header .mobile-nav > details > summary.mobile-menu-trigger { min-width: 88px; padding-inline: 12px; }
 }
 
-.zq-consent[hidden], .zq-consent-manage[hidden] { display: none; }
+.zq-consent[hidden], .zq-consent-manage[hidden], .zq-consent__preferences[hidden] { display: none; }
 .zq-consent {
-  position: fixed; z-index: 10020; inset-inline: max(16px, env(safe-area-inset-left));
-  bottom: max(16px, env(safe-area-inset-bottom)); margin-inline: auto; max-width: 760px;
+  width: min(760px, calc(100% - 32px)); margin-inline: auto;
   color: #fff; background: #071525; border: 1px solid #526276; border-radius: 14px;
-  box-shadow: 0 16px 48px rgb(0 0 0 / 38%); padding: 20px;
+  padding: 20px;
+}
+/* The home header is absolutely positioned over the hero. While the in-flow notice shows, top:auto keeps it
+   overlaid but starts it below the notice instead of drawing it across the notice text. */
+.zq-consent:not([hidden]) ~ .site-header { top: auto; }
+/* Only the explicitly opened settings panel floats over the page. */
+.zq-consent:has([data-consent-preferences]:not([hidden])) {
+  position: fixed; z-index: 10020; inset-inline: 0;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  box-shadow: 0 16px 48px rgb(0 0 0 / 38%);
   max-height: calc(100dvh - 32px); overflow-y: auto; overscroll-behavior: contain;
 }
-.zq-consent h2 { margin: 0 0 6px; color: #fff; font-size: 1.15rem; }
+.zq-consent .zq-consent__title { margin: 0 0 6px; color: #fff; font-size: 1.15rem; font-weight: 700; }
 .zq-consent p { margin: 0; max-width: 68ch; color: #e1e8ef; line-height: 1.5; }
 .zq-consent a { color: #ffb38f; text-decoration: underline; text-underline-offset: 2px; }
 .zq-consent__preferences { display: flex; flex-wrap: wrap; gap: 14px 24px; margin-top: 14px; }
@@ -12077,16 +12085,23 @@ body .footer-shell.footer-shell .footer-brand-panel .btn.btn-primary { backgroun
 .zq-consent__actions [data-consent-accept] { border-color: #ff6426; color: #071525; background: #ff6426; }
 .zq-consent__actions button:hover, .zq-consent-manage:hover { filter: brightness(1.12); }
 .zq-consent :focus-visible, .zq-consent-manage:focus-visible { outline: 3px solid #ffb38f; outline-offset: 3px; }
-/* Stacks above the chat launcher, which already clears the sticky CTA via --zq-chat-launcher-bottom. */
-.zq-consent-manage { position: fixed; z-index: 10019; right: 20px; bottom: calc(var(--zq-chat-launcher-bottom, 24px) + 60px); box-shadow: 0 3px 16px rgb(0 0 0 / 30%); }
+/* Bottom corner on desktop; wherever the sticky call and quote bar can show (below 1024px) it sits above that bar. */
+.zq-consent-manage { position: fixed; z-index: 10019; right: 20px; bottom: 24px; box-shadow: 0 3px 16px rgb(0 0 0 / 30%); }
+@media (max-width: 1023px) {
+  .zq-consent-manage { bottom: calc(96px + env(safe-area-inset-bottom)); }
+}
+/* The tablet bar is taller. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .zq-consent-manage { bottom: calc(128px + env(safe-area-inset-bottom)); }
+}
 @media (max-width: 680px) {
-  .zq-consent-manage { right: 12px; bottom: calc(max(var(--zq-chat-launcher-bottom, 24px), 16px + env(safe-area-inset-bottom)) + 60px); }
+  .zq-consent-manage { right: 12px; bottom: calc(96px + env(safe-area-inset-bottom)); }
 }
 @media (max-width: 520px) {
   /* Compact bar: on a 320px screen the full-size banner covered nearly half of the first view and
      hid the quote call to action. Targets are still 44px tall. */
-  .zq-consent { inset-inline: 10px; bottom: max(10px, env(safe-area-inset-bottom)); padding: 12px 14px; }
-  .zq-consent h2 { margin-bottom: 4px; font-size: 1rem; }
+  .zq-consent { width: calc(100% - 20px); padding: 12px 14px; }
+  .zq-consent .zq-consent__title { margin-bottom: 4px; font-size: 1rem; }
   .zq-consent p { font-size: .875rem; line-height: 1.4; }
   .zq-consent__preferences { margin-top: 8px; gap: 4px 20px; }
   .zq-consent__actions { gap: 8px; margin-top: 10px; }
@@ -12178,7 +12193,7 @@ body.page-home .zqh .zqh-hero .hero-truck-summary .zqh-note { text-align: left; 
 body #truck-selection .hero-truck-card.zq-entrance.animate__animated { animation-delay: 0ms; animation-fill-mode: backwards; }
 body #truck-selection .hero-truck-card:nth-child(2).zq-entrance.animate__animated { animation-delay: 140ms; }
 body.page-home .zqh .truck-selection .hero-crew > span { color: #fff; }
-body.page-home .zqh .truck-selection .hero-crew select { background: #0d2638; color: #fff; border-color: #70838e; }
+body.page-home .zqh .truck-selection .hero-crew select { -webkit-appearance: none; appearance: none; background: #0d2638 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center; color: #fff; border-color: #70838e; }
 .zqh .truck-price-main { position: relative; padding-top: 12px; }
 .zqh .truck-price-main small { position: absolute; top: -3px; left: 0; }
 @media (max-width: 374px) {
@@ -12283,3 +12298,8 @@ body.page-home .zqh .zqh-review-motion input:focus-visible { outline: 3px solid 
   body.page-home .zqh .zqh-review-highlight::before { animation: none; opacity: .35; }
   body.page-home .zqh .zqh-review-motion { display: none; }
 }
+
+/* Disclosure for generated moving scenes. :where() keeps any existing positioning of the frame in charge. */
+:where(.zq-illustrated) { position: relative; }
+.zq-illustration-label { position: absolute; z-index: 2; top: 8px; left: 8px; padding: 3px 8px; border-radius: 6px; background: rgb(7 21 37 / 82%); color: #fff !important; font: 600 0.75rem/1.3 system-ui, sans-serif; letter-spacing: 0.02em; pointer-events: none; }
+.zq-illustration-note { margin-block: 12px; font-size: 0.8125rem; line-height: 1.5; color: inherit; }

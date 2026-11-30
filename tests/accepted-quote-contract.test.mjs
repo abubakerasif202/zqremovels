@@ -67,15 +67,15 @@ test('accepted event clears its submission keys from the GTM data model afterwar
   }
 });
 
-test('chat acceptance keeps the accepted contract and adds no redirect callback', t => {
+test('acceptance without a redirect callback keeps the accepted contract', t => {
   const original = global.window;
   const dataLayer = [['consent', 'default', { ad_storage: 'granted', analytics_storage: 'granted' }]];
   global.window = { dataLayer, sessionStorage: { getItem: () => null, setItem: () => {} } };
   t.after(() => { global.window = original; });
-  assert.equal(trackFormSuccess('ai_chat_enquiry', '9b2f4a1c-3d5e-4f60-8a7b-1c2d3e4f5a6b'), true);
+  assert.equal(trackFormSuccess('inline_enquiry', '9b2f4a1c-3d5e-4f60-8a7b-1c2d3e4f5a6b'), true);
   const accepted = dataLayer.find(event => event.event === 'zq_quote_submitted');
   assert.equal(accepted.form_name, 'quote_form');
-  assert.equal(accepted.source_form, 'ai_chat_enquiry');
+  assert.equal(accepted.source_form, 'inline_enquiry');
   assert.equal(dataLayer.some(event => 'eventTimeout' in event), false);
   assert.equal(typeof dataLayer.find(event => event.event === 'generate_lead').eventCallback, 'function');
 });

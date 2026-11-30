@@ -13,12 +13,18 @@ import {
   zqServicePages,
   zqServiceSitemapOutputs,
 } from './zq-services.mjs';
-import {
+import { companyAreaServed,
   buildPostalAddressSchema,
   businessIdentity,
   businessIdentifiers,
   businessUrl,
+  formatMoney,
+  isIndividuallyAssessedPath,
   movingRates,
+  ratesCopyForPath,
+  priceLines,
+  RATE_EX_GST_CENTS,
+  ratePackages,
 } from './business.mjs';
 import { zqSuburbGeoData } from './zq-suburbs.mjs';
 
@@ -145,10 +151,7 @@ const localBusinessSchema = {
     value: businessIdentity.abn.machine,
   },
   address: buildPostalAddressSchema(),
-  areaServed: [
-    { '@type': 'City', name: 'Adelaide' },
-    { '@type': 'State', name: 'South Australia' },
-  ],
+  areaServed: companyAreaServed,
   knowsAbout: [
     'House Removals',
     'Apartment Moving',
@@ -871,7 +874,7 @@ const suburbData = [
   ['blakeview', 'Blakeview', 'Blakeview', 'northern', 'estate homes and school-run timing'],
   ['gawler', 'Gawler', 'Gawler', 'northern fringe', 'townhouse and family-home staging'],
   ['andrews-farm', 'Andrews Farm', 'Andrews Farm', 'northern', 'new-build and estate moves with driveway access, nearby north-side routes, and moving quote planning'],
-  ['mawson-lakes', 'Mawson Lakes', 'Mawson Lakes', 'northern', 'apartment lift and estate access', { hasOffice: true, hasPacking: true, hasApartment: true }],
+  ['mawson-lakes', 'Mawson Lakes', 'Mawson Lakes', 'northern', 'houses, apartments and village access', { hasOffice: true, hasPacking: true, hasApartment: true }],
   ['norwood', 'Norwood', 'Norwood', 'eastern', 'terraces and mixed residential-commercial access', { hasOffice: true, hasPacking: true }],
   ['reynella', 'Reynella', 'Reynella', 'southern', 'family-home and storage-linked moves'],
   ['seaford', 'Seaford', 'Seaford', 'coastal', 'coastal family-home access'],
@@ -880,26 +883,26 @@ const suburbData = [
   ['hallett-cove', 'Hallett Cove', 'Hallett Cove', 'coastal', 'hill access and apartment moves', { hasApartment: true }],
   ['glenunga', 'Glenunga', 'Glenunga', 'eastern', 'premium apartment and villa access', { hasApartment: true }],
   ['burnside', 'Burnside', 'Burnside', 'eastern', 'heritage and premium home moves', { hasPacking: true }],
-  ['prospect', 'Prospect', 'Prospect', 'inner north', 'character homes and apartment access', { hasApartment: true, hasPacking: true }],
+  ['prospect', 'Prospect', 'Prospect', 'inner north', 'houses, units and main-road access', { hasApartment: true, hasPacking: true }],
   ['unley', 'Unley', 'Unley', 'inner south', 'townhouse and villa access', { hasPacking: true }],
   ['goodwood', 'Goodwood', 'Goodwood', 'inner south', 'rail corridor and shared access'],
   ['kensington-gardens', 'Kensington Gardens', 'Kensington Gardens', 'eastern', 'family-home moves'],
   ['stepney', 'Stepney', 'Stepney', 'inner east', 'mixed-use and compact streets', { hasOffice: true }],
   ['trinity-gardens', 'Trinity Gardens', 'Trinity Gardens', 'eastern', 'compact access and family homes'],
   ['fullarton', 'Fullarton', 'Fullarton', 'eastern', 'family homes and unit access'],
-  ['st-peters', 'St Peters', 'St Peters', 'eastern', 'heritage and larger home inventory'],
+  ['st-peters', 'St Peters', 'St Peters', 'eastern', 'houses, apartments and large-furniture planning'],
   ['magill', 'Magill', 'Magill', 'eastern', 'family-home and university-adjacent moves'],
   ['campbelltown', 'Campbelltown', 'Campbelltown', 'eastern', 'home and unit relocations'],
   ['athelstone', 'Athelstone', 'Athelstone', 'eastern hills', 'driveway and slope access'],
-  ['modbury', 'Modbury', 'Modbury', 'north-eastern', 'family homes and shopping precinct access', { hasOffice: true }],
+  ['modbury', 'Modbury', 'Modbury', 'north-eastern', 'houses, townhouses and Tea Tree Plaza access', { hasOffice: true }],
   ['munno-para', 'Munno Para', 'Munno Para', 'northern growth', 'estate homes and new-build relocations'],
   ['parafield-gardens', 'Parafield Gardens', 'Parafield Gardens', 'northern', 'family homes and wide loads'],
   ['pennington', 'Pennington', 'Pennington', 'western', 'mixed residential and industrial access'],
   ['port-adelaide', 'Port Adelaide', 'Port Adelaide', 'western', 'heritage and dockside access', { hasOffice: true }],
   ['west-lakes', 'West Lakes', 'West Lakes', 'western', 'waterfront homes and unit access', { hasApartment: true }],
   ['henley-beach', 'Henley Beach', 'Henley Beach', 'coastal', 'beachside apartments and homes', { hasApartment: true, hasPacking: true }],
-  ['grange', 'Grange', 'Grange', 'coastal', 'premium coastal homes and parking'],
-  ['semaphore', 'Semaphore', 'Semaphore', 'coastal', 'beachfront apartments and tight access', { hasApartment: true }],
+  ['grange', 'Grange', 'Grange', 'coastal', 'coastal homes, townhouses and street parking'],
+  ['semaphore', 'Semaphore', 'Semaphore', 'coastal', 'seaside houses, townhouses and Esplanade access', { hasApartment: true }],
   ['brighton', 'Brighton', 'Brighton', 'coastal', 'family homes and apartment access', { hasApartment: true }],
   ['somerton-park', 'Somerton Park', 'Somerton Park', 'coastal', 'coastal villa moves'],
   ['hove', 'Hove', 'Hove', 'coastal', 'apartment and townhouse access'],
@@ -924,7 +927,7 @@ const suburbData = [
   ['angle-park', 'Angle Park', 'Angle Park', 'west-north', 'corridor and industrial links'],
   ['adelaide-parklands', 'Adelaide Parklands', 'Adelaide Parklands', 'CBD fringe', 'parklands and city access'],
   ['medindie', 'Medindie', 'Medindie', 'north-adelaide', 'larger homes and downsizing moves'],
-  ['walkerville', 'Walkerville', 'Walkerville', 'north-adelaide', 'house and villa moves'],
+  ['walkerville', 'Walkerville', 'Walkerville', 'north-adelaide', 'townhouses, units and house moves'],
   ['north-park', 'North Park', 'North Park', 'inner north', 'compact residential streets'],
   ['clearview', 'Clearview', 'Clearview', 'northern', 'family-home access'],
   ['windsor-gardens', 'Windsor Gardens', 'Windsor Gardens', 'north-eastern', 'family homes and river-adjacent access'],
@@ -936,10 +939,10 @@ const suburbData = [
   ['mitcham', 'Mitcham', 'Mitcham', 'hills', 'premium home and driveway planning', { hasPacking: true }],
   ['urrbrae', 'Urrbrae', 'Urrbrae', 'east hills', 'school zone and house moves'],
   ['clarence-park', 'Clarence Park', 'Clarence Park', 'inner south', 'compact streets and villas'],
-  ['west-beach', 'West Beach', 'West Beach', 'coastal', 'coastal homes and airport-side access'],
+  ['west-beach', 'West Beach', 'West Beach', 'coastal', 'coastal homes, units and airport-side access'],
   ['torrensville', 'Torrensville', 'Torrensville', 'western', 'mixed housing and apartments'],
   ['mile-end', 'Mile End', 'Mile End', 'western', 'warehouse and home moves', { hasOffice: true }],
-  ['henley-beach-south', 'Henley Beach South', 'Henley Beach South', 'coastal', 'beachfront apartment moves', { hasApartment: true }],
+  ['henley-beach-south', 'Henley Beach South', 'Henley Beach South', 'coastal', 'coastal houses and apartment moves', { hasApartment: true }],
   ['albert-park', 'Albert Park', 'Albert Park', 'western', 'family homes and tighter streets'],
   ['birkenhead', 'Birkenhead', 'Birkenhead', 'western', 'port-side access'],
   ['seaton-south', 'Seaton South', 'Seaton South', 'western', 'suburban access and unit moves'],
@@ -956,7 +959,7 @@ const suburbData = [
   ['victor-harbor-road', 'Victor Harbor Road Corridor', 'Victor Harbor Road Corridor', 'southern coastal', 'route planning and longer corridor moves'],
   ['victor-harbor', 'Victor Harbor', 'Victor Harbor', 'southern coastal', 'coastal access and long-distance timing'],
   ['yatala-vale', 'Yatala Vale', 'Yatala Vale', 'north-eastern', 'larger homes and hill-adjacent access'],
-  ['linden-park', 'Linden Park', 'Linden Park', 'eastern', 'premium homes and driveways'],
+  ['linden-park', 'Linden Park', 'Linden Park', 'eastern', 'houses, townhouses and driveway access'],
   ['glen-osmond', 'Glen Osmond', 'Glen Osmond', 'east hills', 'slope and access planning'],
   ['myrtle-bank', 'Myrtle Bank', 'Myrtle Bank', 'eastern', 'family homes and quiet streets'],
   ['toorak-gardens', 'Toorak Gardens', 'Toorak Gardens', 'eastern', 'premium access and careful handling'],
@@ -981,8 +984,8 @@ const suburbData = [
   ['seaton-park', 'Seaton Park', 'Seaton Park', 'western', 'quiet residential moves'],
   ['allenby-gardens', 'Allenby Gardens', 'Allenby Gardens', 'western', 'family homes and units'],
   ['rosewater', 'Rosewater', 'Rosewater', 'western', 'mixed housing and access'],
-  ['golden-grove', 'Golden Grove', 'Golden Grove', 'north-eastern', 'family estate and wide access'],
-  ['tea-tree-gully', 'Tea Tree Gully', 'Tea Tree Gully', 'north-eastern', 'hillside and sloped driveway moves'],
+  ['golden-grove', 'Golden Grove', 'Golden Grove', 'north-eastern', 'estate houses and garage inventory'],
+  ['tea-tree-gully', 'Tea Tree Gully', 'Tea Tree Gully', 'north-eastern', 'separate houses and driveway checks'],
   ['mount-barker', 'Mount Barker', 'Mount Barker', 'hills', 'long-distance metro and estate access'],
 ];
 
@@ -1015,19 +1018,19 @@ const suburbSeoOverrides = {
   },
   'hyde-park': {
     title: 'Hyde Park Removalists | Local Home Movers | ZQ Removals',
-    description: 'Hyde Park removalists for character homes and street parking. 2 men + truck $75 per 30 min, 3 men + truck $89 per 30 min. Call-out may apply.',
+    description: 'Hyde Park removalists for character homes and street parking. 2 men + truck $82.50, 3 men + truck $97.90 per 30 min inc GST. Plus 1-hour call-out.',
   },
   'malvern': {
     title: 'Removalists Malvern, Adelaide, SA 5061 | ZQ Removals',
-    description: 'Malvern, Adelaide, SA 5061 removalists for villas and townhouses. 2 men + truck $75 per 30 minutes, 3 men + truck $89 per 30 minutes. Call-out/travel may apply.',
+    description: 'Malvern, Adelaide, SA 5061 removalists for villas and townhouses. 2 men + truck $82.50, 3 men + truck $97.90 per 30 minutes inc GST. Plus 1-hour call-out.',
   },
   'brighton': {
     title: 'Brighton SA Removalists | Local Movers | ZQ Removals',
-    description: 'Brighton SA removalists for family homes and apartments. 2 men + truck $75 per 30 minutes, 3 men + truck $89 per 30 minutes. Call-out/travel may apply.',
+    description: 'Brighton SA removalists for family homes and apartments. 2 men + truck $82.50, 3 men + truck $97.90 per 30 minutes inc GST. Plus 1-hour call-out.',
   },
   'medindie': {
     title: 'Medindie Removalists | Local House Movers | ZQ Removals',
-    description: 'Medindie removalists for larger homes. 2 men + truck $75 per 30 minutes, 3 men + truck $89 per 30 minutes. Call-out/travel may apply. Send access details.',
+    description: 'Medindie removalists for larger homes. 2 men + truck $82.50, 3 men + truck $97.90 per 30 minutes inc GST. Plus 1-hour call-out. Send access details.',
   },
   'colonel-light-gardens': {
     title: 'Colonel Light Gardens Removalists | ZQ Removals',
@@ -1047,11 +1050,11 @@ const suburbSeoOverrides = {
   },
   'unley-park': {
     title: 'Unley Park Removalists | Local Home Moves | ZQ Removals',
-    description: 'Unley Park removalists for homes and townhouses. 2 men + truck $75 per 30 min, 3 men + truck $89 per 30 min. Share parking and stairs for a quote.',
+    description: 'Unley Park removalists for homes and townhouses. 2 men + truck $82.50, 3 men + truck $97.90 per 30 min inc GST, plus call-out. Share parking and stairs for a quote.',
   },
   'toorak-gardens': {
-    title: 'Toorak Gardens Removalists | $75 and $89 | ZQ Removals',
-    description: 'Toorak Gardens removalists for premium homes. 2 men + truck $75 per 30 minutes, 3 men + truck $89 per 30 minutes. Call-out/travel may apply.',
+    title: `Toorak Gardens Removalists | From ${movingRates.smallTruckShort}`,
+    description: 'Toorak Gardens removalists for premium homes. 2 men + truck $82.50, 3 men + truck $97.90 per 30 minutes inc GST. Plus 1-hour call-out.',
   },
   'victor-harbor-road': {
     title: 'Victor Harbor Road Removalists | ZQ Removals',
@@ -1602,7 +1605,7 @@ const affordableRemovalistsFaqItems = [
   ...semrushQuoteFaqItems,
   {
     question: 'How much do removalists cost in Adelaide?',
-    answer: 'ZQ Removals charges $75 per 30 minutes for 2 men and a truck, or $89 per 30 minutes for 3 men and a truck. A 1-hour call-out/travel charge applies where applicable. Home size, inventory, access and packing needs affect the time required.',
+    answer: `ZQ Removals publishes three packages. ${movingRates.summary} Home size, inventory, access and packing needs affect the time required.`,
   },
   {
     question: 'What is the cheapest way to move house in Adelaide?',
@@ -1623,7 +1626,7 @@ const commercialPages = [
     slug: 'cheap-removalists-adelaide',
     title: 'Cheap & Affordable Removalists Adelaide | ZQ Removals',
     description:
-      'Planning an affordable Adelaide move? Compare ZQ crew rates, applicable travel charges and practical ways to reduce moving time before requesting a budget quote.',
+      'Planning an affordable Adelaide move? Compare ZQ crew rates, the 1-hour call-out and practical ways to reduce moving time before requesting a budget quote.',
     canonical: '/cheap-removalists-adelaide/',
     type: 'money',
     hero: 'Affordable pricing works best when access, inventory, and timing are scoped clearly before the truck is booked.',
@@ -1837,7 +1840,7 @@ const commercialPages = [
       },
       {
         question: 'Are last-minute move quotes fixed?',
-        answer: 'Quotes use your inventory and access details to estimate moving time. Published rates are charged per 30 minutes, with a 1-hour call-out/travel charge where applicable.',
+        answer: 'Quotes use your inventory and access details to estimate moving time. Published rates are charged per 30 minutes, plus a 1-hour call-out/travel charge on every job.',
       },
     ],
   },
@@ -1916,7 +1919,7 @@ const commercialPages = [
       { question: 'Can I get a budget quote for a house move?', answer: 'Yes. Send the room count, large furniture list, access notes, and date so the team can estimate the crew and time required.' },
       { question: 'What makes budget moving more expensive?', answer: 'Unlisted heavy items, stairs, long carries, poor parking, extra packing, after-hours timing, and unclear inventory can increase the work required.' },
       { question: 'Do budget removalists move apartments?', answer: 'Yes, provided lift bookings, loading zones, stairs, and corridor access are included in the quote brief.' },
-      { question: 'How do I avoid surprise costs?', answer: 'Confirm the hourly rate, applicable call-out or travel charge, access, inventory, packing and timing details before booking.' },
+      { question: 'How do I avoid surprise costs?', answer: 'Confirm the hourly rate, the 1-hour call-out charge, access, inventory, packing and timing details before booking.' },
     ],
   },
   {
@@ -1984,25 +1987,25 @@ const commercialPages = [
       },
       {
         question: 'Can you move a single heavy item like a piano or double fridge?',
-        answer: 'Yes. ZQ Removals can transport single heavy or awkward items. We review the weight, staircases, and doorway dimensions before providing a fixed transport quote.'
+        answer: 'Single heavy or awkward items can be quoted after the weight, staircases and doorway dimensions are reviewed. Piano moves are assessed case by case and cannot be confirmed before photos and details have been reviewed.'
       }
     ]
   },
   {
     slug: 'removalists-adelaide-prices',
     title: 'Removalists Adelaide Prices | Truck Rates | ZQ Removals',
-    description: 'Compare Adelaide small truck $65/30 min and large truck $75 or $89/30 min packages. Confirm crew, call-out/travel and inclusions in your quote.',
+    description: 'Compare Adelaide small truck $71.50 and large truck $82.50 or $97.90 per 30 min packages, inc GST. Confirm crew, call-out/travel and inclusions in your quote.',
     canonical: '/removalists-adelaide-prices/',
     type: 'money',
-    hero: 'Compare current Adelaide removalist rates before booking. We confirm the crew package, access, route and any applicable call-out or travel charge in writing.',
+    hero: 'Compare current Adelaide removalist rates before booking. A 1-hour call-out/travel charge applies to every job, and we confirm the crew package, access and route in writing.',
     sections: [
-      'ZQ Removals charges $75 per 30 minutes for 2 men and a truck, or $89 per 30 minutes for 3 men and a truck. A 1-hour call-out or travel charge applies where applicable.',
+      `ZQ Removals publishes three packages. ${movingRates.summary}`,
       'Furniture volume, stairs, lifts, parking, carry distance, packing and the route can change the crew and time required. We review those details before booking so the applicable charges are clear.',
     ],
     faq: [
       {
         question: 'What are the current ZQ Removals rates?',
-        answer: 'The 2 men and a truck package is $75 per 30 minutes. The 3 men and a truck package is $89 per 30 minutes. A 1-hour call-out or travel charge applies where applicable.'
+        answer: movingRates.summary
       },
       {
         question: 'How do you calculate removalist prices in Adelaide?',
@@ -3314,7 +3317,16 @@ function shouldRenderConversionNudge(module = '') {
     || safeModule.endsWith('-intro');
 }
 
-function renderTextSection({ id = '', module, eyebrow, heading, intro = '', paragraphs = [], soft = false }) {
+// Rate lines for the quote nudge: all three packages, large-truck only on office, commercial and interstate pages, and
+// none on piano pages (piano moves are assessed case by case, without a package price).
+function reassuranceRateLines(ratePath = '') {
+  if (/piano/i.test(ratePath)) return [];
+  const large = [`Large truck, 2 men: ${movingRates.twoMenAndTruckCompact}`, `Large truck, 3 men: ${movingRates.threeMenAndTruckCompact}`];
+  const rates = isIndividuallyAssessedPath(ratePath) ? large : [`Small truck: ${movingRates.smallTruckCompact}`, ...large];
+  return [...rates, 'Plus a 1-hour call-out/travel charge on every job'];
+}
+
+function renderTextSection({ id = '', module, eyebrow, heading, intro = '', paragraphs = [], soft = false, ratePath = '' }) {
   const conversionNudge = shouldRenderConversionNudge(module)
     ? `<div class="conversion-cta-block" data-generated-cta="mid" data-generated-module="${escapeAttribute(module)}">
   <span class="eyebrow">${escapeHtml('Calculate Move Cost')}</span>
@@ -3325,8 +3337,7 @@ function renderTextSection({ id = '', module, eyebrow, heading, intro = '', para
     <a class="button button-secondary hvr-pulse" href="tel:+61433819989">${escapeHtml('Call Specialist Now')}</a>
   </div>
   <div class="cta-reassurance" aria-label="Quote reassurance">
-    <p>$75 per 30 minutes for 2 men and a truck</p>
-    <p>$89 per 30 minutes for 3 men and a truck</p>
+    ${reassuranceRateLines(ratePath).map((line) => `<p>${escapeHtml(line)}</p>`).join('\n    ')}
     <p>Fast response after brief review</p>
     <p>Planned around your actual move details</p>
   </div>
@@ -4118,7 +4129,7 @@ function buildComparisonFaqItems(data) {
     },
     {
       question: `Can I get a quote for both ${data.subjectA} and ${data.subjectB}?`,
-      answer: `ZQ Removals reviews your inventory and access details to estimate moving time. Confirm the published crew rate and applicable 1-hour call-out/travel charge before booking.`,
+      answer: `ZQ Removals reviews your inventory and access details to estimate moving time. Confirm the published crew rate before booking; a 1-hour call-out/travel charge applies to every job.`,
     },
   ];
 }
@@ -4729,6 +4740,7 @@ ${renderAeoAnswerBlock({
   ],
 })}
 ${renderTextSection({
+  ratePath: slug,
   module: 'service-suburb-intro',
   eyebrow: 'Service Overview',
   heading: `${template.primaryKeyword} in ${suburb} with clear access planning`,
@@ -5009,7 +5021,7 @@ function makeCommercialPage(page) {
     },
     'removalists-adelaide-prices': {
       title: 'Removalists Adelaide Prices | Truck Rates | ZQ Removals',
-      description: 'Compare Adelaide small truck $65/30 min and large truck $75 or $89/30 min packages. Confirm crew, call-out/travel and inclusions in your quote.',
+      description: 'Compare Adelaide small truck $71.50 and large truck $82.50 or $97.90 per 30 min packages, inc GST. Confirm crew, call-out/travel and inclusions in your quote.',
     },
     'office-removalists-adelaide': {
       title: 'Office Removalists Adelaide | B2B Commercial Relocations',
@@ -5554,7 +5566,10 @@ function buildSuburbInterstateCards(suburb) {
 }
 
 
-const priorityRateFaq = { question: 'What are the published ZQ Removals rates?', answer: '2 men + truck costs $75 per 30 minutes. 3 men + truck costs $89 per 30 minutes. A 1-hour call-out/travel charge applies where applicable.' };
+const priorityRateFaq = { question: 'What are the published ZQ Removals rates?', answer: movingRates.summary };
+const priorityLargeTruckRateFaq = { question: 'What are the published ZQ Removals rates?', answer: movingRates.largeTruckSummary };
+const FULL_RATE_FAQ_SLUGS = new Set(['removalists-adelaide', 'removalists-adelaide-prices', 'cheap-removalists-adelaide', 'apartment-removalists-adelaide']);
+const rateFaqFor = (slug) => (FULL_RATE_FAQ_SLUGS.has(slug) ? priorityRateFaq : priorityLargeTruckRateFaq);
 const priorityQuoteFaq = { question: 'What details should I send for a moving quote?', answer: 'Send both addresses, your preferred date, a furniture and box list, stairs or lift access, parking restrictions and any packing requirements. These details help estimate moving time and applicable charges.' };
 
 // Hyde Park and Unley Park are separate inner-south suburbs with their own landing pages, so each carries its
@@ -5564,7 +5579,7 @@ const prioritySuburbProfiles = {
   // Other facts below are general area knowledge only; no distances, travel times, council rules or statistics are claimed.
   'andrews-farm': {
     h1: 'Andrews Farm removalists: local house, unit and furniture moves',
-    lead: 'ZQ Removals is based in Andrews Farm, SA 5114, so moves that start or finish here begin close to the crew. Send both addresses and what needs moving, and we will discuss the crew size and likely moving time. Published rates start at $75 per 30 minutes for 2 men and a truck.',
+    lead: 'ZQ Removals is based in Andrews Farm, SA 5114, so moves that start or finish here begin close to the crew. Send both addresses and what needs moving, and we will discuss the crew size and likely moving time.',
     points: ['Local base in Andrews Farm, SA 5114', 'House, unit and furniture moves', 'Published crew rates, call-out/travel disclosed'],
     sections: [
       {
@@ -5605,7 +5620,7 @@ const prioritySuburbProfiles = {
         intro: 'Most moves from Andrews Farm stay in the northern suburbs, but some travel further.',
         paragraphs: [
           'Andrews Farm sits among Munno Para, Blakeview, Elizabeth, Salisbury and Gawler, and moves between these suburbs are mostly loading and unloading time. Use the nearby suburb pages below when the other address is in one of them.',
-          'If you are moving across to inner Adelaide, the coast or another state, tell us early. A 1-hour call-out/travel charge applies where applicable, so confirm whether it applies to your addresses when you ask for a quote.',
+          'If you are moving across to inner Adelaide, the coast or another state, tell us early. A 1-hour call-out/travel charge applies to every job.',
         ],
       },
       {
@@ -5630,23 +5645,1195 @@ const prioritySuburbProfiles = {
       { eyebrow: 'Moving service', title: 'Interstate removals', copy: 'Moving from Andrews Farm to another state? Check what to send first.', href: '/interstate-removals-adelaide/', cta: 'Interstate moving information' },
     ],
     faqs: [
-      { question: 'What affects the price of an Andrews Farm move?', answer: 'Andrews Farm moves are charged by time on site, so the total depends on the volume of items, access, stairs, carry distance and packing. ZQ Removals gives a transparent-rate quote using its published hourly rates: 2 men + truck $75 per 30 minutes and 3 men + truck $89 per 30 minutes. A 1-hour call-out/travel charge applies where applicable.' },
+      { question: 'What affects the price of an Andrews Farm move?', answer: 'Andrews Farm moves are charged by time on site, so the total depends on the volume of items, access, stairs, carry distance and packing. ZQ Removals gives a transparent-rate quote using its published rates. ' + movingRates.summary },
       { question: 'Do you service Andrews Farm?', answer: 'Yes. Andrews Farm is where ZQ Removals is based, and the crew moves homes, units and furniture across Andrews Farm, the northern suburbs and metropolitan Adelaide.' },
       { question: 'Can you move furniture in Andrews Farm?', answer: 'Yes. Single pieces and furniture-only moves can be quoted. Send the item list, dimensions and access notes for both addresses.' },
       { question: 'Can you do a same-day or last-minute move from Andrews Farm?', answer: 'Availability for a same-day, urgent or last-minute move depends on the crew calendar. Call 0433 819 989 to check availability before you book.' },
       { question: 'How do I get a quote for Andrews Farm?', answer: 'Send both addresses, your preferred date, a furniture and box list, stairs or lift access, parking restrictions and any packing requirements through the quote form, or call 0433 819 989 to discuss the move.' },
-      { question: 'Is ZQ Removals based in Andrews Farm?', answer: 'Yes. ZQ Removals is based in Andrews Farm, SA 5114, and moves homes, units and furniture across metropolitan Adelaide and interstate. A 1-hour call-out/travel charge applies where applicable, so confirm it when you ask for a quote.' },
+      { question: 'Is ZQ Removals based in Andrews Farm?', answer: 'Yes. ZQ Removals is based in Andrews Farm, SA 5114, and moves homes, units and furniture across metropolitan Adelaide and interstate. A 1-hour call-out/travel charge applies to every job.' },
       { question: 'Do you move homes in Munno Para, Blakeview and Elizabeth?', answer: 'Yes. These northern suburbs each have their own page. Send both addresses and the access notes, and we will discuss the crew size and moving time.' },
       { question: 'Can you move garage and outdoor items as well as the house?', answer: 'Yes. List garage shelving, fridges, outdoor settings, bikes and play equipment in the brief, and say which pieces need dismantling so the time allowed matches the work.' },
       { question: 'Can you move me from Andrews Farm to another state?', answer: 'Yes. Interstate pricing is route-specific, so send both addresses, the inventory and your preferred dates and ask for an interstate quote.' },
       { question: 'Is a 2-man or 3-man crew better for an Andrews Farm house move?', answer: 'For a typical Andrews Farm family home, the crew size depends on how much is in the garage and outdoors as well as inside. Send the inventory and access notes and we will discuss whether 2 men or 3 men suits the move.' },
     ],
   },
+  // Grange facts used (checked 2026-11-30): Wikipedia "Grange, South Australia" (Grange Ward, City of Charles Sturt;
+  // postcode 5022; adjoining Tennyson, West Lakes, Seaton, Henley Beach, Fulham Gardens; partial frontage to Gulf St
+  // Vincent; Grange Jetty on Grange Beach; the esplanade; Grange and East Grange stations on the Grange line; Grange Road,
+  // Seaview Road, Military Road and Frederick Road) and ABS 2021 Census QuickStats SAL40530 (dwelling structure and
+  // tenure). No distances, travel times, parking rules or council permit requirements are claimed.
+  'grange': {
+    h1: 'Grange removalists: coastal houses, townhouses and units',
+    lead: 'Moving in or out of Grange, SA 5022? ZQ Removals moves houses, townhouses, units and furniture in Grange and the western coastal suburbs. Send both addresses, the inventory and the street parking near each entrance, and we will discuss the crew size and moving time.',
+    points: ['Houses, townhouses and units near the coast', 'Published crew rates and the 1-hour call-out', 'Street parking and carry distance checked before booking'],
+    sections: [
+      {
+        module: 'local-intro',
+        eyebrow: 'Moving in Grange',
+        heading: 'Planning a Grange house or unit move',
+        intro: 'Grange is a coastal suburb in the City of Charles Sturt, between the beach and the West Lakes and Fulham Gardens side.',
+        paragraphs: [
+          'Grange has partial frontage to Gulf St Vincent, with Grange Beach, the Grange Jetty and the esplanade on its western side. It adjoins Tennyson, West Lakes, Seaton, Henley Beach and Fulham Gardens, so many moves here are short local trips, while others head into the city along Grange Road.',
+          'The move time depends less on the suburb than on each address: how many rooms, how much furniture, how far the truck can stop from the door, and whether there are stairs or a lift. Send both addresses, your preferred date, a furniture and box list, and photos of the larger pieces.',
+        ],
+      },
+      {
+        module: 'logistics-access',
+        eyebrow: 'Access and parking',
+        heading: 'Street parking, the esplanade and main roads',
+        intro: 'Where the truck can stop decides how long every carry takes.',
+        paragraphs: [
+          'For a house, tell us whether the truck can use the driveway or has to stay on the street, and whether parked cars, bins or trees narrow the kerb on the day. For a unit or townhouse, check where visitors can park and how far that is from the entrance, because the carry distance is repeated for every item.',
+          'If your address is on or near the esplanade, Seaview Road, Military Road or Grange Road, check the posted parking signs for the day and time of the move and tell us what they say. If the closest legal space is not outside the door, measure the walk from the nearest one so the quote allows for it.',
+          'Grange and East Grange railway stations are on the Grange line, which runs through the suburb. If your street is near the line or a station, say so, because loading next to a crossing or a station car park needs a clear place for the truck to wait.',
+        ],
+      },
+      {
+        module: 'local-insights',
+        eyebrow: 'Homes in Grange',
+        heading: 'What Grange homes look like on moving day',
+        intro: 'The census gives a picture of the suburb; your own two addresses decide the plan.',
+        paragraphs: [
+          'At the 2021 Census, 63.8% of the 2,464 occupied private dwellings in Grange were separate houses, 19.5% were semi-detached, row, terrace or townhouse dwellings and 16.5% were flats or apartments. Those figures describe the suburb as a whole, not your street.',
+          'For a separate house, list the garage, shed and outdoor items as well as the rooms: outdoor settings, bikes, surfboards, kayaks, barbecues and garden equipment add loading time. For a townhouse, count the internal stairs and note any tight turns; for an apartment, say which floor, whether there is a lift, and whether the building needs the lift booked.',
+          'The same census recorded 23.6% of occupied dwellings as rented. If you are leaving a rental, confirm the key-return and cleaning deadline before you choose a start time. Source: ABS 2021 Census QuickStats, Grange (SA).',
+        ],
+      },
+      {
+        module: 'local-route',
+        eyebrow: 'Moves to and from Grange',
+        heading: 'Local, cross-town and interstate moves',
+        intro: 'Most Grange moves stay in the western suburbs, but some travel further.',
+        paragraphs: [
+          'Moves between Grange and Henley Beach, West Lakes, Seaton, Fulham Gardens or Tennyson are mostly loading and unloading time. Use the nearby suburb pages below when the other address is one of them.',
+          'If you are moving to the eastern suburbs, the hills or another state, tell us early so the crew, truck and timing are planned around the whole route. A 1-hour call-out/travel charge applies to every job.',
+        ],
+      },
+      {
+        module: 'trust',
+        eyebrow: 'Before you book',
+        heading: 'What you can check about ZQ Removals first',
+        intro: 'Ratings and business details are listed so you can verify them before you request a quote.',
+        paragraphs: [
+          'ZQ Removals is rated {{google.rating}} from {{google.reviewCount}} Google reviews across all jobs, not only Grange. You can read them on the ZQ Removals Google Business Profile before you request a quote.',
+          'ZQ Removals Adelaide trades under ABN 97 954 095 119. Ask about current cover details, building requirements and move protection before booking.',
+        ],
+      },
+    ],
+    nearby: [
+      { title: 'Removalists Henley Beach', copy: 'Moving between Grange and Henley Beach? Include the access details for both addresses.', href: '/removalists-henley-beach/', cta: 'View Henley Beach removalists' },
+      { title: 'Removalists West Lakes', copy: 'West Lakes adjoins Grange to the north-east and has its own notes on waterfront homes and units.', href: '/removalists-west-lakes/', cta: 'View West Lakes removalists' },
+      { title: 'Removalists Semaphore', copy: 'Semaphore is further north along the coast, with its own beachside access notes.', href: '/removalists-semaphore/', cta: 'View Semaphore removalists' },
+      { title: 'Removalists West Beach', copy: 'West Beach is further south along the coast, beside Adelaide Airport.', href: '/removalists-west-beach/', cta: 'View West Beach removalists' },
+      { eyebrow: 'Moving service', title: 'House removals', copy: 'Whole-home moves, with the crew size matched to the inventory.', href: '/house-removals-adelaide/', cta: 'House removals' },
+      { eyebrow: 'Moving service', title: 'Packing help', copy: 'Packing is quoted separately. Say what needs packing when you ask for a quote.', href: '/packing-services-adelaide/', cta: 'Packing services' },
+      { eyebrow: 'Moving service', title: 'Interstate removals', copy: 'Moving from Grange to another state? Check what to send first.', href: '/interstate-removals-adelaide/', cta: 'Interstate moving information' },
+    ],
+    faqs: [
+      { question: 'Do you move homes and units in Grange?', answer: 'Yes. ZQ Removals moves houses, townhouses, units and furniture in Grange and the surrounding western and coastal suburbs. Send both addresses and the access notes, and we will discuss the crew size and moving time.' },
+      { question: 'What should I tell you about parking at a Grange address?', answer: 'Tell us whether the truck can use the driveway or must stop on the street, what the posted parking signs say for the day and time of the move, and how far the nearest legal space is from the entrance.' },
+      { question: 'Can you move a Grange apartment or townhouse?', answer: 'Yes. Say which floor the apartment is on, whether there is a lift and whether it must be booked, and for a townhouse count the internal stairs and note any tight turns.' },
+      { question: 'Can you move outdoor and beach gear as well as the house?', answer: 'Yes. List outdoor settings, bikes, surfboards, kayaks, barbecues and garden equipment separately, and say which pieces need dismantling, so the time allowed matches the work.' },
+      { question: 'Do you move between Grange, Henley Beach and West Lakes?', answer: 'Yes. These suburbs each have their own page. Send both addresses and the access notes for each end.' },
+    ],
+  },
+  // West Beach facts used (checked 2026-11-30): Wikipedia "West Beach, South Australia" (predominantly City of West
+  // Torrens, remainder City of Charles Sturt, which contains most of the residential land; postcode 5024; adjoining
+  // Henley Beach South, Fulham, Lockleys, Glenelg North and Adelaide Airport; West Beach Parks precinct of 135 hectares of
+  // beachfront land; Tapleys Hill Road, Sir Donald Bradman Drive, Burbridge Road, Military Road; bus routes) and ABS
+  // 2021 Census QuickStats SAL41564 (dwelling structure and tenure). No distances, travel times, parking rules or flight
+  // path claims are made.
+  'west-beach': {
+    h1: 'West Beach removalists: coastal and airport-side moves',
+    lead: 'From beachside units to airport-side houses, West Beach, SA 5024 moves start with one question: which entrance should the crew use, and where can the truck stop near it? Send that for both addresses with your inventory, and ZQ Removals will discuss the crew size and moving time.',
+    points: ['Houses, units and furniture on the coast', 'Published crew rates and the 1-hour call-out', 'Entrances, parking and carry distance checked before booking'],
+    sections: [
+      {
+        module: 'local-intro',
+        eyebrow: 'Moving in West Beach',
+        heading: 'Planning a West Beach move',
+        intro: 'West Beach sits between the coast and Adelaide Airport, across two council areas.',
+        paragraphs: [
+          'West Beach is mostly in the City of West Torrens, with the rest in the City of Charles Sturt, and the Charles Sturt side contains most of the homes. It adjoins Henley Beach South, Fulham, Lockleys, Glenelg North and Adelaide Airport, and its beachfront includes the West Beach Parks precinct.',
+          'Because the suburb crosses two councils and mixes holiday, unit and family-home streets, two West Beach addresses can need quite different plans. Photograph the path from each front door to the nearest place a truck could park, and list any piece that may not fit through a standard doorway.',
+        ],
+      },
+      {
+        module: 'logistics-access',
+        eyebrow: 'Access and parking',
+        heading: 'Entrances, parking and airport-side streets',
+        intro: 'Where the truck stops and which door the crew uses decide how long each carry takes.',
+        paragraphs: [
+          'Tell us which entrance the crew should use at each address. For a unit or townhouse, a side or rear entrance can be closer to visitor parking than the street address suggests; for a house, say whether the truck can use the driveway or has to stay on the street.',
+          'If your address is on or near Military Road, Tapleys Hill Road, Burbridge Road or Sir Donald Bradman Drive, check the posted parking signs for the day and time of the move and tell us what they say. If the nearest legal space is not outside the door, measure the walk from it so the quote allows for the longer carry.',
+          'On the airport side of West Beach, check whether your street has its own access arrangements, such as a shared driveway or a gated complex, and who can open it on the day. Holiday accommodation in the West Beach Parks precinct may have its own rules about vehicles; ask the operator before booking a move there.',
+        ],
+      },
+      {
+        module: 'local-insights',
+        eyebrow: 'Homes in West Beach',
+        heading: 'What West Beach homes look like on moving day',
+        intro: 'The census gives a picture of the suburb; your own two addresses decide the plan.',
+        paragraphs: [
+          'The 2021 Census counted 2,052 occupied private dwellings in West Beach: 65.7% separate houses, 20.7% flats or apartments and 12.6% semi-detached, row, terrace or townhouse dwellings. Roughly one home in five is a flat or apartment, so lift, stairwell and loading-area questions come up often here.',
+          'Apartment move? Find out whether the building manager wants the lift padded or booked, whether there is a set loading area, and the hours moves are allowed. House move? Walk the garage and side yard before you send the inventory, because boards, bikes, outdoor furniture and garden tools are easy to leave off the list.',
+          'About a quarter of West Beach homes (26.4%) were rented at that census. Tenants usually have a fixed handover time, so choose a start time that leaves room for cleaning before the keys go back. Source: ABS 2021 Census QuickStats, West Beach (SA).',
+        ],
+      },
+      {
+        module: 'local-route',
+        eyebrow: 'Moves to and from West Beach',
+        heading: 'Local, cross-town and interstate moves',
+        intro: 'Next door is often the easy part; the access at each end decides the day.',
+        paragraphs: [
+          'A move to Henley Beach South, Fulham, Lockleys or Glenelg North is short on the road, so the time on site is mostly carrying, loading and unloading. If you are heading inland along Sir Donald Bradman Drive or up to the northern suburbs, say so when you ask for the quote.',
+          'For a move to the hills or another state, the truck, crew and timing are planned around the whole route, so tell us the destination early. Every job includes a 1-hour call-out/travel charge.',
+        ],
+      },
+      {
+        module: 'trust',
+        eyebrow: 'Check us first',
+        heading: 'Reviews and business details',
+        intro: 'You can verify these before sending a West Beach enquiry.',
+        paragraphs: [
+          'Google reviews for ZQ Removals cover every job, not just West Beach moves: the current rating is {{google.rating}} from {{google.reviewCount}} reviews on the ZQ Removals Google Business Profile.',
+          'The business trades as ZQ Removals Adelaide under ABN 97 954 095 119. Ask what cover applies and whether your building has its own moving requirements before you book.',
+        ],
+      },
+    ],
+    nearby: [
+      { title: 'Removalists Henley Beach South', copy: 'Henley Beach South adjoins West Beach to the north. Include the access details for both addresses.', href: '/removalists-henley-beach-south/', cta: 'View Henley Beach South removalists' },
+      { title: 'Removalists Glenelg', copy: 'Glenelg is just south, past Glenelg North, with beachside apartments and busy streets to plan around.', href: '/removalists-glenelg/', cta: 'View Glenelg removalists' },
+      { title: 'Removalists Henley Beach', copy: 'Henley Beach is further north along the coast, with homes and beachside apartments.', href: '/removalists-henley-beach/', cta: 'View Henley Beach removalists' },
+      { title: 'Removalists Grange', copy: 'Grange is further north again, with coastal houses, townhouses and units.', href: '/removalists-grange/', cta: 'View Grange removalists' },
+      { eyebrow: 'Moving service', title: 'Apartment moves', copy: 'Lift bookings, loading areas and stairwells planned before the day.', href: '/apartment-removalists-adelaide/', cta: 'Apartment removalists' },
+      { eyebrow: 'Moving service', title: 'Furniture only', copy: 'One sofa, a bed or a few large pieces can be moved without a whole-home booking.', href: '/furniture-removalists-adelaide/', cta: 'Furniture removals' },
+      { eyebrow: 'Moving service', title: 'Moving interstate', copy: 'Leaving West Beach for another state? See what to send for a route quote.', href: '/interstate-removals-adelaide/', cta: 'Interstate moving information' },
+    ],
+    faqs: [
+      { question: 'Can you move a unit or a house in West Beach?', answer: 'Both. Tell us which entrance to use at each address, the floor and lift details for a unit, and the garage and outdoor items for a house, and we will suggest a crew size.' },
+      { question: 'Which council is West Beach in?', answer: 'West Beach is mostly in the City of West Torrens, with the rest in the City of Charles Sturt. If your building or street has its own access or parking rules, check them before the move and tell us what they are.' },
+      { question: 'What should I tell you about access on the airport side?', answer: 'Tell us which entrance the crew should use, whether the street or complex has a shared driveway or gate, who can open it, and where the truck can legally stop.' },
+      { question: 'Is a move inside the West Beach Parks precinct different?', answer: 'It can be. Holiday accommodation there may have its own vehicle and check-out rules, so ask the operator what applies and tell us before the booking is confirmed.' },
+      { question: 'Do you move between West Beach and Glenelg North or Henley Beach South?', answer: 'Yes. Short moves like these are mostly carrying and loading time, so the access notes for each address matter more than the distance.' },
+    ],
+  },
+  // Batch 2 profiles (checked 2026-11-30). Every fact comes from the suburb's Wikipedia article ("<Suburb>, South
+  // Australia": council, postcode, infobox adjoining suburbs, named roads and landmarks) and its ABS 2021 Census
+  // QuickStats SAL page (dwelling structure and tenure). Sources and URLs:
+  // the owner's private research notes (not in this repository). No distances,
+  // travel times, parking rules or council permit requirements are claimed.
+  // Golden Grove: City of Tea Tree Gully; 5125; developed from 1983 to 2003; adjoining Greenwith, Wynn Vale, Surrey
+  // Downs, Fairview Park, Yatala Vale, Salisbury East, Salisbury Heights; The Golden Way, Golden Grove Road, Hancock
+  // Road, One Tree Hill Road; The Grove Shopping Centre, The Stables; estates; schools. ABS SAL40516.
+  'golden-grove': {
+    h1: 'Golden Grove removalists for estate houses, garages and townhouses',
+    lead: 'Golden Grove, SA 5125 is a suburb of mostly separate houses, so the garage, the shed and the backyard often hold as much as the rooms do. Send both addresses, a full inventory including outdoor items, and where the truck can stop, and ZQ Removals will talk through the crew size and moving time.',
+    points: ['Separate houses and townhouses in the City of Tea Tree Gully', 'Garage, shed and outdoor items listed with the rooms', 'Driveway or kerb loading confirmed before the day'],
+    sections: [
+      {
+        module: 'local-intro',
+        eyebrow: 'Moving in Golden Grove',
+        heading: 'Where Golden Grove moves start',
+        intro: 'Golden Grove is a planned suburb in the City of Tea Tree Gully.',
+        paragraphs: [
+          'Golden Grove was developed in the 1980s as a public-private joint venture, with the development phase running from 1983 to 2003, and it takes in named estates such as Spring Hill Estate, The Settlement and Luminaire Estate. Its neighbours are Greenwith, Wynn Vale, Surrey Downs, Fairview Park, Yatala Vale, Salisbury East and Salisbury Heights.',
+          'Because the suburb was built in stages, two Golden Grove addresses can look alike from the street and still load very differently. A court with a short driveway, a corner block with side access and a townhouse with a shared entry each change where the truck stands. Tell us which one you have at each end, and send photos of anything bulky, such as a fridge, a wardrobe or a gym machine.',
+        ],
+      },
+      {
+        module: 'logistics-access',
+        eyebrow: 'Driveways and roads',
+        heading: 'Loading from the driveway, the court or the kerb',
+        intro: 'The loading spot is the first thing to settle for a Golden Grove house.',
+        paragraphs: [
+          'If the truck can back onto your driveway, the carry from the garage is short. If a car, a caravan or a boat will still be there on the day, tell us, so the plan uses the street instead. In a court or cul-de-sac, say whether neighbours park on the kerb, because that decides how close the truck can get.',
+          'If your address is on or just off The Golden Way, Golden Grove Road, Hancock Road or One Tree Hill Road, check the posted signs and any bus stop or no-standing area near your driveway before the move, and tell us what you find. On a quieter estate street, a photo of the frontage is usually enough.',
+          'If you live close to The Grove Shopping Centre (formerly Golden Grove Village), The Stables or one of the schools, such as Gleeson College or Golden Grove High School, think about the time of day. A start that avoids school drop-off and pick-up can make it easier to keep the kerb clear for the truck.',
+        ],
+      },
+      {
+        module: 'local-insights',
+        eyebrow: 'Homes in Golden Grove',
+        heading: 'A suburb of houses, garages and backyards',
+        intro: 'The census shows how house-heavy this City of Tea Tree Gully suburb is.',
+        paragraphs: [
+          'Separate houses made up 85.1% of the 3,926 occupied private dwellings in Golden Grove at the 2021 Census. Semi-detached, row, terrace or townhouse dwellings were 14.7%, and flats or apartments only 0.1%. For most moves here there is no lift to book; the work is in the garage, the shed and the yard.',
+          'Walk through the garage and the backyard before you send the list. Workbenches, shelving, tool chests, trampolines, outdoor settings and pot plants take time to empty, dismantle and load, and they are the items most often left off an inventory. Say which of them you plan to take apart yourself.',
+          'Renting was less common than owning: 18.3% of occupied dwellings were rented. If you are a tenant, check your bond inspection time; if you own and settle on the same day, ask your conveyancer when the keys will be released. Source: ABS 2021 Census QuickStats, Golden Grove (SA).',
+        ],
+      },
+      {
+        module: 'local-service-summary',
+        eyebrow: 'Services in Golden Grove',
+        heading: 'What ZQ Removals can move in Golden Grove',
+        intro: 'Pick the service that fits, then send both addresses.',
+        paragraphs: [
+          'For Golden Grove addresses, ZQ Removals quotes whole-house and townhouse moves, furniture-only jobs such as a single lounge suite or a garage of items, packing help and interstate removals. Packing is priced apart from the move, and an interstate move needs a quote for its route.',
+        ],
+      },
+      {
+        module: 'nearby-suburbs',
+        eyebrow: 'Next-door suburbs',
+        heading: 'When the other address is a Golden Grove neighbour',
+        intro: 'The same garage and driveway checks apply next door.',
+        paragraphs: [
+          'If your other address is in Greenwith, Wynn Vale, Surrey Downs or Fairview Park, list the garage and the yard there too, and tell us where the truck can stop. For Modbury, Tea Tree Gully, Mawson Lakes and Salisbury, use the cards below.',
+        ],
+      },
+      {
+        module: 'local-route',
+        eyebrow: 'Moves to and from Golden Grove',
+        heading: 'Staying north-east, crossing town or leaving the state',
+        intro: 'The other address matters as much as this one.',
+        paragraphs: [
+          'Moves to Modbury or Tea Tree Gully stay within the City of Tea Tree Gully, and each has its own page below. If the new home is in Mawson Lakes, Salisbury or another northern suburb, the access at that end, such as an apartment lift or a narrow street, often sets the timing.',
+          'Moving further, to the southern suburbs, the Adelaide Hills or interstate? Tell us early, along with any storage stop, so the truck size and crew are planned for the whole day rather than the first load.',
+        ],
+      },
+      {
+        module: 'trust',
+        eyebrow: 'Checking ZQ Removals',
+        heading: 'Reviews and business details you can verify',
+        intro: 'Look these up before you send a Golden Grove enquiry.',
+        paragraphs: [
+          'On Google, ZQ Removals has a rating of {{google.rating}} from {{google.reviewCount}} reviews. Those reviews come from moves all over Adelaide, so read a few that match your kind of job.',
+          'ZQ Removals Adelaide is registered under ABN 97 954 095 119. If cover for particular items matters to you, ask what currently applies before you confirm the booking.',
+        ],
+      },
+    ],
+    nearby: [
+      { title: 'Removalists Modbury', copy: 'Modbury is also in the City of Tea Tree Gully, with houses, townhouses and the Tea Tree Plaza area to plan around.', href: '/removalists-modbury/', cta: 'View Modbury removalists' },
+      { title: 'Removalists Tea Tree Gully', copy: 'The suburb of Tea Tree Gully, in the same council area, has heritage buildings on Perseverance Road and Haines Road.', href: '/removalists-tea-tree-gully/', cta: 'View Tea Tree Gully removalists' },
+      { title: 'Removalists Mawson Lakes', copy: 'Mawson Lakes, in the City of Salisbury, mixes houses with townhouses and apartments.', href: '/removalists-mawson-lakes/', cta: 'View Mawson Lakes removalists' },
+      { title: 'Removalists Salisbury', copy: 'Salisbury has its own page for northern-suburbs house and unit moves.', href: '/removalists-salisbury/', cta: 'View Salisbury removalists' },
+      { eyebrow: 'Area hub', title: 'Northern Adelaide removalists', copy: 'The northern and north-eastern suburb pages in one place.', href: '/removalists-northern-adelaide/', cta: 'Northern Adelaide removals' },
+      { eyebrow: 'Moving service', title: 'House removals', copy: 'Whole-house moves where the garage and the yard are part of the job.', href: '/house-removals-adelaide/', cta: 'House removals' },
+      { eyebrow: 'Moving service', title: 'Packing help', copy: 'Packing is quoted separately. List the rooms and the shed contents you want packed.', href: '/packing-services-adelaide/', cta: 'Packing services' },
+      { eyebrow: 'Planning guide', title: 'Moving house checklist', copy: 'A step-by-step list for the weeks before a whole-house move.', href: '/adelaide-moving-guides/moving-house-checklist-adelaide/', cta: 'Read the checklist' },
+    ],
+    faqs: [
+      { question: 'Do you move whole houses in Golden Grove, including the garage?', answer: 'Yes. ZQ Removals moves houses, townhouses and furniture in Golden Grove. List the garage, shed and outdoor items with the rooms, so the crew size and the time allowed match the whole job.' },
+      { question: 'Can the truck use my driveway in Golden Grove?', answer: 'Often it can, if the driveway is clear and the truck fits. Tell us whether cars, a caravan or a boat will be there on the day, and send a photo of the frontage so the plan suits the driveway or the street.' },
+      { question: 'Should I avoid school times for a Golden Grove move?', answer: 'If your street is near one of the local schools, a start time away from drop-off and pick-up can help keep the kerb clear. Tell us your preferred time and we will discuss it.' },
+      { question: 'Can you move a trampoline, shed contents or outdoor furniture?', answer: 'Yes. List each item, say whether it is already dismantled, and include sizes for anything large, so the loading time allowed is realistic.' },
+      { question: 'Do you move from Golden Grove to Modbury or Mawson Lakes?', answer: 'Yes. Both have their own pages. Send the access notes for each address, such as stairs, a lift or where the truck can park.' },
+    ],
+  },
+  // Modbury: City of Tea Tree Gully; 5092; adjoining Modbury North, Modbury Heights, Ridgehaven, Valley View, St Agnes,
+  // Holden Hill, Hope Valley; at the end of the Adelaide O-Bahn; Tea Tree Plaza interchange; Westfield Tea Tree Plaza;
+  // Modbury Hospital; Civic Park across the road from Tea Tree Plaza; Montague Road. ABS SAL40898.
+  'modbury': {
+    h1: 'Modbury removalists: houses, townhouses and units near Tea Tree Plaza',
+    lead: 'Modbury moves range from family houses to townhouses and units around the Tea Tree Plaza end of the O-Bahn. Send the two addresses, the inventory and a note on where the truck can pull in, and ZQ Removals will discuss the crew and the time the job needs.',
+    points: ['Houses, townhouses and units in Modbury, SA 5092', 'Office and small business moves discussed too', 'Loading spot and carry path agreed before booking'],
+    sections: [
+      {
+        module: 'local-intro',
+        eyebrow: 'Modbury at a glance',
+        heading: 'Moving house or unit in Modbury',
+        intro: 'Modbury is in the City of Tea Tree Gully and is home to Westfield Tea Tree Plaza and Modbury Hospital.',
+        paragraphs: [
+          'The suburb sits at the end of the Adelaide O-Bahn, with the Tea Tree Plaza interchange forming part of the busway, and Civic Park lies across the road from Tea Tree Plaza. Around it are Modbury North, Modbury Heights, Ridgehaven, Valley View, St Agnes, Holden Hill and Hope Valley.',
+          'Most Modbury moves are planned around three things: the size of the home, how close the truck can get, and whether the other address is a house or a unit. Tell us the property type at each end, how many bedrooms, and any large items, such as a corner lounge, a dining suite or a fridge, that will need a trolley.',
+        ],
+      },
+      {
+        module: 'logistics-access',
+        eyebrow: 'Getting the truck close',
+        heading: 'Main roads, shopping-centre streets and unit car parks',
+        intro: 'A short, level carry saves more time than anything else on the day.',
+        paragraphs: [
+          'If you are moving out of a unit or townhouse group, find out where a truck can stand without blocking other residents: a visitor bay, the common driveway or the street. Tell us how many steps there are between that spot and your door, and whether the path is shared.',
+          'Near Tea Tree Plaza, Modbury Hospital or Montague Road, check the posted signs outside your address for the day and time of the move, including any clearway, bus stop or time-limited parking, and let us know what they say. If the closest legal spot is around the corner, estimate that walk.',
+          'For a house, say whether the truck can use the driveway and whether a carport roof, a low tree or a gate narrows it. Photos of the driveway and the front door help the crew bring the right trolleys and blankets.',
+        ],
+      },
+      {
+        module: 'local-insights',
+        eyebrow: 'Homes in Modbury',
+        heading: 'What the census says about Modbury homes',
+        intro: 'Separate houses lead in this City of Tea Tree Gully suburb, with a solid share of townhouses and rentals.',
+        paragraphs: [
+          'Of the 2,216 occupied private dwellings counted in Modbury in 2021, 75.3% were separate houses, 18.5% were semi-detached, row, terrace or townhouse dwellings and 5.6% were flats or apartments. That mix means the crew may be carrying from a garage one day and along a shared driveway the next.',
+          'Townhouse moves often take longer on the stairs than on the road. Count the internal stairs, note any landing where a mattress or a tall bookcase has to turn, and say whether beds and tables can be taken apart before the crew arrives.',
+          'Close to a third of Modbury homes (31.2%) were rented at the census. If your lease ends on moving day, book a start time that leaves room for the final clean and the key return. Source: ABS 2021 Census QuickStats, Modbury (SA).',
+        ],
+      },
+      {
+        module: 'local-service-summary',
+        eyebrow: 'Services in Modbury',
+        heading: 'Moves ZQ Removals handles in Modbury',
+        intro: 'From one room to a whole business.',
+        paragraphs: [
+          'In Modbury, ZQ Removals quotes house, townhouse and unit moves, furniture-only jobs, office and shop relocations, and packing, which has its own quote. For a move to another state, ask about interstate removals.',
+        ],
+      },
+      {
+        module: 'nearby-suburbs',
+        eyebrow: 'Around Modbury',
+        heading: 'When the other address is close by',
+        intro: 'Several suburbs border Modbury.',
+        paragraphs: [
+          'Moving to Modbury North, Modbury Heights, Ridgehaven, St Agnes or Hope Valley is a short trip, so send the stairs, parking and carry details for both homes. Golden Grove, Tea Tree Gully, Salisbury and Mawson Lakes have their own pages, linked below.',
+        ],
+      },
+      {
+        module: 'local-route',
+        eyebrow: 'Where Modbury moves go',
+        heading: 'North-east, across Adelaide or interstate',
+        intro: 'Many Modbury moves stay close, but not all.',
+        paragraphs: [
+          'Golden Grove and Tea Tree Gully are in the same council area and have their own pages, as do Salisbury and Mawson Lakes. When the other address is one of them, the access at each end usually matters more than the drive between them.',
+          'For an office or shop near the Tea Tree Plaza area, tell us the number of desks, any computer equipment and when the business has to reopen, so the move can be planned around trading hours. For an interstate move, mention the destination early.',
+        ],
+      },
+      {
+        module: 'trust',
+        eyebrow: 'Verify first',
+        heading: 'Ratings and registration',
+        intro: 'Both are public, so you can check them before you call.',
+        paragraphs: [
+          'ZQ Removals currently shows {{google.rating}} on Google from {{google.reviewCount}} reviews. They cover all kinds of moves across Adelaide rather than Modbury alone, so look for reviews of jobs like yours.',
+          'The business ABN is 97 954 095 119, trading as ZQ Removals Adelaide. Questions about cover, or about a unit group\'s moving rules, are best asked before the booking is confirmed.',
+        ],
+      },
+    ],
+    nearby: [
+      { title: 'Removalists Golden Grove', copy: 'Golden Grove, also in the City of Tea Tree Gully, is mostly separate houses with garages and backyards.', href: '/removalists-golden-grove/', cta: 'View Golden Grove removalists' },
+      { title: 'Removalists Tea Tree Gully', copy: 'The suburb of Tea Tree Gully, in the same council area, has a page for house moves and driveway checks.', href: '/removalists-tea-tree-gully/', cta: 'View Tea Tree Gully removalists' },
+      { title: 'Removalists Salisbury', copy: 'Salisbury is another northern page, covering house and unit moves.', href: '/removalists-salisbury/', cta: 'View Salisbury removalists' },
+      { title: 'Removalists Mawson Lakes', copy: 'Mawson Lakes combines houses, townhouses and apartments around a recreation lake.', href: '/removalists-mawson-lakes/', cta: 'View Mawson Lakes removalists' },
+      { eyebrow: 'Area hub', title: 'Northern Adelaide removalists', copy: 'The northern suburb pages, gathered on one hub.', href: '/removalists-northern-adelaide/', cta: 'Northern Adelaide removals' },
+      { eyebrow: 'Moving service', title: 'House removals', copy: 'Whole-home moves, with the crew matched to the inventory.', href: '/house-removals-adelaide/', cta: 'House removals' },
+      { eyebrow: 'Moving service', title: 'Office removals', copy: 'Desks, filing and IT equipment moved with the business timing in mind.', href: '/office-removals-adelaide/', cta: 'Office removals' },
+      { eyebrow: 'Moving service', title: 'Packing services', copy: 'Packing is quoted separately from the move itself.', href: '/packing-services-adelaide/', cta: 'Packing services' },
+    ],
+    faqs: [
+      { question: 'What affects the price of a Modbury move?', answer: 'The time the job takes: the amount of furniture and boxes, the number of stairs, how far the crew carries each item from the truck, and any packing or extra stops. A 1-hour call-out/travel charge applies to every job, and the published rates are on the prices page.' },
+      { question: 'Can you move a Modbury townhouse with internal stairs?', answer: 'Yes. Count the stairs, note any tight landing, and tell us which beds, desks or tables can be taken apart, so the crew size and time allowed suit the stairs.' },
+      { question: 'Do you move offices or shops in Modbury?', answer: 'Yes. Tell us the number of workstations, any IT equipment and the time the business must be running again, and we will plan the crew and the loading order around it.' },
+      { question: 'Where should the truck park near Tea Tree Plaza?', answer: 'That depends on your street. Check the posted signs outside your address for the day of the move and tell us what they say; if the nearest legal spot is further away, tell us how far, so the quote allows for the longer carry.' },
+      { question: 'Do you move between Modbury, Golden Grove and Tea Tree Gully?', answer: 'Yes. Each suburb has its own page. Send the access notes for both addresses and we will discuss the crew size.' },
+    ],
+  },
+  // Tea Tree Gully (the suburb): City of Tea Tree Gully; 5091; adjoining Redwood Park, Banksia Park, Upper Hermitage,
+  // Houghton, Ridgehaven, St Agnes, Vista; Highercombe Hotel (1854) on Perseverance Road, now the Tea Tree Gully Heritage
+  // Museum; old council chambers on Haines Road; the gully as "a gradient negotiable by bullock wagons". ABS SAL41432.
+  'tea-tree-gully': {
+    h1: 'Tea Tree Gully removalists: house moves, driveways and heritage streets',
+    lead: 'In Tea Tree Gully, SA 5091, nine in ten homes are separate houses, so most moves come down to the driveway, the garage and the path to the front door. Send both addresses, the inventory and a photo of the driveway, and ZQ Removals will discuss the crew size and moving time.',
+    points: ['House moves in the suburb of Tea Tree Gully', 'Driveway grade and steps checked from photos', 'Garage, shed and garden items included in the plan'],
+    sections: [
+      {
+        module: 'local-intro',
+        eyebrow: 'Moving in Tea Tree Gully',
+        heading: 'The suburb, not just the council',
+        intro: 'Tea Tree Gully is a suburb as well as part of the name of the City of Tea Tree Gully, the council it sits in.',
+        paragraphs: [
+          'The Highercombe Hotel on Perseverance Road was built in 1854 and now houses the Tea Tree Gully Heritage Museum, and the old council chambers on Haines Road are on the South Australian Heritage Register. Part of Anstey Hill Recreation Park lies in the suburb, which adjoins Redwood Park, Banksia Park, Upper Hermitage, Houghton, Ridgehaven, St Agnes and Vista.',
+          'The gully that gave the suburb its name was described as a gradient bullock wagons could manage. If your own driveway or front path rises or falls from the street, a photo taken from the kerb shows the crew more than a description can, and it helps decide where the truck should stop.',
+        ],
+      },
+      {
+        module: 'logistics-access',
+        eyebrow: 'Driveways and steps',
+        heading: 'Slopes, steps and where the truck stops',
+        intro: 'Level ground near the truck makes loading quicker and safer.',
+        paragraphs: [
+          'If the driveway is steep, tell us whether a truck could stand on it safely or whether loading should happen from the street. A steep driveway can mean a longer carry from the kerb, so estimate the walk and count any steps between the footpath and the door.',
+          'If your home is on Perseverance Road, Haines Road or another through road, check the posted parking signs for the day and time of the move and tell us what they say. On a narrow or winding street, say whether cars are usually parked on both sides.',
+          'Retaining walls, garden beds and narrow side paths limit how wide an item can be carried around a house. Measure the narrowest point of any side path the crew may need, especially for a fridge, a washing machine or outdoor furniture stored behind the house.',
+        ],
+      },
+      {
+        module: 'local-insights',
+        eyebrow: 'Homes in Tea Tree Gully',
+        heading: 'Separate houses, few units, mostly owner-occupied',
+        intro: 'The census figures for this City of Tea Tree Gully suburb point to whole-house moves.',
+        paragraphs: [
+          'Separate houses were 90.0% of the 1,362 occupied private dwellings in Tea Tree Gully at the 2021 Census. Flats or apartments were 6.5%, and semi-detached, row, terrace or townhouse dwellings 3.4%. Very few moves here involve a lift; many involve a carport, a shed and a garden.',
+          'With a whole house, the quickest way to an accurate time estimate is a room-by-room list plus the outside areas: the carport, the shed, the pergola and anything stored under the house. Mention pot plants, ride-on mowers or garden statues separately, because they need different handling.',
+          'Only 14.0% of occupied homes were rented. If you own and are settling on moving day, check with your conveyancer when you can collect the keys at the new address before you set the start time. Source: ABS 2021 Census QuickStats, Tea Tree Gully (SA).',
+        ],
+      },
+      {
+        module: 'local-service-summary',
+        eyebrow: 'Services in Tea Tree Gully',
+        heading: 'Moving services for Tea Tree Gully homes',
+        intro: 'Most jobs here are whole-house moves.',
+        paragraphs: [
+          'ZQ Removals quotes house moves, furniture-only jobs, packing and interstate removals for addresses in the suburb of Tea Tree Gully, with packing quoted on its own. If you only need a few large pieces moved, such as a fridge and a lounge, say so; it may not need a whole-house booking.',
+        ],
+      },
+      {
+        module: 'nearby-suburbs',
+        eyebrow: 'Neighbouring suburbs',
+        heading: 'Redwood Park, Vista and the other neighbours',
+        intro: 'The same driveway and step checks apply next door.',
+        paragraphs: [
+          'If you are moving to Redwood Park, Banksia Park, Vista, Houghton or Upper Hermitage, send driveway photos for both homes. Modbury and Golden Grove, also in the City of Tea Tree Gully, have their own pages below.',
+        ],
+      },
+      {
+        module: 'local-route',
+        eyebrow: 'Moving from Tea Tree Gully',
+        heading: 'Nearby, into the city or further away',
+        intro: 'Plan the route around both ends of the move.',
+        paragraphs: [
+          'Moves to Modbury or Golden Grove stay in the same council area and have their own pages. If the new home is in the Adelaide Hills, say whether that driveway is steep or unsealed too, because then both ends shape the plan.',
+          'Heading into the inner suburbs, a city apartment or another state? Tell us about lifts, loading docks or a storage stop early. Every booking carries a 1-hour call-out/travel charge.',
+        ],
+      },
+      {
+        module: 'trust',
+        eyebrow: 'Before you choose',
+        heading: 'Look us up first',
+        intro: 'Reviews and registration details are public.',
+        paragraphs: [
+          'Google lists ZQ Removals at {{google.rating}} from {{google.reviewCount}} reviews, gathered from jobs across Adelaide. Reading the reviews about house moves will tell you more than the overall number.',
+          'You can look up ABN 97 954 095 119 for ZQ Removals Adelaide on the public ABN register. Ask about cover for fragile or valuable items before you book.',
+        ],
+      },
+    ],
+    nearby: [
+      { title: 'Removalists Modbury', copy: 'Modbury, in the same council area, has houses, townhouses and units near Tea Tree Plaza and the O-Bahn.', href: '/removalists-modbury/', cta: 'View Modbury removalists' },
+      { title: 'Removalists Golden Grove', copy: 'Golden Grove, also in the City of Tea Tree Gully, is a planned suburb of estate houses.', href: '/removalists-golden-grove/', cta: 'View Golden Grove removalists' },
+      { title: 'Removalists Campbelltown', copy: 'Campbelltown has its own page for home and unit moves in the eastern suburbs.', href: '/removalists-campbelltown/', cta: 'View Campbelltown removalists' },
+      { title: 'Removalists Mawson Lakes', copy: 'Mawson Lakes has houses, townhouses and apartments, some with lifts to book.', href: '/removalists-mawson-lakes/', cta: 'View Mawson Lakes removalists' },
+      { eyebrow: 'Area page', title: 'Adelaide Hills removalists', copy: 'Moving up into the hills? See what to send about driveways and access.', href: '/removalists-adelaide-hills/', cta: 'Adelaide Hills removals' },
+      { eyebrow: 'Moving service', title: 'House removals', copy: 'Whole-house moves, including the carport, the shed and the garden.', href: '/house-removals-adelaide/', cta: 'House removals' },
+      { eyebrow: 'Moving service', title: 'Local removals', copy: 'Moves within Adelaide, planned around access at both addresses.', href: '/local-removals-adelaide/', cta: 'Local removals' },
+      { eyebrow: 'Planning guide', title: 'Preparing a house move', copy: 'What to sort, measure and book before a whole-house move.', href: '/adelaide-moving-guides/prepare-house-move-adelaide/', cta: 'Read the guide' },
+    ],
+    faqs: [
+      { question: 'Is this page about the suburb or the council?', answer: 'The suburb of Tea Tree Gully, SA 5091, which is in the City of Tea Tree Gully. ZQ Removals also moves homes in the other suburbs of that council area, such as Modbury and Golden Grove.' },
+      { question: 'My driveway is steep. Can the truck still load there?', answer: 'Send a photo from the street and one from the top of the driveway. If it is not safe for the truck, the crew loads from the kerb and the quote allows for the longer carry.' },
+      { question: 'Do you move shed and garden items?', answer: 'Yes. List shed contents, garden furniture, pot plants and any machinery separately, and say whether anything needs dismantling or draining, such as a mower.' },
+      { question: 'How should I time a move around settlement?', answer: 'Ask your conveyancer when the keys will be available at the new home, then choose a start time with some room either side. Tell us if the timing is tight and we will discuss it.' },
+      { question: 'Can you move between Tea Tree Gully and the Adelaide Hills?', answer: 'Yes. Send the access notes for both addresses, especially driveway slope, steps and where the truck can stop at each end.' },
+    ],
+  },
+  // Henley Beach: City of Charles Sturt; 5022; adjoining Grange, Henley Beach South, Fulham Gardens, Fulham and Gulf St
+  // Vincent; Grange Road, Henley Beach Road, Seaview Road along the coast, the Esplanade; Henley Beach jetty; Henley
+  // Square behind the jetty on the Esplanade. ABS SAL40584.
+  'henley-beach': {
+    h1: 'Henley Beach removalists for apartments, houses and townhouses',
+    lead: 'More than one in five homes in Henley Beach, SA 5022 is a flat or apartment, so a move here often starts with the floor number and the lift. Send that for both addresses, with the inventory and the nearest place the truck can stop, and ZQ Removals will discuss the crew size and moving time.',
+    points: ['Apartments, townhouses and houses by the coast', 'Lift bookings and stair carries planned ahead', 'Parking near the Esplanade and Henley Square checked'],
+    sections: [
+      {
+        module: 'local-intro',
+        eyebrow: 'Moving in Henley Beach',
+        heading: 'Henley Beach moves, from the square to the side streets',
+        intro: 'Henley Beach is a coastal suburb in the City of Charles Sturt, facing Gulf St Vincent.',
+        paragraphs: [
+          'Henley Square sits behind the Henley Beach jetty on the Esplanade, and Seaview Road runs along the coast through the suburb. Henley Beach adjoins Grange, Henley Beach South, Fulham Gardens and Fulham, and Grange Road and Henley Beach Road both lead inland from it.',
+          'An apartment above street level, a townhouse in a small group and a house on a residential street each need a different plan, even within a few blocks. Tell us the type of home at each end, how many bedrooms, and which pieces are the largest or heaviest.',
+        ],
+      },
+      {
+        module: 'logistics-access',
+        eyebrow: 'Lifts, stairs and parking',
+        heading: 'Apartment buildings and the streets near the square',
+        intro: 'For an apartment, the building often sets the timetable.',
+        paragraphs: [
+          'Ask your building manager or strata whether the lift has to be booked, whether it needs protective padding and which hours moves are allowed, and pass those details on with your enquiry. If there is no lift, tell us how many flights of stairs there are and whether the stairwell turns.',
+          'If you are near Henley Square or the Esplanade, check the posted parking signs for the day and time of your move, and think about whether an event or a busy beach day could fill the street. A weekday start can be simpler; tell us which days suit you.',
+          'For a house on Henley Beach Road, Grange Road or Seaview Road, say whether the truck can use a driveway or a rear lane, or whether it must stop on the road itself. On a side street, a photo of the kerb outside the house is usually enough.',
+        ],
+      },
+      {
+        module: 'local-insights',
+        eyebrow: 'Homes in Henley Beach',
+        heading: 'Henley Beach homes by the numbers',
+        intro: 'Houses lead in this City of Charles Sturt suburb, but flats and townhouses are a big part of the mix.',
+        paragraphs: [
+          'The 2021 Census counted 2,570 occupied private dwellings in Henley Beach. Separate houses made up 57.6%, flats or apartments 22.1%, and semi-detached, row, terrace or townhouse dwellings 19.8%. That is a wide spread of move types for one coastal suburb.',
+          'Apartment moves here are often about fitting furniture into the lift and along the corridor rather than the size of the truck. Measure the lift door and the inside of the lift car, and compare them with your largest sofa, mattress and fridge well before moving day.',
+          'Rentals made up 30.5% of occupied homes. If you are leaving a rented apartment, check whether the building wants notice of the move-out as well as your lease end date. Source: ABS 2021 Census QuickStats, Henley Beach (SA).',
+        ],
+      },
+      {
+        module: 'local-service-summary',
+        eyebrow: 'Services in Henley Beach',
+        heading: 'Moving options for Henley Beach homes',
+        intro: 'Apartment, house and furniture-only moves are all quoted.',
+        paragraphs: [
+          'For Henley Beach, ZQ Removals quotes apartment and unit moves, house and townhouse moves, furniture-only jobs and packing. Packing has a separate quote, and an interstate move is quoted for its route.',
+        ],
+      },
+      {
+        module: 'nearby-suburbs',
+        eyebrow: 'The coast either side',
+        heading: 'Henley Beach neighbours with their own pages',
+        intro: 'Two adjoining suburbs have their own pages.',
+        paragraphs: [
+          'Grange and Henley Beach South adjoin Henley Beach, and each has a page with its own access notes. For Fulham Gardens and Fulham, inland, the advice on this page applies: check parking, stairs and the carry path at both ends.',
+        ],
+      },
+      {
+        module: 'local-route',
+        eyebrow: 'Henley Beach and beyond',
+        heading: 'Short coastal moves and longer trips',
+        intro: 'Neighbouring suburbs keep the drive short; access sets the time.',
+        paragraphs: [
+          'A move to Grange, Henley Beach South or Fulham Gardens is short on the road, so most of the time goes into carrying and loading. West Beach is further south along the coast, past Henley Beach South, and several of these suburbs have pages below.',
+          'Heading inland along Henley Beach Road or Grange Road towards the city, the eastern suburbs or the hills? Send the access notes for the destination too, such as an apartment loading dock or a long driveway.',
+        ],
+      },
+      {
+        module: 'trust',
+        eyebrow: 'Do your checks',
+        heading: 'Ratings and business registration',
+        intro: 'Check both before you choose a removalist for Henley Beach.',
+        paragraphs: [
+          'ZQ Removals has {{google.rating}} on Google from {{google.reviewCount}} reviews. The reviews span every kind of job the business does in Adelaide, so look for apartment or coastal moves if that is what you need.',
+          'ZQ Removals Adelaide trades under ABN 97 954 095 119. Ask about cover, and about any rules your apartment building has for removalists, before you book.',
+        ],
+      },
+    ],
+    nearby: [
+      { title: 'Removalists Grange', copy: 'Grange adjoins Henley Beach and has coastal houses, townhouses and units of its own.', href: '/removalists-grange/', cta: 'View Grange removalists' },
+      { title: 'Removalists Henley Beach South', copy: 'Henley Beach South adjoins Henley Beach to the south, down to the River Torrens outlet.', href: '/removalists-henley-beach-south/', cta: 'View Henley Beach South removalists' },
+      { title: 'Removalists West Beach', copy: 'West Beach is further south along the coast, beside Adelaide Airport.', href: '/removalists-west-beach/', cta: 'View West Beach removalists' },
+      { title: 'Removalists Semaphore', copy: 'Semaphore is further north along the coast, on the Lefevre Peninsula.', href: '/removalists-semaphore/', cta: 'View Semaphore removalists' },
+      { eyebrow: 'Moving service', title: 'Apartment removals', copy: 'Lift bookings, stairwells and loading areas planned before the day.', href: '/apartment-removalists-adelaide/', cta: 'Apartment removalists' },
+      { eyebrow: 'Moving service', title: 'Packing services', copy: 'Packing is quoted separately. Say which rooms you want packed.', href: '/packing-services-adelaide/', cta: 'Packing services' },
+      { eyebrow: 'Moving service', title: 'House removals', copy: 'Houses and townhouses, with stairs and parking planned ahead.', href: '/house-removals-adelaide/', cta: 'House removals' },
+      { eyebrow: 'Planning guide', title: 'Apartment moving tips', copy: 'Lifts, building rules and measuring furniture for an apartment move.', href: '/adelaide-moving-guides/apartment-moving-tips-adelaide/', cta: 'Read the apartment tips' },
+    ],
+    faqs: [
+      { question: 'Can you move a Henley Beach apartment with a lift?', answer: 'Yes. Tell us the floor, whether the lift must be booked or padded, and the hours your building allows moves, and we will plan the crew and the timing around them.' },
+      { question: 'What if my Henley Beach building has no lift?', answer: 'Tell us how many flights of stairs there are, whether the stairwell turns, and which items are largest. Stair carries take longer, so the time allowed reflects them.' },
+      { question: 'Is parking harder near Henley Square?', answer: 'It can be, depending on the day. Check the posted signs outside your address for the day and time of the move, and tell us what they say, so the plan allows for the nearest legal space.' },
+      { question: 'Do you pack apartments in Henley Beach?', answer: 'Yes. Packing is quoted separately. Tell us which rooms or items you want packed, and whether anything fragile needs extra care.' },
+      { question: 'Do you move between Henley Beach and Grange or Henley Beach South?', answer: 'Yes. All three suburbs have their own pages. Send the access notes for both addresses.' },
+    ],
+  },
+  // Henley Beach South: City of Charles Sturt (Henley Ward); 5022; adjoining Henley Beach (north), Fulham (east), West
+  // Beach (south), Gulf St Vincent (west); between Henley Beach Road and the River Torrens Outlet; Torrens Linear Park;
+  // Seaview Road; Hazel Terrace (Henley Beach Primary School); William Atkin Reserve (Catalina Flying Boats Memorial).
+  // ABS SAL40585.
+  'henley-beach-south': {
+    h1: 'Henley Beach South removalists between Henley Beach Road and the river',
+    lead: 'Henley Beach South, SA 5022 runs from Henley Beach Road down to the River Torrens outlet, with a beach the length of the suburb. Tell us which street you are on, what kind of home it is and where a truck can stop, and ZQ Removals will discuss the crew size and moving time for both addresses.',
+    points: ['Houses, townhouses and apartments in a compact coastal suburb', 'Stairs, lifts and carry paths noted before booking', 'Moves to Henley Beach, West Beach and beyond'],
+    sections: [
+      {
+        module: 'local-intro',
+        eyebrow: 'Henley Beach South moves',
+        heading: 'A compact suburb between two larger ones',
+        intro: 'Henley Beach South is in the City of Charles Sturt, with Henley Beach to the north, Fulham to the east and West Beach to the south.',
+        paragraphs: [
+          'The suburb lies between Henley Beach Road and the River Torrens outlet, with the Torrens Linear Park running along the outlet. Seaview Road runs north to south, roughly parallel with the coast, and William Atkin Reserve is home to the Catalina Flying Boats Memorial.',
+          'Because Henley Beach South is compact, many moves start or finish just over its boundary, in Henley Beach or West Beach. Even then, the plan depends on each address: a ground-floor unit, a two-storey house and an apartment with a lift all take different amounts of time.',
+        ],
+      },
+      {
+        module: 'logistics-access',
+        eyebrow: 'Access notes',
+        heading: 'Seaview Road, the river end and the side streets',
+        intro: 'Tell us which part of the suburb you are in and how the truck reaches the door.',
+        paragraphs: [
+          'If you are on Seaview Road or Henley Beach Road, check the posted signs for the day and time of the move, and tell us whether there is a driveway the truck can use or only street space. If you are near Hazel Terrace and the primary school, mention it, because school times can change how full the street is.',
+          'If your home backs onto the linear park, or is reached by a footpath or shared driveway rather than straight from the road, walk the path the crew would take with a loaded trolley and note any steps, gates or tight corners.',
+          'For a two-storey house, tell us which bedrooms are upstairs and whether the stairs turn. Bed bases, wardrobes and desks may need to be taken apart to come down; say which ones you can dismantle yourself.',
+        ],
+      },
+      {
+        module: 'local-insights',
+        eyebrow: 'Homes in Henley Beach South',
+        heading: 'The housing mix in Henley Beach South',
+        intro: 'A suburb of houses, with apartments and townhouses alongside.',
+        paragraphs: [
+          'In 2021 Henley Beach South had 1,101 occupied private dwellings. Separate houses were 63.2% of them, flats or apartments 19.0%, and semi-detached, row, terrace or townhouse dwellings 17.2%. With nearly a fifth of homes being flats or apartments, lift and stair details matter here as much as parking does.',
+          'If you live near the beach, gear stored in the garage or carport is easy to forget: boards, wetsuits, umbrellas, storage tubs and bikes. Count it in, so the truck space and loading time are right.',
+          'Just over a quarter of occupied dwellings (26.5%) were rented. If you rent, ask your property manager about the final inspection time before you choose the move date. Source: ABS 2021 Census QuickStats, Henley Beach South (SA).',
+        ],
+      },
+      {
+        module: 'local-route',
+        eyebrow: 'Where you are headed',
+        heading: 'Next door, across Adelaide or interstate',
+        intro: 'A short move still needs both addresses planned.',
+        paragraphs: [
+          'West Beach and Henley Beach both adjoin the suburb and have their own pages, and Grange is further north along the coast. For these short trips the drive is the smaller part of the job; carrying, stairs and loading make up most of the time.',
+          'If you are moving to the eastern suburbs, the north, the hills or another state, include the destination in your first message. Longer and interstate moves are planned around the whole route and any storage.',
+        ],
+      },
+      {
+        module: 'trust',
+        eyebrow: 'Checks you can make',
+        heading: 'Reviews, ABN and cover questions',
+        intro: 'Everything here can be checked independently.',
+        paragraphs: [
+          'ZQ Removals is listed on Google with a {{google.rating}} rating from {{google.reviewCount}} reviews, covering moves across Adelaide, not just Henley Beach South.',
+          'The ABN for ZQ Removals Adelaide is 97 954 095 119. If you have antiques, artwork or other items you are worried about, ask what cover applies before booking.',
+        ],
+      },
+    ],
+    nearby: [
+      { title: 'Removalists Henley Beach', copy: 'Henley Beach adjoins Henley Beach South to the north, around Henley Square and the jetty.', href: '/removalists-henley-beach/', cta: 'View Henley Beach removalists' },
+      { title: 'Removalists West Beach', copy: 'West Beach adjoins to the south, across the River Torrens outlet, and borders Adelaide Airport.', href: '/removalists-west-beach/', cta: 'View West Beach removalists' },
+      { title: 'Removalists Grange', copy: 'Grange is further north along the coast, past Henley Beach.', href: '/removalists-grange/', cta: 'View Grange removalists' },
+      { title: 'Removalists Glenelg', copy: 'Glenelg is further south along the coast, past West Beach and Glenelg North.', href: '/removalists-glenelg/', cta: 'View Glenelg removalists' },
+      { eyebrow: 'Moving service', title: 'House removals', copy: 'Two-storey and single-level houses, with the crew matched to the inventory.', href: '/house-removals-adelaide/', cta: 'House removals' },
+      { eyebrow: 'Moving service', title: 'Apartment removals', copy: 'Lift and stair moves planned with your building in advance.', href: '/apartment-removalists-adelaide/', cta: 'Apartment removalists' },
+      { eyebrow: 'Moving service', title: 'Interstate removals', copy: 'Leaving Henley Beach South for another state? See what to send first.', href: '/interstate-removals-adelaide/', cta: 'Interstate moving information' },
+      { eyebrow: 'Planning guide', title: 'Preparing furniture for moving', copy: 'How to empty, dismantle and protect furniture before the crew arrives.', href: '/adelaide-moving-guides/how-to-prepare-furniture-for-moving/', cta: 'Read the furniture guide' },
+    ],
+    faqs: [
+      { question: 'Do you move apartments and houses in Henley Beach South?', answer: 'Yes. Tell us the property type at each address, the floor and lift details for an apartment, and which rooms are upstairs in a house, and we will suggest a crew size.' },
+      { question: 'My home is near the linear park. What should I tell you?', answer: 'Tell us how the crew reaches your door: straight from the road, along a footpath or through a shared driveway, plus any steps, gates or tight corners on the way.' },
+      { question: 'Can you take apart beds and wardrobes in a two-storey house?', answer: 'Yes. List the pieces that need dismantling and which floor they are on, and say which ones you will take apart yourself, so the time allowed is right.' },
+      { question: 'Do you move bikes, boards and beach gear?', answer: 'Yes. Add them to the inventory with any storage tubs or outdoor items, so there is room for them on the truck.' },
+      { question: 'Do you move between Henley Beach South and West Beach?', answer: 'Yes. West Beach adjoins Henley Beach South and has its own page. Send the access notes for both addresses.' },
+    ],
+  },
+  // Semaphore: City of Port Adelaide Enfield; 5019; adjoining Largs Bay (north), Exeter and Glanville (east), Semaphore
+  // South (south), Ethelton (south-east), Gulf St Vincent (west); the Esplanade, Semaphore Road, Military Road;
+  // boundaries Union and Hargrave streets, Hart Street, Woolnough Road and Swan Terrace; Semaphore jetty; Timeball Tower;
+  // Soldiers Memorial Clock and Odeon Star cinema on Semaphore Road; Fort Glanville Conservation Park; Lefevre
+  // Peninsula. ABS SAL41329.
+  'semaphore': {
+    h1: 'Semaphore removalists for Semaphore Road, the Esplanade and the streets between',
+    lead: 'Semaphore, SA 5019 is a seaside suburb on the Lefevre Peninsula, home to the Semaphore Jetty, Semaphore Road and the Esplanade. Send both addresses, your inventory and what is outside each front door, and ZQ Removals will discuss the crew size and moving time.',
+    points: ['Houses, townhouses and apartments by the sea', 'Main-street and Esplanade parking checked first', 'Moves around Port Adelaide and the western suburbs'],
+    sections: [
+      {
+        module: 'local-intro',
+        eyebrow: 'Moving in Semaphore',
+        heading: 'Semaphore moves, street by street',
+        intro: 'Semaphore is in the City of Port Adelaide Enfield, facing Gulf St Vincent.',
+        paragraphs: [
+          'Largs Bay lies to the north, Exeter and Glanville to the east, Ethelton to the south-east and Semaphore South to the south. The suburb is bounded by Union Street and Hargrave Street to the north, Hart Street to the south and Woolnough Road and Swan Terrace to the east, and it includes the Semaphore Jetty, the Timeball Tower and Fort Glanville Conservation Park.',
+          'Homes range from houses on residential streets to townhouses and apartments, and a move on Semaphore Road itself is different again, because the street is also home to the Odeon Star cinema and the Soldiers Memorial Clock. Tell us exactly where your entrance is and what is outside it.',
+        ],
+      },
+      {
+        module: 'logistics-access',
+        eyebrow: 'Parking and entrances',
+        heading: 'Semaphore Road, the Esplanade and Military Road',
+        intro: 'The busier the street outside, the more the loading plan matters.',
+        paragraphs: [
+          'If your home or apartment is on Semaphore Road, the Esplanade or Military Road, check the posted parking and loading signs for the day and time you want to move, and send us a photo of them. If the space outside is a bus stop, a loading bay or time-limited parking, estimate how far the nearest legal space is.',
+          'On the quieter residential streets, tell us whether you have off-street parking the truck could use, or whether it must stay on the road. If a corner block has a side gate that is closer to the back of the house than the front door, say so.',
+          'If an event is on near the foreshore on your chosen day, the streets around it may fill early. If you have a choice of days, tell us, and we will discuss a time that gives the truck a better chance of parking close.',
+        ],
+      },
+      {
+        module: 'local-insights',
+        eyebrow: 'Homes in Semaphore',
+        heading: 'Houses, townhouses and a share of apartments',
+        intro: 'Almost a quarter of homes in this City of Port Adelaide Enfield suburb are townhouses or similar.',
+        paragraphs: [
+          'At the 2021 Census, Semaphore had 1,141 occupied private dwellings: 65.2% separate houses, 22.9% semi-detached, row, terrace or townhouse dwellings, 11.2% flats or apartments and 0.4% other dwellings.',
+          'Semi-detached and townhouse moves can mean narrow hallways and steep internal stairs. Measure the tightest turn for your sofa and fridge, and say if anything was originally brought in through a window or a back door.',
+          'Rented homes made up 30.2% of occupied dwellings. If you are a tenant moving out, agree the cleaning and inspection times with the agent before you choose a start time. Source: ABS 2021 Census QuickStats, Semaphore (SA).',
+        ],
+      },
+      {
+        module: 'local-service-summary',
+        eyebrow: 'Services in Semaphore',
+        heading: 'What can be moved in Semaphore',
+        intro: 'Whole homes, single pieces and packing.',
+        paragraphs: [
+          'ZQ Removals quotes house, townhouse and apartment moves in Semaphore, furniture-only jobs and packing, which is priced on its own. Older or fragile pieces can be listed for extra wrapping, and interstate moves are quoted for the route.',
+        ],
+      },
+      {
+        module: 'nearby-suburbs',
+        eyebrow: 'Around Semaphore',
+        heading: 'Largs Bay, Exeter, Glanville and Ethelton',
+        intro: 'Moves into the adjoining suburbs are short drives.',
+        paragraphs: [
+          'A move to Largs Bay, Exeter, Glanville, Ethelton or Semaphore South is short, so the stairs, parking and carry at each end decide the time. Port Adelaide, Pennington, West Lakes and Grange have their own pages, linked below.',
+        ],
+      },
+      {
+        module: 'local-route',
+        eyebrow: 'Moves around the peninsula',
+        heading: 'Port Adelaide, the western suburbs and further',
+        intro: 'Plenty of Semaphore moves stay on or near the peninsula.',
+        paragraphs: [
+          'Port Adelaide, Pennington and West Lakes each have their own page, and Grange and Henley Beach are further south along the coast. When both addresses are close, carrying and loading make up most of the day.',
+          'For a move into the city, the eastern suburbs or interstate, tell us early about lifts, stairs or storage at the other end, so the truck and crew are planned for the whole day.',
+        ],
+      },
+      {
+        module: 'trust',
+        eyebrow: 'Check before you book',
+        heading: 'What you can verify about ZQ Removals',
+        intro: 'Ratings and registration are on public listings.',
+        paragraphs: [
+          'ZQ Removals holds a {{google.rating}} rating on Google from {{google.reviewCount}} reviews, drawn from moves all around Adelaide rather than Semaphore alone.',
+          'Search ABN 97 954 095 119 to confirm the ZQ Removals Adelaide registration. Ask about cover for older or fragile furniture before confirming the job.',
+        ],
+      },
+    ],
+    nearby: [
+      { title: 'Removalists Port Adelaide', copy: 'Port Adelaide has its own page for heritage and dockside access.', href: '/removalists-port-adelaide/', cta: 'View Port Adelaide removalists' },
+      { title: 'Removalists Pennington', copy: 'Pennington, in the City of Charles Sturt, is another western-suburbs page, covering mostly residential streets with a light industrial pocket to the south.', href: '/removalists-pennington/', cta: 'View Pennington removalists' },
+      { title: 'Removalists West Lakes', copy: 'West Lakes has its own notes on waterfront homes and unit access.', href: '/removalists-west-lakes/', cta: 'View West Lakes removalists' },
+      { title: 'Removalists Grange', copy: 'Grange is further south along the coast, with houses, townhouses and units near the beach.', href: '/removalists-grange/', cta: 'View Grange removalists' },
+      { eyebrow: 'Moving service', title: 'House removals', copy: 'Houses and townhouses, with stairs and tight turns planned in advance.', href: '/house-removals-adelaide/', cta: 'House removals' },
+      { eyebrow: 'Moving service', title: 'Apartment removals', copy: 'Esplanade and main-street apartments, with lifts and stairwells planned.', href: '/apartment-removalists-adelaide/', cta: 'Apartment removalists' },
+      { eyebrow: 'Moving service', title: 'Packing help', copy: 'Packing is quoted separately; flag older or fragile pieces.', href: '/packing-services-adelaide/', cta: 'Packing services' },
+      { eyebrow: 'Planning guide', title: 'Best time to move', copy: 'Choosing a day and a start time that suit both addresses.', href: '/adelaide-moving-guides/best-time-to-move-adelaide/', cta: 'Read the timing guide' },
+    ],
+    faqs: [
+      { question: 'Can you move a home on Semaphore Road?', answer: 'Yes. Send a photo of the parking and loading signs outside your entrance for the day of the move, and tell us how far the nearest legal space is from the door.' },
+      { question: 'What about an apartment on the Esplanade?', answer: 'Tell us the floor, whether there is a lift and whether it must be booked, and any hours your building sets for moves. Those details decide the timing more than the drive does.' },
+      { question: 'Do you move townhouses with steep stairs?', answer: 'Yes. Measure the tightest turn on the stairs and in the hall, and tell us which pieces can be taken apart, so the crew size suits the carry.' },
+      { question: 'Which suburbs are next to Semaphore?', answer: 'Largs Bay, Exeter, Glanville, Ethelton and Semaphore South. Port Adelaide, Pennington and West Lakes each have their own ZQ Removals page.' },
+      { question: 'Can you move older or antique furniture?', answer: 'Yes. Tell us which pieces are old or fragile, their sizes, and whether any can be taken apart, so they can be wrapped and loaded with care.' },
+    ],
+  },
+  // St Peters (SA): inner-eastern suburb; City of Norwood Payneham & St Peters; 5069; adjoining Walkerville, Joslin,
+  // Gilberton, Evandale, College Park, Stepney (Stepney's article also lists St Peters); St Peters Town Hall and 1911
+  // banquet hall (SA Heritage Register); Spicer Uniting Church; post office opened 1886; St Peter's College site in what
+  // is now Hackney (1854). No roads are named in the source, so none are used. ABS SAL41375.
+  'st-peters': {
+    h1: 'St Peters removalists: measuring large pieces for inner-eastern homes',
+    lead: 'Before a St Peters move, measure the large pieces, such as sideboards, wardrobes, dining tables and sofas, against the doorways and halls they must pass through. Send those furniture measurements with both addresses, and ZQ Removals will discuss the crew size and moving time.',
+    points: ['Houses and apartments in St Peters, SA 5069', 'Large furniture measured against doors and halls', 'Fragile and older pieces wrapped and protected'],
+    sections: [
+      {
+        module: 'local-intro',
+        eyebrow: 'Moving in St Peters',
+        heading: 'An inner-eastern suburb with heritage buildings',
+        intro: 'St Peters is an inner-eastern Adelaide suburb in the City of Norwood Payneham & St Peters.',
+        paragraphs: [
+          'Its neighbours are Walkerville, Joslin, Gilberton, Evandale, College Park and Stepney. St Peters Town Hall and its 1911 banquet hall are on the South Australian Heritage Register, the suburb is home to the Spicer Uniting Church, and its post office opened in 1886. St Peter\'s College moved in 1854 to a site in what is now Hackney.',
+          'Older homes and apartment blocks can both have doorways, halls and stairwells that were not built with modern furniture in mind. That is why the measurements matter more here than the size of the truck: if a piece will not turn into a hall, the crew needs to know before the day, not on it.',
+        ],
+      },
+      {
+        module: 'logistics-access',
+        eyebrow: 'Doors, halls and parking',
+        heading: 'Getting large furniture in and out',
+        intro: 'Plan the path for each big item, then the parking.',
+        paragraphs: [
+          'For each large item, measure its height, width and depth, then measure the narrowest door, hall or stair it has to pass through at both addresses. If a piece was assembled inside the room, say so; it may need to be taken apart again to leave.',
+          'Tell us whether the truck can use a driveway or has to stay on the street. If your street has time-limited or resident parking, check the posted signs for the day and time of the move, and tell us what they say so the quote allows for the walk from the nearest legal space.',
+          'In an apartment block, find out whether there is a lift, whether it has to be reserved, and its internal height. Tall wardrobes and bookcases are the pieces most likely not to stand up inside it.',
+        ],
+      },
+      {
+        module: 'local-insights',
+        eyebrow: 'Homes in St Peters',
+        heading: 'Mostly houses, with a sizeable share of apartments',
+        intro: 'The census mix explains why both house and apartment questions come up.',
+        paragraphs: [
+          'Of the 1,231 occupied private dwellings in St Peters at the 2021 Census, 71.5% were separate houses, 16.9% flats or apartments and 10.6% semi-detached, row, terrace or townhouse dwellings.',
+          'In a house move, rugs, artwork, mirrors and glass-fronted cabinets need more time to wrap than ordinary furniture. List them separately and say which rooms they are in, so the crew can bring enough blankets and plan the loading order.',
+          'Homes owned outright made up 43.1% of occupied dwellings, and rented homes 26.6%. If you have lived in the same house for a long time, allow time to sort the garage and storage spaces before the inventory goes in. Source: ABS 2021 Census QuickStats, St Peters (SA).',
+        ],
+      },
+      {
+        module: 'local-route',
+        eyebrow: 'From St Peters',
+        heading: 'Eastern-suburb moves and longer ones',
+        intro: 'Neighbouring suburbs keep the drive short.',
+        paragraphs: [
+          'Stepney and Walkerville adjoin St Peters and have their own pages, and Stepney is in the same council area. For moves like these, the time goes into carrying and loading the big pieces, not the drive.',
+          'If you are moving to the hills, the coast or another state, tell us the destination with your enquiry, and whether anything needs to go into storage first.',
+        ],
+      },
+      {
+        module: 'trust',
+        eyebrow: 'Before you decide',
+        heading: 'How to check us',
+        intro: 'Use public sources to check ZQ Removals.',
+        paragraphs: [
+          'There are {{google.reviewCount}} Google reviews of ZQ Removals, with an overall rating of {{google.rating}}. They come from jobs across Adelaide; read a few about furniture handling if that is your main concern.',
+          'ZQ Removals Adelaide is registered with ABN 97 954 095 119. If you are moving antiques or high-value pieces, ask what cover applies before you book.',
+        ],
+      },
+    ],
+    nearby: [
+      { title: 'Removalists Stepney', copy: 'Stepney adjoins St Peters and is also in the City of Norwood Payneham & St Peters.', href: '/removalists-stepney/', cta: 'View Stepney removalists' },
+      { title: 'Removalists Walkerville', copy: 'Walkerville adjoins St Peters and is the main suburb of the Town of Walkerville.', href: '/removalists-walkerville/', cta: 'View Walkerville removalists' },
+      { title: 'Removalists Norwood', copy: 'Norwood has its own page for eastern-suburbs moves, including access around The Parade.', href: '/removalists-norwood/', cta: 'View Norwood removalists' },
+      { title: 'Removalists Kensington Gardens', copy: 'Kensington Gardens has its own page, mostly for family-home moves.', href: '/removalists-kensington-gardens/', cta: 'View Kensington Gardens removalists' },
+      { eyebrow: 'Moving service', title: 'Packing services', copy: 'Packing is quoted separately. Mention fragile items and artwork.', href: '/packing-services-adelaide/', cta: 'Packing services' },
+      { eyebrow: 'Moving service', title: 'Apartment removals', copy: 'Lift reservations and stairwells planned with the building.', href: '/apartment-removalists-adelaide/', cta: 'Apartment removalists' },
+      { eyebrow: 'Moving service', title: 'House removals', copy: 'Whole-house moves with large pieces measured first.', href: '/house-removals-adelaide/', cta: 'House removals' },
+      { eyebrow: 'Planning guide', title: 'Preparing furniture for moving', copy: 'Measuring, emptying and dismantling large pieces before the day.', href: '/adelaide-moving-guides/how-to-prepare-furniture-for-moving/', cta: 'Read the furniture guide' },
+    ],
+    faqs: [
+      { question: 'What should I measure before a St Peters move?', answer: 'The height, width and depth of each large piece, and the narrowest door, hall, stair or lift it has to pass through at both addresses. Send the figures with your inventory.' },
+      { question: 'Can you move antiques or glass cabinets?', answer: 'Yes. List them separately with their sizes and say which rooms they are in, so the crew can bring enough blankets and plan the loading order.' },
+      { question: 'Do you move apartments in St Peters?', answer: 'Yes. Tell us the floor, whether there is a lift and whether it must be reserved, and its internal height if you have tall items such as wardrobes.' },
+      { question: 'What if a piece will not fit through the door?', answer: 'Tell us before the day. Some pieces can be taken apart, and others may fit through another door. If neither works, we will talk it through with you before booking.' },
+      { question: 'Do you move between St Peters, Stepney and Walkerville?', answer: 'Yes. Both neighbouring suburbs have their own pages. Send the access notes for each address.' },
+    ],
+  },
+  // Walkerville (SA): seat and main suburb of the Town of Walkerville; 5081; adjoining Collinswood, Manningham, Vale
+  // Park, Medindie Gardens, Medindie, Marden, Gilberton, St Peters, Royston Park, Joslin; Town Hall on Walkerville
+  // Terrace; Walkerville Wesleyan Cemetery on Smith Street; St Andrew's Anglican Church. ABS SAL41514.
+  'walkerville': {
+    h1: 'Walkerville removalists for townhouses, units and houses',
+    lead: 'Only about half the homes in Walkerville, SA 5081 are separate houses; most of the rest are townhouses, units and apartments. Tell us which you are moving from and to, how the entrance is reached and where the truck can wait, and ZQ Removals will discuss the crew size and moving time.',
+    points: ['Townhouses, units and houses in the Town of Walkerville', 'Shared driveways and common areas planned ahead', 'Moves to Medindie, St Peters and nearby suburbs'],
+    sections: [
+      {
+        module: 'local-intro',
+        eyebrow: 'Walkerville moves',
+        heading: 'Moving in the main suburb of the Town of Walkerville',
+        intro: 'Walkerville is the seat and main suburb of the Town of Walkerville, its own council area.',
+        paragraphs: [
+          'The Town Hall stands on Walkerville Terrace, the Walkerville Wesleyan Cemetery is on Smith Street and St Andrew\'s Anglican Church appears on the town seal. The suburb adjoins Medindie, Medindie Gardens, Collinswood, Manningham, Vale Park, Marden, Royston Park, Joslin, Gilberton and St Peters.',
+          'With almost half of its homes being townhouses, units or apartments, many Walkerville moves involve a shared driveway, a common hallway or a strata group with its own rules. Tell us about those before the day, along with the bedrooms and the largest items.',
+        ],
+      },
+      {
+        module: 'logistics-access',
+        eyebrow: 'Shared access',
+        heading: 'Common driveways, visitor parking and the street',
+        intro: 'In a townhouse or unit group, the neighbours share the access with you.',
+        paragraphs: [
+          'If your townhouse or unit is reached by a common driveway, ask the strata manager or neighbours whether a truck can stand in it, for how long, and whether it must leave room for other cars. If it cannot, tell us where the nearest street space is and how far the walk is to your door.',
+          'On Walkerville Terrace or another main street, check the posted parking signs for the day and time of your move and tell us what they say. On side streets, mention whether cars usually park on both sides, because that affects how close the truck can get.',
+          'If your garage is small or shared and holds boxes, bikes or furniture, list them, and tell us whether the garage door can stay open while the crew loads.',
+        ],
+      },
+      {
+        module: 'local-insights',
+        eyebrow: 'Homes in Walkerville',
+        heading: 'How Walkerville homes are split',
+        intro: 'Houses and attached homes are close to an even split.',
+        paragraphs: [
+          'Walkerville had 1,151 occupied private dwellings at the 2021 Census. Separate houses were 50.3%, semi-detached, row, terrace or townhouse dwellings 29.9%, flats or apartments 19.7%, and other dwellings 0.4%.',
+          'A townhouse move is mostly about stairs: count them inside and outside, and note any landing where a long item has to turn. A unit move depends on the floor, the lift and whether the hallway takes a fridge on a trolley. A house move adds the garage and garden to the list.',
+          'One in three homes (32.5%) was rented. If you are moving out of a rental, confirm the time the keys are due back, so the start time leaves room for cleaning. Source: ABS 2021 Census QuickStats, Walkerville (SA).',
+        ],
+      },
+      {
+        module: 'local-route',
+        eyebrow: 'Moving on from Walkerville',
+        heading: 'Neighbouring suburbs and longer moves',
+        intro: 'Walkerville borders several suburbs with their own pages.',
+        paragraphs: [
+          'Medindie and St Peters both adjoin Walkerville and have pages below, and Prospect and Stepney have their own pages too. Moves between neighbouring suburbs are short on the road, so the access at each address decides how long they take.',
+          'For a move to the coast, the hills or interstate, tell us the destination early so the truck and crew can be planned for the whole day.',
+        ],
+      },
+      {
+        module: 'trust',
+        eyebrow: 'Before booking',
+        heading: 'Reviews and registration details',
+        intro: 'Check them on public sites.',
+        paragraphs: [
+          'Google shows {{google.reviewCount}} reviews for ZQ Removals and an average of {{google.rating}}. They are not limited to Walkerville, so look for reviews of townhouse or unit moves.',
+          'The ABN of ZQ Removals Adelaide is 97 954 095 119. If your strata group has rules for removalists, such as set hours or protected common areas, send them with your enquiry.',
+        ],
+      },
+    ],
+    nearby: [
+      { title: 'Removalists Medindie', copy: 'Medindie adjoins Walkerville and has its own planning notes for house moves.', href: '/removalists-medindie/', cta: 'View Medindie removalists' },
+      { title: 'Removalists St Peters', copy: 'St Peters adjoins Walkerville and has its own notes on measuring large furniture.', href: '/removalists-st-peters/', cta: 'View St Peters removalists' },
+      { title: 'Removalists Prospect', copy: 'Prospect, in the City of Prospect, has houses, townhouses and units of its own.', href: '/removalists-prospect/', cta: 'View Prospect removalists' },
+      { title: 'Removalists Stepney', copy: 'Stepney has its own page for inner-eastern moves.', href: '/removalists-stepney/', cta: 'View Stepney removalists' },
+      { eyebrow: 'Moving service', title: 'Apartment removals', copy: 'Units and apartments, with lifts and common areas planned in advance.', href: '/apartment-removalists-adelaide/', cta: 'Apartment removalists' },
+      { eyebrow: 'Moving service', title: 'House removals', copy: 'Houses and townhouses, with the crew matched to the inventory.', href: '/house-removals-adelaide/', cta: 'House removals' },
+      { eyebrow: 'Moving service', title: 'Packing services', copy: 'Packing is quoted separately, room by room if you prefer.', href: '/packing-services-adelaide/', cta: 'Packing services' },
+      { eyebrow: 'Planning guide', title: 'When to book removalists', copy: 'How far ahead to book, and what to have ready when you do.', href: '/adelaide-moving-guides/best-time-to-book-removalists-adelaide/', cta: 'Read the booking guide' },
+    ],
+    faqs: [
+      { question: 'Can you move a Walkerville townhouse with a shared driveway?', answer: 'Yes. Ask your strata manager or neighbours whether the truck can stand in the driveway and for how long, and tell us the answer with your inventory.' },
+      { question: 'Do you move units and apartments in Walkerville?', answer: 'Yes. Tell us the floor, whether there is a lift, and how wide the hallway is, especially for a fridge or a large sofa.' },
+      { question: 'What if my strata group has rules for moving day?', answer: 'Send them with your enquiry, such as permitted hours or areas that must be protected, so the plan and the start time follow them.' },
+      { question: 'Which suburbs adjoin Walkerville?', answer: 'Medindie, Medindie Gardens, Collinswood, Manningham, Vale Park, Marden, Royston Park, Joslin, Gilberton and St Peters. Medindie and St Peters have their own ZQ Removals pages.' },
+      { question: 'Do you move between Walkerville and Medindie?', answer: 'Yes. The two suburbs adjoin, so the drive is short; send the access notes for both addresses so the time allowed is right.' },
+    ],
+  },
+  // Linden Park: City of Burnside; 5065; Hood, Keyes, Sturdee, Jellicoe, Beatty and Wemyss streets named after British
+  // First Sea Lords and admiralty; Hay Road. Its own infobox lists no neighbours; Toorak Gardens' infobox lists Linden
+  // Park among the suburbs around it. ABS SAL40764.
+  'linden-park': {
+    h1: 'Linden Park removalists for houses, townhouses and driveways',
+    lead: 'For a Linden Park quote, separate the driveway slope from the walk to the front door: send a photo of the driveway, say whether a truck could stand on it on level ground, and count the steps to the entrance. Add both addresses and the inventory, and ZQ Removals will discuss the crew size and moving time.',
+    points: ['Houses and townhouses in the City of Burnside', 'Driveway grade, steps and gates checked from photos', 'Moves to Toorak Gardens and the eastern suburbs'],
+    sections: [
+      {
+        module: 'local-intro',
+        eyebrow: 'Linden Park moves',
+        heading: 'Planning a move in Linden Park, SA 5065',
+        intro: 'Linden Park is a suburb in the City of Burnside, and Toorak Gardens is one of the suburbs around it.',
+        paragraphs: [
+          'Several Linden Park streets, including Hood Street, Keyes Street, Sturdee Street, Jellicoe Street, Beatty Street and Wemyss Street, are named after British First Sea Lords and admiralty figures. Hay Road is another of its named streets.',
+          'Almost a third of Linden Park homes are townhouses or similar, so a move may start at a house with its own driveway and end at a townhouse with a common one, or the other way round. Tell us which you have at each end, and send photos of the frontage.',
+        ],
+      },
+      {
+        module: 'logistics-access',
+        eyebrow: 'Driveways and gates',
+        heading: 'Slope, gates and the carry to the door',
+        intro: 'Two separate questions: where the truck stands, and how far each item travels.',
+        paragraphs: [
+          'If the driveway is level enough for the truck, the crew loads close to the garage or front door. If it slopes, or a carport, gate or low branch blocks it, the truck stays on the street and every item is carried further. A photo from the kerb answers most of this.',
+          'Measure the gate, or the gap between the house and the fence, if the crew will use a side path, and count every step between the street and the entrance. Tell us about any loose paving or garden edging on the route.',
+          'If your address is on Hay Road or another through street, check the posted parking signs for the day and time of the move and tell us what they say. In a townhouse group, ask whether the truck may stand in the common driveway, and for how long.',
+        ],
+      },
+      {
+        module: 'local-insights',
+        eyebrow: 'Homes in Linden Park',
+        heading: 'Houses, and plenty of townhouses',
+        intro: 'A suburb of 819 occupied homes, with a strong townhouse share.',
+        paragraphs: [
+          'In 2021, separate houses made up 61.4% of the 819 occupied private dwellings in Linden Park. Semi-detached, row, terrace or townhouse dwellings were 31.3%, and flats or apartments 7.9%.',
+          'Townhouse moves come with their own checks: the width of the front door and the internal stairs, whether the garage is under the house, and whether tall items such as wardrobes and fridges fit up the stairwell. Measure the tightest point before the day.',
+          'Renters occupied 22.5% of homes, and 43.3% were owned outright. If you are downsizing from a house to a townhouse, decide what is going before the inventory goes in, so the crew moves only what fits the new home. Source: ABS 2021 Census QuickStats, Linden Park (SA).',
+        ],
+      },
+      {
+        module: 'local-route',
+        eyebrow: 'Linden Park and nearby',
+        heading: 'Eastern-suburb moves and further afield',
+        intro: 'Plan around the access at both ends.',
+        paragraphs: [
+          'Toorak Gardens is one of the suburbs around Linden Park and has its own page, as do Burnside, Kensington Gardens and Norwood. Moving between these suburbs, most of the time goes into carrying, loading and setting up rather than the drive.',
+          'If you are moving to the hills, the coast or interstate, send the access notes for the destination with your enquiry, such as a steep driveway or an apartment loading dock at the other end.',
+        ],
+      },
+      {
+        module: 'trust',
+        eyebrow: 'Checking us',
+        heading: 'Public details about ZQ Removals',
+        intro: 'You can confirm these yourself.',
+        paragraphs: [
+          'Across {{google.reviewCount}} Google reviews, ZQ Removals is rated {{google.rating}}. The reviews cover moves across Adelaide, so read the ones that match your type of move.',
+          'ZQ Removals Adelaide uses ABN 97 954 095 119. Ask about cover, and about any requirements your townhouse group has for removalists, before booking.',
+        ],
+      },
+    ],
+    nearby: [
+      { title: 'Removalists Toorak Gardens', copy: 'Toorak Gardens is one of the suburbs around Linden Park, with its own page for careful furniture handling.', href: '/removalists-toorak-gardens/', cta: 'View Toorak Gardens removalists' },
+      { title: 'Removalists Burnside', copy: 'Burnside has its own page for eastern-suburbs house moves.', href: '/removalists-burnside/', cta: 'View Burnside removalists' },
+      { title: 'Removalists Kensington Gardens', copy: 'Kensington Gardens has its own page for family-home moves with garages and outdoor items.', href: '/removalists-kensington-gardens/', cta: 'View Kensington Gardens removalists' },
+      { title: 'Removalists Norwood', copy: 'Norwood has its own page, with terraces and access around The Parade.', href: '/removalists-norwood/', cta: 'View Norwood removalists' },
+      { eyebrow: 'Moving service', title: 'House removals', copy: 'Houses and townhouses, planned around driveways and steps.', href: '/house-removals-adelaide/', cta: 'House removals' },
+      { eyebrow: 'Moving service', title: 'Packing services', copy: 'Packing is quoted separately, for a whole home or a few rooms.', href: '/packing-services-adelaide/', cta: 'Packing services' },
+      { eyebrow: 'Planning guide', title: 'Choosing a removalist', copy: 'What to ask and compare before you book a move.', href: '/adelaide-moving-guides/how-to-choose-removalists-adelaide/', cta: 'Read the guide' },
+    ],
+    faqs: [
+      { question: 'Why do you ask about driveway slope in Linden Park?', answer: 'Because it decides where the truck stands. On a level driveway the crew loads close to the door; on a sloping or blocked one the truck stays on the street and each item is carried further.' },
+      { question: 'Can you move a townhouse with a garage under the house?', answer: 'Yes. Tell us how the garage is reached, the height of the door, and how many stairs lead from it to the living areas.' },
+      { question: 'Can you help when downsizing to a townhouse?', answer: 'Yes. Tell us what is going to the new home and what is not, and whether anything is going to storage or another address on the same day, so each stop is planned.' },
+      { question: 'Is Linden Park in the City of Burnside?', answer: 'Yes. If your townhouse group or street has its own arrangements for vehicles or moving hours, check them and tell us before booking.' },
+      { question: 'Do you move between Linden Park and Toorak Gardens?', answer: 'Yes. Toorak Gardens has its own page. Send the driveway and access notes for both addresses.' },
+    ],
+  },
+  // Mawson Lakes: City of Salisbury; 5095; adjoining Green Fields, Parafield Gardens, Para Hills West, Dry Creek, Ingle
+  // Farm, Cavan, Pooraka; connected to Main North Road, Salisbury Highway and Port Wakefield Road; Mawson Interchange on
+  // the Gawler railway line; Parafield Airport to the north; 7-hectare Sir Douglas Mawson Lake; Adelaide University
+  // campus; Technology Park Adelaide; Mawson Central between Main Street and Garden Terrace; Mawson Lakes Boulevard;
+  // named villages. ABS SAL40844.
+  'mawson-lakes': {
+    h1: 'Mawson Lakes removalists for houses, apartments and Mawson Central',
+    lead: 'Mawson Lakes moves range from houses in the named villages to townhouses and apartments, including mixed-use buildings in Mawson Central. Send both addresses, the floor and lift details if there are any, and where the truck can stop, and ZQ Removals will discuss the crew size and moving time.',
+    points: ['Houses, townhouses and apartments in Mawson Lakes, SA 5095', 'Office moves near Technology Park and Mawson Central', 'Lift, stairs and loading spot agreed before booking'],
+    sections: [
+      {
+        module: 'local-intro',
+        eyebrow: 'Moving in Mawson Lakes',
+        heading: 'A planned suburb built around a lake',
+        intro: 'Mawson Lakes is in the City of Salisbury, around the 7-hectare Sir Douglas Mawson Lake.',
+        paragraphs: [
+          'The suburb includes the Mawson Lakes campus of Adelaide University (formerly the UniSA Mawson Lakes Campus), Technology Park Adelaide and Mawson Central, the commercial area between Main Street and Garden Terrace. Mawson Interchange is on the Gawler railway line, and Parafield Airport lies to the north. Its neighbours are Green Fields, Parafield Gardens, Para Hills West, Dry Creek, Ingle Farm, Cavan and Pooraka.',
+          'Mawson Lakes is divided into named villages, such as The Bridges, The Cascades, The Peninsula and The Sanctuary. Tell us the village and the street name, and which side of the building or block your front door faces, in case the entrance is on a different street from the one in the address.',
+        ],
+      },
+      {
+        module: 'logistics-access',
+        eyebrow: 'Getting in and parking',
+        heading: 'Village streets, apartment buildings and main roads',
+        intro: 'Every Mawson Lakes address has its own loading question.',
+        paragraphs: [
+          'If you are on or near Mawson Lakes Boulevard, Main Street or Salisbury Highway, check the posted parking and loading signs for the day and time of the move and send us what they say. In Mawson Central, find out whether your building has a loading area and who controls access to it.',
+          'For an apartment, ask the building manager whether the lift must be booked or padded, the hours moves are allowed, and whether the crew needs a fob or a code. If the car park is underground, tell us its clearance height, because a truck may not fit and loading may have to happen from the street.',
+          'For a house or townhouse in one of the villages, say whether the truck can use the driveway, whether the street is narrow, and whether there is a rear lane to the garage. A photo of the frontage helps.',
+        ],
+      },
+      {
+        module: 'local-insights',
+        eyebrow: 'Homes in Mawson Lakes',
+        heading: 'Houses, townhouses, apartments and many renters',
+        intro: 'More homes in this City of Salisbury suburb were rented than owned outright.',
+        paragraphs: [
+          'There were 5,057 occupied private dwellings in Mawson Lakes at the 2021 Census. Separate houses made up 66.5%, semi-detached, row, terrace or townhouse dwellings 17.9%, flats or apartments 14.9% and other dwellings 0.1%.',
+          'Rented homes were 38.6% of occupied dwellings, more than the 17.3% owned outright. If you are moving a share-house room, a student apartment or a small unit, say so, because a small truck may suit a smaller load.',
+          'If your lease ends on moving day, confirm the key-return and inspection times with your agent before you choose a start time. Source: ABS 2021 Census QuickStats, Mawson Lakes (SA).',
+        ],
+      },
+      {
+        module: 'local-service-summary',
+        eyebrow: 'Services in Mawson Lakes',
+        heading: 'Moving services for Mawson Lakes',
+        intro: 'From a student room to an office.',
+        paragraphs: [
+          'In Mawson Lakes, ZQ Removals quotes house, townhouse and apartment moves, furniture-only jobs, office relocations and packing. Packing gets its own quote, and interstate moves are quoted for the route.',
+        ],
+      },
+      {
+        module: 'nearby-suburbs',
+        eyebrow: 'Next to Mawson Lakes',
+        heading: 'Pooraka, Parafield Gardens and the other neighbours',
+        intro: 'Adjoining suburbs mean short drives.',
+        paragraphs: [
+          'If your other address is in Pooraka, Parafield Gardens, Para Hills West, Ingle Farm or Green Fields, the drive is short and the access notes matter most. Salisbury, Golden Grove, Modbury and Prospect have their own pages below.',
+        ],
+      },
+      {
+        module: 'local-route',
+        eyebrow: 'Moves from Mawson Lakes',
+        heading: 'Northern suburbs, the city and interstate',
+        intro: 'Main North Road, Salisbury Highway and Port Wakefield Road all connect to the suburb.',
+        paragraphs: [
+          'Salisbury, Golden Grove and Modbury have their own pages, as does Prospect for moves towards the inner north. Whatever the destination, the access at the other end, whether a lift, stairs or a long driveway, decides much of the time.',
+          'For an office move from Technology Park Adelaide or Mawson Central, tell us the number of desks and workstations, any IT equipment, and when the business must be running again. For an interstate move, include the destination and any storage stop in your first message.',
+        ],
+      },
+      {
+        module: 'trust',
+        eyebrow: 'Verify before booking',
+        heading: 'Ratings and the business ABN',
+        intro: 'Both are on public listings.',
+        paragraphs: [
+          'Across all its Adelaide jobs, ZQ Removals has {{google.reviewCount}} Google reviews and a {{google.rating}} rating. Look for reviews of apartment or office moves if those match yours.',
+          'The registered ABN for ZQ Removals Adelaide is 97 954 095 119. Ask what cover applies, and send your building\'s move-in or move-out rules with your enquiry.',
+        ],
+      },
+    ],
+    nearby: [
+      { title: 'Removalists Salisbury', copy: 'Salisbury has its own page for northern-suburbs moves with houses and storage items.', href: '/removalists-salisbury/', cta: 'View Salisbury removalists' },
+      { title: 'Removalists Golden Grove', copy: 'Golden Grove, in the City of Tea Tree Gully, is a planned suburb of estate houses.', href: '/removalists-golden-grove/', cta: 'View Golden Grove removalists' },
+      { title: 'Removalists Modbury', copy: 'Modbury, in the City of Tea Tree Gully, covers houses, townhouses and the Tea Tree Plaza area.', href: '/removalists-modbury/', cta: 'View Modbury removalists' },
+      { title: 'Removalists Prospect', copy: 'Prospect is an inner northern suburb with its own page for houses, townhouses and units.', href: '/removalists-prospect/', cta: 'View Prospect removalists' },
+      { eyebrow: 'Area hub', title: 'Northern Adelaide removalists', copy: 'All of the northern suburb pages, in one place.', href: '/removalists-northern-adelaide/', cta: 'Northern Adelaide removals' },
+      { eyebrow: 'Moving service', title: 'Office removals', copy: 'Workstations, IT equipment and business restart times planned ahead.', href: '/office-removals-adelaide/', cta: 'Office removals' },
+      { eyebrow: 'Moving service', title: 'House removals', copy: 'Village houses and townhouses, with the crew matched to the load.', href: '/house-removals-adelaide/', cta: 'House removals' },
+      { eyebrow: 'Moving service', title: 'Packing services', copy: 'Packing is quoted separately, for a whole home or a single room.', href: '/packing-services-adelaide/', cta: 'Packing services' },
+      { eyebrow: 'Planning guide', title: 'Apartment moving tips', copy: 'Lifts, fobs, building rules and measuring furniture.', href: '/adelaide-moving-guides/apartment-moving-tips-adelaide/', cta: 'Read the apartment tips' },
+    ],
+    faqs: [
+      { question: 'What affects the price of a Mawson Lakes move?', answer: 'Mostly the time on site: how much furniture and how many boxes, the stairs or lift at each address, how far each item is carried, and any packing or extra stops. Every job also has a 1-hour call-out/travel charge, and the published rates are on the prices page.' },
+      { question: 'Do you service Mawson Lakes?', answer: 'Yes. ZQ Removals moves houses, townhouses, apartments and offices in Mawson Lakes. When you ask for a quote for Mawson Lakes, include the village or building name and the access at both addresses.' },
+      { question: 'Can you move furniture in Mawson Lakes?', answer: 'Yes. A single sofa, a bed or a few large pieces can be moved without a whole-home booking. Send the sizes and the stairs or lift at each end.' },
+      { question: 'Can you do a last-minute Mawson Lakes move?', answer: 'Ask as soon as you know the date. Whether a short-notice or same-day move can be done depends on existing bookings, so send both addresses and the inventory and we will tell you what is possible.' },
+      { question: 'Can you move a Mawson Central apartment?', answer: 'Yes. Tell us the floor, whether the lift must be booked or padded, the hours your building allows, and whether the crew needs a fob or a code to get in.' },
+      { question: 'Do you move offices in Technology Park Adelaide?', answer: 'Yes. Tell us the number of workstations, any IT equipment, and when the business must be running again, and we will plan the crew and the loading order.' },
+      { question: 'Can a truck fit in an underground car park?', answer: 'It depends on the clearance height. Check it with your building manager and tell us; if the truck will not fit, the crew loads from the street or a loading area.' },
+      { question: 'Is a small truck enough for a student or share-house move?', answer: 'It can be, for a small load. Tell us what you have, including any desk, bed and boxes, and the stairs or lift at each address, and the truck and crew will be confirmed with your quote.' },
+    ],
+  },
+  // Prospect (SA): inner northern suburb; City of Prospect; 5082; adjoining Regency Park, Kilburn, Blair Athol, Enfield,
+  // Dudley Park, Devon Park, Nailsworth, Medindie Gardens, Ovingham, Fitzroy, Thorngate, Medindie; Main North Road
+  // (east), Carter Street, Audley Avenue and Avenue Road (south), Gawler railway line (west); Prospect Road, Regency
+  // Road, Churchill Road; Prospect Oval; Audley House on Prospect Road; Soldier's Memorial Gardens; Islington station.
+  // ABS SAL41220.
+  'prospect': {
+    h1: 'Prospect removalists for houses, units and Prospect Road addresses',
+    lead: 'Prospect, SA 5082 runs from Main North Road across to the Gawler railway line, with houses, townhouses and units on the streets either side of Prospect Road. Send both addresses, the inventory and what is outside each entrance, and ZQ Removals will discuss the crew size and moving time.',
+    points: ['Houses, townhouses and units in the City of Prospect', 'Main-road parking and side-street access checked', 'Moves to Medindie, Walkerville and the north'],
+    sections: [
+      {
+        module: 'local-intro',
+        eyebrow: 'Moving in Prospect',
+        heading: 'An inner northern suburb between Main North Road and the railway line',
+        intro: 'Prospect is an inner northern Adelaide suburb and the namesake of the City of Prospect.',
+        paragraphs: [
+          'Main North Road forms its eastern boundary and the Gawler railway line its western one, with Carter Street, Audley Avenue and Avenue Road along the south. Its named roads include Prospect Road, Regency Road and Churchill Road, and its landmarks include Prospect Oval, Audley House on Prospect Road and the Soldier\'s Memorial Gardens.',
+          'Prospect adjoins a long list of suburbs, including Medindie, Medindie Gardens, Nailsworth, Kilburn, Blair Athol, Enfield, Regency Park, Fitzroy, Ovingham, Thorngate, Dudley Park and Devon Park. That means many moves here are short hops to a neighbouring suburb, where the access at each address decides the time.',
+        ],
+      },
+      {
+        module: 'logistics-access',
+        eyebrow: 'Main roads and side streets',
+        heading: 'Parking on Prospect Road, Main North Road and the streets behind',
+        intro: 'Main-road addresses and quiet side streets need different plans.',
+        paragraphs: [
+          'If your address is on Prospect Road, Main North Road, Regency Road or Churchill Road, check the posted signs outside for the day and time of the move, including any clearway or bus stop, and tell us what they say. If the truck cannot stop outside, say where the nearest side-street space is.',
+          'For a unit at the back of a group, estimate the walk from the street to your door, and note gates, steps and any narrow path beside the front unit. For a house, tell us whether the truck can use the driveway or must stay on the street.',
+          'If your home is near Prospect Oval and the move falls on a match or event day, the surrounding streets may be busier. Tell us the date early so the start time can be discussed.',
+        ],
+      },
+      {
+        module: 'local-insights',
+        eyebrow: 'Homes in Prospect',
+        heading: 'What Prospect homes are like to move',
+        intro: 'Houses lead in the namesake suburb of the City of Prospect, with townhouses, units and a high share of renters.',
+        paragraphs: [
+          'Prospect had 5,597 occupied private dwellings in 2021. Separate houses accounted for 67.9%, semi-detached, row, terrace or townhouse dwellings for 17.1%, flats or apartments for 14.5%, and other dwellings for 0.3%.',
+          'With almost a third of homes being townhouses, units or apartments, a move here often ends in a smaller home or starts from one. When a house move ends in a unit, decide early what will not fit, and tell us whether anything is going to storage or another address on the same day.',
+          'At 34.5%, the share of rented homes was higher than the share owned outright (29.4%). Tenants should check the bond inspection time before choosing a start time. Source: ABS 2021 Census QuickStats, Prospect (SA).',
+        ],
+      },
+      {
+        module: 'local-service-summary',
+        eyebrow: 'Services in Prospect',
+        heading: 'How ZQ Removals can help in Prospect',
+        intro: 'Units, houses and single items.',
+        paragraphs: [
+          'ZQ Removals quotes unit, townhouse and house moves in Prospect, furniture-only jobs and packing, with the packing priced apart from the move. Interstate moves are quoted for the route; tell us the destination early.',
+        ],
+      },
+      {
+        module: 'nearby-suburbs',
+        eyebrow: 'Prospect neighbours',
+        heading: 'Short moves around the inner north',
+        intro: 'Many suburbs border Prospect.',
+        paragraphs: [
+          'For a move to Nailsworth, Kilburn, Enfield, Fitzroy or another adjoining suburb, send the parking and access notes for both homes. Medindie adjoins Prospect and has its own page, and Walkerville, the Adelaide CBD and Mawson Lakes are linked below too.',
+        ],
+      },
+      {
+        module: 'local-route',
+        eyebrow: 'From Prospect',
+        heading: 'Next-door suburbs, the north and interstate',
+        intro: 'Medindie adjoins Prospect; other nearby pages follow below.',
+        paragraphs: [
+          'Medindie has its own page, and so do Walkerville and the Adelaide CBD. For a move into the city, tell us about apartment lifts, loading docks and building rules at the other end.',
+          'Moving north to Mawson Lakes or Salisbury, or out of the state? Include the destination and any storage stop when you ask for a quote, so the truck and crew are planned for the whole route. A 1-hour call-out/travel charge applies to every job.',
+        ],
+      },
+      {
+        module: 'trust',
+        eyebrow: 'Look us up',
+        heading: 'Ratings, reviews and ABN',
+        intro: 'Check them before you get in touch.',
+        paragraphs: [
+          'ZQ Removals has a Google rating of {{google.rating}} across {{google.reviewCount}} reviews. Those reviews describe moves all over Adelaide, so search them for unit or apartment jobs if that is what you are planning.',
+          'ZQ Removals Adelaide holds ABN 97 954 095 119. If your unit group or building has rules for moving day, send them with your enquiry so they can be planned for.',
+        ],
+      },
+    ],
+    nearby: [
+      { title: 'Removalists Medindie', copy: 'Medindie adjoins Prospect and has its own planning notes for larger house moves.', href: '/removalists-medindie/', cta: 'View Medindie removalists' },
+      { title: 'Removalists Walkerville', copy: 'Walkerville, the main suburb of the Town of Walkerville, has many townhouses and units.', href: '/removalists-walkerville/', cta: 'View Walkerville removalists' },
+      { title: 'Removalists Adelaide CBD', copy: 'The Adelaide CBD page covers apartment lifts, loading zones and building rules.', href: '/removalists-adelaide-cbd/', cta: 'View Adelaide CBD removalists' },
+      { title: 'Removalists Mawson Lakes', copy: 'Mawson Lakes has houses, townhouses and apartments around Mawson Central.', href: '/removalists-mawson-lakes/', cta: 'View Mawson Lakes removalists' },
+      { eyebrow: 'Moving service', title: 'Apartment removals', copy: 'Units and apartments, with stairs and lifts planned before the day.', href: '/apartment-removalists-adelaide/', cta: 'Apartment removalists' },
+      { eyebrow: 'Moving service', title: 'Packing services', copy: 'Packing is quoted separately. List the rooms you want packed.', href: '/packing-services-adelaide/', cta: 'Packing services' },
+      { eyebrow: 'Moving service', title: 'House removals', copy: 'House moves on main roads and side streets, planned around parking.', href: '/house-removals-adelaide/', cta: 'House removals' },
+      { eyebrow: 'Planning guide', title: 'Moving house checklist', copy: 'What to sort and book in the weeks before the move.', href: '/adelaide-moving-guides/moving-house-checklist-adelaide/', cta: 'Read the checklist' },
+    ],
+    faqs: [
+      { question: 'Can you move a unit at the back of a Prospect unit group?', answer: 'Yes. Tell us how far it is from the street to your door, and about any gates, steps or narrow paths on the way, so the time allowed covers the carry.' },
+      { question: 'Where should the truck stop on Prospect Road?', answer: 'Check the posted signs outside your address for the day and time of the move and tell us what they say. If the truck cannot stop outside, tell us where the nearest side-street space is.' },
+      { question: 'Do you pack before a Prospect move?', answer: 'Yes. Packing is quoted separately from the move. Tell us which rooms or items you want packed and anything fragile.' },
+      { question: 'Which suburbs are next to Prospect?', answer: 'Its neighbours include Medindie, Medindie Gardens, Nailsworth, Kilburn, Blair Athol, Enfield, Regency Park, Fitzroy, Ovingham, Thorngate, Dudley Park and Devon Park. Medindie has its own ZQ Removals page.' },
+      { question: 'Do you move between Prospect, Medindie and Walkerville?', answer: 'Yes. Each has its own page. Send the access notes for both addresses and we will discuss the crew size.' },
+    ],
+  },
   // Gawler facts used: Gawler SA 5118 sits at the northern edge of the Adelaide metropolitan area and is a gateway to the
   // Barossa; Murray Street is the main street; the older town has historic stone buildings. No distances are claimed.
   'gawler': {
     h1: 'Gawler removalists: heritage homes, estates and northern moves',
-    lead: 'Moving in or out of Gawler, SA 5118? ZQ Removals moves houses, units and furniture in Gawler and across the northern suburbs. Send both addresses, the inventory and any access limits, and we will discuss the crew size and moving time. Published rates start at $75 per 30 minutes for 2 men and a truck.',
+    lead: 'Moving in or out of Gawler, SA 5118? ZQ Removals moves houses, units and furniture in Gawler and across the northern suburbs. Send both addresses, the inventory and any access limits, and we will discuss the crew size and moving time.',
     points: ['Older character homes and newer estates', 'Published crew rates, call-out/travel disclosed', 'Access and parking reviewed before booking'],
     sections: [
       {
@@ -5686,7 +6873,7 @@ const prioritySuburbProfiles = {
         heading: 'Moving services available in Gawler',
         intro: 'Choose the service that matches your move, then send both addresses.',
         paragraphs: [
-          'ZQ Removals can quote house and unit moves, furniture-only moves, packing help and interstate removals for Gawler addresses. Published rates are $75 per 30 minutes for 2 men and a truck and $89 per 30 minutes for 3 men and a truck, with a 1-hour call-out/travel charge where applicable.',
+          'ZQ Removals can quote house and unit moves, furniture-only moves, packing help and interstate removals for Gawler addresses. Published local rates: ' + movingRates.summary + ' Interstate moves need a route-specific quote.',
         ],
       },
       {
@@ -5704,7 +6891,7 @@ const prioritySuburbProfiles = {
         heading: 'Moving to or from Gawler',
         intro: 'Gawler is on the northern fringe, so the drive is part of the job.',
         paragraphs: [
-          'Moves between Gawler and the closer northern suburbs are a mix of driving and loading. Moves to the city, the coast or the southern suburbs involve a longer drive, and a 1-hour call-out/travel charge applies where applicable, so confirm it when you ask for a quote.',
+          'Moves between Gawler and the closer northern suburbs are a mix of driving and loading. Moves to the city, the coast or the southern suburbs involve a longer drive, and a 1-hour call-out/travel charge applies to every job.',
           'ZQ Removals is based in Andrews Farm, in the same northern corridor. For a move to another state, ask about interstate removals and start planning early.',
         ],
       },
@@ -5729,11 +6916,11 @@ const prioritySuburbProfiles = {
       { eyebrow: 'Moving service', title: 'Interstate removals', copy: 'Moving from Gawler to another state? Check what to send first.', href: '/interstate-removals-adelaide/', cta: 'Interstate moving information' },
     ],
     faqs: [
-      { question: 'What affects the price of a Gawler move?', answer: 'Gawler moves are charged by time on site, so the total depends on the volume of items, access, stairs, carry distance and the drive from your other address. ZQ Removals gives a transparent-rate quote using its published rates: 2 men + truck $75 per 30 minutes and 3 men + truck $89 per 30 minutes. A 1-hour call-out/travel charge applies where applicable.' },
-      { question: 'Do you offer removalists in Gawler?', answer: 'Yes. ZQ Removals moves homes, units and furniture in Gawler and across the northern suburbs. A 1-hour call-out/travel charge applies where applicable, so confirm it when you ask for a quote.' },
+      { question: 'What affects the price of a Gawler move?', answer: 'Gawler moves are charged by time on site, so the total depends on the volume of items, access, stairs, carry distance and the drive from your other address. ZQ Removals gives a transparent-rate quote using its published rates. ' + movingRates.summary },
+      { question: 'Do you offer removalists in Gawler?', answer: 'Yes. ZQ Removals moves homes, units and furniture in Gawler and across the northern suburbs. A 1-hour call-out/travel charge applies to every job.' },
       { question: 'Can you move furniture out of an older stone home in Gawler?', answer: 'Yes. Tell us about steps, narrow doorways, timber floors and heavy or antique pieces when you request a quote, so protection and crew size can be planned.' },
-      { question: 'Can you move a piano or antique furniture in Gawler?', answer: 'Yes, when it is disclosed before booking. Send the piano type, the steps at both addresses and photos of any antique or heavy timber pieces, and we will confirm the handling plan before the day.' },
-      { question: 'Do you move homes from Gawler to Adelaide or interstate?', answer: 'Yes. Send both addresses and the inventory. Interstate pricing is route-specific, and a 1-hour call-out/travel charge applies where applicable.' },
+      { question: 'Can you move a piano or antique furniture in Gawler?', answer: 'Antique and heavy timber pieces can be planned for when they are disclosed before booking. Piano moves are assessed case by case: send the piano type, the steps at both addresses and photos, and the team confirms whether the move can be accepted before the day.' },
+      { question: 'Do you move homes from Gawler to Adelaide or interstate?', answer: 'Yes. Send both addresses and the inventory. Interstate pricing is route-specific. A 1-hour call-out/travel charge applies to every job.' },
       { question: 'Is a 2-man or 3-man crew better for a Gawler house move?', answer: 'For a Gawler move, crew size depends on the property. An older home with steps and narrow doorways can need a different plan from a newer estate house. Send the inventory and access notes and we will discuss whether 2 men or 3 men suits the move.' },
     ],
   },
@@ -5741,7 +6928,7 @@ const prioritySuburbProfiles = {
   // Adelaide by the South Eastern Freeway; the terrain is hilly. No distances, travel times or council rules are claimed.
   'mount-barker': {
     h1: 'Mount Barker removalists: Adelaide Hills house and furniture moves',
-    lead: 'Moving in or out of Mount Barker, SA 5251? ZQ Removals moves houses, units and furniture between Mount Barker, the Adelaide Hills and metropolitan Adelaide. Send both addresses, the inventory and any access limits, and we will discuss the crew size and moving time. Published rates start at $75 per 30 minutes for 2 men and a truck.',
+    lead: 'Moving in or out of Mount Barker, SA 5251? ZQ Removals moves houses, units and furniture between Mount Barker, the Adelaide Hills and metropolitan Adelaide. Send both addresses, the inventory and any access limits, and we will discuss the crew size and moving time.',
     points: ['Hills and metro Adelaide moves', 'Published crew rates, call-out/travel disclosed', 'Sloping driveways and access reviewed before booking'],
     sections: [
       {
@@ -5781,7 +6968,7 @@ const prioritySuburbProfiles = {
         heading: 'Moving services available in Mount Barker',
         intro: 'Choose the service that matches your move, then send both addresses.',
         paragraphs: [
-          'ZQ Removals can quote house and unit moves, furniture-only moves, packing help and interstate removals for Mount Barker addresses. Published rates are $75 per 30 minutes for 2 men and a truck and $89 per 30 minutes for 3 men and a truck, with a 1-hour call-out/travel charge where applicable.',
+          'ZQ Removals can quote house and unit moves, furniture-only moves, packing help and interstate removals for Mount Barker addresses. Published local rates: ' + movingRates.summary + ' Interstate moves need a route-specific quote.',
         ],
       },
       {
@@ -5799,7 +6986,7 @@ const prioritySuburbProfiles = {
         heading: 'Moving to or from Mount Barker',
         intro: 'Mount Barker moves include a drive between the Hills and the metro address.',
         paragraphs: [
-          'Adelaide is reached from Mount Barker by the South Eastern Freeway, so a move to or from the metro area includes a drive in addition to the loading and unloading. A 1-hour call-out/travel charge applies where applicable, so confirm it when you ask for a quote.',
+          'Adelaide is reached from Mount Barker by the South Eastern Freeway, so a move to or from the metro area includes a drive in addition to the loading and unloading. A 1-hour call-out/travel charge applies to every job.',
           'For moves within the Hills, see the nearby suburb pages below. For a move to another state, ask about interstate removals and start planning early.',
         ],
       },
@@ -5824,17 +7011,17 @@ const prioritySuburbProfiles = {
       { eyebrow: 'Moving service', title: 'Interstate removals', copy: 'Moving from Mount Barker to another state? Check what to send first.', href: '/interstate-removals-adelaide/', cta: 'Interstate moving information' },
     ],
     faqs: [
-      { question: 'What affects the price of a Mount Barker move?', answer: 'Mount Barker moves are charged by time on site, so the total depends on the volume of items, driveway access, carry distance and the drive between the Hills and your other address. ZQ Removals gives a transparent-rate quote using its published rates: 2 men + truck $75 per 30 minutes and 3 men + truck $89 per 30 minutes. A 1-hour call-out/travel charge applies where applicable.' },
-      { question: 'Do you offer removalists in Mount Barker?', answer: 'Yes. ZQ Removals moves homes, units and furniture in Mount Barker and across the Adelaide Hills and metropolitan Adelaide. A 1-hour call-out/travel charge applies where applicable, so confirm it when you ask for a quote.' },
+      { question: 'What affects the price of a Mount Barker move?', answer: 'Mount Barker moves are charged by time on site, so the total depends on the volume of items, driveway access, carry distance and the drive between the Hills and your other address. ZQ Removals gives a transparent-rate quote using its published rates. ' + movingRates.summary },
+      { question: 'Do you offer removalists in Mount Barker?', answer: 'Yes. ZQ Removals moves homes, units and furniture in Mount Barker and across the Adelaide Hills and metropolitan Adelaide. A 1-hour call-out/travel charge applies to every job.' },
       { question: 'Can you move from a sloping or gravel driveway?', answer: 'Yes. Tell us about the slope, the surface and the carry distance when you request a quote, so the time allowed matches the access.' },
       { question: 'Can you move shed and outdoor items as well as the house?', answer: 'Yes. List shed contents, garden equipment, outdoor settings and any items that need dismantling in the brief, so the time allowed matches the work.' },
-      { question: 'Do you move homes from Mount Barker to Adelaide or interstate?', answer: 'Yes. Send both addresses and the inventory. Interstate pricing is route-specific, and a 1-hour call-out/travel charge applies where applicable.' },
+      { question: 'Do you move homes from Mount Barker to Adelaide or interstate?', answer: 'Yes. Send both addresses and the inventory. Interstate pricing is route-specific. A 1-hour call-out/travel charge applies to every job.' },
       { question: 'Is a 2-man or 3-man crew better for a Mount Barker house move?', answer: 'For a Mount Barker move, crew size depends on the slope, the carry distance and what is stored outside. Send the inventory and access notes and we will discuss whether 2 men or 3 men suits the move.' },
     ],
   },
   'hyde-park': {
     h1: 'Hyde Park removalists: local home and furniture moves',
-    lead: 'Looking for local removalists in Hyde Park? ZQ Removals moves houses, units and furniture in Hyde Park and the surrounding inner-south suburbs. Send both addresses and what needs moving, and we will discuss the crew size and likely moving time. Published rates start at $75 per 30 minutes for 2 men and a truck.',
+    lead: 'Moving a house, unit or individual pieces of furniture in Hyde Park? Send both addresses and your inventory. For a unit, tell us about stairs, shared entries and any booked loading space so we can discuss crew size and moving time.',
     points: ['House, unit and furniture moves in Hyde Park', 'Published crew rates, call-out/travel disclosed', 'Access and parking reviewed before booking'],
     sections: [
       {
@@ -5879,25 +7066,25 @@ const prioritySuburbProfiles = {
       },
     ],
     nearby: [
-      { title: 'Removalists Unley Park', copy: 'Moving between Hyde Park and Unley Park? Include the access details for both addresses.', href: '/removalists-unley-park/', cta: 'View Unley Park moving information' },
+      { title: 'Removalists Unley Park', copy: 'Moving between Hyde Park and Unley Park? Include the access details for both addresses.', href: '/removalists-unley-park/', cta: 'View Unley Park removalists' },
       { title: 'Removalists Unley', copy: 'Unley moves along Unley Road have their own parking and building-access checks.', href: '/removalists-unley/', cta: 'View Unley removalists' },
       { title: 'Removalists Malvern', copy: 'A nearby inner-south suburb with villa and townhouse moves.', href: '/removalists-malvern/', cta: 'View Malvern removalists' },
       { title: 'Removalists Goodwood', copy: 'Planning a move that starts or ends in Goodwood? Check the local access notes.', href: '/removalists-goodwood/', cta: 'View Goodwood removalists' },
-      { eyebrow: 'Moving service', title: 'Piano moving', copy: 'Moving an upright or grand piano out of a Hyde Park home? Check what to send first.', href: '/services/piano-movers-adelaide/', cta: 'Piano moving information' },
+      { eyebrow: 'Moving service', title: 'Piano moving', copy: 'Moving a piano out of a Hyde Park home? Piano moves are assessed case by case, so check what to send first.', href: '/services/piano-movers-adelaide/', cta: 'Piano moving information' },
       { eyebrow: 'Moving service', title: 'Packing help', copy: 'Fragile glassware, artwork and antiques can be packed before the move.', href: '/packing-services-adelaide/', cta: 'Packing services' },
     ],
     faqs: [
-      { question: 'Do you offer local removalists for Hyde Park?', answer: 'Yes. ZQ Removals is based in Andrews Farm and moves homes, units and furniture across metropolitan Adelaide, including Hyde Park. A 1-hour call-out/travel charge applies where applicable, so confirm it when you ask for a quote.' },
+      { question: 'Do you offer local removalists for Hyde Park?', answer: 'Yes. ZQ Removals is based in Andrews Farm and moves homes, units and furniture across metropolitan Adelaide, including Hyde Park. A 1-hour call-out/travel charge applies to every job.' },
       { question: 'Can you move furniture only, without a full house move?', answer: 'Yes. Send the item list, dimensions and access notes for the pieces that need moving, and ask about the crew size and time that suits a smaller job.' },
       { question: 'Do you move unit and apartment contents in Hyde Park?', answer: 'Yes. Include stairs, lift availability, building rules and the distance from the entrance to the truck so the moving time can be estimated realistically.' },
       { question: 'How do you protect floors and doorways in an older Hyde Park home?', answer: 'Tell us about timber floors, leadlight doors and narrow hallways when you request a quote, so floor and door protection can be allowed for. Measurements of the tightest doorway help confirm whether large pieces need dismantling.' },
-      { question: 'Can you move a piano or antique furniture in Hyde Park?', answer: 'Yes, when it is disclosed before booking. Send the piano type, any steps on the carry path and photos of antique or heavy timber pieces, so the right crew size and handling time are planned.' },
+      { question: 'Can you move a piano or antique furniture in Hyde Park?', answer: 'Antique and heavy timber pieces can be planned for when they are disclosed before booking. Piano moves are assessed case by case: send the piano type, any steps on the carry path and photos, and the team confirms whether the move can be accepted.' },
       { question: 'Is a 2-man or 3-man crew better for a Hyde Park house move?', answer: 'A 2-man crew suits smaller homes, units and furniture-only jobs. A 3-man crew can suit larger family homes or moves with heavy pieces and long carries. Send the inventory and access notes and we will discuss which fits.' },
     ],
   },
   'unley-park': {
     h1: 'Unley Park removalists: home, townhouse and furniture moves',
-    lead: 'Moving in Unley Park? ZQ Removals handles house, townhouse and furniture moves in Unley Park and nearby inner-south suburbs. Send both addresses, the inventory and any access limits, and we will discuss the crew and moving time. Published rates start at $75 per 30 minutes for 2 men and a truck.',
+    lead: 'Moving in Unley Park? ZQ Removals handles house, townhouse and furniture moves in Unley Park and nearby inner-south suburbs. Include driveway and gate clearances, upstairs furniture and the distance from the truck to each entrance when asking for a quote.',
     points: ['Houses, townhouses and furniture', 'Packing help can be discussed before booking', 'Published crew rates, call-out/travel disclosed'],
     sections: [
       {
@@ -5922,14 +7109,14 @@ const prioritySuburbProfiles = {
       },
     ],
     nearby: [
-      { title: 'Removalists Hyde Park', copy: 'Moving between Unley Park and Hyde Park? Include the access details for that address too.', href: '/removalists-hyde-park/', cta: 'View Hyde Park moving information' },
+      { title: 'Removalists Hyde Park', copy: 'Moving between Unley Park and Hyde Park? Include the access details for that address too.', href: '/removalists-hyde-park/', cta: 'View Hyde Park removalists' },
       { title: 'Removalists Unley', copy: 'Unley is a separate suburb with its own page, covering moves around Unley Road.', href: '/removalists-unley/', cta: 'View Unley removalists' },
       { title: 'Removalists Malvern', copy: 'Villa and townhouse moves in nearby Malvern.', href: '/removalists-malvern/', cta: 'View Malvern removalists' },
       { title: 'Removalists Mitcham', copy: 'Planning a move to or from Mitcham? Check the Mitcham page.', href: '/removalists-mitcham/', cta: 'View Mitcham removalists' },
     ],
     faqs: [
       { question: 'Is this page for Unley Park or Unley?', answer: 'This page covers Unley Park. Unley is a separate suburb with its own page, so use the Unley removalists page if your address is around Unley Road.' },
-      { question: 'Do you offer local removalists for Unley Park?', answer: 'Yes. ZQ Removals is based in Andrews Farm and moves homes, townhouses and furniture across metropolitan Adelaide, including Unley Park. A 1-hour call-out/travel charge applies where applicable, so confirm it when you ask for a quote.' },
+      { question: 'Do you offer local removalists for Unley Park?', answer: 'Yes. ZQ Removals is based in Andrews Farm and moves homes, townhouses and furniture across metropolitan Adelaide, including Unley Park. A 1-hour call-out/travel charge applies to every job.' },
       { question: 'Can you help pack fragile items before an Unley Park move?', answer: 'Packing help can be discussed before booking. List mirrors, artwork, glassware and delicate furniture in the brief so the time allowed matches the work.' },
     ],
   },
@@ -5937,7 +7124,7 @@ const prioritySuburbProfiles = {
   // and Greenhill Road (south) per Wikipedia "Toorak Gardens, South Australia". No distances or council rules are claimed.
   'toorak-gardens': {
     h1: 'Toorak Gardens removalists: careful moves for eastern-suburbs homes',
-    lead: 'Moving in Toorak Gardens, SA 5065? ZQ Removals handles house, unit and furniture moves in Toorak Gardens and the nearby eastern suburbs. Send both addresses, the inventory and any fragile or valuable pieces, and we will discuss the crew and moving time. Published rates start at $75 per 30 minutes for 2 men and a truck.',
+    lead: 'Moving in Toorak Gardens, SA 5065? ZQ Removals handles house, unit and furniture moves in Toorak Gardens and the nearby eastern suburbs. Send both addresses, the inventory and any fragile or valuable pieces, and we will discuss the crew and moving time.',
     points: ['Houses, units and furniture in Toorak Gardens 5065', 'Wrapping and fragile items planned before the day', 'Published crew rates, call-out/travel disclosed'],
     sections: [
       {
@@ -5990,7 +7177,7 @@ const prioritySuburbProfiles = {
     ],
     faqs: [
       { question: 'Is this page for Toorak Gardens in Adelaide or Toorak in Melbourne?', answer: 'This page covers Toorak Gardens, SA 5065, in the City of Burnside. Toorak in Melbourne is a different suburb, so give South Australian addresses with postcodes when you request a quote.' },
-      { question: 'Do you offer local removalists for Toorak Gardens?', answer: 'Yes. ZQ Removals is based in Andrews Farm and moves homes, units and furniture across metropolitan Adelaide, including Toorak Gardens. A 1-hour call-out/travel charge applies where applicable, so confirm it when you ask for a quote.' },
+      { question: 'Do you offer local removalists for Toorak Gardens?', answer: 'Yes. ZQ Removals is based in Andrews Farm and moves homes, units and furniture across metropolitan Adelaide, including Toorak Gardens. A 1-hour call-out/travel charge applies to every job.' },
       { question: 'Can you move mirrors, artwork and glass furniture?', answer: 'Yes, when they are disclosed before booking. Send photos and approximate dimensions so wrapping and handling time can be allowed for, and ask about packing help for fragile items.' },
       { question: 'What should I check about parking near the main roads?', answer: 'If an address is close to Kensington Road, Portrush Road or Greenhill Road, check the posted parking and clearway signs for the day and time of the move, and tell us the distance from the nearest legal stop to the door.' },
     ],
@@ -6103,9 +7290,33 @@ const suburbMoveBriefs = {
 };
 
 const suburbHeroOverrides = {
+  grange: {
+    lead: 'For a Grange address, start with the street parking nearest the entrance. If that space is unavailable, measure the carry from the next legal stop so the quote reflects the longer walk.',
+    supporting: ['For coastal frontage, tell us where a loaded trolley can turn from the footpath into the property. Leave loose outdoor items off that route.'],
+  },
+  'west-beach': {
+    lead: 'For an airport-side West Beach move, send the pickup street and the entrance the crew should use. A side entrance may change where the truck parks and how items reach it.',
+    supporting: ['Before packing, separate outdoor items that need cleaning or dismantling. Include their dimensions and their path to the truck in the inventory.'],
+  },
+  'st-peters': {
+    lead: 'For a St Peters house move, list the large pieces early: measure cabinets, tables and sofas against the doorways they need to pass through.',
+    supporting: ['Flag older finishes or tight internal turns that need protection, and tell us which pieces can be dismantled before collection.'],
+  },
+  'linden-park': {
+    lead: 'A Linden Park quote should distinguish driveway slope from the walk to the front door. Send a driveway photo and note whether a truck can stop there on level ground.',
+    supporting: ['If loading needs to happen from the street, measure the turning space at the gate and count any steps between the kerb and the entrance.'],
+  },
+  goodwood: {
+    lead: 'For a Goodwood address with a shared driveway, tell us when the lane must remain open and where the truck can wait without blocking access.',
+    supporting: ['If the road-side entrance and the address on your booking differ, send the actual access point and tell us who can open it.'],
+  },
+  woodcroft: {
+    lead: 'For a Woodcroft family move, inventory the garage and shed separately from the house. Note tool benches, shelving and garden gear that need dismantling or a separate carry.',
+    supporting: ['If a storage stop is part of the move, list it as a separate drop and identify which items need to be loaded last for that stop.'],
+  },
   malvern: {
     title: 'Removalists in Malvern, Adelaide, SA 5061',
-    lead: 'ZQ Removals moves villas, townhouses and furniture in Malvern, Adelaide, SA 5061, and the surrounding inner-south suburbs. Send both addresses and the inventory, and we will discuss the crew and moving time. Published rates start at $75 per 30 minutes for 2 men and a truck.',
+    lead: 'ZQ Removals moves villas, townhouses and furniture in Malvern, Adelaide, SA 5061, and the surrounding inner-south suburbs. Send both addresses and the inventory, and we will discuss the crew and moving time.',
   },
 };
 
@@ -6142,12 +7353,12 @@ const SUBURB_LINK_COPY = {
   ],
   'medindie': [
     ['adelaide-cbd', 'Adelaide CBD is south of Medindie, past North Adelaide and the Parklands, and has its own lift and loading-zone planning.'],
-    ['walkerville', 'Walkerville adjoins Medindie to the east and has a page for house and villa moves.'],
-    ['prospect', 'Prospect, to the north-west, covers character homes and apartment access.'],
+    ['walkerville', 'Walkerville adjoins Medindie to the east and has a page for townhouse, unit and house moves.'],
+    ['prospect', 'Prospect, to the north-west, covers houses, units and main-road access.'],
   ],
   'toorak-gardens': [
     ['norwood', 'Norwood, to the north, covers terraces and mixed residential-commercial access around The Parade.'],
-    ['linden-park', 'Linden Park, to the south-east, has its own notes on premium homes and driveways.'],
+    ['linden-park', 'Linden Park, to the south-east, has its own notes on driveways, townhouses and houses.'],
     ['burnside', 'Burnside is another eastern-suburbs page, covering heritage and premium home moves.'],
     ['kensington-gardens', 'Kensington Gardens, also in the eastern suburbs, is mainly family-home moves.'],
   ],
@@ -6207,7 +7418,7 @@ function hasPrioritySuburbProfile(slug) {
 
 function getPrioritySuburbFaqItems(slug) {
   const profile = prioritySuburbProfiles[slug];
-  return [...(profile?.faqs || []), priorityRateFaq, priorityQuoteFaq];
+  return [...(profile?.faqs || []), rateFaqFor(slug), priorityQuoteFaq];
 }
 
 function renderPriorityPlanningFaq(slug) {
@@ -6220,41 +7431,57 @@ function renderPrioritySuburb({ slug, suburb, image }) {
 ${renderPageHero({ eyebrow: 'Local Adelaide moves', title: profile.h1, lead: profile.lead, supporting: [], points: profile.points, primaryCta: { href: '/contact-us/?move_scope=house-removal&property_type=house#quote-form', label: 'Request a moving quote' }, secondaryCta: { href: 'tel:+61433819989', label: 'Call 0433 819 989' }, image, breadcrumbs: [{ href: '/', label: 'Home' }, { href: '/removalists-adelaide/', label: 'Adelaide removals' }, { label: suburb }], pageType: 'suburb' })}
 ${profile.sections.map((section) => renderTextSection(section)).join('\n')}
 ${renderSuburbMoveBrief(slug)}
-${renderTextSection({ module: 'pricing', eyebrow: 'Published local rates', heading: `What does ${withArticle(suburb)} move cost?`, intro: '2 men + truck: $75 per 30 minutes. 3 men + truck: $89 per 30 minutes.', paragraphs: ['A 1-hour call-out/travel charge applies where applicable. Total cost depends on moving time, the volume of items, access, travel and packing requirements. See the Adelaide removalist prices page for the full rate breakdown, then confirm the applicable charges with ZQ Removals before booking.'] })}
+${renderTextSection({ module: 'pricing', eyebrow: 'Published local rates', heading: `What does ${withArticle(suburb)} move cost?`, intro: `Small truck ${movingRates.smallTruck}, crew confirmed with your quote. 2 men and a truck ${movingRates.twoMenAndTruck}. 3 men and a truck ${movingRates.threeMenAndTruck}.`, paragraphs: [movingRates.travelCharge + ' Total cost depends on moving time, the volume of items, access, travel and packing requirements. See the Adelaide removalist prices page for the full rate breakdown, then confirm the applicable charges with ZQ Removals before booking.'] })}
 ${renderRouteCardSection({ module: 'related-services', eyebrow: 'Plan your move', heading: 'Nearby suburbs and related moving services', intro: 'Choose the page that matches your move.', cards: [...profile.nearby.map((card) => ({ eyebrow: 'Nearby suburb', ...card })), { eyebrow: 'Moving service', title: 'Furniture moving', copy: 'Discuss large items, dimensions and access before booking.', href: '/furniture-removalists-adelaide/', cta: 'Furniture moving advice' }, { eyebrow: 'Rates', title: 'Rates and charges', copy: 'Check the published crew rates and what affects total moving time.', href: '/removalists-adelaide-prices/', cta: 'View moving rates' }] })}
 ${renderPriorityPlanningFaq(slug)}${renderQuoteStrip({ eyebrow: 'Talk to ZQ Removals', heading: `Request your ${suburb} moving quote`, copy: 'Send your addresses, date, inventory and access notes, or call to discuss the move.', primaryCta:{href:'/contact-us/?move_scope=house-removal&property_type=house#quote-form',label:'Request a quote'},secondaryCta:{href:'tel:+61433819989',label:'Call 0433 819 989'},pageType:'suburb' })}
 </main>`;
 }
 
-const rateTableHtml = `<style>.table-wrap table.rate-table{min-width:0}.table-wrap table.rate-table th,.table-wrap table.rate-table td{padding:.65rem .5rem;font-size:.92rem}.table-wrap table.rate-table caption{text-align:left;padding:.5rem}</style><div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable comparison table" style="margin-top: 1.5rem;">
+// Rate tables on the prices page are generated from business.mjs: the GST-inclusive amount leads, the ex-GST amount
+// follows in the same cell, labelled. GST is applied once to each ex-GST amount (priceLines).
+const rateTableStyle = '<style>.table-wrap table.rate-table{min-width:0}.table-wrap table.rate-table th,.table-wrap table.rate-table td{padding:.65rem .5rem;font-size:.92rem}.table-wrap table.rate-table caption{text-align:left;padding:.5rem}</style>';
+const incEx = (lines) => `${formatMoney(lines.inc)} inc GST (${formatMoney(lines.ex)} ex GST)`;
+
+const rateTableHtml = `${rateTableStyle}<div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable comparison table" style="margin-top: 1.5rem;">
   <table class="rate-table">
     <caption>Published truck and crew rates</caption>
     <thead>
-      <tr><th scope="col">Truck and crew</th><th scope="col">Rate</th><th scope="col">Equivalent</th></tr>
+      <tr><th scope="col">Truck and crew</th><th scope="col">Per 30 minutes</th><th scope="col">Hourly equivalent</th></tr>
     </thead>
     <tbody>
-      <tr><th scope="row">Small truck<br>Crew confirmed with your quote</th><td>$65 / 30 min</td><td>$130/hour</td></tr>
-      <tr><th scope="row">Large truck: 2 men and a truck</th><td>$75 / 30 min</td><td>$150/hour</td></tr>
-      <tr><th scope="row">Large truck: 3 men and a truck</th><td>$89 / 30 min</td><td>$178/hour</td></tr>
+${[
+  ['small', 'Small truck<br>Crew confirmed with your quote'],
+  ['large2', 'Large truck: 2 men and a truck'],
+  ['large3', 'Large truck: 3 men and a truck'],
+].map(([key, label]) => `      <tr><th scope="row">${label}</th><td>${incEx(ratePackages[key].halfHour)}</td><td>${incEx(ratePackages[key].hourly)}</td></tr>`).join('\n')}
     </tbody>
   </table>
 </div>
-<p class="field-note" style="margin-top: 1rem;">The equivalent column is the published 30-minute rate doubled. A 1-hour call-out/travel charge applies where applicable. Ask whether it applies to your addresses when you request a quote.</p>`;
+<p class="field-note" style="margin-top: 1rem;">The published package rates exclude GST, so each rate is shown with GST included first. The hourly equivalent is the 30-minute rate doubled. ${movingRates.travelCharge}</p>`;
 
-const rateExamplesTableHtml = `<style>.table-wrap table.rate-table{min-width:0}.table-wrap table.rate-table th,.table-wrap table.rate-table td{padding:.65rem .5rem;font-size:.92rem}.table-wrap table.rate-table caption{text-align:left;padding:.5rem}</style><div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable comparison table" style="margin-top: 1.5rem;">
+const durationCell = (key, hours) => incEx(priceLines(RATE_EX_GST_CENTS[key] * hours * 2 + ratePackages[key].callOut.ex));
+const rateExamplesTableHtml = `${rateTableStyle}<div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable comparison table" style="margin-top: 1.5rem;">
   <table class="rate-table">
-    <caption>Hypothetical example durations (before call-out/travel)</caption>
+    <caption>Hypothetical example totals including the 1-hour call-out/travel charge</caption>
     <thead>
-      <tr><th scope="col">Duration</th><th scope="col">2 men and a truck</th><th scope="col">3 men and a truck</th></tr>
+      <tr><th scope="col">Time on site</th><th scope="col">2 men and a truck</th><th scope="col">3 men and a truck</th></tr>
     </thead>
     <tbody>
-      <tr><th scope="row">2 hours</th><td>$300</td><td>$356</td></tr>
-      <tr><th scope="row">3 hours</th><td>$450</td><td>$534</td></tr>
-      <tr><th scope="row">4 hours</th><td>$600</td><td>$712</td></tr>
+${[2, 3, 4].map((hours) => `      <tr><th scope="row">${hours} hours</th><td>${durationCell('large2', hours)}</td><td>${durationCell('large3', hours)}</td></tr>`).join('\n')}
     </tbody>
   </table>
 </div>
-<p class="field-note" style="margin-top: 1rem;">Hypothetical example: these figures are simple arithmetic on the published rates, assuming the crew is on the job for the whole duration shown and that no call-out/travel charge applies. They are not an estimate for your move. The time your move takes depends on volume, access and travel.</p>`;
+<p class="field-note" style="margin-top: 1rem;">Hypothetical example: these figures are simple arithmetic on the published rates, with GST added once to the ex-GST amount, assuming the crew is on site for the whole time shown, with the 1-hour call-out/travel charge included. They are not an estimate for your move. The time your move takes depends on volume, access and travel.</p>`;
+
+// Worked call-out examples: ex-GST time charge plus ex-GST call-out (one hour of the crew rate) gives the ex-GST
+// subtotal; GST is added once to that subtotal. The data-* attributes let tests re-check the arithmetic.
+function renderCalloutExampleRow({ key, crew, halfHours, hoursLabel }) {
+  const pack = ratePackages[key];
+  const time = pack.halfHour.ex * halfHours;
+  const total = priceLines(time + pack.callOut.ex);
+  const cents = (value) => (value / 100).toFixed(2).replace(/\.00$/, '');
+  return `      <tr data-crew="${crew}" data-rate="${cents(pack.halfHour.ex)}" data-half-hours="${halfHours}" data-callout="${cents(pack.callOut.ex)}" data-subtotal-ex="${cents(total.ex)}" data-gst="${cents(total.gst)}" data-total="${cents(total.inc)}"><th scope="row">${crew} men and a truck, ${hoursLabel} (${halfHours} x 30 minutes), call-out applies</th><td>${halfHours} x ${formatMoney(pack.halfHour.inc)} = ${formatMoney(priceLines(time).inc)} inc GST (${formatMoney(time)} ex GST)</td><td>${incEx(pack.callOut)}</td><td>${formatMoney(total.inc)} inc GST (${formatMoney(total.ex)} ex GST + ${formatMoney(total.gst)} GST)</td></tr>`;
+}
 
 const rateCalloutExamplesHtml = `<div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable hypothetical examples with call-out" style="margin-top: 1.5rem;">
   <table class="rate-table" data-hypothetical-example="callout">
@@ -6263,32 +7490,32 @@ const rateCalloutExamplesHtml = `<div class="table-wrap" tabindex="0" role="regi
       <tr><th scope="col">Assumptions</th><th scope="col">Time charge</th><th scope="col">Call-out/travel</th><th scope="col">Total</th></tr>
     </thead>
     <tbody>
-      <tr data-crew="2" data-rate="75" data-half-hours="6" data-callout="150" data-total="600"><th scope="row">2 men and a truck, 3 hours (6 x 30 minutes), call-out applies</th><td>6 x $75 = $450</td><td>$150</td><td>$600</td></tr>
-      <tr data-crew="3" data-rate="89" data-half-hours="5" data-callout="178" data-total="623"><th scope="row">3 men and a truck, 2.5 hours (5 x 30 minutes), call-out applies</th><td>5 x $89 = $445</td><td>$178</td><td>$623</td></tr>
+${renderCalloutExampleRow({ key: 'large2', crew: 2, halfHours: 6, hoursLabel: '3 hours' })}
+${renderCalloutExampleRow({ key: 'large3', crew: 3, halfHours: 5, hoursLabel: '2.5 hours' })}
     </tbody>
   </table>
 </div>
-<p class="field-note" style="margin-top: 1rem;">Hypothetical examples, not quotes. They assume the call-out/travel charge applies and equals one hour of the selected crew rate ($150 for 2 men and a truck, $178 for 3 men and a truck). They assume the stated time on site only and exclude packing, extra stops and any other applicable charges. Ask ZQ Removals whether the call-out applies to your addresses and how part-increments are counted.</p>`;
+<p class="field-note" style="margin-top: 1rem;">Hypothetical examples, not quotes. The call-out/travel charge applies to every job and equals one hour of the selected crew rate (${formatMoney(ratePackages.large2.callOut.inc)} inc GST for 2 men and a truck, ${formatMoney(ratePackages.large3.callOut.inc)} inc GST for 3 men and a truck). GST is added once to the ex-GST subtotal. They assume the stated time on site only and exclude packing, extra stops and any other applicable charges. Ask ZQ Removals how part-increments are counted.</p>`;
 
 const priorityCommercialProfiles = {
   'removalists-adelaide-prices': {
     h1: 'Removalists Adelaide prices: truck and crew rates',
-    lead: 'Compare the published small-truck rate of $65 per 30 minutes with large-truck packages: 2 movers at $75 or 3 movers at $89 per 30 minutes. The small-truck crew is confirmed with your quote. A 1-hour call-out/travel charge applies where applicable.',
+    lead: `Compare the published small-truck rate of ${movingRates.smallTruck} with large-truck packages: 2 movers at ${movingRates.twoMenAndTruck} or 3 movers at ${movingRates.threeMenAndTruck}. The small-truck crew is confirmed with your quote. ${movingRates.travelCharge}`,
     blocks: [
-      { type: 'html', module: 'pricing-rates', eyebrow: 'Current rates', heading: 'Adelaide removalist rates', intro: 'Rates are quoted per 30 minutes. Confirm the truck and crew package before booking.', html: rateTableHtml },
+      { type: 'html', module: 'pricing-rates', eyebrow: 'Current rates', heading: 'Adelaide removalist rates', intro: 'Rates are quoted per 30 minutes and shown including GST, with the ex-GST amount in brackets. Confirm the truck and crew package before booking.', html: rateTableHtml },
       { type: 'text', module: 'pricing-billing', eyebrow: 'How billing works', heading: 'Rates are charged in 30-minute increments', intro: 'Confirm a truck and crew package, then time on site is counted in half-hours.', paragraphs: [
-        'The small truck is $65 per 30 minutes ($130/hour equivalent), with crew confirmed in your quote. Large-truck packages are $75 for 2 movers or $89 for 3 movers per 30 minutes. Two half-hours make the hourly equivalent shown in the table.',
+        `The small truck is ${movingRates.smallTruck}, equivalent to ${movingRates.smallTruckHourly}, with crew confirmed in your quote. Large-truck packages are ${movingRates.twoMenAndTruck} for 2 movers or ${movingRates.threeMenAndTruck} for 3 movers. Two half-hours make the hourly equivalent shown in the table.`,
         'How a part-increment at the end of a job is counted is confirmed in your quote, so ask before booking. A 3-man crew has a higher rate, but it can finish sooner on larger inventories, so ask which crew suits your move.',
       ] },
-      { type: 'text', module: 'pricing-package-fit', eyebrow: 'Confirm the scope', heading: 'Which truck package fits your move?', paragraphs: ['Send your inventory, largest furniture dimensions and access notes at both addresses. A smaller load does not by itself confirm that the small truck or a particular crew is suitable; ask the team to confirm the package and inclusions.', 'The examples below illustrate the large-truck packages only. Confirm call-out/travel, part-increment treatment, packing or dismantling needs and any other applicable charges in your quote. Interstate moves require a route-specific quote; piano and office work need their own access and handling review.'] },
-      { type: 'html', module: 'pricing-examples', eyebrow: 'How the rates add up', heading: 'Hypothetical example durations at the published rates', intro: 'These examples use the large-truck crew rates, not the small-truck package.', html: rateExamplesTableHtml },
+      { type: 'text', module: 'pricing-package-fit', eyebrow: 'Confirm the scope', heading: 'Which truck package fits your move?', paragraphs: ['Send your inventory, largest furniture dimensions and access notes at both addresses. A smaller load does not by itself confirm that the small truck or a particular crew is suitable; ask the team to confirm the package and inclusions.', 'The examples below illustrate the large-truck packages only. Confirm part-increment treatment, packing or dismantling needs and any other applicable charges in your quote. Interstate moves require a route-specific quote; piano and office work need their own access and handling review.'] },
+      { type: 'html', module: 'pricing-examples', eyebrow: 'How the rates add up', heading: 'Hypothetical example totals at the published rates', intro: 'These examples use the large-truck crew rates, not the small-truck package.', html: rateExamplesTableHtml },
       { type: 'text', module: 'pricing-callout', eyebrow: 'Call-out and travel', heading: 'Call-out and travel charges', paragraphs: [
-        'A 1-hour call-out/travel charge applies where applicable. For the large-truck packages it is one hour of the selected crew rate: $150 for 2 movers or $178 for 3 movers. Confirm the applicable call-out/travel amount for the small-truck package in your quote. Because it depends on where the job starts and finishes, confirm whether it applies when you ask for a quote so there is no surprise on the day.',
+        `A 1-hour call-out/travel charge applies to every job. It is one hour of the selected rate: ${incEx(ratePackages.small.callOut)} for the small truck, ${incEx(ratePackages.large2.callOut)} for 2 movers or ${incEx(ratePackages.large3.callOut)} for 3 movers. Include it when you budget for your move and when you compare quotes.`,
       ] },
       { type: 'html', module: 'pricing-callout-examples', eyebrow: 'Putting it together', heading: 'Hypothetical examples including call-out', intro: 'Time charge plus call-out/travel, with the assumptions shown.', html: rateCalloutExamplesHtml },
       { type: 'text', module: 'pricing-compare-quotes', eyebrow: 'Removalist cost and quotes', heading: 'How to compare removal quotes in Adelaide', intro: 'A fair comparison starts with the same brief for every company.', paragraphs: [
         'When you ask for removal quotes, give each company the same inventory, the same access notes for both addresses and the same moving date. Then compare the crew size, the hourly or half-hourly rate, how the call-out or travel charge is treated and what is excluded.',
-        `ZQ Removals publishes its rates so the first two are easy to check: ${movingRates.smallTruck} for the small truck, $75 per 30 minutes for 2 men and a truck, and $89 per 30 minutes for 3 men and a truck. Ask any other removalist how a part-increment is counted and whether travel is charged, because those two terms change the total as much as the headline rate does.`,
+        `ZQ Removals publishes its rates so the first two are easy to check: ${movingRates.smallTruck} for the small truck, ${movingRates.twoMenAndTruck} for 2 men and a truck, and ${movingRates.threeMenAndTruck} for 3 men and a truck. Ask any other removalist how a part-increment is counted, whether travel is charged and whether a rate includes GST, because those terms change the total as much as the headline rate does.`,
         'If you are working to a budget, the quickest saving is less time on site: boxes packed and labelled, furniture dismantled in advance and a short, clear carry from the truck to the door. The affordable moving guide linked below explains those preparation steps.',
       ] },
       { type: 'html', module: 'pricing-suburb-links', eyebrow: 'Local move pages', heading: 'Access notes for popular inner-city suburbs', intro: 'Time on site depends on access, so these suburb pages list what to check at each address before you request a quote.', html: '<div class="inline-link-group" style="justify-content: flex-start;"><a href="/removalists-hyde-park/">Hyde Park removalists</a><a href="/removalists-unley-park/">Unley Park home moves</a><a href="/removalists-malvern/">Malvern removalists</a><a href="/removalists-medindie/">Medindie house moves</a><a href="/removalists-toorak-gardens/">Toorak Gardens moving help</a><a href="/removalists-kensington-gardens/">Kensington Gardens family moves</a></div>' },
@@ -6298,11 +7525,11 @@ const priorityCommercialProfiles = {
       ] },
     ],
     faqs: [
-      { question: 'What is the hourly rate for removalists in Adelaide?', answer: 'The small truck is $65 per 30 minutes ($130/hour equivalent), with crew confirmed in the quote. Large-truck packages are 2 movers at $75 per 30 minutes ($150/hour) or 3 movers at $89 per 30 minutes ($178/hour). A 1-hour call-out/travel charge applies where applicable.' },
-      { question: 'How is time billed?', answer: 'Time is charged per 30 minutes at the agreed package rate: small truck $65 with crew confirmed in the quote, or large truck $75 for 2 movers or $89 for 3 movers. Confirm how a part-increment is counted when you request a quote.' },
-      { question: 'Is the call-out or travel charge always added?', answer: 'It applies where applicable. For large-truck packages it is one hour of the selected crew rate ($150 for 2 movers, $178 for 3 movers). Confirm whether it applies to your addresses, and the applicable small-truck charge if choosing that package.' },
+      { question: 'What is the hourly rate for removalists in Adelaide?', answer: `The small truck is ${movingRates.smallTruck}, equivalent to ${movingRates.smallTruckHourly}, with crew confirmed in the quote. Large-truck packages are 2 movers at ${movingRates.twoMenAndTruck} (${movingRates.twoMenAndTruckHourly.replace(' per hour', '/hour')}) or 3 movers at ${movingRates.threeMenAndTruck} (${movingRates.threeMenAndTruckHourly.replace(' per hour', '/hour')}). ${movingRates.travelCharge}` },
+      { question: 'How is time billed?', answer: `A 1-hour call-out/travel charge applies to every job. Time is charged per 30 minutes at the agreed package rate: small truck ${movingRates.smallTruck} with crew confirmed in the quote, or large truck ${movingRates.twoMenAndTruck} for 2 movers or ${movingRates.threeMenAndTruck} for 3 movers. Confirm how a part-increment is counted when you request a quote.` },
+      { question: 'Is the call-out or travel charge always added?', answer: `Yes. The call-out applies to every job and is one hour of the selected rate: ${incEx(ratePackages.small.callOut)} for the small truck, ${incEx(ratePackages.large2.callOut)} for 2 movers or ${incEx(ratePackages.large3.callOut)} for 3 movers.` },
       { question: 'Can I get a fixed total from these rates?', answer: 'The published rates describe time-based charging. Request an estimate based on your inventory and access, then confirm the charging basis and inclusions with ZQ Removals.' },
-      { question: 'How much does a removalist cost in Adelaide?', answer: `The cost is time-based. ZQ Removals charges ${movingRates.smallTruck} for the small truck, $75 per 30 minutes for 2 men and a truck and $89 per 30 minutes for 3 men and a truck, plus a 1-hour call-out/travel charge where applicable. The total depends on how long your move takes.` },
+      { question: 'How much does a removalist cost in Adelaide?', answer: `The cost is time-based. ZQ Removals charges ${movingRates.smallTruck} for the small truck, ${movingRates.twoMenAndTruck} for 2 men and a truck and ${movingRates.threeMenAndTruck} for 3 men and a truck, plus a 1-hour call-out/travel charge on every job. The total depends on how long your move takes.` },
       { question: 'How do I compare removal quotes?', answer: 'Give each company the same inventory, access notes and date, then compare the crew size, rate, call-out or travel treatment, how part-increments are counted and what is excluded.' },
       { question: 'Do stairs or long carries change the cost?', answer: 'They can, because they add time on site. Include stairs, lift access and the distance from the truck to the door in your enquiry.' },
     ],
@@ -6323,7 +7550,7 @@ const priorityCommercialProfiles = {
       ] },
       { type: 'text', module: 'budget-compare', eyebrow: 'Comparing low quotes', heading: 'Check what a low price leaves out', intro: 'A low headline price is only useful if it covers your real move.', paragraphs: [
         'Ask whether a quote covers stairs, long carries, lift waits, travel and packing, and whether the crew size matches the inventory. Compare quotes against the same inventory and access notes.',
-        `ZQ Removals publishes its rates so you can compare on the same terms: ${movingRates.smallTruck} for the small truck (crew confirmed in your quote), ${movingRates.twoMenAndTruck} for 2 men and a truck, ${movingRates.threeMenAndTruck} for 3 men and a truck, with a 1-hour call-out/travel charge where applicable. The prices page shows how those rates add up over time.`,
+        `ZQ Removals publishes its rates so you can compare on the same terms: ${movingRates.smallTruck} for the small truck (crew confirmed in your quote), ${movingRates.twoMenAndTruck} for 2 men and a truck, ${movingRates.threeMenAndTruck} for 3 men and a truck, plus a 1-hour call-out/travel charge on every job. The prices page shows how those rates add up over time.`,
       ] },
       { type: 'text', module: 'budget-small', eyebrow: 'Smaller jobs', heading: 'Not every job needs a full house move', paragraphs: [
         'If you are moving a few large items or a small unit, say so in your enquiry and ask which crew size and time suit a smaller job.',
@@ -6332,7 +7559,7 @@ const priorityCommercialProfiles = {
     faqs: [
       { question: 'How can I reduce the cost of a removalist in Adelaide?', answer: 'Reduce the time on site. Pack and label before the crew arrives, dismantle what you can, arrange legal loading access and keep the path from the truck to the door clear.' },
       { question: 'Can packing services help with a budget move?', answer: 'Tell us which rooms or fragile items need packing and which boxes you will prepare yourself. Ask for packing work and materials to be identified in your quote so you can compare that scope with a move-only enquiry.' },
-      { question: 'Does ZQ Removals publish its rates?', answer: 'Yes. 2 men and a truck is $75 per 30 minutes and 3 men and a truck is $89 per 30 minutes, with a 1-hour call-out/travel charge where applicable.' },
+      { question: 'Does ZQ Removals publish its rates?', answer: `Yes. ${movingRates.summary}` },
       { question: 'How do I compare affordable movers near me?', answer: 'Give each mover the same pickup and delivery suburbs, inventory and access details. Compare crew size, estimated time, packing scope, travel or call-out charges and exclusions before choosing a quote.' },
     ],
     links: [
@@ -6362,7 +7589,7 @@ const priorityCommercialProfiles = {
 
 function getPriorityCommercialFaqItems(slug) {
   const profile = priorityCommercialProfiles[slug];
-  return [...(profile?.faqs || []), priorityRateFaq, priorityQuoteFaq];
+  return [...(profile?.faqs || []), rateFaqFor(slug), priorityQuoteFaq];
 }
 
 function renderPriorityCommercial(page, image) {
@@ -6388,7 +7615,8 @@ function renderSuburbContent({ slug, suburb, region, intro, logisticsLabel, near
   const nearbyCards = nearby.map((item, index) => ({
     eyebrow: index === 0 ? 'Nearby suburb' : 'Compare the route',
     title: item.suburb,
-    copy: item.copy || `Researching removalists in ${item.suburb} often yields similar logistics to ${suburb} due to their proximity and shared property styles.`,
+    // Describes the move itself; naming "removalists in <neighbour>" here made suburb pages compete for each other's searches.
+    copy: item.copy || `Moving between ${suburb} and ${item.suburb}? Include stairs, parking and access details for both addresses.`,
     href: item.href,
     cta: item.label,
   }));
@@ -6423,7 +7651,7 @@ ${renderPageHero({
   eyebrow: `Removalists ${suburb}`,
   title: heroOverride.title || `${suburb} removalists for ${logisticsLabel} and clearer Adelaide route planning`,
   lead: heroOverride.lead || `${suburb} moves work best when the route, the access pattern, and the inventory mix are reviewed together before the quote is approved.`,
-  supporting: [
+  supporting: heroOverride.supporting || [
     `Check truck parking, stairs, lifts and the carrying distance at both properties before your ${suburb} move.`,
     `People comparing ${suburb} moves often want access notes, route context, and a moving quote before they book.`,
   ],
@@ -6739,8 +7967,8 @@ function renderGuideAuthorBox() {
 function renderQuoteModelComparison({ module = 'quote-model-comparison', soft = false } = {}) {
   return `<section class="section${soft ? ' section-soft' : ''}" data-generated-module="${escapeAttribute(module)}"><div class="container">
 ${renderSectionHeading('Rates and charges', 'Published ZQ Removals rates', 'Total cost depends on moving time, access, inventory and the agreed requirements.')}
-<div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable comparison table"><table><caption>Published crew rates</caption><thead><tr><th scope="col">Crew</th><th scope="col">Rate</th></tr></thead><tbody><tr><th scope="row">2 men + truck</th><td>$75 per 30 minutes</td></tr><tr><th scope="row">3 men + truck</th><td>$89 per 30 minutes</td></tr></tbody></table></div>
-<p>A 1-hour call-out/travel charge applies where applicable. Confirm moving time and applicable charges before booking.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable comparison table"><table><caption>Published truck and crew rates</caption><thead><tr><th scope="col">Truck and crew</th><th scope="col">Rate</th></tr></thead><tbody><tr><th scope="row">Small truck (crew confirmed with your quote)</th><td>${escapeHtml(movingRates.smallTruck)}</td></tr><tr><th scope="row">Large truck: 2 men + truck</th><td>${escapeHtml(movingRates.twoMenAndTruck)}</td></tr><tr><th scope="row">Large truck: 3 men + truck</th><td>${escapeHtml(movingRates.threeMenAndTruck)}</td></tr></tbody></table></div>
+<p>${escapeHtml(movingRates.travelCharge)} Confirm moving time and applicable charges before booking.</p>
 </div></section>`;
 }
 
@@ -7132,12 +8360,13 @@ ${renderValueCardSection({
     },
     {
       title: 'Moving costs',
-      copy: 'Published rates are $75 per 30 minutes for 2 men + truck and $89 per 30 minutes for 3 men + truck. A 1-hour call-out/travel charge applies where applicable.',
+      copy: ratesCopyForPath(canonical),
     },
   ],
   soft: true,
 })}
 ${renderTextSection({
+  ratePath: canonical,
   module: 'commercial-intro',
   eyebrow: 'Move fit',
   heading: 'What to check before you request a quote',

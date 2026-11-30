@@ -3,12 +3,13 @@ import { readFile, writeFile, mkdir, chmod } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { spawn } from 'node:child_process';
 import path from 'node:path';
+import os from 'node:os';
 import crypto from 'node:crypto';
 import { google } from 'googleapis';
 
 const root = process.cwd();
 // Absolute, out-of-repo credentials location; override with GSC_OAUTH_CLIENT_PATH.
-const clientPath = process.env.GSC_OAUTH_CLIENT_PATH || 'C:\\Users\\abuba\\gsc-private\\credentials.json';
+const clientPath = process.env.GSC_OAUTH_CLIENT_PATH || path.join(os.homedir(), 'gsc-private', 'credentials.json');
 const tokenPath = path.join(root, '.gsc-token.json');
 const defaultScopes = ['https://www.googleapis.com/auth/webmasters.readonly'];
 const writeScope = 'https://www.googleapis.com/auth/webmasters';

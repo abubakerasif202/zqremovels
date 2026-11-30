@@ -1,3 +1,10 @@
+import { movingRates } from './business.mjs';
+
+// Piano moves are assessed case by case (owner-confirmed 2026-11-30): no promise that a piano, a grand piano or an
+// access path can be accepted, no lifting-equipment promise and no fixed piano price.
+const pianoQuoteFactors =
+  'piano type, dimensions and approximate weight, pickup and delivery access, stairs, doorway clearances, lifts, the equipment needed, handling complexity and the availability of suitable movers';
+
 export const zqServicePages = [
   {
     slug: 'furniture-removals-adelaide',
@@ -383,18 +390,18 @@ export const zqServicePages = [
     slug: 'services/piano-movers-adelaide',
     title: 'Piano Movers Adelaide | Piano Removalists | ZQ Removals',
     description:
-      'Piano movers Adelaide for upright, grand and digital pianos. Send dimensions and access photos so handling can be confirmed before you book.',
+      'Piano movers Adelaide, assessed case by case. Send the piano type, dimensions, photos and access details so we can confirm whether we can quote the move.',
     canonical: '/services/piano-movers-adelaide/',
     type: 'service',
     hero:
       'Before booking a piano move, confirm the instrument dimensions and the complete access path at both properties.',
     sections: [
       'Pianos are heavy, awkward and sensitive to knocks, so the plan starts with the instrument and the route it has to travel. Tell us the piano type, its approximate size and both addresses before booking.',
-      'Upright pianos are the most common request. A grand piano has a different shape and usually needs a different handling plan, and digital pianos and keyboards are lighter but still need protecting. Say which you have, and send the make and model if you know it, so the team can confirm whether and how the move can be done.',
+      'Upright, grand and digital pianos differ in shape, weight and handling. Say which you have, and send the make and model if you know it. No piano type is accepted by default: the team reviews each instrument and its access before confirming whether the move can be quoted.',
       'Access matters as much as the piano. Measure the front door and any internal doorways, count the steps and turns, note stairs or landings, and check for gravel, grass, ramps or uneven paths. Clear the route and decide where the piano will sit at the destination before the day.',
-      'In your enquiry, include both addresses, the piano type and dimensions, photos of the piano and of the access path, whether there are stairs at either end, and whether the piano is part of a larger move. If the piano needs tuning after the move, arrange that with your own piano technician.',
-      'On the day the lid and fallboard stay closed, the instrument is padded, and it is strapped to a solid board before it is carried. The crew keeps an upright piano upright through doorways, landings and stairs, and they walk it rather than roll it across gravel, grass or uneven paths. A grand piano is a different shape, so the team confirms the carry plan from the photos before the day.',
-      'Piano moves are assessed against the published large-truck crew rates; confirm the applicable truck, crew and handling plan before booking. 2 men and a truck is $75 per 30 minutes. 3 men and a truck is $89 per 30 minutes. A 1-hour call-out/travel charge applies where applicable. There is no separate piano price. The total follows the time spent on the carry, the stairs and the placement.',
+      'In your enquiry, include both addresses, the piano type, dimensions and approximate weight, photos of the piano and of the access path, any stairs, doorway clearances and lifts at either end, and whether the piano is part of a larger move. If the piano needs tuning after the move, arrange that with your own piano technician.',
+      `Every piano move is assessed case by case. Whether the move can be accepted, and what it would cost, depends on the ${pianoQuoteFactors}. Not every piano or access path can be accommodated, and there is no fixed piano price.`,
+      'Send photos and details first. The team reviews them, then confirms whether the move can be quoted and what crew, equipment and handling it would need before anything is booked.',
     ],
     processSteps: [
       {
@@ -417,22 +424,22 @@ export const zqServicePages = [
       {
         question: 'Do you move grand pianos in Adelaide?',
         answer:
-          'Send the piano type, dimensions and access photos. The team must confirm whether the instrument and access can be accepted before you book.',
+          'Grand piano moves are assessed case by case and cannot be promised in advance. Send the piano type, dimensions, approximate weight, photos and access details; the team confirms whether the move can be accepted before you book.',
       },
       {
         question: 'Is moving an upright piano different from moving a grand piano?',
         answer:
-          'Yes. An upright is tall and compact but can be difficult to turn on stairs and landings, while a grand piano has a long, curved body and needs a different handling plan. Send photos, the make and model and the access path for either type, and the team will confirm whether and how the move can be done before you book.',
+          'Yes. An upright is tall and compact but can be difficult to turn on stairs and landings, while a grand piano has a long, curved body and needs a different handling plan. Send photos, the make and model and the access path for either type, and the team will confirm whether the move can be accepted before you book.',
       },
       {
         question: 'What details do you need for a piano moving quote?',
         answer:
-          'Provide the piano type, dimensions, photos of the access path at both pickup and delivery (especially any stairs, steps, or narrow turns), and your preferred date.',
+          'Provide the piano type, dimensions and approximate weight, photos of the piano and of the access path at both pickup and delivery (especially any stairs, steps, doorway clearances, lifts or narrow turns), and your preferred date.',
       },
       {
         question: 'Does piano moving require a special crew size?',
         answer:
-          'Crew and handling requirements depend on the instrument and access. Ask the team to confirm these after reviewing your photos and dimensions.',
+          'Crew, equipment and handling requirements depend on the instrument, the access and the availability of suitable movers. The team confirms these, and whether the move can be accepted, after reviewing your photos and dimensions.',
       },
       {
         question: 'Will my piano need tuning after the move?',
@@ -442,7 +449,7 @@ export const zqServicePages = [
       {
         question: 'What do piano movers in Adelaide charge?',
         answer:
-          'Published large-truck crew rates are 2 men and a truck $75 per 30 minutes, or 3 men and a truck $89 per 30 minutes. A 1-hour call-out/travel charge applies where applicable. There is no separate piano price. Send the instrument type, dimensions and access photos so the team can confirm the crew and the likely time.',
+          `Piano moves are quoted case by case, so there is no fixed piano price. The quote depends on the ${pianoQuoteFactors}. Send photos and details so the team can confirm whether the move can be quoted.`,
       },
     ],
   },
@@ -775,8 +782,8 @@ export const zqServiceFactorCards = {
       copy: 'Provide the piano type, dimensions and access photos so the team can assess the handling requirements before accepting the booking.',
     },
     {
-      title: 'Time-based pricing',
-      copy: 'Published large-truck crew rates are $75 per 30 minutes for 2 movers or $89 for 3 movers. Confirm the applicable package after access review. A 1-hour call-out/travel charge applies where applicable. There is no separate piano price.',
+      title: 'Case-by-case quote',
+      copy: `Piano moves are quoted case by case from your photos and details: the ${pianoQuoteFactors}. There is no fixed piano price.`,
     },
   ],
 };
@@ -825,12 +832,12 @@ export const zqServiceAeoProfiles = {
   'services/piano-movers-adelaide': {
     question: 'How should upright piano removals be planned in Adelaide?',
     answer:
-      'Plan piano moves by measuring all doors, stairs, and tight turns along the path. Provide photos of steps, confirm instrument dimensions, and request a moving estimate based on manual review.',
+      'Plan piano moves by measuring all doors, stairs, and tight turns along the path. Provide photos of the piano and the steps, the instrument dimensions and approximate weight, and request an assessment; each piano move is reviewed case by case before it can be accepted.',
   },
   'homepage': {
     question: 'What are the published ZQ Removals Adelaide moving rates?',
     answer:
-      'ZQ Removals publishes $75 per 30 minutes for 2 men + truck and $89 per 30 minutes for 3 men + truck. A 1-hour call-out/travel charge applies where applicable. Total cost depends on the time required and the agreed move details.',
+      `${movingRates.summary} Total cost depends on the time required and the agreed move details.`,
   },
 };
 

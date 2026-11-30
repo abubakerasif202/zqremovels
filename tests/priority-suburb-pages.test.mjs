@@ -160,7 +160,8 @@ test('priority suburb pages keep a prominent quote path and approved rates wordi
   for (const slug of ['malvern', 'medindie', 'toorak-gardens', 'brighton']) {
     const html = readPage(slug);
     const description = decode(html.match(/<meta name="description" content="([^"]*)"/)[1]);
-    assert.match(description, /2 men \+ truck \$75 per 30 minutes, 3 men \+ truck \$89 per 30 minutes\. Call-out\/travel may apply/, `${slug} description lost the approved rates wording`);
+    // Snippets quote the GST-inclusive rates (the published rates exclude GST).
+    assert.match(description, /2 men \+ truck \$82\.50, 3 men \+ truck \$97\.90 per 30 minutes inc GST\. Plus 1-hour call-out/, `${slug} description lost the approved rates wording`);
     assert.doesNotMatch(description, /guarantee|24\/7|free travel|fixed[- ]price/i);
   }
 });

@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { pathToFileURL } from 'node:url';
 import { readVercelConfig } from './helpers/vercel-config.mjs';
 import { withArticle } from '../site-src/data/indefinite-article.mjs';
+import { formatMoney, priceLines, RATE_EX_GST_CENTS, ratePackages } from '../site-src/data/business.mjs';
 
 const root = process.cwd();
 const distDir = path.join(root, 'site-dist');
@@ -54,20 +55,26 @@ function readDist(relativePath) {
   return readFileSync(path.join(distDir, relativePath), 'utf8');
 }
 
+// Approved amounts, derived from business.mjs: each package's 30-minute and hourly rate (the hourly rate is also the
+// call-out) ex and inc GST, plus the prices page's example-duration totals (2-4 hours at the large-truck rates).
+const amountPattern = (centsList) => `\\$(?:${[...new Set(centsList)].map((cents) => formatMoney(cents).slice(1).replace('.', '\\.')).join('|')})(?![\\d.]*\\d)`;
+const approvedAmount = amountPattern(Object.values(ratePackages).flatMap((pack) => [pack.halfHour.ex, pack.halfHour.inc, pack.hourly.ex, pack.hourly.inc]));
+const exampleTotal = amountPattern(['large2', 'large3'].flatMap((key) => [2, 3, 4].flatMap((hours) => {
+  const lines = priceLines(RATE_EX_GST_CENTS[key] * (hours + 1) * 2); // plus the 1-hour call-out
+  return [lines.ex, lines.inc];
+})));
+
 function stripApprovedQuotePackagePricing(html) {
   return html
     .replace(/<form\b[^>]*data-quote-form="quote"[^>]*>[\s\S]*?<\/form>/gi, '')
-    .replace(/\$75\s*(?:per|\/)\s*30 min(?:utes)?/gi, '')
-    .replace(/\$89\s*(?:per|\/)\s*30 min(?:utes)?/gi, '')
-    // Owner-approved small-truck rate and card hourly equivalents.
-    .replace(/\$(?:130|150) per hour/gi, '')
-    // Published rates restated as arithmetic on the prices page: hourly equivalents and example-duration totals.
-    .replace(/\$(?:150|178)\/hour/gi, '')
-    .replace(/<td>\$(?:300|356|450|534|600|712)<\/td>/g, '')
+    // Approved rates with their unit, e.g. "$82.50 per 30 minutes", "$143 / HR inc GST", "$165/hour".
+    .replace(new RegExp(`${approvedAmount}\\s*(?:inc GST\\s*)?(?:per|\\/)\\s*(?:30 min(?:utes)?|hour|hr)(?:\\s*inc GST)?`, 'gi'), '')
     // Hypothetical worked examples that include the call-out/travel charge carry their assumptions as data attributes.
     .replace(/<tr\b[^>]*data-half-hours[\s\S]*?<\/tr>/g, '')
-    // Approved rates and the call-out amounts derived from them (one hour of the selected crew rate).
-    .replace(/\$(?:65|75|89|130|150|178)(?!\d)/g, '');
+    // Example-duration totals, only inside table cells.
+    .replace(/<td\b[^>]*>[\s\S]*?<\/td>/gi, (cell) => cell.replace(new RegExp(exampleTotal, 'g'), ''))
+    // Approved rates and the call-out amounts derived from them.
+    .replace(new RegExp(approvedAmount, 'g'), '');
 }
 
 function extractRootLinks(html) {
