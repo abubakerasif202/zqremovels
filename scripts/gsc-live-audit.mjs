@@ -1,5 +1,6 @@
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import path from 'node:path';
+import os from 'node:os';
 import { google } from 'googleapis';
 
 // Read-only live Search Console audit: daily series, queries, sitemaps and URL Inspection of every sitemap URL.
@@ -7,7 +8,7 @@ import { google } from 'googleapis';
 const root = process.cwd();
 const site = process.env.GSC_SITE || 'sc-domain:zqremovalsadelaide.com.au';
 const sitemapUrl = 'https://zqremovalsadelaide.com.au/sitemap.xml';
-const clientPath = process.env.GSC_OAUTH_CLIENT_PATH || 'C:\\Users\\abuba\\gsc-private\\credentials.json';
+const clientPath = process.env.GSC_OAUTH_CLIENT_PATH || path.join(os.homedir(), 'gsc-private', 'credentials.json');
 const outFile = process.argv[2] || path.join(root, 'data', 'gsc', 'live-audit.json');
 const DATA_START = '2026-08-30';
 const INSPECT_CONCURRENCY = 5;

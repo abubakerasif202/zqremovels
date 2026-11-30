@@ -300,7 +300,9 @@ test('regional hubs and homepage stay linked as cluster controllers', () => {
 test('generated suburb pages ship modular content and the corrected semaphore route', () => {
   const semaphorePage = readDist(path.join('removalists-semaphore', 'index.html'));
   const suburbsSitemap = readDist('sitemap-suburbs.xml');
-  for (const moduleName of ['hero-title', 'local-intro', 'logistics-access', 'nearby-suburbs', 'related-services', 'related-guides', 'suburb-faq', 'bottom-cta']) {
+  // Semaphore uses the detailed suburb profile (tests/suburb-depth.test.mjs), where the planning guide is a card in
+  // related-services instead of a separate related-guides module.
+  for (const moduleName of ['hero-title', 'local-intro', 'logistics-access', 'nearby-suburbs', 'related-services', 'suburb-faq', 'bottom-cta']) {
     assert.match(semaphorePage, new RegExp(`data-generated-module="${moduleName}"`), moduleName);
   }
   assert.ok(linksTo(semaphorePage, '/removalists-adelaide/'));

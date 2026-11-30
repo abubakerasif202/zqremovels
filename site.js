@@ -6,6 +6,9 @@ const RATE_EX_GST_CENTS = __ZQ_RATE_EX_GST_CENTS__;
 const packageRateText = (key) => incExPhrase(priceLines(RATE_EX_GST_CENTS[key]), "/ 30 min");
 // Observed Ads conversion requests started 0.16-1s after an accepted submission.
 const CONVERSION_HOLD_MS = 1500;
+// Owner-approved (AGENTS.md): after Web3Forms confirms success, the form ignores further submits until the thank-you
+// navigation starts, for at most this long. Nothing is ignored before the provider responds.
+const CONFIRMED_SUBMIT_WINDOW_MS = 2000;
 const ATTRIBUTION_STORAGE_KEY = "zq_attribution_v7";
 const ATTRIBUTION_KEYS = [
   "utm_source",
@@ -602,9 +605,11 @@ function setupQuoteForms() {
       viewObserver.observe(form);
     }
 
+    let confirmedUntil = 0;
     form.addEventListener("submit", async (event) => {
       // The browser dispatches submit only after its native required/type validation passes.
       event.preventDefault();
+      if (Date.now() < confirmedUntil) return;
       setQuoteFormFeedback(form, "Sending your quote request…");
 
       const formData = new FormData(form);
@@ -650,6 +655,7 @@ function setupQuoteForms() {
         return;
       }
 
+      confirmedUntil = Date.now() + CONFIRMED_SUBMIT_WINDOW_MS;
       const submissionId = window.crypto.randomUUID();
       const sourceForm = form.getAttribute("data-form-name") || form.id || "quote_form";
       try {
