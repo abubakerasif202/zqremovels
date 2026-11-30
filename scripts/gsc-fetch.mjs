@@ -1,5 +1,6 @@
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import path from 'node:path';
+import os from 'node:os';
 import { google } from 'googleapis';
 
 const root = process.cwd();
@@ -62,7 +63,7 @@ console.log(`Fetched Search Console data for ${site} from ${startDate} to ${endD
 console.log(`Saved outputs to ${outDir}`);
 
 async function loadClient() {
-  const clientPath = process.env.GSC_OAUTH_CLIENT_PATH || 'C:\\Users\\abuba\\gsc-private\\credentials.json';
+  const clientPath = process.env.GSC_OAUTH_CLIENT_PATH || path.join(os.homedir(), 'gsc-private', 'credentials.json');
   const client = JSON.parse(await readFile(clientPath, 'utf8'));
   return client.installed || client.web || client;
 }

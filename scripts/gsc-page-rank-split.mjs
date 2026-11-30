@@ -1,7 +1,9 @@
 // Splits a page's position change between two equal windows into query-mix vs same-query movement. Read-only. Usage: node scripts/gsc-page-rank-split.mjs
 import { readFile } from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
 import { google } from 'googleapis';
-const c = JSON.parse(await readFile(process.env.GSC_OAUTH_CLIENT_PATH || 'C:/Users/abuba/gsc-private/credentials.json','utf8')).installed;
+const c = JSON.parse(await readFile(process.env.GSC_OAUTH_CLIENT_PATH || path.join(os.homedir(), 'gsc-private', 'credentials.json'),'utf8')).installed;
 const a = new google.auth.OAuth2(c.client_id, c.client_secret);
 a.setCredentials(JSON.parse(await readFile('.gsc-token.json','utf8')));
 const sc = google.searchconsole({ version:'v1', auth:a });
