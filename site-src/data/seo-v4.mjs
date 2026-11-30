@@ -901,7 +901,7 @@ const suburbData = [
   ['port-adelaide', 'Port Adelaide', 'Port Adelaide', 'western', 'heritage and dockside access', { hasOffice: true }],
   ['west-lakes', 'West Lakes', 'West Lakes', 'western', 'waterfront homes and unit access', { hasApartment: true }],
   ['henley-beach', 'Henley Beach', 'Henley Beach', 'coastal', 'beachside apartments and homes', { hasApartment: true, hasPacking: true }],
-  ['grange', 'Grange', 'Grange', 'coastal', 'premium coastal homes and parking'],
+  ['grange', 'Grange', 'Grange', 'coastal', 'coastal homes, townhouses and street parking'],
   ['semaphore', 'Semaphore', 'Semaphore', 'coastal', 'beachfront apartments and tight access', { hasApartment: true }],
   ['brighton', 'Brighton', 'Brighton', 'coastal', 'family homes and apartment access', { hasApartment: true }],
   ['somerton-park', 'Somerton Park', 'Somerton Park', 'coastal', 'coastal villa moves'],
@@ -939,7 +939,7 @@ const suburbData = [
   ['mitcham', 'Mitcham', 'Mitcham', 'hills', 'premium home and driveway planning', { hasPacking: true }],
   ['urrbrae', 'Urrbrae', 'Urrbrae', 'east hills', 'school zone and house moves'],
   ['clarence-park', 'Clarence Park', 'Clarence Park', 'inner south', 'compact streets and villas'],
-  ['west-beach', 'West Beach', 'West Beach', 'coastal', 'coastal homes and airport-side access'],
+  ['west-beach', 'West Beach', 'West Beach', 'coastal', 'coastal homes, units and airport-side access'],
   ['torrensville', 'Torrensville', 'Torrensville', 'western', 'mixed housing and apartments'],
   ['mile-end', 'Mile End', 'Mile End', 'western', 'warehouse and home moves', { hasOffice: true }],
   ['henley-beach-south', 'Henley Beach South', 'Henley Beach South', 'coastal', 'beachfront apartment moves', { hasApartment: true }],
@@ -5655,6 +5655,167 @@ const prioritySuburbProfiles = {
       { question: 'Can you move garage and outdoor items as well as the house?', answer: 'Yes. List garage shelving, fridges, outdoor settings, bikes and play equipment in the brief, and say which pieces need dismantling so the time allowed matches the work.' },
       { question: 'Can you move me from Andrews Farm to another state?', answer: 'Yes. Interstate pricing is route-specific, so send both addresses, the inventory and your preferred dates and ask for an interstate quote.' },
       { question: 'Is a 2-man or 3-man crew better for an Andrews Farm house move?', answer: 'For a typical Andrews Farm family home, the crew size depends on how much is in the garage and outdoors as well as inside. Send the inventory and access notes and we will discuss whether 2 men or 3 men suits the move.' },
+    ],
+  },
+  // Grange facts used (checked 2026-11-30): Wikipedia "Grange, South Australia" (Grange Ward, City of Charles Sturt;
+  // postcode 5022; adjoining Tennyson, West Lakes, Seaton, Henley Beach, Fulham Gardens; partial frontage to Gulf St
+  // Vincent; Grange Jetty on Grange Beach; the esplanade; Grange and East Grange stations on the Grange line; Grange Road,
+  // Seaview Road, Military Road and Frederick Road) and ABS 2021 Census QuickStats SAL40530 (dwelling structure and
+  // tenure). No distances, travel times, parking rules or council permit requirements are claimed.
+  'grange': {
+    h1: 'Grange removalists: coastal houses, townhouses and units',
+    lead: 'Moving in or out of Grange, SA 5022? ZQ Removals moves houses, townhouses, units and furniture in Grange and the western coastal suburbs. Send both addresses, the inventory and the street parking near each entrance, and we will discuss the crew size and moving time.',
+    points: ['Houses, townhouses and units near the coast', 'Published crew rates and the 1-hour call-out', 'Street parking and carry distance checked before booking'],
+    sections: [
+      {
+        module: 'local-intro',
+        eyebrow: 'Moving in Grange',
+        heading: 'Planning a Grange house or unit move',
+        intro: 'Grange is a coastal suburb in the City of Charles Sturt, between the beach and the West Lakes and Fulham Gardens side.',
+        paragraphs: [
+          'Grange has partial frontage to Gulf St Vincent, with Grange Beach, the Grange Jetty and the esplanade on its western side. It adjoins Tennyson, West Lakes, Seaton, Henley Beach and Fulham Gardens, so many moves here are short local trips, while others head into the city along Grange Road.',
+          'The move time depends less on the suburb than on each address: how many rooms, how much furniture, how far the truck can stop from the door, and whether there are stairs or a lift. Send both addresses, your preferred date, a furniture and box list, and photos of the larger pieces.',
+        ],
+      },
+      {
+        module: 'logistics-access',
+        eyebrow: 'Access and parking',
+        heading: 'Street parking, the esplanade and main roads',
+        intro: 'Where the truck can stop decides how long every carry takes.',
+        paragraphs: [
+          'For a house, tell us whether the truck can use the driveway or has to stay on the street, and whether parked cars, bins or trees narrow the kerb on the day. For a unit or townhouse, check where visitors can park and how far that is from the entrance, because the carry distance is repeated for every item.',
+          'If your address is on or near the esplanade, Seaview Road, Military Road or Grange Road, check the posted parking signs for the day and time of the move and tell us what they say. If the closest legal space is not outside the door, measure the walk from the nearest one so the quote allows for it.',
+          'Grange and East Grange railway stations are on the Grange line, which runs through the suburb. If your street is near the line or a station, say so, because loading next to a crossing or a station car park needs a clear place for the truck to wait.',
+        ],
+      },
+      {
+        module: 'local-insights',
+        eyebrow: 'Homes in Grange',
+        heading: 'What Grange homes look like on moving day',
+        intro: 'The census gives a picture of the suburb; your own two addresses decide the plan.',
+        paragraphs: [
+          'At the 2021 Census, 63.8% of the 2,464 occupied private dwellings in Grange were separate houses, 19.5% were semi-detached, row, terrace or townhouse dwellings and 16.5% were flats or apartments. Those figures describe the suburb as a whole, not your street.',
+          'For a separate house, list the garage, shed and outdoor items as well as the rooms: outdoor settings, bikes, surfboards, kayaks, barbecues and garden equipment add loading time. For a townhouse, count the internal stairs and note any tight turns; for an apartment, say which floor, whether there is a lift, and whether the building needs the lift booked.',
+          'The same census recorded 23.6% of occupied dwellings as rented. If you are leaving a rental, confirm the key-return and cleaning deadline before you choose a start time. Source: ABS 2021 Census QuickStats, Grange (SA).',
+        ],
+      },
+      {
+        module: 'local-route',
+        eyebrow: 'Moves to and from Grange',
+        heading: 'Local, cross-town and interstate moves',
+        intro: 'Most Grange moves stay in the western suburbs, but some travel further.',
+        paragraphs: [
+          'Moves between Grange and Henley Beach, West Lakes, Seaton, Fulham Gardens or Tennyson are mostly loading and unloading time. Use the nearby suburb pages below when the other address is one of them.',
+          'If you are moving to the eastern suburbs, the hills or another state, tell us early so the crew, truck and timing are planned around the whole route. A 1-hour call-out/travel charge applies to every job.',
+        ],
+      },
+      {
+        module: 'trust',
+        eyebrow: 'Before you book',
+        heading: 'What you can check about ZQ Removals first',
+        intro: 'Ratings and business details are listed so you can verify them before you request a quote.',
+        paragraphs: [
+          'ZQ Removals is rated {{google.rating}} from {{google.reviewCount}} Google reviews across all jobs, not only Grange. You can read them on the ZQ Removals Google Business Profile before you request a quote.',
+          'ZQ Removals Adelaide trades under ABN 97 954 095 119. Ask about current cover details, building requirements and move protection before booking.',
+        ],
+      },
+    ],
+    nearby: [
+      { title: 'Removalists Henley Beach', copy: 'Moving between Grange and Henley Beach? Include the access details for both addresses.', href: '/removalists-henley-beach/', cta: 'View Henley Beach removalists' },
+      { title: 'Removalists West Lakes', copy: 'West Lakes adjoins Grange to the north-east and has its own notes on waterfront homes and units.', href: '/removalists-west-lakes/', cta: 'View West Lakes removalists' },
+      { title: 'Removalists Semaphore', copy: 'Semaphore is further north along the coast, with its own beachside access notes.', href: '/removalists-semaphore/', cta: 'View Semaphore removalists' },
+      { title: 'Removalists West Beach', copy: 'West Beach is further south along the coast, beside Adelaide Airport.', href: '/removalists-west-beach/', cta: 'View West Beach removalists' },
+      { eyebrow: 'Moving service', title: 'House removals', copy: 'Whole-home moves, with the crew size matched to the inventory.', href: '/house-removals-adelaide/', cta: 'House removals' },
+      { eyebrow: 'Moving service', title: 'Packing help', copy: 'Packing is quoted separately. Say what needs packing when you ask for a quote.', href: '/packing-services-adelaide/', cta: 'Packing services' },
+      { eyebrow: 'Moving service', title: 'Interstate removals', copy: 'Moving from Grange to another state? Check what to send first.', href: '/interstate-removals-adelaide/', cta: 'Interstate moving information' },
+    ],
+    faqs: [
+      { question: 'Do you move homes and units in Grange?', answer: 'Yes. ZQ Removals moves houses, townhouses, units and furniture in Grange and the surrounding western and coastal suburbs. Send both addresses and the access notes, and we will discuss the crew size and moving time.' },
+      { question: 'What should I tell you about parking at a Grange address?', answer: 'Tell us whether the truck can use the driveway or must stop on the street, what the posted parking signs say for the day and time of the move, and how far the nearest legal space is from the entrance.' },
+      { question: 'Can you move a Grange apartment or townhouse?', answer: 'Yes. Say which floor the apartment is on, whether there is a lift and whether it must be booked, and for a townhouse count the internal stairs and note any tight turns.' },
+      { question: 'Can you move outdoor and beach gear as well as the house?', answer: 'Yes. List outdoor settings, bikes, surfboards, kayaks, barbecues and garden equipment separately, and say which pieces need dismantling, so the time allowed matches the work.' },
+      { question: 'Do you move between Grange, Henley Beach and West Lakes?', answer: 'Yes. These suburbs each have their own page. Send both addresses and the access notes for each end.' },
+    ],
+  },
+  // West Beach facts used (checked 2026-11-30): Wikipedia "West Beach, South Australia" (predominantly City of West
+  // Torrens, remainder City of Charles Sturt, which contains most of the residential land; postcode 5024; adjoining
+  // Henley Beach South, Fulham, Lockleys, Glenelg North and Adelaide Airport; West Beach Parks precinct of 135 hectares of
+  // beachfront land; Tapleys Hill Road, Sir Donald Bradman Drive, Burbridge Road, Military Road; bus routes) and ABS
+  // 2021 Census QuickStats SAL41564 (dwelling structure and tenure). No distances, travel times, parking rules or flight
+  // path claims are made.
+  'west-beach': {
+    h1: 'West Beach removalists: coastal and airport-side moves',
+    lead: 'From beachside units to airport-side houses, West Beach, SA 5024 moves start with one question: which entrance should the crew use, and where can the truck stop near it? Send that for both addresses with your inventory, and ZQ Removals will discuss the crew size and moving time.',
+    points: ['Houses, units and furniture on the coast', 'Published crew rates and the 1-hour call-out', 'Entrances, parking and carry distance checked before booking'],
+    sections: [
+      {
+        module: 'local-intro',
+        eyebrow: 'Moving in West Beach',
+        heading: 'Planning a West Beach move',
+        intro: 'West Beach sits between the coast and Adelaide Airport, across two council areas.',
+        paragraphs: [
+          'West Beach is mostly in the City of West Torrens, with the rest in the City of Charles Sturt, and the Charles Sturt side contains most of the homes. It adjoins Henley Beach South, Fulham, Lockleys, Glenelg North and Adelaide Airport, and its beachfront includes the West Beach Parks precinct.',
+          'Because the suburb crosses two councils and mixes holiday, unit and family-home streets, two West Beach addresses can need quite different plans. Photograph the path from each front door to the nearest place a truck could park, and list any piece that may not fit through a standard doorway.',
+        ],
+      },
+      {
+        module: 'logistics-access',
+        eyebrow: 'Access and parking',
+        heading: 'Entrances, parking and airport-side streets',
+        intro: 'Where the truck stops and which door the crew uses decide how long each carry takes.',
+        paragraphs: [
+          'Tell us which entrance the crew should use at each address. For a unit or townhouse, a side or rear entrance can be closer to visitor parking than the street address suggests; for a house, say whether the truck can use the driveway or has to stay on the street.',
+          'If your address is on or near Military Road, Tapleys Hill Road, Burbridge Road or Sir Donald Bradman Drive, check the posted parking signs for the day and time of the move and tell us what they say. If the nearest legal space is not outside the door, measure the walk from it so the quote allows for the longer carry.',
+          'On the airport side of West Beach, check whether your street has its own access arrangements, such as a shared driveway or a gated complex, and who can open it on the day. Holiday accommodation in the West Beach Parks precinct may have its own rules about vehicles; ask the operator before booking a move there.',
+        ],
+      },
+      {
+        module: 'local-insights',
+        eyebrow: 'Homes in West Beach',
+        heading: 'What West Beach homes look like on moving day',
+        intro: 'The census gives a picture of the suburb; your own two addresses decide the plan.',
+        paragraphs: [
+          'The 2021 Census counted 2,052 occupied private dwellings in West Beach: 65.7% separate houses, 20.7% flats or apartments and 12.6% semi-detached, row, terrace or townhouse dwellings. Roughly one home in five is a flat or apartment, so lift, stairwell and loading-area questions come up often here.',
+          'Apartment move? Find out whether the building manager wants the lift padded or booked, whether there is a set loading area, and the hours moves are allowed. House move? Walk the garage and side yard before you send the inventory, because boards, bikes, outdoor furniture and garden tools are easy to leave off the list.',
+          'About a quarter of West Beach homes (26.4%) were rented at that census. Tenants usually have a fixed handover time, so choose a start time that leaves room for cleaning before the keys go back. Source: ABS 2021 Census QuickStats, West Beach (SA).',
+        ],
+      },
+      {
+        module: 'local-route',
+        eyebrow: 'Moves to and from West Beach',
+        heading: 'Local, cross-town and interstate moves',
+        intro: 'Next door is often the easy part; the access at each end decides the day.',
+        paragraphs: [
+          'A move to Henley Beach South, Fulham, Lockleys or Glenelg North is short on the road, so the time on site is mostly carrying, loading and unloading. If you are heading inland along Sir Donald Bradman Drive or up to the northern suburbs, say so when you ask for the quote.',
+          'For a move to the hills or another state, the truck, crew and timing are planned around the whole route, so tell us the destination early. Every job includes a 1-hour call-out/travel charge.',
+        ],
+      },
+      {
+        module: 'trust',
+        eyebrow: 'Check us first',
+        heading: 'Reviews and business details',
+        intro: 'You can verify these before sending a West Beach enquiry.',
+        paragraphs: [
+          'Google reviews for ZQ Removals cover every job, not just West Beach moves: the current rating is {{google.rating}} from {{google.reviewCount}} reviews on the ZQ Removals Google Business Profile.',
+          'The business trades as ZQ Removals Adelaide under ABN 97 954 095 119. Ask what cover applies and whether your building has its own moving requirements before you book.',
+        ],
+      },
+    ],
+    nearby: [
+      { title: 'Removalists Henley Beach South', copy: 'Henley Beach South adjoins West Beach to the north. Include the access details for both addresses.', href: '/removalists-henley-beach-south/', cta: 'View Henley Beach South removalists' },
+      { title: 'Removalists Glenelg', copy: 'Glenelg is just south, past Glenelg North, with beachside apartments and busy streets to plan around.', href: '/removalists-glenelg/', cta: 'View Glenelg removalists' },
+      { title: 'Removalists Henley Beach', copy: 'Henley Beach is further north along the coast, with homes and beachside apartments.', href: '/removalists-henley-beach/', cta: 'View Henley Beach removalists' },
+      { title: 'Removalists Grange', copy: 'Grange is further north again, with coastal houses, townhouses and units.', href: '/removalists-grange/', cta: 'View Grange removalists' },
+      { eyebrow: 'Moving service', title: 'Apartment moves', copy: 'Lift bookings, loading areas and stairwells planned before the day.', href: '/apartment-removalists-adelaide/', cta: 'Apartment removalists' },
+      { eyebrow: 'Moving service', title: 'Furniture only', copy: 'One sofa, a bed or a few large pieces can be moved without a whole-home booking.', href: '/furniture-removalists-adelaide/', cta: 'Furniture removals' },
+      { eyebrow: 'Moving service', title: 'Moving interstate', copy: 'Leaving West Beach for another state? See what to send for a route quote.', href: '/interstate-removals-adelaide/', cta: 'Interstate moving information' },
+    ],
+    faqs: [
+      { question: 'Can you move a unit or a house in West Beach?', answer: 'Both. Tell us which entrance to use at each address, the floor and lift details for a unit, and the garage and outdoor items for a house, and we will suggest a crew size.' },
+      { question: 'Which council is West Beach in?', answer: 'West Beach is mostly in the City of West Torrens, with the rest in the City of Charles Sturt. If your building or street has its own access or parking rules, check them before the move and tell us what they are.' },
+      { question: 'What should I tell you about access on the airport side?', answer: 'Tell us which entrance the crew should use, whether the street or complex has a shared driveway or gate, who can open it, and where the truck can legally stop.' },
+      { question: 'Is a move inside the West Beach Parks precinct different?', answer: 'It can be. Holiday accommodation there may have its own vehicle and check-out rules, so ask the operator what applies and tell us before the booking is confirmed.' },
+      { question: 'Do you move between West Beach and Glenelg North or Henley Beach South?', answer: 'Yes. Short moves like these are mostly carrying and loading time, so the access notes for each address matter more than the distance.' },
     ],
   },
   // Gawler facts used: Gawler SA 5118 sits at the northern edge of the Adelaide metropolitan area and is a gateway to the
