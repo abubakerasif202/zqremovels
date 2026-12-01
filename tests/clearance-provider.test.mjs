@@ -52,7 +52,7 @@ test('outbox only finishes after both mail receipts and uses stable keys without
   let claims = 0;
   const provider = createClearanceProvider(clearanceProviderSettings(env), async (url, init) => {
     const body = JSON.parse(init.body);
-    if (String(url).includes('resend.com')) {
+    if (new URL(url).href === 'https://api.resend.com/emails') {
       mail.push({ body, headers: init.headers });
       return Response.json({ id: 'provider-receipt' });
     }
@@ -71,7 +71,7 @@ test('an aged record goes to manual review without attempting a duplicate mail s
   let claims = 0;
   const record = { lead, createdAt: Date.now() - 24 * 60 * 60 * 1_000 };
   const provider = createClearanceProvider(clearanceProviderSettings(env), async (url, init) => {
-    assert.doesNotMatch(String(url), /resend.com/);
+    assert.equal(new URL(url).origin, new URL(env.ZQ_CLEARANCE_REDIS_URL).origin);
     const body = JSON.parse(init.body);
     if (body[1].includes('ZRANGEBYSCORE')) return json(claims++ ? [] : [reference, '1001', JSON.stringify(record)]);
     assert.ok(body.includes('review'));
