@@ -32,6 +32,10 @@ test('admission hands one atomic record and notification plan to an explicit dur
   await Promise.all(notifications.map(record => adapter.deliver(record, { signal })));
   assert.equal(delivery[0].idempotencyKey, submissionId + ':staff');
   assert.doesNotMatch(JSON.stringify(delivery[0]), /Private|customer@example/);
+  assert.equal(delivery[0].subject, 'New clearance enquiry ' + submissionId);
+  assert.ok(delivery[0].text.includes('Reference: ' + submissionId));
+  assert.ok(delivery[0].text.includes('node scripts/process-clearance-outbox.mjs --lookup ' + submissionId));
+  assert.match(delivery[0].text, /preferred contact method.+not a confirmed booking/s);
   assert.equal(delivery[1].to, lead.email);
   assert.match(delivery[1].text, /has been received.+fixed quotation will follow assessment.+not a confirmed booking/s);
   assert.doesNotMatch(JSON.stringify(delivery[1]), /Private/);

@@ -67,6 +67,40 @@ test('outbox only finishes after both mail receipts and uses stable keys without
   assert.ok(finish[0].includes('sent'));
 });
 
+test('a retry after a partial send repeats the staff message byte for byte under the same idempotency key', async () => {
+  const mail = [];
+  const outcomes = [];
+  const record = { lead, createdAt: Date.now(), notifications: [
+    { kind: 'staff', reference }, { kind: 'customer', reference, to: lead.email },
+  ] };
+  let claimed = false;
+  const provider = createClearanceProvider(clearanceProviderSettings(env), async (url, init) => {
+    const body = JSON.parse(init.body);
+    if (new URL(url).href === 'https://api.resend.com/emails') {
+      mail.push({ key: init.headers['Idempotency-Key'], payload: init.body });
+      // The customer send fails once, after the staff send was accepted.
+      return mail.length === 2 ? new Response(null, { status: 503 }) : Response.json({ id: 'provider-receipt' });
+    }
+    if (body[1].includes('ZRANGEBYSCORE')) {
+      if (claimed) return json([]);
+      claimed = true;
+      return json([reference, '1001', JSON.stringify(record)]);
+    }
+    outcomes.push(body.at(-1));
+    return json(1);
+  });
+  assert.equal((await provider.drain()).retrying, 1);
+  claimed = false;
+  assert.equal((await provider.drain()).sent, 1);
+  assert.deepEqual(outcomes, ['retrying', 'sent']);
+  const staff = mail.filter(item => item.key === reference + ':staff');
+  assert.equal(staff.length, 2);
+  assert.equal(staff[0].payload, staff[1].payload);
+  assert.ok(JSON.parse(staff[0].payload).subject.includes(reference));
+  assert.ok(JSON.parse(staff[0].payload).text.includes(reference));
+  assert.doesNotMatch(staff[0].payload, /customer@example|synthetic enquiry/);
+});
+
 test('an aged record goes to manual review without attempting a duplicate mail send', async () => {
   let claims = 0;
   const record = { lead, createdAt: Date.now() - 24 * 60 * 60 * 1_000 };
