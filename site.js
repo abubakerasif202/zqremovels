@@ -219,81 +219,103 @@ function setQuoteDateMinimum() {
   });
 }
 
+function setupFooterNavigation() {
+  const navigation = document.querySelector(".footer-navigation");
+  if (!navigation) return;
+  const desktop = window.matchMedia("(min-width: 768px)");
+  const sync = () => { navigation.open = desktop.matches; };
+  sync();
+  desktop.addEventListener("change", sync);
+}
+
 function setupHeaderDetails() {
   if (!siteHeader || headerDetails.length === 0) {
     return;
   }
 
+  const mobileRoot = siteHeader.querySelector(".mobile-nav > details");
+  const mobileTrigger = mobileRoot?.querySelector("summary");
+  const desktop = window.matchMedia("(min-width: 1101px)");
+  let background = [];
+
+  function syncMobileMenu() {
+    const open = mobileRoot?.open && !desktop.matches;
+    document.body.classList.toggle("menu-open", Boolean(open));
+    if (open) {
+      siteHeader.style.setProperty("--zq-menu-offset", `${Math.max(0, siteHeader.getBoundingClientRect().bottom)}px`);
+    }
+    if (open && background.length === 0) {
+      background = Array.from(document.body.children).filter((element) =>
+        element instanceof HTMLElement && element !== siteHeader && !element.inert &&
+        !element.matches("script, style, link, template")
+      );
+      background.forEach((element) => { element.inert = true; });
+      trackMobileMenuOpen();
+    } else if (!open) {
+      background.forEach((element) => { element.inert = false; });
+      background = [];
+    }
+  }
+
   headerDetails.forEach((details) => {
     const summary = details.querySelector("summary");
-    if (summary) {
-      summary.setAttribute("aria-expanded", String(details.open));
-    }
-
+    summary?.setAttribute("aria-expanded", String(details.open));
     details.addEventListener("toggle", () => {
-      if (summary) {
-        summary.setAttribute("aria-expanded", String(details.open));
-      }
-      if (!details.open) {
-        return;
-      }
-
-      if (details.closest(".mobile-nav") && details.querySelector("summary.mobile-menu-trigger")) {
-        trackMobileMenuOpen();
-        document.body.classList.toggle("menu-open", details.open);
-      }
-
-      const siblingDetails = headerDetails.filter((item) => item !== details);
-      closeDetails(siblingDetails);
-    });
-
-    summary?.addEventListener("keydown", (event) => {
-      if (event.key !== "Escape") {
-        return;
-      }
-
-      details.open = false;
-      summary.focus();
+      summary?.setAttribute("aria-expanded", String(details.open));
+      if (details.open) closeDetails(headerDetails, details);
+      syncMobileMenu();
     });
   });
 
-  siteHeader.querySelectorAll("a").forEach((link) => {
-    link.addEventListener("click", () => {
-      closeDetails(headerDetails);
-    });
+  siteHeader.addEventListener("click", (event) => {
+    const link = event.target.closest("a");
+    if (!link) return;
+    const current = headerDetails.find((details) => details.open);
+    closeDetails(headerDetails);
+    syncMobileMenu();
+    // Keep a meaningful focus target when following a same-page menu link.
+    if (current && link.origin === location.origin && link.pathname === location.pathname && link.hash) {
+      const target = document.getElementById(link.hash.slice(1));
+      if (target) {
+        if (!target.hasAttribute("tabindex")) target.tabIndex = -1;
+        requestAnimationFrame(() => target.focus({ preventScroll: true }));
+      }
+    }
   });
 
   document.addEventListener("click", (event) => {
-    if (siteHeader.contains(event.target)) {
-      return;
-    }
+    if (!siteHeader.contains(event.target)) closeDetails(headerDetails);
+  });
 
-    closeDetails(headerDetails);
+  siteHeader.addEventListener("focusout", (event) => {
+    const desktopGroup = event.target.closest(".desktop-nav > details[open]");
+    if (desktopGroup && !desktopGroup.contains(event.relatedTarget)) desktopGroup.open = false;
   });
 
   window.addEventListener("keydown", (event) => {
-    if (event.key !== "Escape") {
-      return;
+    const opened = headerDetails.find((details) => details.open);
+    if (!opened) return;
+    if (event.key === "Escape") {
+      event.preventDefault();
+      opened.open = false;
+      syncMobileMenu();
+      opened.querySelector("summary")?.focus();
     }
-
-    const openDetails = headerDetails.filter((details) => details.open);
-    if (openDetails.length === 0) {
-      return;
-    }
-
-    const lastOpen = openDetails.at(-1);
-    closeDetails(openDetails);
-    lastOpen?.querySelector("summary")?.focus();
-  });
-
-  window.addEventListener("resize", () => {
-    if (window.innerWidth >= 960) {
-      const mobileRoot = siteHeader.querySelector(".mobile-nav > details");
-      if (mobileRoot) {
-        mobileRoot.open = false;
-        document.body.classList.remove("menu-open");
+    if (event.key === "Tab" && opened === mobileRoot) {
+      const last = Array.from(mobileRoot.querySelectorAll(".mobile-nav-panel a")).at(-1);
+      if (event.shiftKey && document.activeElement === mobileTrigger) {
+        event.preventDefault();
+        last?.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        mobileTrigger?.focus();
       }
     }
+  });
+
+  desktop.addEventListener("change", () => {
+    closeDetails(headerDetails);
+    syncMobileMenu();
   });
 }
 
@@ -912,8 +934,16 @@ function setupStickyCta() {
     return;
   }
 
+  const formObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => entry.target.classList.toggle("is-near-viewport", entry.isIntersecting));
+    stickyCta.classList.toggle("is-form-near", Boolean(document.querySelector('[data-quote-form].is-near-viewport')));
+  });
+  document.querySelectorAll('[data-quote-form] button[type="submit"]').forEach((submit) => {
+    const form = submit.closest("[data-quote-form]");
+    if (form) formObserver.observe(form);
+  });
+
   const syncState = () => {
-    // Show after scrolling past roughly the hero height (e.g. 500px)
     stickyCta.classList.toggle("is-visible", window.scrollY > 500);
   };
 
@@ -1313,12 +1343,40 @@ function setupInventoryCalculator() {
   const tabsContainer = document.getElementById("calcCategoryTabs");
   const itemsContainer = document.getElementById("calcItemsGrid");
 
-  calcQuantities = { ...CALC_PRESETS["3bed"] };
+  const presetButtons = Array.from(calcRoot.querySelectorAll("[data-calc-preset]"));
+  const accessSelect = document.getElementById("calcAccess");
+  const packingSelect = document.getElementById("calcPacking");
+  const storageKey = "zq-calculator-v1";
+  let activePreset = "3bed";
+  calcQuantities = { ...CALC_PRESETS[activePreset] };
+
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(storageKey) || "null");
+    if (saved?.quantities && typeof saved.quantities === "object") {
+      calcQuantities = Object.fromEntries(Object.entries(saved.quantities).filter(([id, qty]) =>
+        Object.hasOwn(CALC_ITEMS, id) && Number.isSafeInteger(qty) && qty > 0
+      ));
+      activePreset = Object.hasOwn(CALC_PRESETS, saved.preset) ? saved.preset : null;
+      for (const [select, value] of [[accessSelect, saved.access], [packingSelect, saved.packing]]) {
+        if (select && Array.from(select.options).some((option) => option.value === value)) select.value = value;
+      }
+    }
+  } catch {
+    // The calculator also works when session storage is unavailable.
+  }
+
+  const renderPresetState = () => {
+    for (const button of presetButtons) {
+      const selected = button.dataset.calcPreset !== "clear" && button.dataset.calcPreset === activePreset;
+      button.classList.toggle("is-active", selected);
+      if (button.dataset.calcPreset !== "clear") button.setAttribute("aria-pressed", String(selected));
+    }
+  };
 
   const renderTabs = () => {
     if (!tabsContainer) return;
     tabsContainer.innerHTML = CALC_CATEGORIES.map(
-      (c) => `<button type="button" onclick="window.switchCalcCategory?.('${c.id}')" data-calc-cat="${c.id}" class="calc-cat-btn ${c.id === activeCalcCategory ? "is-active" : ""}" role="tab">${c.name}</button>`
+      (c) => `<button type="button" data-calc-cat="${c.id}" class="calc-cat-btn ${c.id === activeCalcCategory ? "is-active" : ""}" aria-pressed="${c.id === activeCalcCategory}">${c.name}</button>`
     ).join("");
   };
 
@@ -1334,9 +1392,9 @@ function setupInventoryCalculator() {
             <span class="calc-item-volume">${item.m3} m³</span>
           </div>
           <div class="calc-stepper" role="group" aria-label="${item.name} quantity">
-            <button type="button" onclick="window.adjustItem?.('${id}', -1)" class="calc-step-btn" aria-label="Decrease ${item.name}">&minus;</button>
+            <button type="button" data-calc-delta="-1" class="calc-step-btn" aria-label="Decrease ${item.name}">&minus;</button>
             <span class="calc-step-val" id="qty-${id}">${qty}</span>
-            <button type="button" onclick="window.adjustItem?.('${id}', 1)" class="calc-step-btn" aria-label="Increase ${item.name}">&#43;</button>
+            <button type="button" data-calc-delta="1" class="calc-step-btn" aria-label="Increase ${item.name}">&#43;</button>
           </div>
         </div>
       `;
@@ -1345,24 +1403,32 @@ function setupInventoryCalculator() {
 
   window.switchCalcCategory = (catId) => {
     activeCalcCategory = catId;
-    renderTabs();
+    tabsContainer?.querySelectorAll("[data-calc-cat]").forEach((button) => {
+      const selected = button.dataset.calcCat === catId;
+      button.classList.toggle("is-active", selected);
+      button.setAttribute("aria-pressed", String(selected));
+    });
     renderItems();
   };
 
   window.adjustItem = (itemId, delta) => {
     calcQuantities[itemId] = Math.max(0, (calcQuantities[itemId] || 0) + delta);
+    activePreset = null;
+    renderPresetState();
     const qtySpan = document.getElementById(`qty-${itemId}`);
     if (qtySpan) qtySpan.textContent = calcQuantities[itemId];
     window.recalculateVolume();
   };
 
   window.applyPreset = (presetKey) => {
-    const pills = document.querySelectorAll(".calc-preset-pill");
-    pills.forEach((p) => p.classList.remove("is-active"));
-    const matchPill = Array.from(pills).find((p) => p.getAttribute("onclick")?.includes(presetKey));
-    if (matchPill) matchPill.classList.add("is-active");
-
-    calcQuantities = presetKey === "clear" ? {} : { ...CALC_PRESETS[presetKey] };
+    if (!Object.hasOwn(CALC_PRESETS, presetKey)) return;
+    activePreset = presetKey;
+    calcQuantities = { ...CALC_PRESETS[presetKey] };
+    if (presetKey === "clear") {
+      if (accessSelect) accessSelect.selectedIndex = 0;
+      if (packingSelect) packingSelect.selectedIndex = 0;
+    }
+    renderPresetState();
     renderItems();
     window.recalculateVolume();
   };
@@ -1374,7 +1440,14 @@ function setupInventoryCalculator() {
 
     // Pure estimate (site-src/data/pricing-math.mjs): ex-GST subtotal from half-hours x rate, GST once on that subtotal.
     // The 1-hour call-out applies to every job, so it is in the total. Packing is quoted separately and is not.
-    const accessVal = document.getElementById("calcAccess")?.value || "easy";
+    const accessVal = accessSelect?.value || "easy";
+    try {
+      sessionStorage.setItem(storageKey, JSON.stringify({
+        quantities: calcQuantities, preset: activePreset, access: accessVal, packing: packingSelect?.value,
+      }));
+    } catch {
+      // A storage restriction must not interrupt the estimate.
+    }
     const estimate = calculatorEstimate({ totalM3, access: accessVal, ratesExCents: RATE_EX_GST_CENTS });
     const truckName = estimate ? estimate.truckName : "Select items to calculate";
     const truckCapacity = estimate ? estimate.truckCapacity : 20;
@@ -1389,9 +1462,13 @@ function setupInventoryCalculator() {
 
     const btnM3Span = document.getElementById("btnM3Span");
     if (btnM3Span) btnM3Span.textContent = totalM3.toFixed(1);
+    const attachInventory = document.getElementById("calcAttachInventory");
+    const attachEmpty = document.getElementById("calcAttachEmpty");
+    if (attachInventory) attachInventory.hidden = totalItems === 0;
+    if (attachEmpty) attachEmpty.hidden = totalItems > 0;
 
     const interstateM3Text = document.getElementById("calcInterstateM3Text");
-    if (interstateM3Text) interstateM3Text.textContent = `${totalM3.toFixed(1)} m³`;
+    if (interstateM3Text) interstateM3Text.textContent = `this ${totalM3.toFixed(1)} m³ load`;
 
     const itemCountBadge = document.getElementById("calcItemCountBadge");
     if (itemCountBadge) itemCountBadge.textContent = `${totalItems} Item${totalItems === 1 ? "" : "s"} Selected`;
@@ -1430,7 +1507,7 @@ function setupInventoryCalculator() {
 
     const totalItems = Object.values(calcQuantities).reduce((acc, qty) => acc + qty, 0);
     if (totalItems === 0) {
-      targetForm.scrollIntoView({ behavior: "smooth", block: "start" });
+      targetForm.scrollIntoView({ block: "start" });
       return;
     }
 
@@ -1471,7 +1548,11 @@ function setupInventoryCalculator() {
 
     const sizeSelect = targetForm.querySelector('select[name="move_size"]');
     if (sizeSelect) {
-      if (calcCurrentTotalM3 <= 15) {
+      if (activePreset === "3bed") {
+        sizeSelect.value = "Three bedrooms";
+      } else if (activePreset === "4bed") {
+        sizeSelect.value = "Four or more bedrooms";
+      } else if (calcCurrentTotalM3 <= 15) {
         sizeSelect.value = "Two bedrooms";
       } else if (calcCurrentTotalM3 <= 28) {
         sizeSelect.value = "Three bedrooms";
@@ -1487,18 +1568,8 @@ function setupInventoryCalculator() {
       banner.classList.remove("hidden");
     }
 
-    const attachBtn = document.querySelector(".calc-attach-btn");
-    if (attachBtn) {
-      const origHtml = attachBtn.innerHTML;
-      attachBtn.innerHTML = `<span>&#10003; Attached to Quote Form!</span>`;
-      setTimeout(() => {
-        attachBtn.innerHTML = origHtml;
-      }, 2500);
-    }
-
-    targetForm.scrollIntoView({ behavior: "smooth", block: "start" });
-    const nameInput = targetForm.querySelector('input[name="name"]');
-    if (nameInput) setTimeout(() => nameInput.focus(), 400);
+    targetForm.scrollIntoView({ block: "start" });
+    targetForm.querySelector('input[name="name"]')?.focus({ preventScroll: true });
   };
 
   window.clearAttachedInventory = () => {
@@ -1516,8 +1587,23 @@ function setupInventoryCalculator() {
     }
   };
 
+  calcRoot.addEventListener("click", (event) => {
+    const button = event.target.closest("button");
+    if (!button) return;
+    if (button.hasAttribute("data-calc-preset")) window.applyPreset(button.dataset.calcPreset);
+    if (button.hasAttribute("data-calc-cat")) window.switchCalcCategory(button.dataset.calcCat);
+    if (button.hasAttribute("data-calc-delta")) {
+      window.adjustItem(button.closest("[data-item-id]").dataset.itemId, Number(button.dataset.calcDelta));
+    }
+    if (button.classList.contains("calc-attach-btn")) window.sendCalculatorToForm();
+  });
+  for (const select of [accessSelect, packingSelect]) {
+    select?.addEventListener("change", window.recalculateVolume);
+  }
+
   renderTabs();
   renderItems();
+  renderPresetState();
   window.recalculateVolume();
 }
 
@@ -1580,7 +1666,7 @@ function setupSuburbsExplorer() {
     if (targetForm) {
       const pickupField = targetForm.querySelector('input[name="pickup_suburb"]');
       if (pickupField) pickupField.value = suburbName;
-      targetForm.scrollIntoView({ behavior: "smooth", block: "start" });
+      targetForm.scrollIntoView({ block: "start" });
       const nameInput = targetForm.querySelector('input[name="name"]');
       if (nameInput) setTimeout(() => nameInput.focus(), 400);
     }
@@ -1730,7 +1816,7 @@ function setupInterstateMatrix() {
     if (scopeSelect) scopeSelect.value = "Interstate move";
     targetForm.dispatchEvent(new Event("zq:move-scope-set"));
 
-    targetForm.scrollIntoView({ behavior: "smooth", block: "start" });
+    targetForm.scrollIntoView({ block: "start" });
     const nameInput = targetForm.querySelector('input[name="name"]');
     if (nameInput) setTimeout(() => nameInput.focus(), 400);
   };
@@ -1746,6 +1832,7 @@ window.addEventListener("zq:consent-updated", () => {
 scheduleAnalyticsInit();
 setQuoteDateMinimum();
 setupHeaderDetails();
+setupFooterNavigation();
 setupFormState();
 setupQuoteFormStepAccessibility();
 syncQuoteFormHiddenFields();

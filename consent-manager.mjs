@@ -88,6 +88,7 @@ function initConsentManager() {
   const save = banner.querySelector("[data-consent-save]");
   const manage = document.querySelector("[data-consent-manage]");
   let choice = readChoice();
+  let reopenedFromFooter = false;
 
   const applyChoice = (next, persist = true) => {
     choice = { version: 1, analytics: Boolean(next.analytics), advertising: Boolean(next.advertising), updatedAt: Date.now() };
@@ -107,7 +108,12 @@ function initConsentManager() {
     removeRevokedCookies(choice);
     banner.hidden = true;
     manage.hidden = false;
-    manage.focus({ preventScroll: true });
+    if (reopenedFromFooter) {
+      manage.focus({ preventScroll: true });
+    } else {
+      document.querySelector(".skip-link, a.brand")?.focus({ preventScroll: true });
+    }
+    reopenedFromFooter = false;
   };
 
   const openPreferences = () => {
@@ -126,7 +132,10 @@ function initConsentManager() {
   banner.querySelector("[data-consent-reject]").addEventListener("click", () => applyChoice({ analytics: false, advertising: false }));
   customize.addEventListener("click", openPreferences);
   save.addEventListener("click", () => applyChoice({ analytics: analyticsInput.checked, advertising: advertisingInput.checked }));
-  manage.addEventListener("click", openPreferences);
+  manage.addEventListener("click", () => {
+    reopenedFromFooter = true;
+    openPreferences();
+  });
 
   if (choice) {
     window.__zqConsentChoice = choice;
