@@ -60,7 +60,7 @@ test('outbox only finishes after both mail receipts and uses stable keys without
     finish.push(body);
     return json(1);
   });
-  assert.deepEqual(await provider.drain(), { sent: 1, retrying: 0, review: 0, reviewReferences: [] });
+  assert.deepEqual(await provider.drain(), { sent: 1, retrying: 0, review: 0, reviewReferences: [], delayed: 0, expiredClaims: 0, truncated: false });
   assert.deepEqual(mail.map(item => item.headers['Idempotency-Key']), [reference + ':staff', reference + ':customer']);
   assert.doesNotMatch(JSON.stringify(mail[0].body), /customer@example|synthetic enquiry/);
   assert.equal(mail[1].body.to[0], lead.email);
@@ -111,5 +111,5 @@ test('an aged record goes to manual review without attempting a duplicate mail s
     assert.ok(body.includes('review'));
     return json(1);
   });
-  assert.deepEqual(await provider.drain(), { sent: 0, retrying: 0, review: 1, reviewReferences: [reference] });
+  assert.deepEqual(await provider.drain(), { sent: 0, retrying: 0, review: 1, reviewReferences: [reference], delayed: 0, expiredClaims: 0, truncated: false });
 });

@@ -1,4 +1,5 @@
 import { approvedClearanceRelease } from '../lib/clearance/activation.server.mjs';
+import { runOutbox } from '../lib/clearance/outbox.server.mjs';
 import { clearanceProviderSettings, createClearanceProvider } from '../lib/clearance/provider.server.mjs';
 
 try {
@@ -10,9 +11,9 @@ try {
   const provider = createClearanceProvider(settings);
   const [command, reference, ...extra] = process.argv.slice(2);
   if (!command) {
-    const result = await provider.drain();
-    console.log(JSON.stringify(result));
-    if (result.retrying || result.review) process.exitCode = 1;
+    const result = await runOutbox({ provider, heartbeatUrl: (process.env.ZQ_CLEARANCE_HEARTBEAT_URL || '').trim() });
+    console.log(JSON.stringify({ status: result.status, ...result.counts }));
+    if (['failed', 'attention'].includes(result.status) || result.counts?.retrying) process.exitCode = 1;
   } else if (command === '--lookup' && reference && !extra.length) {
     const result = await provider.lookup(reference);
     if (result) console.log(JSON.stringify(result, null, 2));
