@@ -16,7 +16,7 @@ Operators: Qasim Ali (primary) and Abubakar Asif (backup). Each has a personal t
 
 1. Put both script files in one folder. Once, run `.\zq-clearance-lookup.cmd -SetToken` and paste your token. It is stored encrypted for your Windows account. Then delete the token file.
 2. For each staff email, run `.\zq-clearance-lookup.cmd <reference>`. To run it as `zq-clearance-lookup`, add the folder to your user PATH.
-3. Keep results private. Do not paste them into chat, shared documents or marketing tools. Contact the customer by their preferred method.
+3. Keep results private. Do not paste them into chat, shared documents or marketing tools. Call or email the customer; the form does not ask which they prefer.
 
 **Status:** `pending` not sent yet · `sent` accepted by the email provider · `retrying` delivery failing · `review` automatic delivery stopped, contact the customer directly.
 
@@ -52,6 +52,8 @@ Property: `sc-domain:zqremovalsadelaide.com.au`. The connected tool is read-only
 **Baseline, 1 December 2026:** all ten were "URL is unknown to Google". The sitemap was last downloaded on 30 November, before launch. Re-inspect after 3 and 14 days and record indexed state, Google-selected canonical and last crawl. Only report a page as indexed when Search Console says so.
 
 **Live checks, 1 December 2026:** each route returned 200 to a Googlebot user agent (not Google's own crawl), had no `X-Robots-Tag`, was `index,follow` with a self canonical, appeared in the sitemap, and had parseable JSON-LD on the apex host. One H1 and no horizontal overflow at 320 and 375 px. 68 internal links checked from the home and clearance pages all returned 200. Google retired the Mobile Usability report, so use these checks and Lighthouse.
+
+The 90-day campaign, baseline, Business Profile copy, partner templates and enquiry log are in [23 — organic growth](23-organic-growth-90-days.md).
 
 ## Query to page
 
