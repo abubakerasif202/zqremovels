@@ -139,7 +139,7 @@ async function openMockIntake(page: Page) {
 
 test('an unavailable intake leaves a clear phone alternative and hides submission', async ({ page }) => {
   await markMockIntake(page);
-  await page.route('**/api/clearance-enquiry', route => route.fulfill({ status: 503, json: { status: 'unavailable' } }));
+  await page.route('**/api/clearance-enquiry/', route => route.fulfill({ status: 503, json: { status: 'unavailable' } }));
   await page.goto('/get-clearance-quote/');
   await expect(page.getByText(/Online enquiries are temporarily unavailable/)).toBeVisible();
   await expect(page.getByRole('link', { name: /Prefer to talk/ })).toBeVisible();
@@ -185,7 +185,7 @@ test('mock intake honours both Retry-After formats and keeps the same enquiry af
   const submissions: Array<{ submissionId: string }> = [];
   let releaseFirstResponse!: () => void;
   const firstResponse = new Promise<void>(resolve => { releaseFirstResponse = resolve; });
-  await page.route('**/api/clearance-enquiry', async route => {
+  await page.route('**/api/clearance-enquiry/', async route => {
     if (route.request().method() === 'GET') {
       return route.fulfill({ status: 200, json: { status: 'ready' } });
     }

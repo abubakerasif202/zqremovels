@@ -15,7 +15,7 @@ const form = document.querySelector('[data-clearance-enquiry]');
 if (form instanceof HTMLFormElement) initialize(form);
 
 function initialize(form) {
-  const endpoint = '/api/clearance-enquiry';
+  const endpoint = '/api/clearance-enquiry/';
   const submit = form.querySelector('[data-clearance-submit]');
   const status = form.querySelector('[data-clearance-status]');
   const confirmation = form.parentElement.querySelector('[data-clearance-confirmation]');
