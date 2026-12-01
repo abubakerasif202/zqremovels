@@ -130,9 +130,18 @@ const escape = (value) => value.replace(/[&<>"']/g, char => ({ '&': '&amp;', '<'
 const route = (slug) => `/${slug}/`;
 const link = (href, text) => `<a href="${href}">${escape(text)}</a>`;
 const button = (href, text) => `<a class="clearance-button" href="${href}">${escape(text)}</a>`;
-const serviceCards = (entries = services) => entries.map(([slug, name, tagline]) =>
-  `<article class="clearance-card"><h3>${link(route(slug), name)}</h3><p>${escape(tagline)}</p></article>`
-).join('');
+const serviceIconPaths = {
+  'house-clearance-adelaide': 'M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z',
+  'deceased-estate-clearance-adelaide': 'M6 3h9l4 4v14H6z M14 3v5h5 M9 12h7 M9 16h7',
+  'downsizing-services-adelaide': 'M4 6h16v14H4z M3 3h18v3H3z M9 12h6 M12 9v6',
+  'furniture-disposal-adelaide': 'M5 12V8a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v4 M5 18H3v-5a2 2 0 0 1 4 0v1h10v-1a2 2 0 0 1 4 0v5h-2 M5 18h14 M5 18v2 M19 18v2',
+  'garage-clearance-adelaide': 'M3 10 12 4l9 6v10H3z M6 20v-8h12v8 M6 16h12',
+};
+const serviceCards = (entries = services) => entries.map(([slug, name, tagline]) => {
+  const path = serviceIconPaths[slug];
+  const icon = path ? `<svg class="clearance-card-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"></path></svg>` : '';
+  return `<article class="clearance-card">${icon}<h3><a href="${route(slug)}">${escape(name)}<span aria-hidden="true">↗</span></a></h3><p>${escape(tagline)}</p></article>`;
+}).join('');
 
 function hero(label, title, intro, action = '', visual = '') {
   return `<section class="clearance-hero">
@@ -208,11 +217,13 @@ export function renderClearanceHome(mode) {
     <div class="clearance-launch-intro">
       <div>
         ${mode === 'live' ? '' : '<p class="clearance-launch-note">Property clearance preview · Availability subject to approval</p>'}
-        <h2 id="clearance-launch-title">More Than Removals. Complete Property Clearances Across Adelaide.</h2>
+        <p class="clearance-launch-kicker">ZQ Property Clearance</p>
+        <h2 id="clearance-launch-title">Complete Property Clearance in Adelaide</h2>
+        <p class="clearance-launch-statement">Clear the space. Keep what matters.</p>
         <p>Get help with full and partial house clearances, deceased estates, furniture disposal and senior downsizing. We assess what stays, what goes and how the property can be accessed before providing a written fixed-price quotation.</p>
         <div class="clearance-launch-actions">${link(quote, mode === 'live' ? 'Request a clearance assessment' : 'Preview the clearance enquiry')}${link(hub, 'Explore property clearance')}</div>
       </div>
-      <figure><img src="/clearance-plan.svg" width="760" height="560" loading="lazy" decoding="async" alt=""><figcaption>Illustrative assessment plan.</figcaption></figure>
+      <figure><img src="/clearance-plan.svg" width="760" height="560" fetchpriority="low" decoding="async" alt=""><figcaption>Illustrative assessment plan. Not a ZQ project.</figcaption></figure>
     </div>
     <div class="clearance-launch-cards">${serviceCards(cards)}</div>
   </div>
@@ -338,11 +349,14 @@ export function renderClearanceShell(content, page) {
   <a class="clearance-skip" href="#main-content">Skip to content</a>
   <header class="clearance-header"><div class="clearance-header-inner">
     <a class="clearance-brand" href="${hub}"><img src="/brand-logo-96.webp" width="48" height="48" alt=""><span>ZQ Property Clearance <small>By ZQ Removals Adelaide</small></span></a>
-    <nav aria-label="Clearance navigation">${link(hub, 'Clearance services')}${link('/', 'Moving services')}${link(quote, quoteLabel)}</nav>
+    <nav aria-label="Clearance navigation"><details class="clearance-service-nav">
+      <summary>Clearance services</summary>
+      <div class="clearance-service-links">${link(hub, 'All clearance services')}${clearanceNavigation.map(([label, href]) => link(href, label)).join('')}</div>
+    </details>${link('/', 'Moving services')}<a class="clearance-button" href="${quote}">${escape(quoteLabel)}</a></nav>
   </div></header>
   ${live ? '' : '<aside class="clearance-preview-note">Service preview for review. Availability and terms are not confirmed. No enquiries are sent from the walkthrough.</aside>'}
   ${crumbs}${published}${page.contentFile === 'content/clearance/quote.html' ? '<script type="module" src="/clearance-quote.mjs"></script>' : ''}
-  <footer class="clearance-footer"><p>ZQ Removals Adelaide${live ? '' : ' · Preview'}</p><nav aria-label="Clearance information">${link('tel:' + phone.tel, 'Call ' + phone.display)}${link(restricted, 'Restricted items')}${link(partners, 'Partner referrals')}${link('/privacy-policy/', 'Privacy')}${link('/', 'Existing removals website')}</nav></footer>
+  <footer class="clearance-footer"><p>ZQ Removals Adelaide${live ? '' : ' · Preview'}</p><nav aria-label="Clearance information">${link('tel:' + phone.tel, 'Call ' + phone.display)}${link(restricted, 'Restricted items')}${link(partners, 'Partner referrals')}${link('/privacy-policy/', 'Privacy')}${link('/', 'ZQ moving services')}</nav></footer>
   ${quickActions}
   </div>`;
 }
