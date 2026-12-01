@@ -73,11 +73,14 @@ test('review hub is accessible, noindex and isolated from moving conversions', a
   expect(await page.evaluate(overflow)).toBe(false);
   if (page.viewportSize()?.width === 320) {
     const nav = page.getByRole('navigation', { name: 'Clearance navigation' });
-    const services = nav.getByRole('link', { name: 'Clearance services' });
+    const services = nav.locator('summary').filter({ hasText: 'Clearance services' });
     const moving = nav.getByRole('link', { name: 'Moving services' });
     await expect(services).toBeVisible();
     await expect(moving).toBeVisible();
-    expect((await services.boundingBox())?.y).toBe((await moving.boundingBox())?.y);
+    expect(Math.abs((await services.boundingBox())!.y - (await moving.boundingBox())!.y)).toBeLessThanOrEqual(1);
+    await services.click();
+    await expect(nav.getByRole('link', { name: 'All clearance services', exact: true })).toBeVisible();
+    await services.click();
   }
   expect(await page.locator('.clearance-main > .clearance-section').first().evaluate(section => parseFloat(getComputedStyle(section).marginTop))).toBeGreaterThanOrEqual(32);
   await page.addScriptTag({ content: axe });
