@@ -61,7 +61,7 @@ test('outbox only finishes after both mail receipts and uses stable keys without
     return json(1);
   });
   assert.deepEqual(await provider.drain(), { sent: 1, retrying: 0, review: 0, reviewReferences: [], expiredClaims: 0, truncated: false });
-  assert.deepEqual(mail.map(item => item.headers['Idempotency-Key']), [reference + ':staff:2', reference + ':customer']);
+  assert.deepEqual(mail.map(item => item.headers['Idempotency-Key']), [reference + ':staff:3', reference + ':customer']);
   assert.doesNotMatch(JSON.stringify(mail[0].body), /customer@example|synthetic enquiry/);
   assert.equal(mail[1].body.to[0], lead.email);
   assert.ok(finish[0].includes('sent'));
@@ -93,7 +93,7 @@ test('a retry after a partial send repeats the staff message byte for byte under
   claimed = false;
   assert.equal((await provider.drain()).sent, 1);
   assert.deepEqual(outcomes, ['retrying', 'sent']);
-  const staff = mail.filter(item => item.key === reference + ':staff:2');
+  const staff = mail.filter(item => item.key === reference + ':staff:3');
   assert.equal(staff.length, 2);
   assert.equal(staff[0].payload, staff[1].payload);
   assert.ok(JSON.parse(staff[0].payload).subject.includes(reference));
