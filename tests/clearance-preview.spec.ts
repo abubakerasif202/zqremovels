@@ -8,7 +8,9 @@ const overflow = () => document.documentElement.scrollWidth > window.innerWidth;
 test.describe('mobile sticky actions', () => {
   test.skip(({ viewport }) => !viewport || viewport.width > 672, 'The sticky actions only appear on mobile.');
 
-  test('leave keyboard-focused links visible', async ({ page }) => {
+  test('leave keyboard-focused links visible', async ({ page, browserName }) => {
+    test.skip(browserName === 'webkit' && process.platform === 'win32',
+      'Windows WebKit does not tab to links; focus visibility is checked separately.');
     for (const route of ['/property-clearance-adelaide/', '/clearance-partnerships/']) {
       await page.goto(route);
       const actions = page.getByRole('region', { name: 'Quick actions' });
@@ -31,6 +33,27 @@ test.describe('mobile sticky actions', () => {
       }
       expect(inspectedLinks, route).toBeGreaterThan(0);
       expect(obscuredLinks, route).toEqual([]);
+    }
+  });
+
+  test('Windows WebKit keeps explicitly focused links clear of sticky actions', async ({ page, browserName }) => {
+    test.skip(browserName !== 'webkit' || process.platform !== 'win32', 'Windows WebKit only.');
+    for (const route of ['/property-clearance-adelaide/', '/clearance-partnerships/']) {
+      await page.goto(route);
+      const actions = page.getByRole('region', { name: 'Quick actions' });
+      await expect(actions).toBeVisible();
+      const links = await page.locator('main a[href]:visible, footer a[href]:visible').all();
+      expect(links.length, route).toBeGreaterThan(0);
+      for (const link of links) {
+        await link.focus();
+        await expect(link).toBeFocused();
+        await expect.poll(() => link.evaluate(element => {
+          const rect = element.getClientRects()[0];
+          if (!rect) return false;
+          const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+          return !!hit && element.contains(hit);
+        }), { message: route + ' — ' + await link.innerText() }).toBe(true);
+      }
     }
   });
 });
