@@ -1,0 +1,71 @@
+---
+import { ESTIMATOR_OPTIONS, getPublicEstimatorConfig } from './estimator.mjs';
+
+interface Props {
+  approvedRanges?: unknown;
+}
+
+const config = getPublicEstimatorConfig(Astro.props.approvedRanges);
+---
+{config && (
+  <section aria-label="Clearance price estimator">
+    <h2>Estimate your clearance price</h2>
+    <p>This is an indicative range only, not a quote. A fixed price depends on the agreed scope, access, sorting and disposal requirements.</p>
+    <form data-clearance-estimator={JSON.stringify(config)} hidden>
+      {Object.entries(ESTIMATOR_OPTIONS).map(([name, { label, options }]) => (
+        <label>
+          <span>{label}</span>
+          <select name={name} required>
+            <option value="">Select an option</option>
+            {options.map(([key, title]) => <option value={key}>{title}</option>)}
+            <option value="not-sure">Not sure</option>
+          </select>
+        </label>
+      ))}
+      <button type="submit">See indicative range</button>
+      <p data-estimator-result role="status" aria-live="polite"></p>
+    </form>
+    <h3>What the estimate includes</h3>
+    <ul>{config.inclusions.map((item) => <li>{item}</li>)}</ul>
+    <h3>What it excludes</h3>
+    <ul>{config.exclusions.map((item) => <li>{item}</li>)}</ul>
+    <p><a href="/get-clearance-quote/">Request a fixed-price assessment</a></p>
+  </section>
+)}
+
+<script>
+  import { estimateClearanceRange } from './estimator.mjs';
+  const format = new Intl.NumberFormat('en-AU', { style: 'currency', currency: 'AUD' });
+  for (const form of document.querySelectorAll<HTMLFormElement>('form[data-clearance-estimator]')) {
+    const result = form.querySelector('[data-estimator-result]');
+    if (!result || !form.dataset.clearanceEstimator) continue;
+    const config: unknown = JSON.parse(form.dataset.clearanceEstimator);
+    form.addEventListener('change', () => { result.textContent = ''; });
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const estimate = estimateClearanceRange(config, Object.fromEntries(new FormData(form)));
+      if (estimate.status !== 'indicative') {
+        result.textContent = 'A fixed-price assessment is needed for this scope.';
+        return;
+      }
+      result.textContent = `Indicative range: ${format.format(estimate.lowCents / 100)} to ${format.format(estimate.highCents / 100)}, including GST.`;
+      form.dispatchEvent(new CustomEvent('clearance:estimate-generated', { bubbles: true }));
+    });
+    form.hidden = false;
+  }
+</script>
+
+<style>
+  form {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    align-items: end;
+    margin-block: 1rem;
+  }
+
+  form[hidden] { display: none; }
+  label { display: grid; gap: 0.25rem; }
+  select, button { min-block-size: 2.75rem; }
+  [data-estimator-result] { grid-column: 1 / -1; margin: 0; }
+</style>

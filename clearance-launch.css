@@ -1,0 +1,23 @@
+.clearance-launch{padding-block:clamp(3rem,6vw,6rem);background:#142d26;color:#fbfaf3}
+.clearance-launch-inner{display:grid;gap:2rem}
+.clearance-launch-intro{display:grid;grid-template-columns:1.2fr minmax(0,.8fr);align-items:center;gap:clamp(1.5rem,4vw,4rem)}
+.clearance-launch h2{max-width:23ch;margin:0;color:#fbfaf3;font:500 clamp(2rem,4.6vw,3.9rem)/1.07 Georgia,serif;letter-spacing:-.035em;text-wrap:balance}
+.clearance-launch p{max-width:62ch;color:#e6ecdc}
+.clearance-launch-intro h2+p{margin:.85rem 0 1.15rem}
+.clearance-launch .clearance-launch-note{color:#e2eba9;font-weight:700}
+.clearance-launch figure{margin:0}
+.clearance-launch img{display:block;width:100%;height:auto;border-radius:.5rem}
+.clearance-launch figcaption{margin-top:.4rem;color:#e6ecdc;font-size:.85rem}
+.clearance-launch-actions{display:flex;flex-wrap:wrap;gap:.65rem}
+.clearance-launch :is(.clearance-launch-actions,.clearance-card) a{display:inline-flex;align-items:center;min-height:44px;text-underline-offset:.2em}
+.clearance-launch-actions a{padding:.55rem .85rem;border:1px solid #b4c5ad;border-radius:.35rem;color:#fbfaf3}
+.clearance-launch-actions a:first-child{background:#e2eba9;color:#172619;font-weight:750}
+.clearance-launch :is(.clearance-launch-actions,.clearance-card) a:focus-visible{outline:3px solid #f5bc67;outline-offset:3px}
+.clearance-launch-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.7rem}
+.clearance-launch-cards .clearance-card{min-width:0;padding:1rem;background:#f3f2e9;color:#182e25;border-radius:.4rem}
+.clearance-launch-cards .clearance-card :is(h3,p){margin:0;color:#182e25}
+.clearance-launch-cards .clearance-card a{color:#182e25}
+.desktop-nav:has(.clearance-nav) > .nav-link,.desktop-nav:has(.clearance-nav) > .nav-group > summary{padding-inline:.45rem}
+.desktop-nav .clearance-nav .nav-panel{max-height:65vh;overflow:auto}
+@media(max-width:850px){.clearance-launch-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.clearance-launch-intro,.clearance-launch-cards{grid-template-columns:minmax(0,1fr)}}

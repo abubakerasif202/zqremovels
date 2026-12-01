@@ -2,6 +2,8 @@ import { existsSync } from 'node:fs';
 import { readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import assert from 'node:assert/strict';
+import { clearanceBuildMode, clearanceReadiness } from '../lib/clearance/activation.server.mjs';
+import { clearancePreviewPages, clearanceReleasePages } from '../site-src/data/clearance-pages.mjs';
 import { getGeneratedPages, getRouteCoverageReport, getSuburbDataset, isVerifiedRedirectSource, mergePagesByOutput, seoConfig, zqServiceSitemapOutputs } from '../site-src/data/seo-v4.mjs';
 
 const root = process.cwd();
@@ -9,7 +11,12 @@ const distRoot = path.join(root, 'site-dist');
 const staticPages = JSON.parse(await readFile(path.join(root, 'site-src', 'pages.json'), 'utf8'));
 const vercelConfig = JSON.parse(await readFile(path.join(root, 'vercel.json'), 'utf8'));
 const generatedPages = getGeneratedPages();
-const pages = mergePagesByOutput(staticPages, generatedPages)
+const clearanceMode = clearanceBuildMode(process.env);
+const launchPages = clearanceMode === 'live'
+  ? clearanceReleasePages(clearanceReadiness(process.env).capabilities.find(capability => capability.name === 'indexing').enabled)
+  : [];
+const allGeneratedPages = [...generatedPages, ...launchPages];
+const pages = mergePagesByOutput(staticPages, allGeneratedPages)
   .filter((page) => !isVerifiedRedirectSource(page))
   .filter((page) => (page.robots !== 'noindex,follow' || page.extra) && !normalizeOutput(page.output).startsWith('guides/'));
 const generatedSuburbOutputs = new Set(
@@ -42,7 +49,7 @@ function getAstroExpectedOutputPath(pageOutput) {
   return `${normalized}/index.html`;
 }
 
-const allPages = mergePagesByOutput(staticPages, generatedPages)
+const allPages = mergePagesByOutput(staticPages, allGeneratedPages)
   .filter((page) => !isVerifiedRedirectSource(page));
 const redirectAudit = buildRedirectAudit(allPages, vercelConfig);
 const expectedToOutput = new Map();
@@ -73,6 +80,12 @@ const graph = buildInternalLinkGraph(htmlMap, routeByOutput);
 
 const failures = [];
 const warnings = [];
+if (clearanceMode === 'off' || clearanceMode === 'live') {
+  const available = new Set(launchPages.map(page => page.output));
+  for (const { output } of clearancePreviewPages({ ZQ_CLEARANCE_MODE: 'preview' })) {
+    if (htmlMap.has(output) !== available.has(output)) failures.push(`Unexpected clearance publication state: ${output}`);
+  }
+}
 checkDuplicateMeta('title', (file) => extractFirst(htmlMap.get(file), /<title>(.*?)<\/title>/i), failures);
 checkDuplicateMeta('description', (file) => extractFirst(htmlMap.get(file), /<meta name="description" content="([^"]+)"/i), failures);
 

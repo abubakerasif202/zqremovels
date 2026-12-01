@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 560" width="760" height="560">
+  <rect width="760" height="560" rx="22" fill="#eee9d6"/>
+  <defs>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M0 24V0H24" fill="none" stroke="#b8c8b6" stroke-width="1" opacity=".56"/></pattern>
+  </defs>
+  <rect x="25" y="25" width="710" height="510" rx="14" fill="url(#grid)" stroke="#c6d1bf"/>
+  <text x="68" y="76" fill="#335046" font-family="sans-serif" font-weight="bold" letter-spacing="4" font-size="15">AN ASSESSMENT, ROOM BY ROOM</text>
+  <g transform="translate(68 112)" stroke="#244b41" stroke-width="3" stroke-linejoin="round">
+    <path d="M0 0h620v319H0Z" fill="#fcfbef"/>
+    <path d="M0 0h304v196H0Z" fill="#d4e3b5"/>
+    <path d="M304 0h316v159H304Z" fill="#e3e9d4"/>
+    <path d="M0 196h207v123H0Z" fill="#edf0df"/>
+    <path d="M434 159h186v160H434Z" fill="#dce5cc"/>
+    <path d="M122 196h52m130-64v44m130 45v48m-227-41v46m137-115h47" stroke="#fcfbef" stroke-width="7"/>
+    <path d="M150 160v36h28m126-20h-39v-41m169 88h42v42m-269-37h35v44m105-113v-36h43" fill="none" stroke="#6a8b74" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <rect x="26" y="25" width="128" height="46" rx="8" fill="#fcfbef"/>
+    <rect x="31" y="32" width="37" height="32" rx="5" fill="#b3caa1" stroke="none"/>
+    <rect x="72" y="32" width="37" height="32" rx="5" fill="#b3caa1" stroke="none"/>
+    <rect x="113" y="32" width="36" height="32" rx="5" fill="#b3caa1" stroke="none"/>
+    <ellipse cx="90" cy="112" rx="35" ry="23" fill="#f6f6e6"/>
+    <rect x="207" y="34" width="54" height="50" rx="5" fill="#a9c288"/>
+    <rect x="213" y="42" width="42" height="4" rx="2" fill="#244b41" stroke="none"/>
+    <rect x="468" y="21" width="101" height="107" rx="5" fill="#f9faee"/>
+    <rect x="480" y="30" width="34" height="19" rx="4" fill="#cadbb5" stroke="none"/>
+    <rect x="522" y="30" width="34" height="19" rx="4" fill="#cadbb5" stroke="none"/>
+    <path d="M468 58h101" fill="none"/>
+    <rect x="30" y="220" width="51" height="71" rx="4" fill="#f7f9e8"/>
+    <path d="M30 254h51" fill="none"/>
+    <rect x="482" y="219" width="92" height="62" rx="4" fill="#bbcfaa"/>
+    <path d="M482 239h92m-53 0v42" fill="none"/>
+    <path d="M270 272h118m-9-7 9 7-9 7" stroke="#6a8b74" stroke-dasharray="6 6" fill="none"/>
+  </g>
+  <g fill="#244b41" font-family="sans-serif" font-size="15" font-weight="bold">
+    <circle cx="81" cy="480" r="9" fill="#9dbf79"/><text x="103" y="485">Keep aside</text>
+    <circle cx="234" cy="480" r="9" fill="#879f87"/><text x="256" y="485">Assess for removal</text>
+    <path d="M433 480h29" stroke="#527a63" stroke-width="3" stroke-dasharray="6 4"/><text x="475" y="485">Check access</text>
+  </g>
+</svg>

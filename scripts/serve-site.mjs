@@ -4,7 +4,9 @@ import { createServer } from 'node:http';
 import { extname, join, normalize, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const root = resolve(fileURLToPath(new URL('../site-dist/', import.meta.url)));
+const output = process.argv.includes('--clearance-review')
+  ? '../node_modules/.cache/zq-clearance-preview/' : '../site-dist/';
+const root = resolve(fileURLToPath(new URL(output, import.meta.url)));
 const port = Number(process.env.PORT || 3000);
 const contentTypes = {
   '.css': 'text/css; charset=utf-8',

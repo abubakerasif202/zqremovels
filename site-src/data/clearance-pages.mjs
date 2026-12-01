@@ -1,0 +1,341 @@
+import { businessIdentity } from './business.mjs';
+
+const hub = '/property-clearance-adelaide/';
+const quote = '/get-clearance-quote/';
+const restricted = '/clearance-restricted-items/';
+const phone = businessIdentity.phone;
+const site = businessIdentity.siteUrl;
+
+const services = [
+  ['house-clearance-adelaide', 'House clearance', 'Clear a home, one room or the whole property.',
+    'Start with the rooms, buildings and belongings in scope. An occupied home, an empty property and a house with a full garage need different plans.',
+    'List the rooms to clear, identify what stays and tell us about stairs, parking and the handover date.',
+    'A garage, outdoor waste or a separate cleaning service must be included explicitly in the written scope.',
+    'Do all rooms need to be cleared?', 'No. A partial clearance can be assessed against just the rooms and items you specify.'],
+  ['deceased-estate-clearance-adelaide', 'Deceased estate clearance', 'Make a plan for the belongings that matter.',
+    'After a bereavement, deciding what to keep can take time. Start with the family member or estate representative authorised to instruct the work, and leave undecided belongings out of the scope.',
+    'Identify documents, photographs, jewellery and keepsakes early. Record what should stay and who can approve removal.',
+    'A clearance does not decide estate ownership, promise resale proceeds or give authority to dispose of disputed belongings.',
+    'What if the family has not decided what to keep?', 'Leave undecided items out of scope and agree a clear way to mark them before any work.'],
+  ['downsizing-services-adelaide', 'Senior downsizing', 'Work from a keep list, not a deadline alone.',
+    'A move into a smaller home is easier to scope once you know what can fit and which items the next home can accept.',
+    'Prepare a keep list, measure larger items and note the retirement village or building’s lift, booking or loading requirements.',
+    'Relocation and clearance are separately scoped. Donations depend on written permission and the recipient’s acceptance.',
+    'Can I plan the move and clearance separately?', 'Yes. Make a destination inventory first, then list items to assess for clearance.'],
+  ['furniture-disposal-adelaide', 'Furniture disposal', 'Assess single items or a small group of bulky pieces.',
+    'A pickup from the driveway is different from carrying large furniture out of a flat. Tell us where the furniture is and who can authorise removal.',
+    'Supply item types, dimensions if known, stairs or lift access and whether any item needs dismantling.',
+    'Mattresses, appliances and unusually heavy items need separate assessment. Local council collections may suit eligible kerbside loads.',
+    'Is a council collection the same as furniture carry-out?', 'No. Council eligibility, dates and accepted items vary, and collections usually have set-out requirements.'],
+  ['garage-clearance-adelaide', 'Garage and shed clearance', 'Separate usable belongings from difficult waste.',
+    'Sheds and garages often hold a mix of tools, timber, shelving and items with unknown contents. A complete inventory is not required to start, but hazards must be disclosed.',
+    'Make a keep pile, identify contents from a safe distance and tell us about access, locked spaces and items too heavy to move safely.',
+    'Do not disturb suspected asbestos, unidentified chemicals, fuel, gas cylinders or batteries. Building demolition is not in standard clearance scope.',
+    'Should I open containers to identify their contents?', 'No. If a label is missing or the contents are unknown, leave the container untouched and disclose it before assessment.'],
+  ['rental-property-clearance-adelaide', 'Rental property clearance', 'Agree a handover scope with the authorised party.',
+    'Distinguish rubbish, landlord fixtures and belongings that may still belong to a tenant. A handover date does not override the authority to remove items.',
+    'Identify who can instruct the work, confirm the condition of the property and list items that must stay before agreement.',
+    'End-of-lease cleaning, repairs and disposal of abandoned belongings are not assumed in a clearance scope.',
+    'Can a property manager request an assessment?', 'Yes. Assessment is separate from authorisation to dispose of belongings; verify applicable obligations first.'],
+  ['commercial-clearance-adelaide', 'Commercial and office clearance', 'Plan office clear-outs around the building and business.',
+    'A commercial scope separates furniture, IT equipment and records from fit-out demolition and any landlord reinstatement obligations.',
+    'Confirm loading dock and lift access, handover requirements, furniture inventory and which assets are to be retained.',
+    'Secure data destruction, fixed electrical disconnection and warehouse or hazardous waste work are not standard inclusions.',
+    'What happens to computers and records?', 'Set them aside for your organisation’s authorised IT or records process unless a separate compliant scope is agreed.'],
+  ['rubbish-removal-adelaide', 'Rubbish removal', 'Start with the waste type, not just the pile size.',
+    'The amount of general household material is only one factor. Destination, weight and mixed waste can change the scope.',
+    'Describe the materials, access, estimated pile size and any appliances, mattresses or heavy items separately.',
+    'Commercial building waste, unknown liquids and hazardous materials are not standard household rubbish removal.',
+    'What if I cannot estimate the volume?', 'Choose “not sure” in the enquiry walkthrough and describe what is present without moving or opening anything unsafe.'],
+  ['pre-sale-property-clearance-adelaide', 'Pre-sale property clearance', 'Work backwards from photos, inspections and handover.',
+    'The agent may need some furniture to stay for photos or staging. Put those decisions into the scope before setting a clearance date.',
+    'Confirm items to keep for staging, the agent’s access arrangements and the date each part of the property must be ready.',
+    'Cleaning, repairs and staging require separate confirmation; clearance does not guarantee a settlement timeline.',
+    'Can clearance be staged?', 'An assessment can note what must stay until later and separate that work from the initial scope.'],
+];
+
+const pricing = '/house-clearance-prices-adelaide/';
+const partners = '/clearance-partnerships/';
+
+const serviceDetails = {
+  'house-clearance-adelaide': {
+    description: 'Plan a full or partial house clearance in Adelaide. Compare room scope, access and retained belongings before a written fixed-price quote.',
+    question: 'What if only one room needs clearing?',
+    answer: 'List the room and items to remove, then identify the clear path to the truck. Bedrooms, sheds and outdoor areas are not automatically included.',
+    related: ['deceased-estate-clearance-adelaide', 'pre-sale-property-clearance-adelaide', 'furniture-disposal-adelaide'],
+  },
+  'deceased-estate-clearance-adelaide': {
+    description: 'Adelaide deceased estate clearance planning for executors and families. Agree what stays, who can instruct and what a fixed quote includes.',
+    question: 'Can an interstate executor arrange an assessment?',
+    answer: 'Start by identifying the authorised contact and a local person who can provide access. Leave any items with unresolved instructions outside the agreed scope.',
+    related: ['house-clearance-adelaide', 'downsizing-services-adelaide', 'clearance-partnerships'],
+    pricingAnchor: '#estate-clearance-cost',
+  },
+  'downsizing-services-adelaide': {
+    description: 'Senior downsizing in Adelaide: prepare a keep list, check retirement living access and separate belongings for clearance from items for the move.',
+    question: 'Do I need a complete inventory before asking about downsizing?',
+    answer: 'No. Start with items that must go with you, measurements of larger pieces and any access limits at the old or new property.',
+    related: ['furniture-disposal-adelaide', 'house-clearance-adelaide', 'clearance-partnerships'],
+  },
+  'furniture-disposal-adelaide': {
+    description: 'Assess unwanted furniture removal in Adelaide, from a single item to several pieces. Check indoor access and compare eligible council collection.',
+    question: 'Do I need to move furniture outside first?',
+    answer: 'No. Start by explaining where it sits and what the path out looks like. Leave any lift, stair or dismantling decisions for the assessment.',
+    related: ['garage-clearance-adelaide', 'downsizing-services-adelaide', 'rubbish-removal-adelaide'],
+  },
+  'garage-clearance-adelaide': {
+    description: 'Plan garage and shed clearance in Adelaide. Separate keep items, note shelves and bulky equipment, and flag materials that need assessment.',
+    question: 'What can stay in the garage?',
+    answer: 'List tools, shelving or stored items to retain and identify a keep area where practical. Flag unknown containers without opening or moving them.',
+    related: ['rubbish-removal-adelaide', 'pre-sale-property-clearance-adelaide', 'furniture-disposal-adelaide'],
+  },
+  'rental-property-clearance-adelaide': {
+    description: 'Plan Adelaide rental handover clearance with the person authorised to instruct. Distinguish belongings, fixtures and end-of-lease tasks.',
+    question: 'Are cleaning or repairs included?',
+    answer: 'No. A clearance assessment covers agreed contents and access. Cleaning, repairs and any other handover work must be arranged separately.',
+    related: ['clearance-partnerships', 'pre-sale-property-clearance-adelaide', 'house-clearance-adelaide'],
+  },
+  'commercial-clearance-adelaide': {
+    description: 'Plan an Adelaide office clear-out: list unwanted office furniture, verify asset ownership, and scope dock, lift and return-of-keys access.',
+    question: 'Can an office clear-out be staged?',
+    answer: 'Flag workstations needed until close of trade, any areas in use and building access windows. Sequence the scope before agreeing a price.',
+    related: ['clearance-partnerships', 'furniture-disposal-adelaide', 'rubbish-removal-adelaide'],
+  },
+  'rubbish-removal-adelaide': {
+    description: 'Compare Adelaide household rubbish and property clearance options. Check waste type, estimated volume, access and items that may need another route.',
+    question: 'Is this a skip bin or council collection?',
+    answer: 'No. This guide helps you plan household contents removal within an assessed property clearance. Check your council if an eligible kerbside collection could suit.',
+    related: ['garage-clearance-adelaide', 'furniture-disposal-adelaide', 'house-clearance-adelaide'],
+  },
+  'pre-sale-property-clearance-adelaide': {
+    description: 'Plan pre-sale property clearance in Adelaide around photography and inspections. Agree what stays for staging and who approves each stage.',
+    question: 'What should stay for staging?',
+    answer: 'Ask the agent to identify furniture or fixtures needed for photography and inspections. Separate those from the items to clear now in the written scope.',
+    related: ['clearance-partnerships', 'house-clearance-adelaide', 'rental-property-clearance-adelaide'],
+  },
+};
+
+const serviceBySlug = new Map([...services, ['clearance-partnerships', 'Partner referrals', 'Plan an authorised referral for a client or property.']].map(entry => [entry[0], entry]));
+const launchServiceSlugs = new Set([
+  'house-clearance-adelaide', 'deceased-estate-clearance-adelaide', 'downsizing-services-adelaide',
+  'furniture-disposal-adelaide', 'garage-clearance-adelaide',
+]);
+const primaryServices = services.filter(([slug]) => launchServiceSlugs.has(slug));
+const indexableSlugs = new Set([
+  'property-clearance-adelaide', ...primaryServices.map(([slug]) => slug), 'house-clearance-prices-adelaide',
+]);
+const launchSlugs = new Set([...indexableSlugs, 'get-clearance-quote', 'clearance-partnerships', 'clearance-restricted-items']);
+
+const escape = (value) => value.replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+const route = (slug) => `/${slug}/`;
+const link = (href, text) => `<a href="${href}">${escape(text)}</a>`;
+const button = (href, text) => `<a class="clearance-button" href="${href}">${escape(text)}</a>`;
+const serviceCards = (entries = services) => entries.map(([slug, name, tagline]) =>
+  `<article class="clearance-card"><h3>${link(route(slug), name)}</h3><p>${escape(tagline)}</p></article>`
+).join('');
+
+function hero(label, title, intro, action = '', visual = '') {
+  return `<section class="clearance-hero">
+  <div><p class="clearance-kicker">${escape(label)}</p><h1>${escape(title)}</h1><p class="clearance-intro">${escape(intro)}</p>${action}</div>${visual}
+</section>`;
+}
+
+const referralQuote = quote + '?intent=partner';
+const quoteProcess = `<ol class="clearance-process"><li><strong>Describe the property</strong><p>Start with the suburb, what needs clearing and any known access limits. Approximate details are enough to start.</p></li>
+<li><strong>Confirm the scope</strong><p>Agree which belongings stay, who can give instructions and where items can go.</p></li>
+<li><strong>Review the written quote</strong><p>Check the total, inclusions and exclusions. Approve any variation before it is carried out.</p></li></ol>`;
+
+const faq = (question, answer) => `<details><summary>${escape(question)}</summary><p>${escape(answer)}</p></details>`;
+
+function infoSection(title, content, id = '') {
+  return `<section class="clearance-section"${id ? ` id="${id}"` : ''}><h2>${escape(title)}</h2>${content}</section>`;
+}
+
+// Add a pair after consent, anonymisation and public photo approval are recorded privately.
+const projectPhotos = [];
+const photoPath = /^\/clearance-projects\/[a-z0-9-]+\.webp$/;
+function approvedPhotoPair(pair) {
+  return pair.approved === true && launchSlugs.has(pair.slug) &&
+    [pair.before, pair.after].every(src => typeof src === 'string' && photoPath.test(src)) &&
+    pair.before !== pair.after &&
+    [pair.label, pair.beforeAlt, pair.afterAlt].every(value => typeof value === 'string' && value.trim());
+}
+
+export function clearanceGalleryFiles() {
+  return [...new Set(projectPhotos.filter(approvedPhotoPair).flatMap(pair => [pair.before.slice(1), pair.after.slice(1)]))];
+}
+
+export function renderClearanceGallery(slug, pairs = projectPhotos) {
+  const photos = pairs.filter(pair => pair.slug === slug && approvedPhotoPair(pair));
+  if (!photos.length) return '';
+  const frame = (src, alt, caption) => `<figure><img src="${src}" alt="${escape(alt)}" width="960" height="720" loading="lazy" decoding="async"><figcaption>${caption}</figcaption></figure>`;
+  return infoSection('Before and after clearance', photos.map(pair => `<h3>${escape(pair.label)}</h3><div class="clearance-project-pair">${frame(pair.before, pair.beforeAlt, 'Before clearance')}${frame(pair.after, pair.afterAlt, 'After clearance')}</div>`).join(''));
+}
+
+function definition(slug, label, description, body) {
+  const canonical = site + route(slug);
+  return {
+    output: `${slug}/index.html`, layout: 'clearance', clearanceLabel: label,
+    title: `${label} | ZQ Property Clearance`, description, canonical, robots: 'noindex,nofollow',
+    themeColor: '#102c27',
+    extraStylesheets: ['/clearance-preview.css'],
+    ...(body ? { contentHtml: `<main id="main-content" class="clearance-main">${body}</main>` }
+      : { contentFile: 'content/clearance/quote.html' }),
+  };
+}
+
+export function clearancePreviewPages(env) {
+  if (env.ZQ_CLEARANCE_MODE !== 'preview' || ![undefined, '', 'preview', 'development'].includes(env.VERCEL_ENV)) return [];
+  return buildClearancePages();
+}
+
+export const clearanceNavigation = [
+  ['House Clearances', route('house-clearance-adelaide')],
+  ['Deceased Estate Clearances', route('deceased-estate-clearance-adelaide')],
+  ['Partial Property Clearances', hub + '#partial-clearance'],
+  ['Furniture Disposal', route('furniture-disposal-adelaide')],
+  ['Senior Downsizing', route('downsizing-services-adelaide')],
+  ['Garage & Shed Clearances', route('garage-clearance-adelaide')],
+  ['Clearance Pricing Guide', route('house-clearance-prices-adelaide')],
+  ['Request a Clearance Quote', quote],
+];
+
+export function renderClearanceHome(mode) {
+  if (mode === 'off') return '';
+  const cards = primaryServices.filter(([slug]) => slug !== 'garage-clearance-adelaide');
+  return `<section class="clearance-launch" id="property-clearance" aria-labelledby="clearance-launch-title">
+  <div class="container clearance-launch-inner">
+    <div class="clearance-launch-intro">
+      <div>
+        ${mode === 'live' ? '' : '<p class="clearance-launch-note">Property clearance preview · Availability subject to approval</p>'}
+        <h2 id="clearance-launch-title">More Than Removals. Complete Property Clearances Across Adelaide.</h2>
+        <p>Get help with full and partial house clearances, deceased estates, furniture disposal and senior downsizing. We assess what stays, what goes and how the property can be accessed before providing a written fixed-price quotation.</p>
+        <div class="clearance-launch-actions">${link(quote, mode === 'live' ? 'Request a clearance assessment' : 'Preview the clearance enquiry')}${link(hub, 'Explore property clearance')}</div>
+      </div>
+      <figure><img src="/clearance-plan.svg" width="760" height="560" loading="lazy" decoding="async" alt=""><figcaption>Illustrative assessment plan.</figcaption></figure>
+    </div>
+    <div class="clearance-launch-cards">${serviceCards(cards)}</div>
+  </div>
+</section>`;
+}
+
+export function clearanceReleasePages(indexing) {
+  return buildClearancePages(true).map(page => {
+    const slug = page.output.split('/')[0];
+    const indexable = indexing && indexableSlugs.has(slug);
+    const service = launchServiceSlugs.has(slug);
+    const breadcrumbs = ['property-clearance-adelaide', 'get-clearance-quote'].includes(slug) ? [] : [{
+      '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Property clearance', item: site + hub },
+        { '@type': 'ListItem', position: 2, name: page.clearanceLabel, item: page.canonical },
+      ],
+    }];
+    const schema = indexable ? [{
+      '@context': 'https://schema.org', '@type': service ? 'Service' : 'WebPage',
+      '@id': page.canonical + (service ? '#service' : '#webpage'),
+      name: page.clearanceLabel, description: page.description, url: page.canonical,
+      ...(service ? { areaServed: { '@type': 'City', name: 'Adelaide' }, provider: {
+        '@type': 'MovingCompany', '@id': site + '/#organization', name: businessIdentity.listingName, url: site + '/',
+      } } : {}),
+    }, ...breadcrumbs] : [];
+    return { ...page, clearanceLive: true, robots: indexable ? 'index,follow' : 'noindex,follow', jsonLd: schema.map(block => JSON.stringify(block)) };
+  });
+}
+
+const planningGuidance = {
+  'house-clearance-adelaide': infoSection('House clearance or rubbish removal?', `<p>For a full or partial property clearance, agree what can leave each room and identify anything that stays. For a small, accessible collection of eligible items, check whether council kerbside collection suits. Stairs, sorting and room-by-room handling can change the scope.</p><p>${link(hub + '#partial-clearance', 'Plan a partial property clearance')}.</p>`),
+  'downsizing-services-adelaide': infoSection('A short downsizing checklist', '<ol><li>Measure doorways and the space at the new home for pieces the resident wants to keep.</li><li>Make separate lists of items going to the new home, offered to family and ready for assessment.</li><li>Confirm lift bookings, loading access and move dates with the building contact.</li><li>Leave undecided belongings on the keep list until the resident or authorised representative gives instructions.</li></ol>'),
+  'furniture-disposal-adelaide': infoSection('Where unwanted furniture may go', '<p>Sound furniture may be suitable for reuse or donation after the recipient confirms acceptance. Damaged or unsuitable items need an accepted recycling or disposal route. Tell us about upholstery, heavy or awkward pieces, stairs, and whether dismantling may be needed before agreeing the quote.</p>'),
+  'deceased-estate-clearance-adelaide': infoSection('What happens during an estate clearance?', '<p>Agree one point of contact and walk through room by room. Label photographs, paperwork and keepsakes that stay. Record the agreed destinations for other belongings and set aside disputed or undecided items. If the property has a handover deadline, agree whether the work needs to happen in stages.</p>'),
+};
+
+function buildClearancePages(live = false) {
+  const assessmentAction = button(quote, live ? 'Request a clearance assessment' : 'View the enquiry walkthrough');
+  const referralAction = button(referralQuote, live ? 'Request an assessment for a referral' : 'View the referral walkthrough');
+  const visual = `<figure class="clearance-visual">
+    <img src="/clearance-plan.svg" width="760" height="560" fetchpriority="high" alt="">
+    <figcaption>Illustrative floor plan. Not a ZQ project.</figcaption></figure>`;
+  return [
+    definition('property-clearance-adelaide', 'Property Clearance Adelaide', 'Plan house clearance, deceased estate clearance and senior downsizing in Adelaide. Agree what stays and what goes before a written fixed-price quote.', [
+      hero('Professional house & deceased estate clearances', 'Property clearance in Adelaide', 'From a few pieces of furniture to an entire property, decide what stays and what goes. An assessment sets the scope for a written fixed-price quote.', assessmentAction, visual),
+      infoSection('Find the right clearance', `<p>Choose the option closest to your situation. If you are not sure where to begin, describe the property rather than trying to list every item.</p><div class="clearance-grid clearance-service-menu">${serviceCards(live ? primaryServices : services)}</div>`),
+      infoSection('Partial property clearance', `<p>Clear a room, a garage or a selected group of belongings. List the areas that are in scope and mark anything that must stay. For a sale or handover, confirm with the agent which pieces are needed for staging, who can approve changes and when access is available.</p>${assessmentAction}`, 'partial-clearance'),
+      infoSection('From first brief to a fixed quote', quoteProcess),
+      infoSection('Keep, donate or recycle', '<p>Make a written keep list before anything is removed. Donation or recycling may be possible depending on item condition, local acceptance and your authorisation. A donation or resale credit is not guaranteed.</p>'),
+      infoSection('Where to start in Adelaide', '<p>Supply the suburb so coverage and access can be checked. City loading zones, shared lifts, long driveways and narrow streets can affect scope. Published removals coverage does not confirm clearance availability.</p>'),
+      renderClearanceGallery('property-clearance-adelaide'),
+      infoSection('Common questions', `<details><summary>How is a fixed price worked out?</summary><p>Volume, access, safe handling, sorting and disposal are assessed before a written quote. Removalist hourly rates are not used as clearance prices.</p></details>
+<details><summary>What should I leave out of a clearance?</summary><p>Flag hazardous or unknown materials before assessment. Read the ${link(restricted, 'restricted items guidance')}.</p></details>
+<p>${link('/house-clearance-prices-adelaide/', 'What affects a clearance price?')} · ${link('/clearance-partnerships/', 'Clearance partnerships')}</p>${assessmentAction}`),
+    ].join('')),
+    ...(live ? primaryServices : services).map(([slug, name, , intro, inclusions, exclusions, question, answer]) => {
+      const details = serviceDetails[slug];
+      return definition(slug, `${name} Adelaide`, details.description, [
+        hero('ZQ Property Clearance', `${name} in Adelaide`, intro, assessmentAction),
+        infoSection('What to include in your brief', `<div class="clearance-scope"><div><h3>Tell us about</h3><p>${escape(inclusions)}</p></div><div><h3>Not automatically included</h3><p>${escape(exclusions)}</p></div></div>`),
+        infoSection('Assessment before a fixed price', quoteProcess),
+        planningGuidance[slug] || '',
+        renderClearanceGallery(slug),
+        infoSection('Before work begins', `${faq(question, answer)}${faq(details.question, details.answer)}
+<p>List your suburb, loading arrangements and any building restrictions. ${link(restricted, 'Check restricted items')} before moving anything unsuitable.</p>`),
+        infoSection('Related clearance options', `<div class="clearance-grid">${serviceCards(details.related.filter(slug => !live || launchSlugs.has(slug)).map(slug => serviceBySlug.get(slug)))}</div><p class="clearance-inline-links">${link(hub, 'Compare all property clearance options')}${link(pricing + (details.pricingAnchor || ''), details.pricingAnchor ? 'What affects the cost of estate clearance?' : 'Read the pricing guide')}</p>`),
+      ].join(''));
+    }),
+    definition('house-clearance-prices-adelaide', 'House Clearance Cost Adelaide', 'See what affects house and deceased estate clearance costs in Adelaide, from access and sorting to disposal and written quote inclusions.', [
+      hero('Fixed-price quotation', 'What affects an Adelaide house clearance price?', 'A fixed price comes after the property, access and belongings are assessed. Bedroom count alone does not tell you what a job involves.', assessmentAction),
+      infoSection('The main cost drivers', `<dl class="clearance-costs">
+<div><dt>Contents and weight</dt><dd>A few pieces are different from several dense rooms or an adjoining shed. Note bulky, heavy or unusually dense items separately.</dd></div>
+<div><dt>Access and handling</dt><dd>Stairs, a booked service lift or a long carry to the truck can change the work even when two homes hold similar contents.</dd></div>
+<div><dt>Sorting and retained belongings</dt><dd>Clearing an agreed room is different from sorting mixed belongings and keeping documents, furniture or keepsakes separate.</dd></div>
+<div><dt>Destinations and exclusions</dt><dd>Item type and acceptance rules can affect disposal. Cleaning, repairs and specialist services are not automatically included.</dd></div>
+</dl>`),
+      infoSection('What affects deceased estate clearance cost?', `<p>Ask whether the estate needs one agreed clearance or staged visits around family decisions, an auction or property handover. Write down who can approve changes, which belongings must stay and how any agreed donation or disposal is handled.</p><p>${link('/deceased-estate-clearance-adelaide/', 'Read the estate clearance planning guide')}</p>`, 'estate-clearance-cost'),
+      infoSection('Questions to ask before accepting', `<p>Check what is included, what is specifically excluded, the total payable including applicable GST, and what needs written approval if the work changes.</p>${faq('Can I get a binding price immediately?', 'No. The first step is to confirm the scope. A phone conversation or online enquiry is not a binding price.')}${faq('What if I need to add a room after accepting?', 'Ask for a revised written scope and price before the extra room is cleared. Use the same process if the belongings or access conditions change.')}${assessmentAction}`),
+    ].join('')),
+    definition('clearance-restricted-items', 'Restricted clearance items', 'See what must be excluded or assessed separately before a property clearance.', [
+      hero('Safe assessment', 'Restricted items and hazards', 'Tell the assessor about unusual materials before anyone moves, opens or transports them.'),
+      infoSection('Excluded from standard clearance', '<p>Asbestos or suspected asbestos, unidentified chemicals, fuels, pressurised cylinders, sharps and medical waste, biohazards, explosives and structural demolition. Leave suspected hazards undisturbed.</p>'),
+      infoSection('Disclose before assessment', '<p>Mattresses, batteries, appliances, refrigerant-containing units, safes, pianos, tyres, building materials and unusually heavy items require an agreed route or may be excluded.</p>'),
+    ].join('')),
+    definition('clearance-partnerships', 'Adelaide Clearance Partnerships', 'Plan an authorised Adelaide clearance referral for property professionals, estate representatives, retirement providers and auction houses.', [
+      hero('Professional referrals', 'Clearance referrals for Adelaide partners', 'For property handovers, estate work and downsizing referrals, start with who can instruct the clearance and what must stay.', referralAction),
+      infoSection('Who this referral pathway is for', `<div class="clearance-scope">
+<div><h3>Property and estates</h3><p>Real estate agents, property managers, estate solicitors and executors: identify the approving contact and any dates for photography, settlement or handover.</p></div>
+<div><h3>Downsizing and retained assets</h3><p>Retirement villages, aged care facilities, professional organisers and auction houses: separate items the owner will keep, items listed for auction and items to assess for clearance.</p></div>
+</div>`),
+      infoSection('Prepare an authorised referral', `<ol class="clearance-process">
+<li><strong>Ask permission to refer</strong><p>Agree whether the person wants to make contact directly or nominate you to coordinate.</p></li>
+<li><strong>Describe the handover</strong><p>Note suburb, access, occupancy, settlement or vacant possession date, items to keep and known exclusions. Confirm who holds the keys and whether work must be staged around photography or inspections.</p></li>
+<li><strong>Confirm who can approve</strong><p>Identify who can agree scope changes and who should receive the fixed quotation.</p></li>
+</ol><p>Do not share household photos, keys or private documents in an initial enquiry. Use your own contact details when sending a referral.</p>`),
+      infoSection('Before making a referral', `<p>${live ? 'We’ll confirm who can instruct the work and agree an assessment before issuing a written quotation. Mention any handover date when you first enquire.' : 'This is a review of the referral workflow. Partner intake is not open, and the walkthrough does not submit an enquiry.'}</p>${referralAction}`),
+    ].join('')),
+    definition('get-clearance-quote', live ? 'Request a clearance assessment' : 'Clearance enquiry walkthrough', live
+      ? 'Request an assessed fixed-price clearance quotation for your Adelaide property.'
+      : 'Explore the information needed for a property clearance assessment. This review form does not send enquiries.'),
+  ];
+}
+
+export function renderClearanceShell(content, page) {
+  const live = page.clearanceLive;
+  const crumbs = page.canonical === site + hub ? '' :
+    `<nav class="clearance-crumbs" aria-label="Breadcrumb">${link(hub, 'Property clearance')} <span aria-hidden="true">/</span> <span aria-current="page">${escape(page.clearanceLabel)}</span></nav>`;
+  const walkthrough = page.canonical === site + quote;
+  const referral = page.canonical === site + partners;
+  const quoteLabel = live ? 'Request assessment' : 'Enquiry walkthrough';
+  const quickAction = referral ? button(referralQuote, live ? 'Refer a clearance' : 'Referral walkthrough') : button(quote, quoteLabel);
+  const quickActions = walkthrough ? '' :
+    `<div class="clearance-mobile-actions" role="region" aria-label="Quick actions">${link('tel:' + phone.tel, 'Call ZQ Removals')}${quickAction}</div>`;
+  return `<div class="clearance-shell">
+  <a class="clearance-skip" href="#main-content">Skip to content</a>
+  <header class="clearance-header"><div class="clearance-header-inner">
+    <a class="clearance-brand" href="${hub}"><img src="/brand-logo-96.webp" width="48" height="48" alt=""><span>ZQ Property Clearance <small>By ZQ Removals Adelaide</small></span></a>
+    <nav aria-label="Clearance navigation">${link(hub, 'Clearance services')}${link('/', 'Moving services')}${link(quote, quoteLabel)}</nav>
+  </div></header>
+  ${live ? '' : '<aside class="clearance-preview-note">Service preview for review. Availability and terms are not confirmed. No enquiries are sent from the walkthrough.</aside>'}
+  ${crumbs}${live && walkthrough ? content.replace('data-clearance-enquiry method', 'data-clearance-enquiry data-clearance-live method') : content}${page.contentFile === 'content/clearance/quote.html' ? '<script type="module" src="/clearance-quote.mjs"></script>' : ''}
+  <footer class="clearance-footer"><p>ZQ Removals Adelaide${live ? '' : ' · Preview'}</p><nav aria-label="Clearance information">${link('tel:' + phone.tel, 'Call ' + phone.display)}${link(restricted, 'Restricted items')}${link(partners, 'Partner referrals')}${link('/privacy-policy/', 'Privacy')}${link('/', 'Existing removals website')}</nav></footer>
+  ${quickActions}
+  </div>`;
+}

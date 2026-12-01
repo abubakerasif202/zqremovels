@@ -1,0 +1,81 @@
+<main id="main-content" class="clearance-page clearance-quote">
+  <section class="clearance-hero clearance-hero--compact">
+    <div>
+      <p class="clearance-kicker">ZQ Property Clearance</p>
+      <h1>Request a clearance assessment</h1>
+      <p>Tell us what needs clearing and when. A short description is enough to start. We’ll confirm the scope with you before providing a written fixed-price quotation.</p>
+      <a class="clearance-button" href="tel:{{business.phoneTel}}">Prefer to talk? Call {{business.phoneDisplay}}</a>
+    </div>
+  </section>
+
+  <section class="clearance-form-shell" aria-labelledby="clearance-brief-title">
+    <h2 id="clearance-brief-title">Your clearance brief</h2>
+    <p data-clearance-preview>Preview only. Contact fields are disabled and this form does not send enquiries. Please leave personal details out of this preview.</p>
+    <p data-clearance-unavailable role="status" hidden>Online enquiries are temporarily unavailable. Call {{business.phoneDisplay}} to discuss the clearance.</p>
+    <noscript><p>Online requests require JavaScript. Call <a href="tel:{{business.phoneTel}}">{{business.phoneDisplay}}</a> to discuss your clearance.</p></noscript>
+    <form data-clearance-enquiry method="post" action="/api/clearance-enquiry" hidden>
+      <fieldset data-clearance-details>
+        <legend>Property and timing</legend>
+        <div class="clearance-fields">
+          <label data-clearance-referral hidden>Referrer role
+            <select name="partnerRole" disabled required>
+              <option value="">Choose a role</option>
+              <option value="agent">Real estate agent</option><option value="estate-solicitor">Estate solicitor</option>
+              <option value="executor">Executor</option><option value="property-manager">Property manager</option>
+              <option value="retirement-village">Retirement village</option><option value="aged-care">Aged care provider</option>
+              <option value="organiser">Professional organiser</option><option value="auction-house">Auction house</option>
+            </select>
+          </label>
+          <label>Clearance type
+            <select name="service" required>
+              <option value="">Choose a clearance type</option>
+              <option value="full">Full house clearance</option><option value="estate">Deceased estate</option>
+              <option value="partial">Partial property clearance</option><option value="furniture">Furniture removal and disposal</option>
+              <option value="downsizing">Senior downsizing</option><option value="garage-shed">Garage or shed clearance</option>
+              <option value="other">Not sure yet</option>
+            </select>
+          </label>
+          <label>Approximate property size
+            <select name="propertySize" required>
+              <option value="">Choose an approximate size</option>
+              <option value="item-or-room">A few items or one room</option><option value="studio">Studio</option>
+              <option value="1-bedroom">1 bedroom</option><option value="2-bedrooms">2 bedrooms</option>
+              <option value="3-bedrooms">3 bedrooms</option><option value="4-plus-bedrooms">4 or more bedrooms</option>
+              <option value="garage-shed">Garage or shed</option><option value="unsure">Not sure yet</option>
+            </select>
+          </label>
+          <label>Property suburb
+            <input name="suburb" maxlength="80" autocomplete="address-level2" required disabled data-clearance-private>
+          </label>
+          <label>Required completion date (optional)
+            <input type="date" name="requiredDate" disabled data-clearance-private>
+          </label>
+          <label class="clearance-wide-field">Brief description
+            <textarea name="notes" maxlength="800" rows="4" aria-describedby="clearance-brief-help" required disabled data-clearance-private></textarea>
+          </label>
+          <p class="clearance-wide-field" id="clearance-brief-help">A sentence or two about what should go and what should stay is enough. Include any known access issues. Leave out keys, documents and details about other people.</p>
+        </div>
+      </fieldset>
+      <fieldset data-clearance-details>
+        <legend>Contact details</legend>
+        <p data-clearance-referral-copy hidden>Use your own contact details and confirm you are authorised to refer the property.</p>
+        <div class="clearance-fields">
+          <label>Full name <input name="name" autocomplete="name" maxlength="120" required disabled data-clearance-private></label>
+          <label>Phone number <input type="tel" name="phone" autocomplete="tel" maxlength="30" required disabled data-clearance-private></label>
+          <label>Email address <input type="email" name="email" autocomplete="email" maxlength="254" required disabled data-clearance-private></label>
+        </div>
+        <label class="clearance-consent"><input type="checkbox" name="consent" required disabled data-clearance-private> I agree that ZQ may use these details to respond to this enquiry.</label>
+        <a href="/privacy-policy/">Read the privacy policy</a>
+      </fieldset>
+      <p class="clearance-form-status" data-clearance-status role="status" tabindex="-1"></p>
+      <div class="clearance-form-actions">
+        <button type="submit" data-clearance-submit disabled hidden>Request an assessment</button>
+      </div>
+    </form>
+    <section class="clearance-form-status" data-clearance-confirmation tabindex="-1" hidden>
+      <h2>Clearance enquiry received</h2>
+      <p>Your reference is <strong data-clearance-reference></strong>. Keep it when following up with ZQ.</p>
+      <p>We’ll contact you to clarify the scope. Your appointment and quote will be confirmed separately.</p>
+    </section>
+  </section>
+</main>
