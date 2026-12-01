@@ -11,15 +11,21 @@ test('contact page matches the homepage design system and remains readable', asy
   await expect(page.locator('h1')).toHaveCount(1);
   await expect(page.locator('.contact-hero-shell a.zq-v2-button-primary')).toContainText('Get My Moving Quote');
   await expect(page.locator('.contact-hero-shell .zq-v2-button-outline')).toContainText('Call 0433 819 989');
-  await expect(page.locator('.quote-form-premium label span')).toHaveCount(16);
+  await expect(page.locator('.quote-form-premium label:not(.quote-package-option) > span')).toHaveCount(13);
 
   const smallPackage = page.locator('input[name="crew_package"][value="Small truck, crew confirmed with quote — $71.50 / 30 min inc GST ($65 ex GST)"]');
-  await expect(smallPackage.locator('xpath=ancestor::label')).toContainText('Small Truck$71.50 / 30 min inc GST ($65 ex GST) · crew confirmed with quote');
+  const smallCard = smallPackage.locator('xpath=ancestor::label');
+  await expect(smallCard.locator('.quote-package-identity')).toContainText('Crew confirmed with your quote');
+  await expect(smallCard.locator('.quote-package-rate')).toHaveText(/\$71\.50\s*\/ 30 min inc GST\s*\$65 ex GST/);
   await expect(smallPackage).not.toBeChecked();
   const twoPersonPackage = page.locator('input[name="crew_package"][value="2 Men + Truck — $82.50 / 30 min inc GST ($75 ex GST)"]');
   const threePersonPackage = page.locator('input[name="crew_package"][value="3 Men + Truck — $97.90 / 30 min inc GST ($89 ex GST)"]');
-  await expect(twoPersonPackage.locator('xpath=ancestor::label')).toContainText('2 Men + Truck$82.50 / 30 min inc GST ($75 ex GST)');
-  await expect(threePersonPackage.locator('xpath=ancestor::label')).toContainText('3 Men + Truck$97.90 / 30 min inc GST ($89 ex GST)');
+  const twoPersonCard = twoPersonPackage.locator('xpath=ancestor::label');
+  await expect(twoPersonCard.locator('.quote-package-identity')).toContainText('2 movers');
+  await expect(twoPersonCard.locator('.quote-package-rate')).toHaveText(/\$82\.50\s*\/ 30 min inc GST\s*\$75 ex GST/);
+  const threePersonCard = threePersonPackage.locator('xpath=ancestor::label');
+  await expect(threePersonCard.locator('.quote-package-identity')).toContainText('3 movers');
+  await expect(threePersonCard.locator('.quote-package-rate')).toHaveText(/\$97\.90\s*\/ 30 min inc GST\s*\$89 ex GST/);
   await expect(twoPersonPackage).not.toBeChecked();
   await expect(threePersonPackage).not.toBeChecked();
   await threePersonPackage.check();
