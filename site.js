@@ -188,8 +188,9 @@ const SOCIAL_PROFILES = {
 
 function closeDetails(detailsList, keepOpen = null) {
   detailsList.forEach((details) => {
-    if (details !== keepOpen) {
+    if (details !== keepOpen && details.open) {
       details.open = false;
+      details.querySelector("summary")?.setAttribute("aria-expanded", "false");
     }
   });
 }
@@ -236,6 +237,7 @@ function setupHeaderDetails() {
   const mobileRoot = siteHeader.querySelector(".mobile-nav > details");
   const mobileTrigger = mobileRoot?.querySelector("summary");
   const desktop = window.matchMedia("(min-width: 1101px)");
+  let wasDesktop = desktop.matches;
   let background = [];
 
   function syncMobileMenu() {
@@ -297,7 +299,7 @@ function setupHeaderDetails() {
     if (!opened) return;
     if (event.key === "Escape") {
       event.preventDefault();
-      opened.open = false;
+      closeDetails(headerDetails);
       syncMobileMenu();
       opened.querySelector("summary")?.focus();
     }
@@ -313,10 +315,15 @@ function setupHeaderDetails() {
     }
   });
 
-  desktop.addEventListener("change", () => {
-    closeDetails(headerDetails);
+  const syncBreakpoint = () => {
+    if (desktop.matches !== wasDesktop) {
+      closeDetails(headerDetails);
+      wasDesktop = desktop.matches;
+    }
     syncMobileMenu();
-  });
+  };
+  desktop.addEventListener("change", syncBreakpoint);
+  window.addEventListener("resize", syncBreakpoint, { passive: true });
 }
 
 const submitButtonContents = new WeakMap();
