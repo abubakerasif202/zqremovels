@@ -113,11 +113,6 @@ for (const route of routes) {
         await page.keyboard.press('Escape');
         await expect(menuTrigger).toHaveAttribute('aria-expanded', 'false');
       }
-
-      if (viewport?.width === 390) {
-        await expect(page.locator('.sticky-mobile-cta a[href="tel:+61433819989"]')).toBeVisible();
-        await expect(page.locator('.sticky-mobile-cta a[href="/contact-us/#quote-form"]')).toBeVisible();
-      }
     }
 
     for (const link of await page.locator('main > :is(.section-dark,.section-dark-plan,.section-reassurance-pull) a:not(.button,.btn,.zq-v2-button)').all()) {
@@ -130,6 +125,8 @@ for (const route of routes) {
       await expect(stickyCta).toHaveClass(/is-visible/);
       await page.waitForTimeout(500);
       await expect(stickyCta).toBeVisible();
+      await expect(stickyCta.getByRole('link', { name: 'Call 0433 819 989' })).toBeVisible();
+      await expect(stickyCta.getByRole('link', { name: 'Get a Free Quote' })).toBeVisible();
       const stickyBox = await stickyCta.boundingBox();
       expect(stickyBox).not.toBeNull();
       const stickyBottom = await stickyCta.evaluate((node) => node.getBoundingClientRect().bottom);

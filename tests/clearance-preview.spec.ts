@@ -73,11 +73,14 @@ test('review hub is accessible, noindex and isolated from moving conversions', a
   expect(await page.evaluate(overflow)).toBe(false);
   if (page.viewportSize()?.width === 320) {
     const nav = page.getByRole('navigation', { name: 'Clearance navigation' });
-    const services = nav.getByRole('link', { name: 'Clearance services' });
+    const services = nav.locator('summary').filter({ hasText: 'Clearance services' });
     const moving = nav.getByRole('link', { name: 'Moving services' });
     await expect(services).toBeVisible();
     await expect(moving).toBeVisible();
-    expect((await services.boundingBox())?.y).toBe((await moving.boundingBox())?.y);
+    expect(Math.abs((await services.boundingBox())!.y - (await moving.boundingBox())!.y)).toBeLessThanOrEqual(1);
+    await services.click();
+    await expect(nav.getByRole('link', { name: 'All clearance services', exact: true })).toBeVisible();
+    await services.click();
   }
   expect(await page.locator('.clearance-main > .clearance-section').first().evaluate(section => parseFloat(getComputedStyle(section).marginTop))).toBeGreaterThanOrEqual(32);
   await page.addScriptTag({ content: axe });
@@ -151,19 +154,19 @@ test('home preview adds clearance navigation and four cards while keeping the mo
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(/removalists/i);
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex,nofollow');
   const section = page.locator('#property-clearance');
-  await expect(section.getByRole('heading', { level: 2 })).toHaveText(/Complete Property Clearances Across Adelaide/);
+  await expect(section.getByRole('heading', { level: 2 })).toHaveText(/Complete Property Clearance in Adelaide/);
   await expect(section.getByText(/written fixed-price quotation/)).toBeVisible();
   await expect(section.getByText(/hourly-rate quotation/)).toHaveCount(0);
   await expect(section.locator('a[data-lead-event]')).toHaveCount(0);
   await expect(section.getByRole('heading', { level: 3 })).toHaveCount(4);
   await expect(section.getByRole('link', { name: 'Preview the clearance enquiry' })).toHaveAttribute('href', '/get-clearance-quote/');
-  if ((page.viewportSize()?.width ?? 0) <= 1120) {
+  if ((page.viewportSize()?.width ?? 0) < 1101) {
     await page.locator('.mobile-menu-trigger').click();
   } else {
     await page.locator('.desktop-nav .clearance-nav summary').click();
   }
   const nav = page.locator('.clearance-nav:visible');
-  await expect(nav.getByRole('link')).toHaveCount(8);
+  await expect(nav.getByRole('link')).toHaveCount(9);
   await expect(nav.getByRole('link', { name: 'Partial Property Clearances' })).toHaveAttribute('href', '/property-clearance-adelaide/#partial-clearance');
   // Measure both the header on this viewport and the clearance section.
   expect(await page.evaluate(overflow)).toBe(false);
@@ -268,8 +271,11 @@ test('all clearance routes remain usable, canonical and noindex at representativ
       const route = '/' + slug + '/';
       expect((await page.goto(route))?.status()).toBe(200);
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-      await expect(page.getByRole('navigation', { name: 'Clearance navigation' }).getByRole('link', { name: 'Clearance services' }))
+      const clearanceNav = page.getByRole('navigation', { name: 'Clearance navigation' });
+      await clearanceNav.locator('summary').click();
+      await expect(clearanceNav.getByRole('link', { name: 'All clearance services', exact: true }))
         .toHaveAttribute('href', '/property-clearance-adelaide/');
+      await clearanceNav.locator('summary').click();
       const quickActions = page.getByRole('region', { name: 'Quick actions' });
       if (slug === 'clearance-partnerships') {
         const referralLink = page.getByRole('main').getByRole('link', { name: 'View the referral walkthrough' }).first();

@@ -33,7 +33,7 @@ test('Redesign integration: homepage markup contains all required interactive se
   assert.match(source, /id="calcTruckFillBar"/);
   assert.match(source, /id="calcEstHours"/);
   assert.match(source, /id="calcTotalCostRange"/);
-  assert.match(source, /sendCalculatorToForm/);
+  assert.match(source, /<button[^>]+class="[^"]*calc-attach-btn/);
 
   // Suburbs Explorer
   assert.match(source, /id="suburbs"/);
@@ -70,6 +70,7 @@ test('Redesign integration: site.js exports all interactive functions and struct
   assert.match(siteJs, /window\.applyPreset\s*=/);
   assert.match(siteJs, /window\.recalculateVolume\s*=/);
   assert.match(siteJs, /window\.sendCalculatorToForm\s*=/);
+  assert.match(siteJs, /classList\.contains\("calc-attach-btn"\)\) window\.sendCalculatorToForm\(\)/);
   assert.match(siteJs, /window\.clearAttachedInventory\s*=/);
   assert.match(siteJs, /window\.filterSuburbs\s*=/);
   assert.match(siteJs, /window\.prefillSuburb\s*=/);

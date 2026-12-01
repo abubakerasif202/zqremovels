@@ -134,7 +134,7 @@
                   <span class="truck-card-crew">Crew confirmed with your quote</span>
                   <span class="truck-price-panel"><span class="truck-price-main"><b>{{rates.smallTruckInc}}</b> <span>/ 30 MIN INC GST</span></span><span class="truck-hourly">{{rates.smallTruckEx}} ex GST · {{rates.smallTruckHourlyInc}} / HR inc GST</span></span>
                   <span class="hero-truck-description">Perfect for apartments, smaller moves and selected furniture.</span>
-                  <span class="truck-card-cta">SELECT SMALL TRUCK <span aria-hidden="true">→</span></span>
+                  <span class="truck-card-cta"><strong class="truck-card-choose">Select small truck</strong><strong class="truck-card-selected">Selected</strong><span aria-hidden="true">→</span></span>
                 </span>
               </span>
             </label>
@@ -151,7 +151,7 @@
                   <span class="truck-card-crew">2 movers · 3 movers available below</span>
                   <span class="truck-price-panel"><span class="truck-price-main"><small>From</small> <b>{{rates.twoMenAndTruckInc}}</b> <span>/ 30 MIN INC GST</span></span><span class="truck-hourly">{{rates.twoMenAndTruckEx}} ex GST · from {{rates.twoMenAndTruckHourlyInc}} / HR inc GST</span></span>
                   <span class="hero-truck-description">Ideal for larger houses, family relocations and heavy furniture.</span>
-                  <span class="truck-card-cta">SELECT LARGE TRUCK <span aria-hidden="true">→</span></span>
+                  <span class="truck-card-cta"><strong class="truck-card-choose">Select large truck</strong><strong class="truck-card-selected">Selected</strong><span aria-hidden="true">→</span></span>
                 </span>
               </span>
             </label>
@@ -255,90 +255,21 @@
       <div class="zqh-section-head zqh-center">
         <p class="zqh-eyebrow">Interactive planning tool</p>
         <h2 id="calc-section-title">Cubic Metre (m³) &amp; Truck Size Calculator</h2>
-        <p class="zqh-lead">Choose a home preset to see the estimated volume, recommended truck and indicative cost. Open the inventory to fine-tune it.</p>
+        <p class="zqh-lead">Start with a typical inventory for your home size, then adjust the items to estimate your load and local moving cost.</p>
       </div>
 
       <div class="calc-presets-row" role="region" aria-label="Quick preset options">
-        <button type="button" onclick="window.applyPreset?.('studio')" class="calc-preset-pill">Studio / 1 Bed (~10 m³)</button>
-        <button type="button" onclick="window.applyPreset?.('2bed')" class="calc-preset-pill">2 Bed Unit (~18 m³)</button>
-        <button type="button" onclick="window.applyPreset?.('3bed')" class="calc-preset-pill is-active">3 Bed House (~28 m³)</button>
-        <button type="button" onclick="window.applyPreset?.('4bed')" class="calc-preset-pill">4 Bed Family (~42 m³)</button>
-        <button type="button" onclick="window.applyPreset?.('clear')" class="calc-preset-pill calc-preset-reset">Reset All</button>
+        <button type="button" data-calc-preset="studio" class="calc-preset-pill">Studio / 1 bed</button>
+        <button type="button" data-calc-preset="2bed" class="calc-preset-pill">2 bed unit</button>
+        <button type="button" data-calc-preset="3bed" class="calc-preset-pill is-active">3 bed house</button>
+        <button type="button" data-calc-preset="4bed" class="calc-preset-pill">4 bed family</button>
+        <button type="button" data-calc-preset="clear" class="calc-preset-pill calc-preset-reset">Reset all</button>
       </div>
 
       <div class="calculator-grid">
-        <div class="calculator-summary-card">
-          <div class="calc-summary-head">
-            <span class="calc-summary-tag">Live load summary</span>
-            <span id="calcItemCountBadge" class="calc-item-count-badge">24 Items Selected</span>
-          </div>
-
-          <div class="calc-meter-box">
-            <div class="calc-meter-row">
-              <div>
-                <span class="calc-meter-label">Estimated volume</span>
-                <div class="calc-meter-val"><span id="calcTotalM3">28.4</span> <small>m³</small></div>
-              </div>
-              <div class="text-right">
-                <span class="calc-meter-label">Recommended vehicle</span>
-                <div id="calcTruckName" class="calc-truck-name">8-Tonne Pantech + 2 Men</div>
-              </div>
-            </div>
-
-            <div class="calc-bar-wrap">
-              <div class="calc-bar-labels">
-                <span>Truck capacity utilisation</span>
-                <span id="calcTruckFillPct">78% of 36 m³ Truck</span>
-              </div>
-              <div class="calc-bar-track">
-                <div id="calcTruckFillBar" class="calc-bar-fill" style="width: 78%"></div>
-              </div>
-            </div>
-          </div>
-
-          <div class="calc-breakdown-list">
-            <div class="calc-breakdown-item">
-              <span>Estimated loading &amp; unloading</span>
-              <strong id="calcEstHours">4.5 – 5.5 Hours</strong>
-            </div>
-            <div class="calc-breakdown-item">
-              <span>Published crew rate</span>
-              <strong id="calcHourlyRate">{{rates.twoMenAndTruckCompact}}</strong>
-            </div>
-            <div class="calc-breakdown-item">
-              <span>Blankets and straps</span>
-              <strong class="text-emerald">Included</strong>
-            </div>
-            <div class="calc-breakdown-item">
-              <span>1-hour call-out/travel charge</span>
-              <strong id="calcCallOut">—</strong>
-            </div>
-            <div class="calc-breakdown-item">
-              <span>Subtotal ex GST</span>
-              <strong id="calcSubtotalExGst">—</strong>
-            </div>
-            <div class="calc-breakdown-item">
-              <span>GST (10%)</span>
-              <strong id="calcGstAmount">—</strong>
-            </div>
-          </div>
-
-          <div class="calc-total-card">
-            <div class="calc-total-label">Indicative local Adelaide total inc GST</div>
-            <div id="calcTotalCostRange" class="calc-total-range">—</div>
-            <p class="calc-total-note">The total includes the 1-hour call-out/travel charge, which applies to every job. Packing is quoted separately and is not included.</p>
-            <p class="calc-total-note">Moving interstate? Include this <span id="calcInterstateM3Text">28.4 m³</span> load size in your quote and we will review the route options with you.</p>
-          </div>
-
-          <button type="button" onclick="window.sendCalculatorToForm?.()" class="zq-v2-button zq-v2-button-primary calc-attach-btn">
-            <span>Attach this <span id="btnM3Span">28.4</span> m³ inventory to my quote</span>
-            <svg aria-hidden="true"><use href="#zq-i-arrow" /></svg>
-          </button>
-        </div>
-
         <details class="calculator-builder calc-advanced">
           <summary>Customise your inventory <span>Optional</span></summary>
-          <div class="calc-category-tabs" id="calcCategoryTabs" role="tablist" aria-label="Inventory categories">
+          <div class="calc-category-tabs" id="calcCategoryTabs" role="group" aria-label="Inventory categories">
             <!-- Rendered by JS -->
           </div>
 
@@ -349,7 +280,7 @@
           <div class="calc-modifiers-grid">
             <label class="calc-modifier-field">
               <span>Property access</span>
-              <select id="calcAccess" onchange="window.recalculateVolume?.()">
+              <select id="calcAccess">
                 <option value="easy">Easy Ground Floor / Driveway</option>
                 <option value="stairs">1–2 Flights of Stairs (No Lift)</option>
                 <option value="lift">CBD Apartment with Lift Dock</option>
@@ -358,7 +289,7 @@
             </label>
             <label class="calc-modifier-field">
               <span>Packing assistance</span>
-              <select id="calcPacking" onchange="window.recalculateVolume?.()">
+              <select id="calcPacking">
                 <option value="none">Self-Packed (Ready to Load)</option>
                 <option value="fragile">Fragile Kitchen &amp; Glassware (Packing, quoted separately)</option>
                 <option value="full">Full Home Pre-Pack Service (Packing, quoted separately)</option>
@@ -366,6 +297,78 @@
             </label>
           </div>
         </details>
+        <div class="calculator-summary-card">
+          <div class="calc-summary-head">
+            <span class="calc-summary-tag">Live load summary</span>
+            <span id="calcItemCountBadge" class="calc-item-count-badge">—</span>
+          </div>
+
+          <div class="calc-meter-box">
+            <div class="calc-meter-row">
+              <div>
+                <span class="calc-meter-label">Estimated volume</span>
+                <div class="calc-meter-val"><span id="calcTotalM3" aria-live="polite">—</span> <small>m³</small></div>
+              </div>
+              <div class="text-right">
+                <span class="calc-meter-label">Recommended vehicle</span>
+                <div id="calcTruckName" class="calc-truck-name">—</div>
+              </div>
+            </div>
+
+            <div class="calc-bar-wrap">
+              <div class="calc-bar-labels">
+                <span>Truck capacity utilisation</span>
+                <span id="calcTruckFillPct">—</span>
+              </div>
+              <div class="calc-bar-track">
+                <div id="calcTruckFillBar" class="calc-bar-fill" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <details class="calc-price-details">
+            <summary>View price breakdown</summary>
+            <div class="calc-breakdown-list">
+              <div class="calc-breakdown-item">
+                <span>Estimated loading &amp; unloading</span>
+                <strong id="calcEstHours">—</strong>
+              </div>
+              <div class="calc-breakdown-item">
+                <span>Published crew rate</span>
+                <strong id="calcHourlyRate">{{rates.twoMenAndTruckCompact}}</strong>
+              </div>
+              <div class="calc-breakdown-item">
+                <span>Blankets and straps</span>
+                <strong class="text-emerald">Included</strong>
+              </div>
+              <div class="calc-breakdown-item">
+                <span>1-hour call-out/travel charge</span>
+                <strong id="calcCallOut">—</strong>
+              </div>
+              <div class="calc-breakdown-item">
+                <span>Subtotal ex GST</span>
+                <strong id="calcSubtotalExGst">—</strong>
+              </div>
+              <div class="calc-breakdown-item">
+                <span>GST (10%)</span>
+                <strong id="calcGstAmount">—</strong>
+              </div>
+            </div>
+          </details>
+
+          <div class="calc-total-card">
+            <div class="calc-total-label">Indicative local Adelaide total inc GST</div>
+            <div id="calcTotalCostRange" class="calc-total-range" aria-live="polite">—</div>
+            <p class="calc-total-note">The total includes the 1-hour call-out/travel charge, which applies to every job. Packing is quoted separately and is not included.</p>
+            <p class="calc-total-note">Moving interstate? Include <span id="calcInterstateM3Text">your estimated load size</span> in your quote and we will review the route options with you.</p>
+          </div>
+
+          <button type="button" class="zq-v2-button zq-v2-button-primary calc-attach-btn">
+            <span id="calcAttachInventory">Attach this <span id="btnM3Span">—</span> m³ inventory to my quote</span>
+            <span id="calcAttachEmpty" hidden>Continue to quote form</span>
+            <svg aria-hidden="true"><use href="#zq-i-arrow" /></svg>
+          </button>
+        </div>
       </div>
     </div>
   </section>

@@ -230,6 +230,7 @@ for (const width of [320, 360, 390, 768, 1366]) {
     await page.goto('/');
     await page.getByRole('button', { name: 'Reject optional' }).click();
     await page.locator('.calc-preset-pill').filter({ hasText: /4 bed/i }).click();
+    await page.locator('.calc-price-details summary').click();
     const clipped = await page.locator('#calculator .calc-breakdown-item').evaluateAll(rows => rows.flatMap(row => {
       const card = row.parentElement!.getBoundingClientRect();
       return Array.from(row.children).filter(cell => {

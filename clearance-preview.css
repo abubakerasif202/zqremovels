@@ -122,3 +122,77 @@ body:has(.clearance-shell){margin:0}
 .clearance-project-pair figure{margin:0}
 .clearance-project-pair img{width:100%;height:auto;border-radius:.4rem}
 .clearance-project-pair figcaption{margin-top:.4rem;color:var(--muted)}
+
+.clearance-shell {
+  --dark: #142f28;
+  --accent: #dde7ac;
+  --rule: #c3cec1;
+  --clearance-radius: 12px;
+}
+.clearance-header-inner { min-height: 5rem; }
+.clearance-header nav { align-items: center; }
+.clearance-shell .clearance-service-nav { position: relative; padding: 0; border: 0; }
+.clearance-shell .clearance-service-nav summary { display: list-item; min-height: 44px; }
+.clearance-service-links {
+  position: absolute;
+  inset: 100% auto auto 0;
+  z-index: 4;
+  display: grid;
+  min-width: 15rem;
+  max-height: min(65vh, 26rem);
+  overflow: auto;
+  padding: .4rem .75rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--clearance-radius);
+  background: var(--white);
+  box-shadow: 0 12px 30px rgb(20 47 40 / 14%);
+}
+.clearance-shell .clearance-hero { border-radius: var(--clearance-radius); }
+.clearance-shell .clearance-hero h1 { font-size: clamp(2.35rem, 5.4vw, 4.65rem); }
+.clearance-shell .clearance-hero--compact h1 { font-size: clamp(2.15rem, 4.6vw, 3.65rem); }
+.clearance-shell .clearance-crumbs { align-items: center; }
+.clearance-crumbs a { display: inline-flex; align-items: center; min-height: 44px; }
+.clearance-grid { gap: .75rem; border: 0; }
+.clearance-shell .clearance-grid .clearance-card {
+  padding: 1rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--clearance-radius);
+  background: var(--white);
+}
+.clearance-card-icon { width: 25px; height: 25px; color: #385744; }
+.clearance-card h3 a { gap: .4rem; }
+.clearance-shell .clearance-quote form { max-width: none; }
+.clearance-shell .clearance-quote :is(input, select, textarea):focus-visible { outline-offset: 2px; }
+.clearance-shell .clearance-mobile-actions {
+  padding-bottom: max(.55rem, env(safe-area-inset-bottom));
+}
+@media (max-width: 42rem) {
+  .clearance-header-inner { padding-block: .55rem .1rem; }
+  .clearance-header nav {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: .5rem;
+  }
+  .clearance-shell .clearance-service-nav summary {
+    display: flex;
+    align-items: center;
+    gap: .35rem;
+    padding: 0;
+    font-size: .82rem;
+    line-height: 1.3;
+  }
+  .clearance-service-nav summary::-webkit-details-marker { display: none; }
+  .clearance-service-nav summary::after {
+    content: "";
+    flex: 0 0 .35rem;
+    height: .35rem;
+    border-right: 1px solid;
+    border-bottom: 1px solid;
+    transform: rotate(45deg);
+    margin: -.2rem 0 0;
+  }
+  .clearance-header nav > a { justify-content: flex-end; font-size: .82rem; }
+  .clearance-header nav > a.clearance-button { display: none; }
+  .clearance-main > .clearance-section { margin-top: 2.15rem; }
+  .clearance-footer { padding-bottom: 1.5rem; }
+}

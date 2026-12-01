@@ -3000,7 +3000,7 @@ export function renderHead(page, content) {
 
     tags.push('<link rel="alternate" type="text/markdown" href="/llms.txt" />');
     tags.push('<link rel="alternate" type="text/markdown" href="/llms-full.txt" />');
-    if (showClearanceNavigation && page.layout === 'standard') tags.push('<link rel="stylesheet" href="/clearance-launch.css" />');
+    if (showClearanceNavigation && page.output === 'index.html') tags.push('<link rel="stylesheet" href="/clearance-launch.css" />');
   }
 
   for (const stylesheet of page.extraStylesheets || []) {
@@ -5091,11 +5091,11 @@ function ratesSummaryFor(page) {
 }
 
 // Option labels and submitted values carry both the GST-inclusive and the ex-GST rate (they reach the business by email).
-function renderQuotePackageOption(key, title, detail = '') {
-  const compactRate = { small: movingRates.smallTruckCompact, large2: movingRates.twoMenAndTruckCompact, large3: movingRates.threeMenAndTruckCompact }[key];
+function renderQuotePackageOption(key, title, crew, rateKey) {
   return `    <label class="quote-package-option">
       <input name="crew_package" required type="radio" value="${escapeAttribute(quotePackageValue(key))}" />
-      <span><strong>${title}</strong><small>${escapeHtml(compactRate)}${detail}</small></span>
+      <span class="quote-package-identity"><strong>${title}</strong><small>${crew}</small></span>
+      <span class="quote-package-rate"><strong>${movingRates[rateKey + 'Inc']}</strong><small>/ 30 min inc GST</small><small>${movingRates[rateKey + 'Ex']} ex GST</small></span>
     </label>`;
 }
 
@@ -5105,9 +5105,9 @@ function injectQuotePackageChoices(content) {
   <legend>Crew and truck package</legend>
   <p class="field-note">Choose the package you want included in your quote request. A 1-hour call-out/travel charge applies to every job.</p>
   <div class="quote-package-options">
-${renderQuotePackageOption('small', 'Small Truck', ' · crew confirmed with quote')}
-${renderQuotePackageOption('large2', '2 Men + Truck')}
-${renderQuotePackageOption('large3', '3 Men + Truck')}
+${renderQuotePackageOption('small', 'Small truck', 'Crew confirmed with your quote', 'smallTruck')}
+${renderQuotePackageOption('large2', 'Large truck', '2 movers', 'twoMenAndTruck')}
+${renderQuotePackageOption('large3', 'Large truck', '3 movers', 'threeMenAndTruck')}
   </div>
   <small class="field-error" data-error-for="crew_package"></small>
 </fieldset>`;
