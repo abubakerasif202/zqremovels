@@ -12476,6 +12476,7 @@ html body .zq-site-navigation .mobile-nav { display: none; }
     background: var(--zq-brand-navy);
   }
   html body .sticky-mobile-cta.is-visible > a { min-height: var(--zq-control-size); }
+  html body .sticky-mobile-cta:not(.is-visible),
   html body .sticky-mobile-cta.is-form-near,
   html body.menu-open .sticky-mobile-cta,
   html body:has([data-consent-banner]:not([hidden]) [data-consent-preferences]:not([hidden])) .sticky-mobile-cta {

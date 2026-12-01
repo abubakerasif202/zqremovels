@@ -5,7 +5,7 @@ import { clearancePreviewPages, renderClearanceShell } from '../site-src/data/cl
 const preview = { ZQ_CLEARANCE_MODE: 'preview', VERCEL_ENV: 'preview' };
 const pages = clearancePreviewPages(preview);
 const get = (slug) => pages.find(page => page.output === `${slug}/index.html`);
-const cardLinks = (page) => [...page.contentHtml.matchAll(/<article class="clearance-card"><h3><a href="([^"]+)"/g)].map(match => match[1]);
+const cardLinks = (page) => [...page.contentHtml.matchAll(/<article class="clearance-card">(?:(?!<\/article>)[\s\S])*?<h3><a href="([^"]+)"/g)].map(match => match[1]);
 
 test('retains existing noindex routes and gives service pages distinct useful metadata and FAQs', () => {
   assert.equal(pages.length, 14);
