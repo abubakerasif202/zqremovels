@@ -113,8 +113,18 @@ test('clearance FAQs generate exactly one FAQPage with the same text as the rend
     assert.equal(faqs.length, pairs.length ? 1 : 0, page.output);
     if (!pairs.length) continue;
 
-    const visible = value => value.replace(/<\/?a\b[^>]*>/g, '').replaceAll('&amp;', '&').replaceAll('&#39;', "'");
+    const visible = value => value.replace(/<\/?a\b[^>]*>/g, '').replace(/&(?:amp|#39);/g, entity => entity === '&amp;' ? '&' : "'");
     assert.deepEqual(faqs[0].mainEntity.map(item => [item.name, item.acceptedAnswer.text]),
       pairs.map(([, question, answer]) => [visible(question), visible(answer)]), page.output);
   }
+});
+
+test('FAQ schema preserves literal angle brackets without emitting them inside the script element', () => {
+  const hub = clearanceReleasePages(true).find(page => page.output === 'property-clearance-adelaide/index.html');
+  const content = '<details data-clearance-faq><summary>What does &lt;keep&gt; mean?</summary><div><p>Leave it in place.</p></div></details>';
+  const head = generator.renderHead(hub, content);
+  assert.doesNotMatch(head, /<keep>/);
+  const faq = [...head.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+    .map(([, json]) => JSON.parse(json)).find(block => block['@type'] === 'FAQPage');
+  assert.equal(faq.mainEntity[0].name, 'What does <keep> mean?');
 });

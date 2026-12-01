@@ -10,6 +10,7 @@ import esbuild from 'esbuild';
 import browserslist from 'browserslist';
 import browserslistToEsbuild from 'browserslist-to-esbuild';
 import { PurgeCSS } from 'purgecss';
+import { parse, TEXT_NODE } from 'ultrahtml';
 import { validateLastmod } from './sitemap-lastmod.mjs';
 import { resolveContentLastmod } from './sitemap-content-history.mjs';
 import {
@@ -289,10 +290,20 @@ function stripTags(value = '') {
     .trim());
 }
 
+// Comparison text comes from parsed nodes. It is never rendered as HTML.
+function faqComparisonText(html, separator = ' ') {
+  function collect(node) {
+    if (node.type === TEXT_NODE) return node.value;
+    if (node.name === 'script' || node.name === 'style') return '';
+    return node.children?.map(collect).join(separator) ?? '';
+  }
+  return decodeHtmlEntities(collect(parse(html))).replace(/\s+/g, ' ').trim();
+}
+
 // FAQ schema must describe answers that customers can read on the final page.
 function retainVisibleFaqSchema(html, isClearance) {
   const clearanceAnswers = isClearance ? new Map(extractClearanceFaqPairs(html).map(({ question, answer }) => [question, answer])) : null;
-  const visibleText = clearanceAnswers ? '' : stripTags(html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')).toLowerCase();
+  const visibleText = clearanceAnswers ? '' : faqComparisonText(html).toLowerCase();
   return html.replace(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi, (script, json) => {
     let changed = false;
     const filterNode = (node) => {
@@ -3014,14 +3025,14 @@ export function renderHead(page, content) {
   }
 
   for (const jsonLd of normalizeJsonLdBlocks(page)) {
-    tags.push(`<script type="application/ld+json">\n${jsonLd}\n</script>`);
+    tags.push(`<script type="application/ld+json">\n${jsonLd.replace(/</g, '\\u003c')}\n</script>`);
   }
 
   const structuredData = page.layout === 'clearance'
     ? (page.clearanceLive && isIndexablePage(page) ? [buildFaqJsonLd(page, content)].filter(Boolean) : [])
     : buildDynamicJsonLd(page, content);
   for (const jsonLd of structuredData) {
-    tags.push(`<script type="application/ld+json">\n${jsonLd}\n</script>`);
+    tags.push(`<script type="application/ld+json">\n${jsonLd.replace(/</g, '\\u003c')}\n</script>`);
   }
 
   return tags.join('\n');
@@ -3917,7 +3928,7 @@ function versionPerformanceAssetReferences(html, assetVersion) {
 
 function extractClearanceFaqPairs(content) {
   const pattern = /<details data-clearance-faq>\s*<summary>([\s\S]*?)<\/summary>\s*<div>\s*<p>([\s\S]*?)<\/p>\s*<\/div>\s*<\/details>/gi;
-  const text = (html) => decodeHtmlEntities(html.replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim();
+  const text = (html) => faqComparisonText(html, '');
   return [...content.matchAll(pattern)].map(([, question, answer]) => ({
     question: text(question),
     answer: text(answer),
