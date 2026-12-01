@@ -26,7 +26,11 @@ test('readiness never treats requested flags or provider strings as live capabil
   assert.ok(clean.capabilities.every(({ requested, enabled }) => !requested && !enabled));
   const env = Object.fromEntries(Object.values(clearanceCapabilityFlags).map(flag => [flag, '1']));
   env.ZQ_CLEARANCE_ADMISSION_PROVIDER = 'synthetic-secret-value';
-  const requested = clearanceReadiness(env);
+  assert.deepEqual(
+    clearanceReadiness(env).capabilities.filter(item => item.enabled).map(item => item.name),
+    ['publicPages', 'indexing', 'liveEnquiries', 'customerAcknowledgements', 'staffNotifications'],
+  );
+  const requested = clearanceReadiness(env, {});
   assert.ok(requested.capabilities.every(({ requested, enabled, blockers }) => requested && !enabled && blockers.length));
   assert.doesNotMatch(JSON.stringify(requested), /synthetic-secret-value/);
   assert.ok(requested.capabilities.find(({ name }) => name === 'customerAcknowledgements').blockers.some(message => /intake/i.test(message)));

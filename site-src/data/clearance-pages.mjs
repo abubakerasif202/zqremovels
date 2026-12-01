@@ -222,7 +222,7 @@ export function renderClearanceHome(mode) {
 export function clearanceReleasePages(indexing) {
   return buildClearancePages(true).map(page => {
     const slug = page.output.split('/')[0];
-    const indexable = indexing && indexableSlugs.has(slug);
+    const indexable = indexing;
     const service = launchServiceSlugs.has(slug);
     const breadcrumbs = ['property-clearance-adelaide', 'get-clearance-quote'].includes(slug) ? [] : [{
       '@context': 'https://schema.org', '@type': 'BreadcrumbList',
@@ -327,6 +327,10 @@ export function renderClearanceShell(content, page) {
   const quickAction = referral ? button(referralQuote, live ? 'Refer a clearance' : 'Referral walkthrough') : button(quote, quoteLabel);
   const quickActions = walkthrough ? '' :
     `<div class="clearance-mobile-actions" role="region" aria-label="Quick actions">${link('tel:' + phone.tel, 'Call ZQ Removals')}${quickAction}</div>`;
+  // The preview notice is dropped from published HTML so it is never crawled.
+  const published = live && walkthrough
+    ? content.replace(/\s*<p data-clearance-preview>[^<]*<\/p>/, '').replace('data-clearance-enquiry method', 'data-clearance-enquiry data-clearance-live method')
+    : content;
   return `<div class="clearance-shell">
   <a class="clearance-skip" href="#main-content">Skip to content</a>
   <header class="clearance-header"><div class="clearance-header-inner">
@@ -334,7 +338,7 @@ export function renderClearanceShell(content, page) {
     <nav aria-label="Clearance navigation">${link(hub, 'Clearance services')}${link('/', 'Moving services')}${link(quote, quoteLabel)}</nav>
   </div></header>
   ${live ? '' : '<aside class="clearance-preview-note">Service preview for review. Availability and terms are not confirmed. No enquiries are sent from the walkthrough.</aside>'}
-  ${crumbs}${live && walkthrough ? content.replace('data-clearance-enquiry method', 'data-clearance-enquiry data-clearance-live method') : content}${page.contentFile === 'content/clearance/quote.html' ? '<script type="module" src="/clearance-quote.mjs"></script>' : ''}
+  ${crumbs}${published}${page.contentFile === 'content/clearance/quote.html' ? '<script type="module" src="/clearance-quote.mjs"></script>' : ''}
   <footer class="clearance-footer"><p>ZQ Removals Adelaide${live ? '' : ' · Preview'}</p><nav aria-label="Clearance information">${link('tel:' + phone.tel, 'Call ' + phone.display)}${link(restricted, 'Restricted items')}${link(partners, 'Partner referrals')}${link('/privacy-policy/', 'Privacy')}${link('/', 'Existing removals website')}</nav></footer>
   ${quickActions}
   </div>`;
