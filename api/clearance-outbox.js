@@ -59,7 +59,7 @@ async function productionHandler(secret) {
     async run() {
       const result = await runOutbox({ provider, heartbeatUrl: (process.env.ZQ_CLEARANCE_HEARTBEAT_URL || '').trim() });
       const { reviewReferences, ...counts } = result.counts || {};
-      console.log(JSON.stringify({ clearanceOutbox: result.status, ...counts }));
+      console.log(JSON.stringify({ clearanceOutbox: result.status, heartbeat: result.heartbeat, ...counts }));
       return result;
     },
   });
