@@ -23,7 +23,7 @@ const record = (ageMs = 0) => JSON.stringify({ lead, createdAt: Date.now() - age
 
 /** A minimal in-memory stand-in for the Redis, Resend and heartbeat endpoints. */
 function world({ jobs = [], lockHeld = false, redisDown = false, mailDown = () => false, backlog = 0 } = {}) {
-  const state = { mail: [], pings: [], commands: [], settled: [], lock: lockHeld ? 'other-run' : null };
+  const state = { mail: [], pings: [], commands: [], settled: [], attention: new Map(), mailDown, redisFailsAt: Infinity, claims: 0, lock: lockHeld ? 'other-run' : null };
   state.fetch = async (url, init = {}) => {
     if (url.startsWith(HEARTBEAT)) {
       state.pings.push(url);
@@ -32,7 +32,7 @@ function world({ jobs = [], lockHeld = false, redisDown = false, mailDown = () =
     const body = JSON.parse(init.body);
     if (url === MAIL) {
       const message = { key: init.headers['Idempotency-Key'], ...body };
-      if (mailDown(message)) return new Response(null, { status: 503 });
+      if (state.mailDown(message)) return new Response(null, { status: 503 });
       state.mail.push(message);
       return Response.json({ id: 'provider-receipt' });
     }
@@ -44,13 +44,25 @@ function world({ jobs = [], lockHeld = false, redisDown = false, mailDown = () =
       return Response.json({ result: 'OK' });
     }
     if (body[0] === 'ZCOUNT') return Response.json({ result: backlog });
-    const script = body[1];
-    if (script.includes('ZRANGEBYSCORE')) return Response.json({ result: jobs.shift() || [] });
-    if (script.includes("'DEL'")) {
-      if (state.lock === body.at(-1)) state.lock = null;
+    if (body[0] === 'ZREM') {
+      for (const member of body.slice(2)) state.attention.delete(member);
       return Response.json({ result: 1 });
     }
-    state.settled.push(body.at(-1));
+    const script = body[1];
+    if (script.includes("'DEL'")) {
+      if (state.lock === body[5]) state.lock = null;
+      const due = [...state.attention].filter(([, score]) => score <= Number(body[6]));
+      return Response.json({ result: due.flatMap(([member, score]) => [member, String(score)]) });
+    }
+    if (script.includes('ZRANGEBYSCORE')) {
+      state.claims += 1;
+      if (state.claims === state.redisFailsAt) return new Response(null, { status: 500 });
+      return Response.json({ result: jobs.shift() || [] });
+    }
+    const status = body.at(-1);
+    state.settled.push(status);
+    if (status === 'sent') state.attention.delete(body[6]);
+    else state.attention.set(body[6], status === 'review' ? 0 : Number(body[8]));
     return Response.json({ result: 1 });
   };
   state.run = (options = {}) => runOutbox({
@@ -84,7 +96,7 @@ test('a run that cannot get the lock claims nothing, sends nothing and does not 
 test('the run stops claiming when the remaining budget cannot cover another job', async () => {
   const state = world({ jobs: [[reference, '1001', record()]], backlog: 3 });
   const result = await state.run({ budgetMs: 1_000 });
-  assert.equal(state.commands.filter(command => command[1].includes?.('ZRANGEBYSCORE')).length, 0);
+  assert.equal(state.commands.filter(command => command[1].includes?.('HSETNX')).length, 0);
   assert.equal(result.status, 'attention');
   assert.deepEqual(state.mail.map(message => message.key.split(':')[1]), ['stalled-queue']);
 });
@@ -136,6 +148,47 @@ test('recovering an expired claim is counted and alerted while the job still del
   assert.equal(result.counts.sent, 1);
   assert.equal(result.counts.expiredClaims, 1);
   assert.deepEqual(state.mail.map(message => message.key.split(':')[1]), ['staff', 'customer', 'expired-claim']);
+});
+
+test('a manual-review alert that cannot be sent is repeated until mail accepts it', async () => {
+  const state = world({ jobs: [[reference, '1001', record(24 * 60 * 60_000)]], mailDown: () => true });
+  assert.equal((await state.run()).status, 'attention');
+  assert.equal((await state.run()).status, 'attention');
+  assert.deepEqual(state.mail, []);
+  state.mailDown = () => false;
+  assert.equal((await state.run()).status, 'attention');
+  assert.equal(state.mail.length, 1);
+  assert.ok(state.mail[0].text.includes(reference));
+  assert.equal((await state.run()).status, 'healthy');
+  assert.equal(state.mail.length, 1);
+  assert.deepEqual(state.pings, [HEARTBEAT + '/fail', HEARTBEAT + '/fail', HEARTBEAT + '/fail', HEARTBEAT]);
+});
+
+test('a review reference survives a run that fails after settling it', async () => {
+  const state = world({ jobs: [[reference, '1001', record(24 * 60 * 60_000)]] });
+  state.redisFailsAt = 2;
+  assert.equal((await state.run()).status, 'failed');
+  assert.equal((await state.run()).status, 'attention');
+  assert.ok(state.mail.some(message => message.key.startsWith('clearance-alert:manual-review:') && message.text.includes(reference)));
+});
+
+test('the heartbeat keeps failing through retry backoff until the delayed delivery succeeds', async () => {
+  const jobs = [[reference, '1001', record(11 * 60_000)]];
+  const state = world({ jobs, mailDown: message => message.key === reference + ':customer' });
+  assert.equal((await state.run()).status, 'attention');
+  assert.equal((await state.run()).status, 'attention');
+  assert.equal((await state.run()).status, 'attention');
+  assert.ok(state.pings.every(url => url === HEARTBEAT + '/fail'));
+  state.mailDown = () => false;
+  jobs.push([reference, '1002', record(16 * 60_000)]);
+  assert.equal((await state.run()).status, 'healthy');
+  assert.equal(state.pings.at(-1), HEARTBEAT);
+});
+
+test('a heartbeat URL with a query string still receives the failure path', async () => {
+  const state = world({ redisDown: true });
+  await state.run({ heartbeatUrl: HEARTBEAT + '?k=1' });
+  assert.deepEqual(state.pings, [HEARTBEAT + '/fail?k=1']);
 });
 
 const SECRET = 'fixture-cron-secret-0123456789';
