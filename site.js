@@ -1527,12 +1527,12 @@ function setupSuburbsExplorer() {
 
   const SUBURB_DATA = [
     { name: "Adelaide CBD", region: "cbd", postcode: "5000", features: "Loading docks, lift booking coordination, clearway permits", truckFit: "Medium Pantech / CBD clearance", url: "/removalists-adelaide-cbd/" },
-    { name: "North Adelaide", region: "cbd", postcode: "5006", features: "Narrow heritage lanes, cottage access, leafy street parking", truckFit: "4.5T – 6T Agile Truck", url: "/removalists-north-adelaide/" },
+    { name: "North Adelaide", region: "cbd", postcode: "5006", features: "Narrow heritage lanes, cottage access, leafy street parking", truckFit: "4.5T – 6T Agile Truck", url: "/removalists-adelaide-cbd/" },
     { name: "Glenelg", region: "coastal", postcode: "5045", features: "Beachfront apartments, balcony drops, underground docks", truckFit: "Pantech with tail-lift", url: "/removalists-glenelg/" },
-    { name: "Brighton", region: "coastal", postcode: "5048", features: "Esplanade properties, coastal sands protection, tight carports", truckFit: "Standard 8T Pantech", url: "/removalists-brighton-sa/" },
+    { name: "Brighton", region: "coastal", postcode: "5048", features: "Esplanade properties, coastal sands protection, tight carports", truckFit: "Standard 8T Pantech", url: "/removalists-brighton/" },
     { name: "Norwood", region: "east", postcode: "5067", features: "Victorian villas, bluestone cottages, tight side-access", truckFit: "Agile 6T Pantech", url: "/removalists-norwood/" },
     { name: "Burnside", region: "east", postcode: "5066", features: "Sprawling family homes, long driveways, high-value antiques", truckFit: "10T Heavy Pantech", url: "/removalists-burnside/" },
-    { name: "Stirling", region: "hills", postcode: "5152", features: "Steep terrain, tree canopies, winding access driveways", truckFit: "Low-clearance 6T Truck", url: "/removalists-stirling-sa/" },
+    { name: "Stirling", region: "hills", postcode: "5152", features: "Steep terrain, tree canopies, winding access driveways", truckFit: "Low-clearance 6T Truck", url: "/removalists-adelaide-hills/" },
     { name: "Mount Barker", region: "hills", postcode: "5251", features: "New residential estates, acreage moves, freeway transit", truckFit: "Large 10-12T Pantech", url: "/removalists-mount-barker/" },
     { name: "Mawson Lakes", region: "north-south", postcode: "5095", features: "Multi-storey townhomes, narrow stairwells, modern estates", truckFit: "8T Pantech + 2 Men", url: "/removalists-mawson-lakes/" },
     { name: "Marion", region: "north-south", postcode: "5043", features: "Suburban family blocks, garage clearances, southern corridor", truckFit: "8T – 10T Pantech", url: "/removalists-marion/" }
