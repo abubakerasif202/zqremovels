@@ -223,7 +223,7 @@ export function renderClearanceHome(mode) {
         <p>Get help with full and partial house clearances, deceased estates, furniture disposal and senior downsizing. We assess what stays, what goes and how the property can be accessed before providing a written fixed-price quotation.</p>
         <div class="clearance-launch-actions">${link(quote, mode === 'live' ? 'Request a clearance assessment' : 'Preview the clearance enquiry')}${link(hub, 'Explore property clearance')}</div>
       </div>
-      <figure><img src="/clearance-plan.svg" width="760" height="560" fetchpriority="low" decoding="async" alt=""><figcaption>Illustrative assessment plan. Not a ZQ project.</figcaption></figure>
+      <figure><img src="/clearance-plan.svg" width="760" height="560" fetchpriority="low" decoding="async" alt=""><figcaption>Illustrative assessment plan for a sample property.</figcaption></figure>
     </div>
     <div class="clearance-launch-cards">${serviceCards(cards)}</div>
   </div>

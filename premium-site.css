@@ -12469,6 +12469,8 @@ html body .zq-site-navigation .mobile-nav { display: none; }
     width: auto;
     max-width: none;
     margin: 0;
+    transform: none;
+    transition: none;
     padding: 8px max(12px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
     border-radius: 0;
     background: var(--zq-brand-navy);
@@ -12514,7 +12516,15 @@ body form[data-quote-form] .quote-package-option :is(.quote-package-identity, .q
 }
 .quote-package-rate { text-align: end; }
 body form[data-quote-form] .quote-package-rate strong { font-size: 1.08rem; }
-body form[data-quote-form] .quote-package-option input { accent-color: #285330; }
+body form[data-quote-form] .quote-package-option input[type="radio"] {
+  appearance: auto;
+  width: 1.125rem !important;
+  min-height: 1.125rem !important;
+  height: 1.125rem;
+  padding: 0;
+  border-radius: 50%;
+  accent-color: #285330;
+}
 body form[data-quote-form] .quote-package-option:has(input:checked) {
   border-color: #285330;
   background: #ecf5d5;
