@@ -137,7 +137,7 @@ test('a terminal manual-review job alerts staff with its opaque reference only',
   const result = await state.run();
   assert.equal(result.status, 'attention');
   assert.equal(state.mail.length, 1);
-  assert.match(state.mail[0].key, /^clearance-alert:manual-review:/);
+  assert.match(state.mail[0].key, /^clearance-alert:manual-review:2:/);
   assert.ok(state.mail[0].text.includes(reference));
   assert.doesNotMatch(JSON.stringify(state.mail[0]), /customer@example|synthetic enquiry/);
 });
@@ -246,4 +246,22 @@ test('Vercel runs the worker every minute on the non-redirecting path within a b
   const config = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'));
   assert.deepEqual(config.crons, [{ path: '/api/clearance-outbox/', schedule: '* * * * *' }]);
   assert.deepEqual(config.functions['api/clearance-outbox.js'], { maxDuration: 60 });
+});
+
+test('each run reports whether the monitor accepted its heartbeat', async () => {
+  const ok = world();
+  assert.equal((await ok.run()).heartbeat, 'ok');
+  assert.equal((await world().run({ heartbeatUrl: '' })).heartbeat, 'not-configured');
+  assert.equal((await world().run({ heartbeatUrl: 'http://insecure.example.test/ping' })).heartbeat, 'not-configured');
+  const rejected = world();
+  const fetchImpl = async (url, init) => url.startsWith(HEARTBEAT) ? new Response(null, { status: 404 }) : rejected.fetch(url, init);
+  const provider = createClearanceProvider(clearanceProviderSettings(env), fetchImpl);
+  assert.equal((await runOutbox({ provider, heartbeatUrl: HEARTBEAT, fetchImpl })).heartbeat, 'failed');
+  assert.equal((await world({ redisDown: true }).run()).heartbeat, 'ok');
+});
+
+test('a manual-review alert tells staff to use the operator lookup command', async () => {
+  const state = world({ jobs: [[reference, '1001', record(24 * 60 * 60_000)]] });
+  await state.run();
+  assert.ok(state.mail[0].text.includes('zq-clearance-lookup <reference>'));
 });
