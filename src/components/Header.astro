@@ -1,7 +1,9 @@
 ---
 import { businessIdentity } from '../../site-src/data/business.mjs';
 import { normalizeSchedulingUrl } from '../../site-src/data/scheduling.mjs';
+import { clearanceNavigation } from '../../site-src/data/clearance-pages.mjs';
 const consultationUrl = normalizeSchedulingUrl(import.meta.env.PUBLIC_ZQ_CAL_CONSULTATION_URL);
+const { clearance = false } = Astro.props;
 ---
 <header class="site-header">
   <div class="utility-bar">
@@ -45,6 +47,12 @@ const consultationUrl = normalizeSchedulingUrl(import.meta.env.PUBLIC_ZQ_CAL_CON
           <a class="nav-panel-link" href="/removalists-adelaide-hills/"><span class="nav-link-icon nav-link-icon-coast" aria-hidden="true"></span><span class="nav-link-title">Adelaide Hills</span><span class="nav-link-desc">Access-aware Hills moving support.</span></a>
         </div>
       </details>
+      {clearance && <details class="nav-group clearance-nav">
+        <summary>Property Clearance</summary>
+        <div class="nav-panel">
+          {clearanceNavigation.map(([label, href]) => <a class="nav-panel-link" href={href}><span class="nav-link-title">{label}</span></a>)}
+        </div>
+      </details>}
       <a class="nav-link hvr-underline-from-center" href="/about/">About</a>
       <a class="nav-link hvr-underline-from-center" href="/#reviews">Reviews</a>
       <a class="nav-link hvr-underline-from-center" href="/contact-us/">Contact</a>
@@ -81,6 +89,9 @@ const consultationUrl = normalizeSchedulingUrl(import.meta.env.PUBLIC_ZQ_CAL_CON
           <a class="nav-panel-link" href="/removalists-southern-adelaide/"><span class="nav-link-title">Southern Adelaide</span></a>
           <a class="nav-panel-link" href="/removalists-adelaide-hills/"><span class="nav-link-title">Adelaide Hills</span></a>
         </div></div>
+        {clearance && <div class="mobile-nav-section clearance-nav"><p class="mobile-nav-heading">Property Clearance</p><div class="nav-panel">
+          {clearanceNavigation.map(([label, href]) => <a class="nav-panel-link" href={href}><span class="nav-link-title">{label}</span></a>)}
+        </div></div>}
         <a class="mobile-nav-link" href="/about/">About</a>
         <a class="mobile-nav-link" href="/#reviews">Reviews</a>
         <a class="mobile-nav-link" href="/contact-us/">Contact</a>

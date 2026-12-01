@@ -1,3 +1,6 @@
+import { clearanceBuildMode, clearanceReadiness } from '../lib/clearance/activation.server.mjs';
+import { clearanceProviderSettings } from '../lib/clearance/provider.server.mjs';
+import { clearanceGalleryFiles, clearancePreviewPages, clearanceReleasePages, renderClearanceHome, renderClearanceShell } from '../site-src/data/clearance-pages.mjs';
 import { copyFile, cp, mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -38,7 +41,27 @@ import { getGoogleMapsBrowserConfig } from '../site-src/data/maps.mjs';
 const projectRoot = process.cwd();
 const buildQueueKey = Symbol.for('zqremovals.build-site.queue');
 export const srcRoot = path.join(projectRoot, 'site-src');
-const distRoot = path.join(projectRoot, 'site-dist');
+const localReviewRoot = path.join(projectRoot, 'node_modules', '.cache', 'zq-clearance-preview');
+const astroExecutable = path.join(projectRoot, 'node_modules', 'astro', 'bin', 'astro.mjs');
+const invokedScript = process.argv[1] ? path.resolve(process.argv[1]) : '';
+const explicitLocalReview = invokedScript === path.join(projectRoot, 'scripts', 'build-site.mjs') &&
+  process.argv.includes('--clearance-review');
+// The Astro child sees the local-review context only for this exact isolated
+// invocation, not when an inherited environment flag accompanies a normal build.
+const astroLocalReview = invokedScript === astroExecutable &&
+  process.env.ZQ_CLEARANCE_ASTRO_REVIEW === '1' &&
+  process.argv.includes('--outDir') &&
+  process.argv[process.argv.indexOf('--outDir') + 1] === localReviewRoot;
+const clearanceMode = clearanceBuildMode(process.env, { localReview: explicitLocalReview || astroLocalReview });
+export const showClearanceNavigation = clearanceMode !== 'off';
+const clearanceReview = ['local-review', 'hosted-review'].includes(clearanceMode);
+if (explicitLocalReview && clearanceMode !== 'local-review') {
+  throw new Error('The local clearance review command is not available in Vercel builds.');
+}
+if (clearanceMode === 'live' && !clearanceProviderSettings(process.env)) {
+  throw new Error('The approved clearance provider configuration is incomplete.');
+}
+const distRoot = clearanceMode === 'local-review' ? localReviewRoot : path.join(projectRoot, 'site-dist');
 
 export function getAstroExpectedOutputPath(pageOutput) {
   const normalized = pageOutput.replace(/\\/g, '/');
@@ -80,11 +103,15 @@ const partials = {
 };
 
 const staticPages = JSON.parse(await readFile(path.join(srcRoot, 'pages.json'), 'utf8'));
+const clearancePages = clearanceMode === 'live'
+  ? clearanceReleasePages(clearanceReadiness(process.env).capabilities.find(capability => capability.name === 'indexing').enabled)
+  : clearanceReview ? clearancePreviewPages({ ZQ_CLEARANCE_MODE: 'preview' }) : [];
 // getGeneratedPages() already drops URLs folded away by zq-redirects-verified.json
 // (SEO route consolidation) so they leave the sitemap / internal links / llms.txt.
 const generatedPages = getGeneratedPages();
-export const pages = mergePagesByOutput(staticPages, generatedPages)
-  .filter((page) => !isVerifiedRedirectSource(page));
+export const pages = mergePagesByOutput(staticPages, [...generatedPages, ...clearancePages])
+  .filter((page) => !isVerifiedRedirectSource(page))
+  .map(page => clearanceReview ? { ...page, robots: 'noindex,nofollow' } : page);
 const buildEnv = { ...process.env };
 
 // SEO route consolidation: rewrite any in-page link that still points at a URL
@@ -2738,11 +2765,14 @@ export async function runLegacyGenerator() {
     await copyFile(path.join(projectRoot, 'premium-site.css'), path.join(projectRoot, 'src', 'styles', 'premium-site.css'));
     console.log('Running Astro build...');
     await rm(path.join(distRoot, '.prerender'), { recursive: true, force: true });
-    execFileSync(
-      process.execPath,
-      [path.join(projectRoot, 'node_modules', 'astro', 'bin', 'astro.mjs'), 'build'],
-      { stdio: 'inherit', env: process.env },
-    );
+    const astroEnv = { ...process.env };
+    delete astroEnv.ZQ_CLEARANCE_ASTRO_REVIEW;
+    const astroArgs = [astroExecutable, 'build'];
+    if (clearanceMode === 'local-review') {
+      astroEnv.ZQ_CLEARANCE_ASTRO_REVIEW = '1';
+      astroArgs.push('--outDir', localReviewRoot);
+    }
+    execFileSync(process.execPath, astroArgs, { stdio: 'inherit', env: astroEnv });
 
     // 1. Ensure distRoot exists
     await mkdir(distRoot, { recursive: true });
@@ -2813,18 +2843,23 @@ export async function runLegacyGenerator() {
 
       try {
         const rawHtml = await readFile(actualPath, 'utf8');
-        const normalizedHtml = applyVerifiedPricingLanguageToVisibleHtml(
-          rewriteConsolidatedHrefs(applyBusinessTokens(normalizeSiteUrl(rawHtml.trim()))),
-        );
-        const trackedHtml = decorateLeadTracking(normalizedHtml, page);
-        const responsiveHtml = responsiveVariants.size > 0
-          ? injectResponsiveSrcset(trackedHtml, responsiveVariants)
+        const normalizedHtml = rewriteConsolidatedHrefs(applyBusinessTokens(normalizeSiteUrl(rawHtml.trim())));
+        const isClearance = page.layout === 'clearance';
+        const trackedHtml = isClearance ? normalizedHtml :
+          decorateLeadTracking(applyVerifiedPricingLanguageToVisibleHtml(normalizedHtml), page);
+        // Keep the clearance offer outside the removalist pricing and attribution passes.
+        const commercialHtml = showClearanceNavigation && page.output === 'index.html'
+          ? trackedHtml.replace('<section class="zqh-section zqh-dark" id="why-zq"', anchor =>
+            renderClearanceHome(clearanceMode) + '\n' + anchor)
           : trackedHtml;
+        const responsiveHtml = responsiveVariants.size > 0
+          ? injectResponsiveSrcset(commercialHtml, responsiveVariants)
+          : commercialHtml;
         const finalHtml = retainVisibleFaqSchema(versionPerformanceAssetReferences(discloseIllustrations(responsiveHtml), assetVersion));
 
         await writeFile(actualPath, `${finalHtml}\n`, 'utf8');
-        renderedHtmlByOutput.set(page.output.replace(/\\/g, '/'), finalHtml);
-        console.log(`post-processed and tracked ${page.output}`);
+        if (!isClearance) renderedHtmlByOutput.set(page.output.replace(/\\/g, '/'), finalHtml);
+        console.log(isClearance ? `post-processed ${page.output} (clearance tracking off)` : `post-processed and tracked ${page.output}`);
       } catch (error) {
         console.warn(`[WARNING] Failed to post-process ${page.output} (file: ${actualPath}):`, error.message);
       }
@@ -2946,7 +2981,7 @@ export function renderHead(page, content) {
     );
   }
 
-  if (page.layout !== 'redirect') {
+  if (page.layout !== 'redirect' && page.layout !== 'clearance') {
     tags.push('<link rel="dns-prefetch" href="https://www.googletagmanager.com" />');
     tags.push('<link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />');
     // Fraunces (headings) is intentionally not preloaded on any page. It competes with the blocking stylesheet and
@@ -2965,6 +3000,7 @@ export function renderHead(page, content) {
 
     tags.push('<link rel="alternate" type="text/markdown" href="/llms.txt" />');
     tags.push('<link rel="alternate" type="text/markdown" href="/llms-full.txt" />');
+    if (showClearanceNavigation && page.layout === 'standard') tags.push('<link rel="stylesheet" href="/clearance-launch.css" />');
   }
 
   for (const stylesheet of page.extraStylesheets || []) {
@@ -2979,7 +3015,10 @@ export function renderHead(page, content) {
     tags.push(`<script type="application/ld+json">\n${jsonLd}\n</script>`);
   }
 
-  for (const jsonLd of buildDynamicJsonLd(page, content)) {
+  const structuredData = page.layout === 'clearance'
+    ? (page.clearanceLive && isIndexablePage(page) ? [buildFaqJsonLd(page, content)].filter(Boolean) : [])
+    : buildDynamicJsonLd(page, content);
+  for (const jsonLd of structuredData) {
     tags.push(`<script type="application/ld+json">\n${jsonLd}\n</script>`);
   }
 
@@ -4247,6 +4286,7 @@ function isServiceHeroRoute(output) {
 }
 
 export function transformContent(content, page) {
+  if (page.layout === 'clearance') return renderClearanceShell(content, page);
   let next = renderSuburbPage(page) || content;
   next = next.replaceAll('href="/#quote-form"', 'href="/contact-us/#quote-form"');
   next = next.replace(/\/contact-us(?:\/contact-us)+\/#quote-form/g, '/contact-us/#quote-form');
@@ -6915,6 +6955,7 @@ function escapeAttribute(value = '') {
 }
 
 export function renderBodyTop(page, content) {
+  if (page.layout === 'clearance') return '';
   return renderVisibleBreadcrumbs(page, content);
 }
 
@@ -7010,6 +7051,7 @@ async function copyStaticAssets() {
   const fileAssets = [
     'analytics.mjs',
     'consent-manager.mjs',
+    ...(clearancePages.length ? ['clearance-preview.css', 'clearance-launch.css', 'clearance-quote.mjs', 'clearance-plan.svg'] : []),
     'brand-logo.png',
     'brand-logo-64.webp',
     'brand-logo-256.webp',
@@ -7026,6 +7068,11 @@ async function copyStaticAssets() {
   ];
 
   for (const asset of fileAssets) {
+    await copyFile(path.join(projectRoot, asset), path.join(distRoot, asset));
+  }
+  const galleryFiles = clearancePages.length ? clearanceGalleryFiles() : [];
+  if (galleryFiles.length) await mkdir(path.join(distRoot, 'clearance-projects'), { recursive: true });
+  for (const asset of galleryFiles) {
     await copyFile(path.join(projectRoot, asset), path.join(distRoot, asset));
   }
 

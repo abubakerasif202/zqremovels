@@ -3,6 +3,12 @@
   "outputDirectory": "site-dist",
   "cleanUrls": false,
   "trailingSlash": true,
+  "crons": [
+    {
+      "path": "/api/clearance-outbox/",
+      "schedule": "* * * * *"
+    }
+  ],
   "headers": [
     {
       "source": "/",
@@ -2203,6 +2209,9 @@
     }
   ],
   "functions": {
+    "api/clearance-outbox.js": {
+      "maxDuration": 60
+    },
     "api/quote.js": {
       "maxDuration": 45
     },
