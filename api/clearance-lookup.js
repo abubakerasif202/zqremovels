@@ -57,7 +57,11 @@ function createHandler({ operators, lookup, log = entry => console.log(JSON.stri
       res.end(JSON.stringify({ status, ...fields }));
     };
     const operator = identify(allowed, req.headers?.authorization);
-    if (!operator) return respond(401, 'unauthorized');
+    if (!operator) {
+      // Attempts with a wrong or revoked token stay visible in the audit log.
+      if (req.headers?.authorization) log({ clearanceLookup: 'unauthorized' });
+      return respond(401, 'unauthorized');
+    }
     if (req.method !== 'POST') {
       res.setHeader('Allow', 'POST');
       return respond(405, 'method-not-allowed');
@@ -115,6 +119,10 @@ async function productionHandler() {
 let configuredHandler;
 module.exports = Object.assign(async (req, res) => {
   if (process.env.VERCEL !== '1' || process.env.VERCEL_ENV !== 'production') return disabled(req, res);
-  configuredHandler ??= productionHandler().catch(() => disabled);
+  // A failed start answers valid operators with "unavailable", and is retried next time.
+  configuredHandler ??= productionHandler().catch(() => {
+    configuredHandler = undefined;
+    return createHandler({ operators: process.env.ZQ_CLEARANCE_OPERATORS });
+  });
   return (await configuredHandler)(req, res);
 }, { createHandler });

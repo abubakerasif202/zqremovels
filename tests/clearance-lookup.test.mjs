@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
@@ -131,6 +131,23 @@ test('issuing a token prints only its hash entry and keeps the token outside the
     assert.notEqual(spawnSync(process.execPath, [script, 'qasim-ali', directory]).status, 0);
     const inside = fileURLToPath(new URL('../', import.meta.url));
     assert.notEqual(spawnSync(process.execPath, [script, 'qasim-ali', inside]).status, 0);
+    const dotted = path.join(inside, '..operator-fixture');
+    const linked = path.join(directory, 'link-into-repository');
+    mkdirSync(dotted);
+    try {
+      symlinkSync(dotted, linked, 'junction');
+      const attempts = [dotted, linked];
+      if (process.platform === 'win32') {
+        attempts.push('\\\\?\\' + dotted, '\\\\localhost\\' + dotted.replace(':', '$'));
+      }
+      for (const attempt of attempts) {
+        assert.notEqual(spawnSync(process.execPath, [script, 'abubakar-asif', attempt]).status, 0, attempt);
+        assert.deepEqual(readdirSync(dotted), [], attempt);
+      }
+    } finally {
+      rmSync(linked, { recursive: true, force: true });
+      rmSync(dotted, { recursive: true, force: true });
+    }
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }
@@ -142,4 +159,11 @@ test('the operator command calls the non-redirecting HTTPS path and refuses redi
   assert.match(script, /-MaximumRedirection 0/);
   assert.match(script, /Export-Clixml/);
   assert.doesNotMatch(script, /UPSTASH|ZQ_CLEARANCE_REDIS|Out-File|Set-Content|Add-Content/);
+});
+
+test('refused credentials leave an audit entry with no token or reference', async () => {
+  const { call, logs } = setup();
+  await call({ token: 'revoked-token-0123456789-0123456789-abc' });
+  await call({});
+  assert.deepEqual(logs, [{ clearanceLookup: 'unauthorized' }]);
 });

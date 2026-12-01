@@ -63,11 +63,16 @@ try {
 } finally {
     $token = $null
 }
+if (-not $result.enquiry) {
+    Write-Host 'The lookup service is unavailable (unexpected response). Try again shortly.'
+    exit 1
+}
 
 # Enquiry text is untrusted: strip control characters before it reaches the console.
 function Format-EnquiryValue($value) {
     $text = (@($value) -join ', ') -replace '\r\n|\r|\n|\t', ' '
-    return $text -replace '[\x00-\x1F\x7F-\x9F‎‏‪-‮⁦-⁩]', ''
+    # ASCII escapes only: Windows PowerShell 5.1 misreads non-ASCII literals in this file.
+    return $text -replace '[\x00-\x1F\x7F-\x9F\u061C\u200B-\u200F\u2028-\u202E\u2060-\u2069\uFEFF]', ''
 }
 
 $labels = [ordered]@{
