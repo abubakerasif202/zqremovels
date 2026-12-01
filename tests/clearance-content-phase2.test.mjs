@@ -16,7 +16,7 @@ test('retains existing noindex routes and gives service pages distinct useful me
     ['downsizing-services-adelaide', /senior downsizing/i, /Do I need a complete inventory/],
     ['furniture-disposal-adelaide', /unwanted furniture/i, /Do I need to move furniture outside/],
     ['garage-clearance-adelaide', /garage and shed/i, /What can stay in the garage/],
-    ['rental-property-clearance-adelaide', /rental handover/i, /Are cleaning or repairs included/],
+    ['rental-property-clearance-adelaide', /rental handover/i, /Can cleaning be included/],
     ['commercial-clearance-adelaide', /office clear-out/i, /Can an office clear-out be staged/],
     ['rubbish-removal-adelaide', /household rubbish/i, /Is this a skip bin or council collection/],
     ['pre-sale-property-clearance-adelaide', /photography and inspections/i, /What should stay for staging/],
