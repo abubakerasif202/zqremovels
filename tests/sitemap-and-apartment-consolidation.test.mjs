@@ -3,6 +3,7 @@ import path from 'node:path';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { pathToFileURL } from 'node:url';
+import { clearanceReleasePages } from '../site-src/data/clearance-pages.mjs';
 import { readVercelConfig } from './helpers/vercel-config.mjs';
 
 const root = process.cwd();
@@ -11,9 +12,10 @@ const HOST = 'https://zqremovalsadelaide.com.au';
 const OLD = '/apartment-removals-adelaide/';
 const KEEPER = '/apartment-removalists-adelaide/';
 
+let generator;
 test.before(async () => {
   const buildUrl = pathToFileURL(path.join(root, 'scripts', 'build-site.mjs')).href;
-  await import(`${buildUrl}?sitemapApartment=${Date.now()}`);
+  generator = await import(`${buildUrl}?sitemapApartment=${Date.now()}`);
 });
 
 const readDist = (file) => readFileSync(path.join(distDir, file), 'utf8');
@@ -77,4 +79,42 @@ test('generated HTML never links to the retired apartment-removals URL', () => {
     return html.includes(`href="${OLD}"`) || html.includes(`href="${HOST}${OLD}"`);
   });
   assert.deepEqual(offenders, []);
+});
+
+test('only approved clearance pages enter the sitemap and the four new routes are service entries', async () => {
+  const indexable = clearanceReleasePages(true);
+  const unpublished = clearanceReleasePages(false);
+  const liveSitemaps = await generator.renderSitemaps(indexable);
+  const noindexSitemaps = await generator.renderSitemaps(unpublished);
+  const serviceUrls = [
+    'rubbish-removal-adelaide', 'rental-property-clearance-adelaide',
+    'commercial-clearance-adelaide', 'pre-sale-property-clearance-adelaide',
+  ];
+  for (const slug of serviceUrls) {
+    const loc = `<loc>${HOST}/${slug}/</loc>`;
+    assert.ok(liveSitemaps['sitemap-services.xml'].includes(loc), slug);
+    assert.equal(liveSitemaps['sitemap-pages.xml'].includes(loc), false, slug);
+  }
+  for (const page of indexable.filter(page => page.robots.startsWith('noindex'))) {
+    assert.equal(Object.values(liveSitemaps).some(xml => xml.includes(`<loc>${page.canonical}</loc>`)), false);
+  }
+  assert.equal(Object.values(noindexSitemaps).some(xml => xml.includes('/property-clearance-adelaide/')), false);
+});
+
+test('clearance FAQs generate exactly one FAQPage with the same text as the rendered questions and answers', () => {
+  for (const page of clearanceReleasePages(true).filter(page => page.contentHtml)) {
+    const body = generator.transformContent(page.contentHtml, page);
+    const head = generator.renderHead(page, body);
+    const schema = [...head.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+      .map(([, json]) => JSON.parse(json));
+    const faqs = schema.filter(block => block['@type'] === 'FAQPage');
+    assert.ok(schema.filter(block => block['@type'] === 'BreadcrumbList').length <= 1, page.output);
+    const pairs = [...body.matchAll(/<details(?: [^>]*)?><summary>([^<]*)<\/summary>\s*<div><p>(.*?)<\/p><\/div><\/details>/g)];
+    assert.equal(faqs.length, pairs.length ? 1 : 0, page.output);
+    if (!pairs.length) continue;
+
+    const visible = value => value.replace(/<\/?a\b[^>]*>/g, '').replaceAll('&amp;', '&').replaceAll('&#39;', "'");
+    assert.deepEqual(faqs[0].mainEntity.map(item => [item.name, item.acceptedAnswer.text]),
+      pairs.map(([, question, answer]) => [visible(question), visible(answer)]), page.output);
+  }
 });

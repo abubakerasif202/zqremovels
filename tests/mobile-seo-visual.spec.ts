@@ -77,6 +77,9 @@ for (const route of routes) {
     expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.clientWidth);
 
     if (route === '/adelaide-moving-guides/') {
+      for (const link of await page.locator('main a.button-link:visible').all()) {
+        expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(24);
+      }
       await expect(page.locator('.hero-section .step-card')).toHaveCount(0);
       const headingBox = await page.locator('h1').boundingBox();
       expect(headingBox).not.toBeNull();
@@ -89,6 +92,9 @@ for (const route of routes) {
     }
 
     if (route === '/') {
+      for (const link of await page.locator('.zqh-service-card a:visible').all()) {
+        expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(24);
+      }
       await expect(page.locator('h1')).toHaveCount(1);
       await expect(page.locator('[data-service-card]')).toHaveCount(6);
       await expect(page.locator('.zqh-faq-list details')).toHaveCount(8);

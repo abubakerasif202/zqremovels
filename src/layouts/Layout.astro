@@ -1,13 +1,17 @@
 ---
 import 'animate.css/animate.min.css';
+import { businessIdentity } from '../../site-src/data/business.mjs';
 export interface Props {
   headHtml: string;
   bodyTopHtml?: string;
   layout: string;
   bodyClasses?: string[];
+  clearanceAction?: { href: string; label: string };
 }
 
-const { headHtml, bodyTopHtml, layout, bodyClasses = [] } = Astro.props;
+const { headHtml, bodyTopHtml, layout, bodyClasses = [], clearanceAction } = Astro.props;
+const isClearance = layout === 'clearance';
+const stickyContact = clearanceAction || { href: '/contact-us/#quote-form', label: 'Get a Free Quote' };
 const pageBodyClasses = ['bg-navy', 'text-slate-100', ...bodyClasses];
 
 // Get tracking IDs from environment variables
@@ -41,7 +45,7 @@ const trackingConfigStr = JSON.stringify(
 <html lang="en-AU" data-theme="zqtheme">
   <head>
     <!-- Consent defaults are established before any optional tracking code. -->
-    <script is:inline>
+    {!isClearance && <script is:inline>
       window.dataLayer = window.dataLayer || [];
       var saved;
       try {
@@ -60,7 +64,7 @@ const trackingConfigStr = JSON.stringify(
         ad_user_data: saved && saved.advertising ? 'granted' : 'denied',
         ad_personalization: saved && saved.advertising ? 'granted' : 'denied'
       }));
-    </script>
+    </script>}
 
     {layout === 'bare' && (
       <>
@@ -77,9 +81,9 @@ const trackingConfigStr = JSON.stringify(
     <Fragment set:html={headHtml} />
 
     <!-- Tracking Head Scripts -->
-    <script is:inline set:html={`window.__analyticsConfig = ${trackingConfigStr};`} />
+    {!isClearance && <script is:inline set:html={`window.__analyticsConfig = ${trackingConfigStr};`} />}
 
-    {gaId && (
+    {!isClearance && gaId && (
       <script is:inline set:html={`
         window.dataLayer = window.dataLayer || [];
         function gtag(){dataLayer.push(arguments);}
@@ -110,11 +114,11 @@ const trackingConfigStr = JSON.stringify(
   <body class:list={pageBodyClasses}>
     {bodyTopHtml && <Fragment set:html={bodyTopHtml} />}
 
-    {layout === 'standard' && (
+    {(layout === 'standard' || isClearance) && (
       <a class="skip-link" href="#main-content">Skip to content</a>
     )}
 
-    <section class="zq-consent" data-consent-banner aria-label="Privacy preferences" hidden>
+    {!isClearance && <section class="zq-consent" data-consent-banner aria-label="Privacy preferences" hidden>
       <div class="zq-consent__content">
         <p class="zq-consent__title">Privacy preferences</p>
         <p>We use optional analytics and advertising storage only with your permission. You can change your choice at any time. <a href="/privacy-policy/">Read our privacy policy.</a></p>
@@ -129,25 +133,28 @@ const trackingConfigStr = JSON.stringify(
           <button type="button" data-consent-save hidden>Save preferences</button>
         </div>
       </div>
-    </section>
+    </section>}
     <!-- Revealed during parsing, before first paint: an in-flow notice shown later shifts the whole page. -->
     {(layout === 'standard' || layout === 'bare') && (
       <script is:inline>if (!window.__zqConsentChoice) document.querySelector('[data-consent-banner]').hidden = false;</script>
     )}
     <slot />
 
-    <div class="zq-consent-footer"><button class="zq-consent-manage" type="button" data-consent-manage hidden>Privacy choices</button></div>
+    {!isClearance && <div class="zq-consent-footer"><button class="zq-consent-manage" type="button" data-consent-manage hidden>Privacy choices</button></div>}
 
-    {layout === 'standard' && (
-      <div class="sticky-mobile-cta" id="sticky-cta" role="region" aria-label="Quick contact actions">
-        <a class="btn btn-outline btn-sm button button-secondary hvr-pulse" href="tel:+61433819989">
-          Call 0433 819 989
+    {(layout === 'standard' || clearanceAction) && (
+      <div class:list={['sticky-mobile-cta', { 'is-visible': clearanceAction }]} id="sticky-cta" role="region"
+        aria-label={isClearance ? 'Quick actions' : 'Quick contact actions'}>
+        <a class="btn btn-outline btn-sm button button-secondary hvr-pulse" href={`tel:${businessIdentity.phone.tel}`}>
+          {isClearance ? 'Call ZQ Removals' : `Call ${businessIdentity.phone.display}`}
         </a>
-        <a class="btn btn-primary btn-sm button button-primary hvr-grow" href="/contact-us/#quote-form">
-          Get a Free Quote
+        <a class="btn btn-primary btn-sm button button-primary hvr-grow" href={stickyContact.href}>
+          {stickyContact.label}
         </a>
       </div>
     )}
+
+    {isClearance && <script is:inline type="module" src="/site-navigation.mjs"></script>}
 
     {(layout === 'standard' || layout === 'bare') && (
       <script type="module" src="/consent-manager.mjs"></script>

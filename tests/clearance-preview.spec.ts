@@ -5,6 +5,28 @@ import path from 'node:path';
 const axe = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 const overflow = () => document.documentElement.scrollWidth > window.innerWidth;
 
+async function openClearanceNavigation(page: Page) {
+  if ((page.viewportSize()?.width ?? 0) < 1101) {
+    await page.locator('.mobile-menu-trigger').click();
+  } else {
+    await page.locator('.desktop-nav .clearance-nav summary').click();
+  }
+  return page.locator('.clearance-nav:visible');
+}
+
+async function clearanceAccessibility(page: Page) {
+  await page.addScriptTag({ content: axe });
+  return page.evaluate(async () => {
+    const checker = (window as unknown as { axe: {
+      run: (options: object) => Promise<{ violations: { id: string; nodes: { target: string[] }[] }[] }>;
+    } }).axe;
+    const { violations } = await checker.run({
+      runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] },
+    });
+    return violations.map(item => ({ rule: item.id, elements: item.nodes.map(node => node.target) }));
+  });
+}
+
 test.describe('mobile sticky actions', () => {
   test.skip(({ viewport }) => !viewport || viewport.width > 672, 'The sticky actions only appear on mobile.');
 
@@ -65,29 +87,25 @@ test('review hub is accessible, noindex and isolated from moving conversions', a
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex,nofollow');
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://zqremovalsadelaide.com.au/property-clearance-adelaide/');
   await expect(page.locator('a[data-lead-event]')).toHaveCount(0);
-  await expect(page.locator('script[src="/site.js"]')).toHaveCount(0);
+  await expect(page.locator('script[src^="/site.js"]')).toHaveCount(0);
+  await expect(page.locator('header.zq-site-navigation')).toHaveCount(1);
+  await expect(page.getByRole('contentinfo')).toHaveCount(1);
+  await expect(page.locator('.clearance-header, .clearance-footer')).toHaveCount(0);
   await expect(page.getByText(/written fixed-price quote/)).toBeVisible();
   await expect(page.getByText(/written hourly-rate quote/)).toHaveCount(0);
   await page.getByText('How is a fixed price worked out?', { exact: true }).click();
   await expect(page.getByText(/Removalist hourly rates are not used/)).toBeVisible();
   expect(await page.evaluate(overflow)).toBe(false);
   if (page.viewportSize()?.width === 320) {
-    const nav = page.getByRole('navigation', { name: 'Clearance navigation' });
-    const services = nav.locator('summary').filter({ hasText: 'Clearance services' });
-    const moving = nav.getByRole('link', { name: 'Moving services' });
-    await expect(services).toBeVisible();
-    await expect(moving).toBeVisible();
-    expect(Math.abs((await services.boundingBox())!.y - (await moving.boundingBox())!.y)).toBeLessThanOrEqual(1);
-    await services.click();
+    const nav = await openClearanceNavigation(page);
     await expect(nav.getByRole('link', { name: 'All clearance services', exact: true })).toBeVisible();
-    await services.click();
+    await expect(page.getByRole('navigation', { name: 'Mobile navigation' }).getByRole('link', { name: 'Home', exact: true })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.mobile-menu-trigger')).toBeFocused();
+    await expect(nav).toHaveCount(0);
   }
-  expect(await page.locator('.clearance-main > .clearance-section').first().evaluate(section => parseFloat(getComputedStyle(section).marginTop))).toBeGreaterThanOrEqual(32);
-  await page.addScriptTag({ content: axe });
-  const a11y = await page.evaluate(() => (window as unknown as { axe: { run: (opts: object) => Promise<{ violations: { id: string }[] }> } }).axe.run({
-    runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] },
-  }));
-  expect(a11y.violations.map(item => item.id)).toEqual([]);
+  expect(await page.locator('.clearance-main > .clearance-section').first().evaluate(section => parseFloat(getComputedStyle(section).paddingTop))).toBeGreaterThanOrEqual(32);
+  expect(await clearanceAccessibility(page)).toEqual([]);
   if (process.env.ZQ_CLEARANCE_SCREENSHOTS) {
     await page.screenshot({ path: path.join(process.env.ZQ_CLEARANCE_SCREENSHOTS, `${info.project.name}-hub.png`), fullPage: true });
   }
@@ -160,13 +178,11 @@ test('home preview adds clearance navigation and four cards while keeping the mo
   await expect(section.locator('a[data-lead-event]')).toHaveCount(0);
   await expect(section.getByRole('heading', { level: 3 })).toHaveCount(4);
   await expect(section.getByRole('link', { name: 'Preview the clearance enquiry' })).toHaveAttribute('href', '/get-clearance-quote/');
-  if ((page.viewportSize()?.width ?? 0) < 1101) {
-    await page.locator('.mobile-menu-trigger').click();
-  } else {
-    await page.locator('.desktop-nav .clearance-nav summary').click();
+  const nav = await openClearanceNavigation(page);
+  await expect(nav.getByRole('link')).toHaveCount(13);
+  for (const slug of ['rubbish-removal-adelaide', 'rental-property-clearance-adelaide', 'commercial-clearance-adelaide', 'pre-sale-property-clearance-adelaide']) {
+    await expect(nav.locator(`a[href="/${slug}/"]`)).toBeVisible();
   }
-  const nav = page.locator('.clearance-nav:visible');
-  await expect(nav.getByRole('link')).toHaveCount(9);
   await expect(nav.getByRole('link', { name: 'Partial Property Clearances' })).toHaveAttribute('href', '/property-clearance-adelaide/#partial-clearance');
   // Measure both the header on this viewport and the clearance section.
   expect(await page.evaluate(overflow)).toBe(false);
@@ -254,6 +270,14 @@ test('mock intake honours both Retry-After formats and keeps the same enquiry af
 
 test('all clearance routes remain usable, canonical and noindex at representative sizes', async ({ page }, info) => {
   test.skip(!['chromium-375', 'chromium-desktop'].includes(info.project.name), 'Representative mobile and desktop sizes');
+  test.setTimeout(120_000);
+  const errors: string[] = [];
+  page.on('pageerror', error => errors.push(error.message));
+  page.on('response', response => {
+    if (response.url().startsWith('http://127.0.0.1:3117/') && response.status() >= 400) {
+      errors.push(`${response.status()} ${response.url()}`);
+    }
+  });
   await page.goto('/clearance-partnerships/');
   await page.getByRole('link', { name: 'View the referral walkthrough' }).first().click();
   await expect(page).toHaveURL(/\?intent=partner$/);
@@ -271,11 +295,12 @@ test('all clearance routes remain usable, canonical and noindex at representativ
       const route = '/' + slug + '/';
       expect((await page.goto(route))?.status()).toBe(200);
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-      const clearanceNav = page.getByRole('navigation', { name: 'Clearance navigation' });
-      await clearanceNav.locator('summary').click();
+      await expect(page.locator('header.zq-site-navigation')).toHaveCount(1);
+      await expect(page.getByRole('contentinfo')).toHaveCount(1);
+      const clearanceNav = await openClearanceNavigation(page);
       await expect(clearanceNav.getByRole('link', { name: 'All clearance services', exact: true }))
         .toHaveAttribute('href', '/property-clearance-adelaide/');
-      await clearanceNav.locator('summary').click();
+      await page.keyboard.press('Escape');
       const quickActions = page.getByRole('region', { name: 'Quick actions' });
       if (slug === 'clearance-partnerships') {
         const referralLink = page.getByRole('main').getByRole('link', { name: 'View the referral walkthrough' }).first();
@@ -295,6 +320,18 @@ test('all clearance routes remain usable, canonical and noindex at representativ
       await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex,nofollow');
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://zqremovalsadelaide.com.au' + route);
       expect(await page.evaluate(overflow), 'horizontal overflow on ' + route).toBe(false);
+      await expect(page.locator('main img:not([alt])')).toHaveCount(0);
+      const levels = await page.locator('main :is(h1,h2,h3,h4,h5,h6)').evaluateAll(
+        headings => headings.map(heading => Number(heading.tagName[1])),
+      );
+      expect(levels[0]).toBe(1);
+      expect(levels.filter(level => level === 1)).toHaveLength(1);
+      expect(levels.every((level, index) => index === 0 || level <= levels[index - 1] + 1)).toBe(true);
+      await page.locator('details[data-clearance-faq]').evaluateAll(details =>
+        details.forEach(item => { (item as HTMLDetailsElement).open = true; }),
+      );
+      expect(await clearanceAccessibility(page)).toEqual([]);
+      expect(errors).toEqual([]);
       if (process.env.ZQ_CLEARANCE_SCREENSHOTS) {
         await page.screenshot({ path: path.join(process.env.ZQ_CLEARANCE_SCREENSHOTS, info.project.name + '-' + slug + '.png'), fullPage: true });
       }

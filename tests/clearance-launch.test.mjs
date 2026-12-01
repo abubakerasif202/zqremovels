@@ -33,10 +33,15 @@ test('publication requires reviewed evidence and the approved intake and deliver
 
 test('every published clearance page is indexable only when indexing is on, and its links reach published routes', () => {
   const pages = clearanceReleasePages(true);
-  assert.equal(pages.length, 10);
-  assert.equal(pages.filter(page => page.robots === 'index,follow').length, 10);
+  assert.equal(pages.length, 14);
+  const utilities = ['clearance-restricted-items', 'clearance-partnerships', 'get-clearance-quote'];
+  assert.deepEqual(pages.filter(page => page.robots === 'noindex,follow').map(page => page.output),
+    utilities.map(slug => `${slug}/index.html`));
+  const indexable = pages.filter(page => page.robots === 'index,follow');
+  assert.equal(indexable.length, 11);
   assert.equal(clearanceReleasePages(false).filter(page => page.robots === 'index,follow').length, 0);
-  assert.ok(pages.every(page => page.jsonLd.length > 0));
+  assert.ok(indexable.every(page => page.jsonLd.length > 0));
+  assert.ok(pages.filter(page => page.robots === 'noindex,follow').every(page => page.jsonLd.length === 0));
   const quotePage = pages.find(page => page.output.startsWith('get-clearance-quote/'));
   const source = readFileSync(new URL('../site-src/content/clearance/quote.html', import.meta.url), 'utf8');
   const published = renderClearanceShell(source, quotePage);
@@ -58,6 +63,38 @@ test('every published clearance page is indexable only when indexing is on, and 
   assert.match(renderClearanceHome('local-review'), /clearance-launch-title/);
   assert.equal(renderClearanceHome('off'), '');
   assert.doesNotMatch(renderClearanceHome('live'), /<h1\b|data-lead-event/);
+});
+
+test('the four approved services have distinct metadata and exactly one Service and BreadcrumbList', () => {
+  const pages = clearanceReleasePages(true);
+  const routes = [
+    ['rubbish-removal-adelaide', /rubbish removal adelaide/i],
+    ['rental-property-clearance-adelaide', /rental property clearance adelaide/i],
+    ['commercial-clearance-adelaide', /commercial clearance adelaide/i],
+    ['pre-sale-property-clearance-adelaide', /presale property clearance adelaide/i],
+  ];
+  const hub = pages.find(page => page.output === 'property-clearance-adelaide/index.html');
+  for (const [slug, keyword] of routes) {
+    const href = `/${slug}/`;
+    const entry = pages.find(page => page.output === `${slug}/index.html`);
+    assert.equal(entry.robots, 'index,follow');
+    assert.equal(entry.canonical, 'https://zqremovalsadelaide.com.au' + href);
+    assert.match(entry.title, keyword);
+    assert.match(entry.title, / \| ZQ Property Clearance$/);
+    assert.ok(entry.title.length < 60, entry.title);
+    assert.ok(entry.description.length >= 120 && entry.description.length <= 160, entry.description);
+    assert.equal(pages.filter(page => page.title === entry.title).length, 1);
+    assert.equal(pages.filter(page => page.description === entry.description).length, 1);
+    const schema = entry.jsonLd.map(JSON.parse);
+    assert.deepEqual(schema.map(block => block['@type']), ['Service', 'BreadcrumbList']);
+    assert.equal(schema[0].url, entry.canonical);
+    assert.deepEqual(schema[1].itemListElement.map(item => item.item), [hub.canonical, entry.canonical]);
+    assert.ok(hub.contentHtml.includes(`href="${href}"`));
+    assert.ok(clearanceNavigation.some(([, destination]) => destination === href));
+    assert.ok(pages.some(page => page !== entry && page !== hub && page.clearanceService && page.contentHtml.includes(`href="${href}"`)));
+    assert.match(entry.contentHtml, /cleaning and storage are optional add-ons listed in the written quote/i);
+    assert.match(entry.contentHtml, /with your permission, we donate usable items to local charities at no extra cost if the charity accepts them/i);
+  }
 });
 
 test('the project gallery exposes only approved local photo pairs and renders no empty section', async () => {

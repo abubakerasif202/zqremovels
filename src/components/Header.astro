@@ -3,7 +3,8 @@ import { businessIdentity } from '../../site-src/data/business.mjs';
 import { normalizeSchedulingUrl } from '../../site-src/data/scheduling.mjs';
 import { clearanceNavigation } from '../../site-src/data/clearance-pages.mjs';
 const consultationUrl = normalizeSchedulingUrl(import.meta.env.PUBLIC_ZQ_CAL_CONSULTATION_URL);
-const { clearance = false } = Astro.props;
+const { clearance = false, clearanceContact } = Astro.props;
+const contact = clearanceContact || { href: '/contact-us/#quote-form', label: 'Get a Free Quote' };
 ---
 <header class="site-header zq-site-navigation">
   <div class="container header-main">
@@ -57,7 +58,7 @@ const { clearance = false } = Astro.props;
 
     <div class="header-actions">
       <a class="header-phone hvr-pulse" href={`tel:${businessIdentity.phone.tel}`}>{businessIdentity.phone.display}</a>
-      <a class="button button-primary hvr-grow" href="/contact-us/#quote-form">Get a Free Quote</a>
+      <a class="button button-primary hvr-grow" href={contact.href}>{contact.label}</a>
     </div>
     <nav class="mobile-nav" aria-label="Mobile navigation">
       <details>
@@ -65,7 +66,7 @@ const { clearance = false } = Astro.props;
         <div class="mobile-nav-panel" id="mobile-nav-panel">
           <div class="mobile-nav-actions">
             <a class="button button-secondary" href={`tel:${businessIdentity.phone.tel}`}>Call {businessIdentity.phone.display}</a>
-            <a class="button button-primary" href="/contact-us/#quote-form">Get a Free Quote</a>
+            <a class="button button-primary" href={contact.href}>{contact.label}</a>
           </div>
           <a class="mobile-nav-link" href="/">Home</a>
           <div class="mobile-nav-section"><p class="mobile-nav-heading">Services</p><div class="nav-panel">
