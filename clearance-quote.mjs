@@ -144,7 +144,7 @@ function initialize(form) {
       } catch {
         ready = false;
       }
-      form.parentElement.querySelector('[data-clearance-preview]').hidden = true;
+      form.parentElement.querySelector('[data-clearance-preview]')?.remove();
       form.parentElement.querySelector('[data-clearance-unavailable]').hidden = ready;
     }
     if (ready) {

@@ -229,9 +229,9 @@ test('failed, throwing and unbound runs return an error status without details',
   }
 });
 
-test('the deployed endpoint stays inactive until reviewed delivery evidence is recorded', async () => {
+test('the deployed endpoint stays inactive without a complete provider binding', async () => {
   const before = { ...process.env };
-  Object.assign(process.env, env, { VERCEL: '1', VERCEL_ENV: 'production', CRON_SECRET: SECRET });
+  Object.assign(process.env, env, { VERCEL: '1', VERCEL_ENV: 'production', CRON_SECRET: SECRET, ZQ_CLEARANCE_REDIS_TOKEN: '' });
   try {
     const response = await invoke(api, { authorization: 'Bearer ' + SECRET });
     assert.equal(response.code, 503);
