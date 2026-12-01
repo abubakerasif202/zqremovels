@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { clearancePreviewPages, renderClearanceShell } from '../site-src/data/clearance-pages.mjs';
+import { clearancePreviewPages, clearanceQuickAction, renderClearanceShell } from '../site-src/data/clearance-pages.mjs';
 
 const preview = { ZQ_CLEARANCE_MODE: 'preview', VERCEL_ENV: 'preview' };
 const pages = clearancePreviewPages(preview);
 const get = (slug) => pages.find(page => page.output === `${slug}/index.html`);
-const cardLinks = (page) => [...page.contentHtml.matchAll(/<article class="clearance-card">(?:(?!<\/article>)[\s\S])*?<h3><a href="([^"]+)"/g)].map(match => match[1]);
+const cardLinks = (page) => [...page.contentHtml.matchAll(/<article class="zqh-service-card clearance-card">(?:(?!<\/article>)[\s\S])*?<h3><a href="([^"]+)"/g)].map(match => match[1]);
 
 test('retains existing noindex routes and gives service pages distinct useful metadata and FAQs', () => {
   assert.equal(pages.length, 14);
@@ -16,7 +16,7 @@ test('retains existing noindex routes and gives service pages distinct useful me
     ['downsizing-services-adelaide', /senior downsizing/i, /Do I need a complete inventory/],
     ['furniture-disposal-adelaide', /unwanted furniture/i, /Do I need to move furniture outside/],
     ['garage-clearance-adelaide', /garage and shed/i, /What can stay in the garage/],
-    ['rental-property-clearance-adelaide', /rental handover/i, /Are cleaning or repairs included/],
+    ['rental-property-clearance-adelaide', /rental handover/i, /Can cleaning be included/],
     ['commercial-clearance-adelaide', /office clear-out/i, /Can an office clear-out be staged/],
     ['rubbish-removal-adelaide', /household rubbish/i, /Is this a skip bin or council collection/],
     ['pre-sale-property-clearance-adelaide', /photography and inspections/i, /What should stay for staging/],
@@ -53,7 +53,7 @@ test('uses the existing preview routes for privacy-conscious professional referr
 test('keeps ZQ branding and separates the labelled illustration from customer proof', () => {
   const hub = get('property-clearance-adelaide');
   const html = renderClearanceShell(hub.contentHtml, hub);
-  assert.match(html, /ZQ Property Clearance/);
+  assert.match(html, /class="zqh clearance-main"/);
   assert.match(html, /<h1>Property clearance in Adelaide<\/h1>/);
   assert.match(html, /Professional house &amp; deceased estate clearances/);
   assert.match(html, /Illustrative floor plan\. Not a ZQ project\./);
@@ -61,12 +61,11 @@ test('keeps ZQ branding and separates the labelled illustration from customer pr
 });
 
 test('mobile shortcuts preserve referral intent and leave the walkthrough controls unobstructed', () => {
-  const actions = (slug) => {
-    const page = get(slug);
-    return renderClearanceShell('', page).match(/aria-label="Quick actions">([^]*?)<\/div>/)?.[1];
-  };
-
-  assert.match(actions('property-clearance-adelaide'), /href="\/get-clearance-quote\/">Enquiry walkthrough/);
-  assert.match(actions('clearance-partnerships'), /href="\/get-clearance-quote\/\?intent=partner">Referral walkthrough/);
-  assert.equal(actions('get-clearance-quote'), undefined);
+  assert.deepEqual(clearanceQuickAction(get('property-clearance-adelaide')), {
+    href: '/get-clearance-quote/', label: 'Enquiry walkthrough',
+  });
+  assert.deepEqual(clearanceQuickAction(get('clearance-partnerships')), {
+    href: '/get-clearance-quote/?intent=partner', label: 'Referral walkthrough',
+  });
+  assert.equal(clearanceQuickAction(get('get-clearance-quote')), undefined);
 });

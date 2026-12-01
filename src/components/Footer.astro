@@ -2,6 +2,7 @@
 import { businessIdentity, googleReviews } from '../../site-src/data/business.mjs';
 import { renderAgencyCreditHtml } from '../../site-src/data/agency-credit.mjs';
 
+const { clearanceContact } = Astro.props;
 const currentYear = new Date().getFullYear();
 const agencyCreditHtml = renderAgencyCreditHtml();
 ---
@@ -26,7 +27,9 @@ const agencyCreditHtml = renderAgencyCreditHtml();
       <p class="field-note">Business details available on request. Ask about cover, building requirements, and move protection before booking.</p>
 
       <div class="mt-4 flex gap-2 flex-wrap">
-        <a href="/contact-us/#quote-form" class="btn btn-primary btn-sm" aria-label="Get free quote on the contact form">Get Free Quote</a>
+        {clearanceContact
+          ? <a href={clearanceContact.href} class="btn btn-primary btn-sm button button-primary">{clearanceContact.label}</a>
+          : <a href="/contact-us/#quote-form" class="btn btn-primary btn-sm" aria-label="Get free quote on the contact form">Get Free Quote</a>}
         <a href={`tel:${businessIdentity.phone.tel}`} class="btn btn-outline btn-sm">{businessIdentity.phone.display}</a>
       </div>
     </div>

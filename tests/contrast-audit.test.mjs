@@ -164,7 +164,10 @@ test('estimator cards keep dark text on their white surface inside dark sections
 
 // Homepage (Stitch-aligned) palette: the pairs the .zqh system relies on.
 test('homepage palette pairs meet contrast requirements', () => {
-  const homepageTokens = [...css.matchAll(/\.zqh\s*\{([^}]+)}/g)].map(match => match[1]).join('\n');
+  const homepageTokens = [
+    rootDeclarations,
+    ...[...css.matchAll(/^\s*(?:body\.page-home\s+)?\.zqh\s*\{([^}]+)}/gm)].map(match => match[1]),
+  ].join('\n');
   const token = (name) => lastTokenValue(name, homepageTokens);
   for (const [foreground, background, minimum, label] of [
     [token('--zqh-ink'), token('--zqh-bg'), 4.5, 'body on page background'],
@@ -177,4 +180,13 @@ test('homepage palette pairs meet contrast requirements', () => {
   ]) assertContrast(foreground, background, minimum, label);
   assert.match(css, /--zqh-orange:\s*#ff8a3d/);
   assert.match(css, /--zqh-navy:\s*#0b1e32/);
+});
+
+test('clearance palette aliases keep text and actions readable on shared surfaces', () => {
+  const clearanceTokens = css.match(/body\.page-clearance \.zqh\s*\{([^}]+)}/)?.[1];
+  assert.ok(clearanceTokens, 'clearance palette is declared');
+  const token = (name) => lastTokenValue(name, rootDeclarations + clearanceTokens);
+  assertContrast(token('--zqh-ink'), token('--zqh-bg'), 4.5, 'clearance body text');
+  assertContrast(token('--zqh-muted'), token('--zqh-bg'), 4.5, 'clearance muted text');
+  assertContrast(token('--zqh-orange'), token('--zqh-navy'), 4.5, 'clearance hero accent');
 });

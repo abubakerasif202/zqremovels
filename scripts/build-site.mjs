@@ -10,6 +10,7 @@ import esbuild from 'esbuild';
 import browserslist from 'browserslist';
 import browserslistToEsbuild from 'browserslist-to-esbuild';
 import { PurgeCSS } from 'purgecss';
+import { parse, TEXT_NODE } from 'ultrahtml';
 import { validateLastmod } from './sitemap-lastmod.mjs';
 import { resolveContentLastmod } from './sitemap-content-history.mjs';
 import {
@@ -289,9 +290,20 @@ function stripTags(value = '') {
     .trim());
 }
 
+// Comparison text comes from parsed nodes. It is never rendered as HTML.
+function faqComparisonText(html, separator = ' ') {
+  function collect(node) {
+    if (node.type === TEXT_NODE) return node.value;
+    if (node.name === 'script' || node.name === 'style') return '';
+    return node.children?.map(collect).join(separator) ?? '';
+  }
+  return decodeHtmlEntities(collect(parse(html))).replace(/\s+/g, ' ').trim();
+}
+
 // FAQ schema must describe answers that customers can read on the final page.
-function retainVisibleFaqSchema(html) {
-  const visibleText = stripTags(html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')).toLowerCase();
+function retainVisibleFaqSchema(html, isClearance) {
+  const clearanceAnswers = isClearance ? new Map(extractClearanceFaqPairs(html).map(({ question, answer }) => [question, answer])) : null;
+  const visibleText = clearanceAnswers ? '' : faqComparisonText(html).toLowerCase();
   return html.replace(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi, (script, json) => {
     let changed = false;
     const filterNode = (node) => {
@@ -300,6 +312,7 @@ function retainVisibleFaqSchema(html) {
       if ([].concat(node['@type'] || []).includes('FAQPage')) {
         const questions = node.mainEntity || [];
         const mainEntity = questions.filter((question) => {
+          if (clearanceAnswers) return clearanceAnswers.get(question.name) === question.acceptedAnswer?.text;
           const name = stripTags(String(question.name || '')).toLowerCase();
           const answer = stripTags(String(question.acceptedAnswer?.text || '')).toLowerCase();
           return name && answer && visibleText.includes(name) && visibleText.includes(answer);
@@ -2780,7 +2793,8 @@ export async function runLegacyGenerator() {
     // 2. Load the source stylesheet. Route-scoped bundles are emitted after
     // generated HTML is available, so PurgeCSS can use the real page markup.
     const premiumSiteCss = await readFile(path.join(projectRoot, 'premium-site.css'), 'utf8');
-    const siteScript = await readFile(path.join(projectRoot, 'site.js'), 'utf8');
+    const siteScript = (await Promise.all(['site.js', 'site-navigation.mjs'].map(file =>
+      readFile(path.join(projectRoot, file), 'utf8')))).join('\n');
     const assetVersion = createHash('sha256')
       .update(premiumSiteCss)
       .update(siteScript)
@@ -2855,10 +2869,10 @@ export async function runLegacyGenerator() {
         const responsiveHtml = responsiveVariants.size > 0
           ? injectResponsiveSrcset(commercialHtml, responsiveVariants)
           : commercialHtml;
-        const finalHtml = retainVisibleFaqSchema(versionPerformanceAssetReferences(discloseIllustrations(responsiveHtml), assetVersion));
+        const finalHtml = retainVisibleFaqSchema(versionPerformanceAssetReferences(discloseIllustrations(responsiveHtml), assetVersion), isClearance);
 
         await writeFile(actualPath, `${finalHtml}\n`, 'utf8');
-        if (!isClearance) renderedHtmlByOutput.set(page.output.replace(/\\/g, '/'), finalHtml);
+        renderedHtmlByOutput.set(page.output.replace(/\\/g, '/'), finalHtml);
         console.log(isClearance ? `post-processed ${page.output} (clearance tracking off)` : `post-processed and tracked ${page.output}`);
       } catch (error) {
         console.warn(`[WARNING] Failed to post-process ${page.output} (file: ${actualPath}):`, error.message);
@@ -2981,8 +2995,8 @@ export function renderHead(page, content) {
     );
   }
 
-  if (page.layout !== 'redirect' && page.layout !== 'clearance') {
-    tags.push('<link rel="dns-prefetch" href="https://www.googletagmanager.com" />');
+  if (page.layout !== 'redirect') {
+    if (page.layout !== 'clearance') tags.push('<link rel="dns-prefetch" href="https://www.googletagmanager.com" />');
     tags.push('<link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />');
     // Fraunces (headings) is intentionally not preloaded on any page. It competes with the blocking stylesheet and
     // Inter for bandwidth, delaying first paint and LCP; font-display: swap keeps headings visible meanwhile.
@@ -3000,7 +3014,6 @@ export function renderHead(page, content) {
 
     tags.push('<link rel="alternate" type="text/markdown" href="/llms.txt" />');
     tags.push('<link rel="alternate" type="text/markdown" href="/llms-full.txt" />');
-    if (showClearanceNavigation && page.output === 'index.html') tags.push('<link rel="stylesheet" href="/clearance-launch.css" />');
   }
 
   for (const stylesheet of page.extraStylesheets || []) {
@@ -3012,14 +3025,14 @@ export function renderHead(page, content) {
   }
 
   for (const jsonLd of normalizeJsonLdBlocks(page)) {
-    tags.push(`<script type="application/ld+json">\n${jsonLd}\n</script>`);
+    tags.push(`<script type="application/ld+json">\n${jsonLd.replace(/</g, '\\u003c')}\n</script>`);
   }
 
   const structuredData = page.layout === 'clearance'
     ? (page.clearanceLive && isIndexablePage(page) ? [buildFaqJsonLd(page, content)].filter(Boolean) : [])
     : buildDynamicJsonLd(page, content);
   for (const jsonLd of structuredData) {
-    tags.push(`<script type="application/ld+json">\n${jsonLd}\n</script>`);
+    tags.push(`<script type="application/ld+json">\n${jsonLd.replace(/</g, '\\u003c')}\n</script>`);
   }
 
   return tags.join('\n');
@@ -3414,7 +3427,7 @@ function buildFaqJsonLd(page, content) {
     return '';
   }
 
-  const faqPairs = extractFaqPairs(content);
+  const faqPairs = page.layout === 'clearance' ? extractClearanceFaqPairs(content) : extractFaqPairs(content);
   if (faqPairs.length === 0) {
     return '';
   }
@@ -3908,9 +3921,18 @@ async function writePerformanceStylesheets(css, siteScript, renderedHtmlByOutput
 
 function versionPerformanceAssetReferences(html, assetVersion) {
   return html.replace(
-    /\/(premium-(?:home|contact|site)\.min\.css|site\.js)(?![A-Za-z0-9?._-])/g,
+    /\/(premium-(?:home|contact|site)\.min\.css|site\.js|site-navigation\.mjs)(?![A-Za-z0-9?._-])/g,
     `/$1?v=${assetVersion}`,
   );
+}
+
+function extractClearanceFaqPairs(content) {
+  const pattern = /<details data-clearance-faq>\s*<summary>([\s\S]*?)<\/summary>\s*<div>\s*<p>([\s\S]*?)<\/p>\s*<\/div>\s*<\/details>/gi;
+  const text = (html) => faqComparisonText(html, '');
+  return [...content.matchAll(pattern)].map(([, question, answer]) => ({
+    question: text(question),
+    answer: text(answer),
+  }));
 }
 
 function extractFaqPairs(content) {
@@ -4198,7 +4220,9 @@ export function getBodyClasses(page) {
   const classes = [];
   const output = page.output;
 
-  if (output === 'index.html') {
+  if (page.layout === 'clearance') {
+    classes.push('page-clearance');
+  } else if (output === 'index.html') {
     classes.push('page-home');
   } else if (output === 'contact-us/index.html') {
     classes.push('page-contact');
@@ -4398,7 +4422,34 @@ export function transformContent(content, page) {
     const normalizedHref = normalizeInternalHref(href);
     return normalizedHref === href ? match : `href="${escapeAttribute(normalizedHref)}"`;
   });
-  return stripVisibleHeadingPipes(next);
+  return stripVisibleHeadingPipes(renderClearanceContextLink(next, page.output));
+}
+
+const clearanceContextLinks = {
+  'adelaide-moving-guides/prepare-house-move-adelaide/index.html': [
+    'Reduce the inventory first', 'If bulky items are staying behind, <a href="/rubbish-removal-adelaide/">plan what to clear before the move</a> once you have made your keep list.',
+  ],
+  'adelaide-moving-guides/moving-house-checklist-adelaide/index.html': [
+    '4+ weeks: book and declutter', 'For household items you cannot move or pass on, <a href="/rubbish-removal-adelaide/">check what can be collected before move day</a>.',
+  ],
+  'apartment-removalists-adelaide/index.html': [
+    'What should you confirm before booking?', 'If belongings will remain at the old address, <a href="/rental-property-clearance-adelaide/">agree the rental handover scope</a> with the person who can authorise their removal.',
+  ],
+  'office-removals-adelaide/index.html': [
+    'Office removalists quote checklist.', 'List the furniture that is moving separately from anything left behind for a <a href="/commercial-clearance-adelaide/">staged office clear-out</a>.',
+  ],
+  'house-removals-adelaide/index.html': [
+    'Family homes and townhouse moves', 'If you are selling, <a href="/pre-sale-property-clearance-adelaide/">plan what to clear before property photos</a> and confirm what needs to stay for staging.',
+  ],
+};
+
+function renderClearanceContextLink(content, output) {
+  const context = showClearanceNavigation && clearanceContextLinks[output];
+  if (!context) return content;
+  const [heading, linkCopy] = context;
+  const escapedHeading = heading.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const paragraph = new RegExp(`(<h[23]\\b[^>]*>${escapedHeading}<\\/h[23]>\\s*<p\\b[^>]*>[\\s\\S]*?<\\/p>)`);
+  return content.replace(paragraph, `$1\n<p>${linkCopy}</p>`);
 }
 
 function stripVisibleHeadingPipes(content = '') {
@@ -7051,7 +7102,7 @@ async function copyStaticAssets() {
   const fileAssets = [
     'analytics.mjs',
     'consent-manager.mjs',
-    ...(clearancePages.length ? ['clearance-preview.css', 'clearance-launch.css', 'clearance-quote.mjs', 'clearance-plan.svg'] : []),
+    ...(clearancePages.length ? ['site-navigation.mjs', 'clearance-quote.mjs', 'clearance-plan.svg'] : []),
     'brand-logo.png',
     'brand-logo-64.webp',
     'brand-logo-256.webp',
@@ -7379,7 +7430,7 @@ function renderAiTxt() {
   ].join('\n');
 }
 
-async function renderSitemaps(pages, renderedHtmlByOutput = new Map()) {
+export async function renderSitemaps(pages, renderedHtmlByOutput = new Map()) {
   const history = JSON.parse(await readFile(path.join(srcRoot, 'data', 'sitemap-content-history.json'), 'utf8'));
   const grouped = {
     'sitemap-pages.xml': [],
@@ -7420,6 +7471,7 @@ async function renderSitemaps(pages, renderedHtmlByOutput = new Map()) {
       grouped['sitemap-suburbs.xml'].push(entry);
       sitemapLastmods['sitemap-suburbs.xml'].push(lastmod);
     } else if (
+      page.clearanceService ||
       page.output === 'house-removals-adelaide/index.html' ||
       page.output === 'office-removals-adelaide/index.html' ||
       page.output === 'packing-services-adelaide/index.html' ||
