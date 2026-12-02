@@ -15,7 +15,7 @@ Branch: seo/keyword-map-2026-12 (from origin/main 4cfa4b2). Delivery: single PR,
 - [x] T1 (S1, S6) assign primary keywords in scripts/keyword-audit.mjs and add tests/keyword-map-2026-12.test.mjs (RED first: 12 of 13 failed on the baseline build). Route: inline. Commit: feat(seo) keyword map commit.
 - [x] T2 (S1, S4, S5) metadata, H1 and copy changes on owning pages: piano, Perth, Canberra, Adelaide Hills, office, cheap, northern and southern hubs, contact/quote, same-day, prices FAQ wording. Route: inline. Commit: same.
 - [x] T3 (S6) build, focused tests, npm test (722 pass), seo:validate (80 pages), git diff --check, full title/description/H1 diff against baseline (only the 11 owning pages changed). Route: inline.
-- [ ] T4 (S2, S3) private keyword report and owner questions, outside the public repo. Route: inline.
+- [x] T4 (S2, S3) private keyword report and owner questions, outside the public repo. Route: inline. Review assess on 29d4afc: medium, review_due false (under_budget).
 
 ## Log
 
