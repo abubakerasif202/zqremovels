@@ -231,12 +231,14 @@ const verifiedPricingMetadata = new Map([
     description: 'Compare Adelaide small truck $71.50 and large truck $82.50 or $97.90 per 30 min packages, inc GST. Confirm crew, call-out/travel and inclusions in your quote.',
   }],
   ['services/piano-movers-adelaide/index.html', {
+    // S6 owner decision (2026-11-30) keeps "assessed case by case" in the title and snippet.
+    // Keyword map 2026-12-03: "piano removalists" is added as a secondary term in the description only.
     title: 'Piano Movers Adelaide | Assessed Case by Case | ZQ',
-    description: 'Piano movers Adelaide, assessed case by case. Send the piano type, dimensions, photos and access details so we can confirm whether we can quote the move.',
+    description: 'Piano movers Adelaide, assessed case by case. Send the piano type, dimensions, photos and access details so our piano removalists can confirm a quote.',
   }],
   ['same-day-removalists-adelaide/index.html', {
     title: 'Same Day Removalists Adelaide | Check Availability',
-    description: 'Need same-day removalists in Adelaide? Check current crew availability for urgent home, apartment and furniture moves after access and inventory review.',
+    description: 'Need same day or last minute removalists in Adelaide? Check current crew availability for urgent home, apartment and furniture moves after access review.',
   }],
   ['door-2-door-movers-alternative-adelaide/index.html', {
     title: 'Door 2 Door Movers Adelaide Alternative | Compare ZQ',

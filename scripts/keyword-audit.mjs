@@ -15,6 +15,14 @@ const primaryTargets = {
   '/interstate-removals-adelaide/': 'interstate removalists Adelaide',
   '/cheap-removalists-adelaide/': 'cheap removalists Adelaide',
   '/services/piano-movers-adelaide/': 'piano movers Adelaide',
+  // Keyword map 2026-12-03: the owning page for each intent, chosen by Search Console demand.
+  '/removalists-adelaide-hills/': 'Adelaide Hills removalists',
+  '/removalists-northern-adelaide/': 'Northern Adelaide removalists',
+  '/removalists-southern-adelaide/': 'removalists Southern Adelaide',
+  '/adelaide-to-perth-removals/': 'Adelaide to Perth removalists',
+  '/adelaide-to-canberra-removals/': 'Adelaide to Canberra removalists',
+  '/same-day-removalists-adelaide/': 'same day removalists Adelaide',
+  '/contact-us/': 'removalists Adelaide quote',
 };
 
 function decode(value) {

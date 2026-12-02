@@ -220,6 +220,18 @@ const interstateRouteProfilesV7 = {
     destinationPlanning:
       'Brisbane delivery planning should cover building access, loading restrictions, lift bookings, inner-city timing, and suburban carry distance without claiming a Queensland base.',
   },
+  // Keyword map 2026-12-03: these slugs end in "-removals", which defaulted the title and H1 to "Removals"
+  // although searchers use "removalists". Only the title wording and description change.
+  'adelaide-to-perth-removals': {
+    titleSuffix: 'Removalists | Interstate Movers',
+    description:
+      'Adelaide to Perth removalists with inventory review, packing notes, pickup access checks and Perth delivery planning before quoting.',
+  },
+  'adelaide-to-canberra-removals': {
+    titleSuffix: 'Removalists | Interstate Movers',
+    description:
+      'Adelaide to Canberra removalists with inventory review, packing notes, pickup access checks and Canberra delivery planning before quoting.',
+  },
   'adelaide-to-western-sydney-removalists': {
     titleSuffix: 'Removalists | ZQ Removals',
     description:
@@ -7499,7 +7511,7 @@ ${renderCalloutExampleRow({ key: 'large3', crew: 3, halfHours: 5, hoursLabel: '2
 
 const priorityCommercialProfiles = {
   'removalists-adelaide-prices': {
-    h1: 'Removalists Adelaide prices: truck and crew rates',
+    h1: 'Removalists Adelaide prices and hourly rates',
     lead: `Compare the published small-truck rate of ${movingRates.smallTruck} with large-truck packages: 2 movers at ${movingRates.twoMenAndTruck} or 3 movers at ${movingRates.threeMenAndTruck}. The small-truck crew is confirmed with your quote. ${movingRates.travelCharge}`,
     blocks: [
       { type: 'html', module: 'pricing-rates', eyebrow: 'Current rates', heading: 'Adelaide removalist rates', intro: 'Rates are quoted per 30 minutes and shown including GST, with the ex-GST amount in brackets. Confirm the truck and crew package before booking.', html: rateTableHtml },
@@ -7529,7 +7541,7 @@ const priorityCommercialProfiles = {
       { question: 'How is time billed?', answer: `A 1-hour call-out/travel charge applies to every job. Time is charged per 30 minutes at the agreed package rate: small truck ${movingRates.smallTruck} with crew confirmed in the quote, or large truck ${movingRates.twoMenAndTruck} for 2 movers or ${movingRates.threeMenAndTruck} for 3 movers. Confirm how a part-increment is counted when you request a quote.` },
       { question: 'Is the call-out or travel charge always added?', answer: `Yes. The call-out applies to every job and is one hour of the selected rate: ${incEx(ratePackages.small.callOut)} for the small truck, ${incEx(ratePackages.large2.callOut)} for 2 movers or ${incEx(ratePackages.large3.callOut)} for 3 movers.` },
       { question: 'Can I get a fixed total from these rates?', answer: 'The published rates describe time-based charging. Request an estimate based on your inventory and access, then confirm the charging basis and inclusions with ZQ Removals.' },
-      { question: 'How much does a removalist cost in Adelaide?', answer: `The cost is time-based. ZQ Removals charges ${movingRates.smallTruck} for the small truck, ${movingRates.twoMenAndTruck} for 2 men and a truck and ${movingRates.threeMenAndTruck} for 3 men and a truck, plus a 1-hour call-out/travel charge on every job. The total depends on how long your move takes.` },
+      { question: 'How much do removalists cost in Adelaide?', answer: `The cost is time-based. ZQ Removals charges ${movingRates.smallTruck} for the small truck, ${movingRates.twoMenAndTruck} for 2 men and a truck and ${movingRates.threeMenAndTruck} for 3 men and a truck, plus a 1-hour call-out/travel charge on every job. The total depends on how long your move takes.` },
       { question: 'How do I compare removal quotes?', answer: 'Give each company the same inventory, access notes and date, then compare the crew size, rate, call-out or travel treatment, how part-increments are counted and what is excluded.' },
       { question: 'Do stairs or long carries change the cost?', answer: 'They can, because they add time on site. Include stairs, lift access and the distance from the truck to the door in your enquiry.' },
     ],
@@ -7541,7 +7553,7 @@ const priorityCommercialProfiles = {
     ],
   },
   'cheap-removalists-adelaide': {
-    h1: 'Affordable removalists Adelaide: plan a budget move',
+    h1: 'Cheap removalists Adelaide: plan a budget move',
     lead: `Looking for cheap removalists in Adelaide? ZQ Removals' published rates start at ${movingRates.smallTruck} for the small truck. Start with the total cost, not just the advertised rate. These preparation steps can help our crew spend more time moving and less time waiting, while keeping your budget and handling needs in view.`,
     blocks: [
       { type: 'text', module: 'move-planning', eyebrow: 'Practical ways to prepare', heading: 'Ways to keep a move short', intro: 'Each of these removes time from the job.', paragraphs: [
