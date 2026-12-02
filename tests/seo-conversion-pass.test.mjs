@@ -324,6 +324,7 @@ test('surviving money pages stay substantial, image-backed, and cross-linked', (
 test('generated-page lastmod follows the committed content history and image sitemap uses real images', () => {
   const suburbsSitemap = readDist('sitemap-suburbs.xml');
   const servicesSitemap = readDist('sitemap-services.xml');
+  const pagesSitemap = readDist('sitemap-pages.xml');
   const imageSitemap = readDist('sitemap-images.xml');
   // lastmod is driven by the persisted content fingerprint history, not by the
   // commit date of shared source files (which is the HEAD commit on shallow CI
@@ -336,6 +337,8 @@ test('generated-page lastmod follows the committed content history and image sit
   for (const [xml, loc] of [
     [suburbsSitemap, 'https://zqremovalsadelaide.com.au/removalists-semaphore/'],
     [servicesSitemap, 'https://zqremovalsadelaide.com.au/cheap-removalists-adelaide/'],
+    // The homepage lost its lastmod when #146 changed its content without a history update.
+    [pagesSitemap, 'https://zqremovalsadelaide.com.au/'],
   ]) {
     const found = lastmodOf(xml, loc);
     assert.ok(found, `${loc} has a lastmod`);
