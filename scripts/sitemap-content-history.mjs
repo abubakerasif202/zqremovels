@@ -1,6 +1,7 @@
 // Fingerprint prefix. Bump it if the normalisation or the fingerprint below ever changes, so old
 // records never match by accident.
-const FINGERPRINT_VERSION = 'c1';
+// c2 (2026-12-03): Google review counts are masked; see maskReviewCounts.
+const FINGERPRINT_VERSION = 'c2';
 
 // Change detection only: this is not a security hash and nothing secret is protected by it. It is
 // a 53-bit non-cryptographic fingerprint (cyrb53) combined with the content length.
@@ -35,6 +36,15 @@ function stripDelimited(text, open, close, ignoreCase = false) {
   }
 }
 
+// The Vercel prebuild refreshes the Google review count from the Places API, so a new review would
+// otherwise change the fingerprint of every page that quotes the count and drop its lastmod.
+// The count is masked wherever a number is followed by "reviews" or "Google reviews", with any
+// tags or spaces in between. The rating (for example "5.0") is not masked: it rarely changes.
+const REVIEW_COUNT = /\b\d{1,6}(?=(?:\s|&nbsp;|<[^>]*>)*(?:Google(?:\s|&nbsp;|<[^>]*>)+)?reviews?\b)/gi;
+function maskReviewCounts(text) {
+  return text.replace(REVIEW_COUNT, '#');
+}
+
 // Track rendered page content, metadata and schema, not build IDs, CSS or scripts.
 export function meaningfulContentHash(html) {
   const source = String(html);
@@ -47,10 +57,29 @@ export function meaningfulContentHash(html) {
   const content = withoutBlocks
     .replace(/\s(?:class|style|data-[\w-]+)=(?:"[^"]*"|'[^']*')/gi, '')
     .replace(/\s+/g, ' ').replace(/>\s+</g, '><').trim();
-  return fingerprint(JSON.stringify([metadata, content, schema]));
+  return fingerprint(maskReviewCounts(JSON.stringify([metadata, content, schema])));
 }
 
+// A record holds the hash of the default render (local and CI builds) and, when the Vercel
+// production render differs (clearance release flags), the hash of that render as productionHash.
+// Either one matching means the page content is the one dated by lastmod.
 export function resolveContentLastmod(history, canonical, html) {
   const record = history?.pages?.[canonical];
-  return record?.hash === meaningfulContentHash(html) ? record.lastmod : undefined;
+  if (!record) return undefined;
+  const hash = meaningfulContentHash(html);
+  return record.hash === hash || record.productionHash === hash ? record.lastmod : undefined;
+}
+
+// Returns the updated record for one page, or null when the stored record already matches.
+// field is 'hash' for the default render or 'productionHash' for the live production render.
+// A default-render change replaces the whole record, so a production hash of older content is
+// never kept; a production change keeps the default hash beside it. The live render includes every
+// deployed default-render change, so a production record never moves the date backwards.
+export function updatedHistoryRecord(record, hash, lastmod, field = 'hash') {
+  if (record?.hash === hash || record?.productionHash === hash) return null;
+  if (field === 'productionHash') {
+    const latest = [record?.lastmod, lastmod].filter(Boolean).sort().at(-1);
+    return { ...(record?.hash ? { hash: record.hash } : {}), productionHash: hash, ...(latest ? { lastmod: latest } : {}) };
+  }
+  return { hash, ...(lastmod ? { lastmod } : {}) };
 }
