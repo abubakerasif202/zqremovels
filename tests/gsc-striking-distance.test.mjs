@@ -27,7 +27,8 @@ test('prices page explains how to compare removal quotes using only published ra
   const main = getMain(html);
   assert.ok(getModules(html).includes('pricing-compare-quotes'));
   assert.match(main, /How to compare removal quotes in Adelaide/);
-  assert.match(main, /How much does a removalist cost in Adelaide\?/);
+  // 2026-12-03 keyword map: wording matches the searched question "how much do removalists cost in Adelaide".
+  assert.match(main, /How much do removalists cost in Adelaide\?/);
   assert.match(main, /How do I compare removal quotes\?/);
 
   const section = main.match(/<section\b[^>]*data-generated-module="pricing-compare-quotes"[\s\S]*?<\/section>/)?.[0] || '';
@@ -47,7 +48,7 @@ test('prices page FAQ schema includes the new questions exactly once', () => {
     .filter((node) => node['@type'] === 'FAQPage');
   assert.equal(faqBlocks.length, 1, 'expected a single FAQPage entity');
   const names = faqBlocks[0].mainEntity.map((item) => item.name);
-  assert.equal(names.filter((name) => name === 'How much does a removalist cost in Adelaide?').length, 1);
+  assert.equal(names.filter((name) => name === 'How much do removalists cost in Adelaide?').length, 1);
   assert.equal(names.filter((name) => name === 'How do I compare removal quotes?').length, 1);
 });
 
