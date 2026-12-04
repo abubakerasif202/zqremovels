@@ -1542,7 +1542,6 @@ const guideTopics = [
   ['how-to-get-accurate-removalist-quotes-adelaide', 'How to Get Accurate Removalist Quotes Adelaide', 'accurate moving quotes', 'article'],
   ['cheap-vs-fixed-price-removalists-adelaide', 'Affordable moving costs Removalists Adelaide', 'affordable moving costs removals', 'article'],
   ['apartment-moving-tips-adelaide', 'Apartment moving tips Adelaide', 'apartment moves', 'article'],
-  ['storage-planning-adelaide', 'Storage planning Adelaide', 'storage planning', 'article'],
   ['office-relocation-preparation-adelaide', 'Office relocation preparation Adelaide', 'office preparation', 'article'],
   ['packing-tips-adelaide', 'Packing tips Adelaide', 'packing tips', 'article'],
   ['booking-timing-guide-adelaide', 'Booking timing guide Adelaide', 'booking timing', 'article'],
@@ -2239,23 +2238,6 @@ const guideLinkProfiles = {
       { href: '/apartment-removalists-adelaide/', label: 'apartment removalists' },
     ],
   },
-  'storage-planning-adelaide': {
-    services: [
-      { href: '/storage-friendly-removals-adelaide/', label: 'storage-friendly removals' },
-      { href: '/house-removals-adelaide/', label: 'house moves with a storage stop' },
-    ],
-    suburbs: [
-      { href: '/removalists-reynella/', label: 'southern storage-linked moves' },
-      { href: '/removalists-noarlunga/', label: 'coastal storage planning' },
-    ],
-    guides: [
-      { href: '/adelaide-moving-guides/moving-checklist-adelaide/', label: 'moving checklist' },
-      { href: '/adelaide-moving-guides/suburb-move-preparation-adelaide/', label: 'suburb move preparation' },
-    ],
-    commercial: [
-      { href: '/storage-friendly-removals-adelaide/', label: 'storage-friendly removals' },
-    ],
-  },
   'office-relocation-preparation-adelaide': {
     services: [
       { href: '/office-relocation-adelaide/', label: 'office relocation services' },
@@ -2501,7 +2483,7 @@ const commercialLinkProfiles = {
       { href: '/removalists-noarlunga/', label: 'Noarlunga storage-linked planning' },
     ],
     guides: [
-      { href: '/adelaide-moving-guides/storage-planning-adelaide/', label: 'storage planning guide' },
+      { href: '/adelaide-moving-guides/prepare-house-move-adelaide/', label: 'house move preparation guide' },
       { href: '/adelaide-moving-guides/moving-checklist-adelaide/', label: 'moving checklist' },
     ],
     siblings: [
@@ -8637,7 +8619,7 @@ function getClusterSupportProfile(clusterKey) {
       guides: [
         { href: '/adelaide-moving-guides/coastal-moving-access-adelaide/', label: 'coastal moving access guide' },
         { href: '/adelaide-moving-guides/removalists-cost-adelaide/', label: 'removalist cost guide' },
-        { href: '/adelaide-moving-guides/storage-planning-adelaide/', label: 'storage planning guide' },
+        { href: '/adelaide-moving-guides/prepare-house-move-adelaide/', label: 'house move preparation guide' },
       ],
     };
   }

@@ -471,29 +471,6 @@
     "contentFile": "content/adelaide-moving-guides/avoiding-damage-adelaide/index.html"
   },
   {
-    "output": "adelaide-moving-guides/storage-planning-adelaide/index.html",
-    "layout": "standard",
-    "title": "Storage Planning Adelaide | ZQ Removals Guide",
-    "description": "A practical Adelaide guide for storage-linked moves, split deliveries, holding periods, and route sequencing. Send access details for a quote.",
-    "canonical": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/storage-planning-adelaide/",
-    "robots": "index,follow,max-image-preview:large",
-    "themeColor": "#10151d",
-    "ogTitle": "Storage Planning Adelaide | ZQ Removals Guide",
-    "ogDescription": "Use this Adelaide guide to plan storage stops, split deliveries, and staging between addresses.",
-    "ogType": "article",
-    "ogUrl": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/storage-planning-adelaide/",
-    "ogImage": "https://zqremovalsadelaide.com.au/zq-removals-social-share.webp",
-    "twitterCard": "summary_large_image",
-    "twitterTitle": "Storage Planning Adelaide | ZQ Removals Guide",
-    "twitterDescription": "A practical Adelaide guide for storage-linked moves, split deliveries, and route sequencing.",
-    "twitterImage": "https://zqremovalsadelaide.com.au/zq-removals-social-share.webp",
-    "refresh": "",
-    "jsonLd": [
-      "{\n  \"@context\": \"https://schema.org\",\n  \"@graph\": [\n    {\n      \"@type\": \"WebPage\",\n      \"@id\": \"https://zqremovalsadelaide.com.au/adelaide-moving-guides/storage-planning-adelaide/#webpage\",\n      \"url\": \"https://zqremovalsadelaide.com.au/adelaide-moving-guides/storage-planning-adelaide/\",\n      \"name\": \"Storage Planning Adelaide | ZQ Removals Guide\",\n      \"description\": \"A practical Adelaide guide for storage-linked moves, split deliveries, holding periods, and route sequencing. Send access details for a quote.\"\n    },\n    {\n      \"@type\": \"BlogPosting\",\n      \"@id\": \"https://zqremovalsadelaide.com.au/adelaide-moving-guides/storage-planning-adelaide/#article\",\n      \"headline\": \"Storage Planning Adelaide\",\n      \"description\": \"A practical Adelaide guide for storage-linked moves, split deliveries, holding periods, and route sequencing. Send access details for a quote.\",\n      \"datePublished\": \"2026-04-21\",\n      \"dateModified\": \"2026-04-21\",\n      \"mainEntityOfPage\": {\n        \"@id\": \"https://zqremovalsadelaide.com.au/adelaide-moving-guides/storage-planning-adelaide/#webpage\"\n      },\n      \"author\": {\n        \"@type\": \"Organization\",\n        \"name\": \"ZQ Removals\"\n      },\n      \"publisher\": {\n        \"@type\": \"Organization\",\n        \"name\": \"ZQ Removals\"\n      }\n    },\n    {\n      \"@type\": \"BreadcrumbList\",\n      \"@id\": \"https://zqremovalsadelaide.com.au/adelaide-moving-guides/storage-planning-adelaide/#breadcrumbs\",\n      \"itemListElement\": [\n        {\n          \"@type\": \"ListItem\",\n          \"position\": 1,\n          \"name\": \"Home\",\n          \"item\": \"https://zqremovalsadelaide.com.au/\"\n        },\n        {\n          \"@type\": \"ListItem\",\n          \"position\": 2,\n          \"name\": \"Adelaide Moving Guides\",\n          \"item\": \"https://zqremovalsadelaide.com.au/adelaide-moving-guides/\"\n        },\n        {\n          \"@type\": \"ListItem\",\n          \"position\": 3,\n          \"name\": \"Storage Planning Adelaide\",\n          \"item\": \"https://zqremovalsadelaide.com.au/adelaide-moving-guides/storage-planning-adelaide/\"\n        }\n      ]\n    }\n  ]\n}"
-    ],
-    "contentFile": "content/adelaide-moving-guides/storage-planning-adelaide/index.html"
-  },
-  {
     "output": "adelaide-moving-guides/moving-from-apartment-buildings-adelaide/index.html",
     "layout": "standard",
     "title": "Moving from Apartment Buildings in Adelaide | ZQ Removals",

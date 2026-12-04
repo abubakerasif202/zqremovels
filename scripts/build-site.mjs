@@ -1338,7 +1338,7 @@ const suburbV4Registry = {
     intents: ['office', 'packing', 'interstate'],
     nearbyCorridors: ['North Terrace', 'King William Street', 'Grenfell Street'],
     ctaTheme: 'Book apartment move',
-    supportGuide: '/adelaide-moving-guides/apartment-lift-bookings-adelaide/',
+    supportGuide: '/adelaide-moving-guides/apartment-moving-tips-adelaide/',
   },
   glenelg: {
     region: 'coastal',
@@ -1347,7 +1347,7 @@ const suburbV4Registry = {
     intents: ['furniture', 'packing', 'interstate'],
     nearbyCorridors: ['Jetty Road', 'Brighton Road', 'Anzac Highway'],
     ctaTheme: 'Plan coastal move',
-    supportGuide: '/adelaide-moving-guides/coastal-moving-access-adelaide/',
+    supportGuide: '/adelaide-moving-guides/apartment-moving-tips-adelaide/',
   },
   marion: {
     region: 'south',
@@ -1356,7 +1356,7 @@ const suburbV4Registry = {
     intents: ['office', 'packing', 'furniture'],
     nearbyCorridors: ['Marion Road', 'Sturt Road', 'Diagonal Road'],
     ctaTheme: 'Get suburb-specific quote',
-    supportGuide: '/adelaide-moving-guides/pricing-breakdown-adelaide/',
+    supportGuide: '/adelaide-moving-guides/removalists-cost-adelaide/',
   },
   salisbury: {
     region: 'north',
@@ -1365,7 +1365,7 @@ const suburbV4Registry = {
     intents: ['furniture', 'packing', 'interstate'],
     nearbyCorridors: ['Salisbury Highway', 'Commercial Road', 'Park Terrace'],
     ctaTheme: 'Get suburb-specific quote',
-    supportGuide: '/adelaide-moving-guides/storage-planning-adelaide/',
+    supportGuide: '/adelaide-moving-guides/prepare-house-move-adelaide/',
   },
   elizabeth: {
     region: 'north',
@@ -1374,7 +1374,7 @@ const suburbV4Registry = {
     intents: ['furniture', 'packing', 'interstate'],
     nearbyCorridors: ['Main North Road', 'Philip Highway', 'Groth Road'],
     ctaTheme: 'Get suburb-specific quote',
-    supportGuide: '/adelaide-moving-guides/how-long-moves-take-adelaide/',
+    supportGuide: '/adelaide-moving-guides/best-time-to-move-adelaide/',
   },
   reynella: {
     region: 'south',
@@ -1383,7 +1383,7 @@ const suburbV4Registry = {
     intents: ['furniture', 'packing', 'interstate'],
     nearbyCorridors: ['Main South Road', 'Old South Road', 'Pimpala Road'],
     ctaTheme: 'Book family-home move',
-    supportGuide: '/adelaide-moving-guides/avoiding-damage-adelaide/',
+    supportGuide: '/adelaide-moving-guides/how-to-prepare-furniture-for-moving/',
   },
   noarlunga: {
     region: 'coastal',
@@ -1392,7 +1392,7 @@ const suburbV4Registry = {
     intents: ['office', 'packing', 'interstate'],
     nearbyCorridors: ['Main South Road', 'Dyson Road', 'Beach Road'],
     ctaTheme: 'Plan coastal move',
-    supportGuide: '/adelaide-moving-guides/storage-planning-adelaide/',
+    supportGuide: '/adelaide-moving-guides/prepare-house-move-adelaide/',
   },
   seaford: {
     region: 'coastal',
@@ -1401,7 +1401,7 @@ const suburbV4Registry = {
     intents: ['furniture', 'packing', 'interstate'],
     nearbyCorridors: ['Seaford Road', 'Main South Road', 'Commercial Road'],
     ctaTheme: 'Plan coastal family move',
-    supportGuide: '/adelaide-moving-guides/coastal-moving-access-adelaide/',
+    supportGuide: '/adelaide-moving-guides/prepare-house-move-adelaide/',
   },
   'north-adelaide': {
     region: 'cbd',
@@ -1410,7 +1410,7 @@ const suburbV4Registry = {
     intents: ['office', 'packing', 'interstate'],
     nearbyCorridors: ['O\'Connell Street', 'Morphett Street', 'Park Terrace'],
     ctaTheme: 'Book inner-north move',
-    supportGuide: '/adelaide-moving-guides/avoiding-damage-adelaide/',
+    supportGuide: '/adelaide-moving-guides/how-to-prepare-furniture-for-moving/',
   },
   'hallett-cove': {
     region: 'coastal',
@@ -1419,7 +1419,7 @@ const suburbV4Registry = {
     intents: ['furniture', 'packing', 'interstate'],
     nearbyCorridors: ['Lonsdale Road', 'Main South Road', 'Ocean Boulevard'],
     ctaTheme: 'Plan split-level move',
-    supportGuide: '/adelaide-moving-guides/how-long-moves-take-adelaide/',
+    supportGuide: '/adelaide-moving-guides/how-to-prepare-furniture-for-moving/',
   },
   norwood: {
     region: 'eastern',
@@ -1428,7 +1428,7 @@ const suburbV4Registry = {
     intents: ['office', 'packing', 'furniture'],
     nearbyCorridors: ['The Parade', 'Magill Road', 'Portrush Road'],
     ctaTheme: 'Book eastern-corridor move',
-    supportGuide: '/adelaide-moving-guides/pricing-breakdown-adelaide/',
+    supportGuide: '/adelaide-moving-guides/removalists-cost-adelaide/',
   },
   'mawson-lakes': {
     region: 'north',
@@ -1437,7 +1437,7 @@ const suburbV4Registry = {
     intents: ['office', 'packing', 'interstate'],
     nearbyCorridors: ['Main North Road', 'Garden Tce', 'University Blvd'],
     ctaTheme: 'Book apartment move',
-    supportGuide: '/adelaide-moving-guides/apartment-lift-bookings-adelaide/',
+    supportGuide: '/adelaide-moving-guides/apartment-moving-tips-adelaide/',
   },
 };
 
@@ -1512,10 +1512,15 @@ const seoGuideLibrary = {
     url: '/adelaide-moving-guides/avoiding-damage-adelaide/',
     cta: 'Read the damage-prevention guide',
   },
-  storagePlanning: {
-    title: 'Storage planning Adelaide',
-    url: '/adelaide-moving-guides/storage-planning-adelaide/',
-    cta: 'Read the storage-planning guide',
+  apartmentTips: {
+    title: 'Apartment moving tips Adelaide',
+    url: '/adelaide-moving-guides/apartment-moving-tips-adelaide/',
+    cta: 'Read the apartment-moving guide',
+  },
+  furniturePrep: {
+    title: 'How to prepare furniture for moving',
+    url: '/adelaide-moving-guides/how-to-prepare-furniture-for-moving/',
+    cta: 'Read the furniture-preparation guide',
   },
   heavyFurniture: {
     title: 'Moving heavy furniture in Adelaide',
