@@ -4,7 +4,7 @@ ZQ Property Clearance went live on 1 December 2026. This page covers what change
 
 ## Public clearance form delivery
 
-The Web3Forms cutover routes new submissions to the moving quote inbox under **Clearance assessment request - ZQ Removals**. Web3Forms acceptance triggers the on-page receipt. Check the inbox for new requests and contact customers from there. The Redis and Resend workflow below applies to legacy references and outstanding jobs. Leave the worker active while these jobs are being handled. New Web3Forms submissions do not create a Redis lead, enqueue retries, or send a Resend acknowledgement. A timeout can occur after the provider accepted the request; a manual retry can therefore deliver a duplicate. Provider acceptance does not prove inbox arrival. Verify the access key's destination in Web3Forms or with an authorised inbox test before declaring delivery verified.
+The Web3Forms cutover uses a dedicated clearance form key and labels new submissions **Clearance assessment request - ZQ Removals**. Web3Forms acceptance triggers the on-page receipt. Check the inbox for new requests and contact customers from there. The Redis and Resend workflow below applies to legacy references and outstanding jobs. Leave the worker active while these jobs are being handled. New Web3Forms submissions do not create a Redis lead, enqueue retries, or send a Resend acknowledgement. A timeout can occur after the provider accepted the request; a manual retry can therefore deliver a duplicate. Provider acceptance does not prove inbox arrival. Verify the access key's destination in Web3Forms or with an authorised inbox test before declaring delivery verified.
 
 ## Operator enquiry access
 

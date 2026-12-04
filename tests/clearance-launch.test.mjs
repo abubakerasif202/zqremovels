@@ -119,3 +119,12 @@ test('the project gallery exposes only approved local photo pairs and renders no
   assert.match(markup, /After clearance/);
   assert.match(markup, /loading="lazy"/);
 });
+
+test('clearance uses a distinct provider key without changing moving quote settings', async () => {
+  const { web3formsFields, clearanceWeb3FormsFields } = await import('../site-src/data/web3forms.mjs');
+  const moving = web3formsFields('Quote request - ZQ Removals');
+  const clearance = clearanceWeb3FormsFields();
+  assert.deepEqual(clearance.map(field => field.name), moving.map(field => field.name));
+  assert.notEqual(clearance[0].value, moving[0].value);
+  assert.equal(clearance.find(field => field.name === 'subject').value, 'Clearance assessment request - ZQ Removals');
+});
