@@ -2,6 +2,10 @@
 
 ZQ Property Clearance went live on 1 December 2026. This page covers what changed at launch. It builds on the [keyword map](06-keyword-research.md), [local SEO strategy](08-local-seo-strategy.md), [Business Profile plan](10-google-business-profile.md), [Ads plan](11-google-ads-strategy.md), [lead management](12-lead-management.md) and [90-day plan](16-90-day-growth-plan.md). Where those say pages are review-only or the quote page is noindex, this page supersedes them: all ten published routes are indexed.
 
+## Public clearance form delivery
+
+The Web3Forms cutover routes new submissions to the moving quote inbox under **Clearance assessment request - ZQ Removals**. Web3Forms acceptance triggers the on-page receipt. Check the inbox for new requests and contact customers from there. The Redis and Resend workflow below applies to legacy references and outstanding jobs. Leave the worker active while these jobs are being handled. New Web3Forms submissions do not create a Redis lead, enqueue retries, or send a Resend acknowledgement. A timeout can occur after the provider accepted the request; a manual retry can therefore deliver a duplicate. Provider acceptance does not prove inbox arrival. Verify the access key's destination in Web3Forms or with an authorised inbox test before declaring delivery verified.
+
 ## Operator enquiry access
 
 Operators: Qasim Ali (primary) and Abubakar Asif (backup). Each has a personal token. Redis and mail credentials stay on the server. A token reads one enquiry at a time by its exact reference; it cannot list, search, change or send.

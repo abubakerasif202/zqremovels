@@ -1,3 +1,4 @@
+import { web3formsEndpoint, web3formsFields } from '../site-src/data/web3forms.mjs';
 import { clearanceBuildMode, clearanceReadiness } from '../lib/clearance/activation.server.mjs';
 import { clearanceProviderSettings } from '../lib/clearance/provider.server.mjs';
 import { clearanceGalleryFiles, clearancePreviewPages, clearanceReleasePages, renderClearanceHome, renderClearanceShell } from '../site-src/data/clearance-pages.mjs';
@@ -4563,10 +4564,7 @@ function injectSeoV5GuideFaq(content, page) {
 
 function injectLeadMachineHiddenFields(content) {
   const hiddenFields = [
-    { name: 'access_key', value: '80c3ff0c-7ae6-4aa7-bb66-567612739824' },
-    { name: 'subject', value: 'Quote request - ZQ Removals' },
-    { name: 'from_name', value: 'ZQ Removals Website' },
-    { name: 'redirect', value: 'https://zqremovalsadelaide.com.au/thank-you/' },
+    ...web3formsFields('Quote request - ZQ Removals'),
     { name: 'utm_source', value: '', attr: 'data-attribution-field="utm_source"' },
     { name: 'utm_medium', value: '', attr: 'data-attribution-field="utm_medium"' },
     { name: 'utm_campaign', value: '', attr: 'data-attribution-field="utm_campaign"' },
@@ -4587,9 +4585,9 @@ function injectLeadMachineHiddenFields(content) {
     let next = match;
 
     if (/\baction="/i.test(next)) {
-      next = next.replace(/\saction="[^"]*"/i, ' action="https://api.web3forms.com/submit"');
+      next = next.replace(/\saction="[^"]*"/i, ` action="${web3formsEndpoint}"`);
     } else {
-      next = next.replace(/>$/, ' action="https://api.web3forms.com/submit">');
+      next = next.replace(/>$/, ` action="${web3formsEndpoint}">`);
     }
 
     if (!/\bmethod="/i.test(next)) {

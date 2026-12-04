@@ -47,8 +47,14 @@ test('every published clearance page is indexable only when indexing is on, and 
   const source = readFileSync(new URL('../site-src/content/clearance/quote.html', import.meta.url), 'utf8');
   const published = renderClearanceShell(source, quotePage);
   assert.doesNotMatch(published, /data-clearance-preview|Preview only|does not send enquiries/);
-  assert.match(published, /data-clearance-enquiry data-clearance-live method="post"/);
-  assert.match(renderClearanceShell(source, { ...quotePage, clearanceLive: false }), /Preview only/);
+  assert.match(published, /data-clearance-enquiry method="post" action="https:\/\/api\.web3forms\.com\/submit"/);
+  for (const field of ['access_key', 'subject', 'redirect']) {
+    assert.ok(published.includes(`name="${field}"`), field);
+  }
+  assert.doesNotMatch(published, /data-clearance-submit disabled|disabled data-clearance-private/);
+  const preview = renderClearanceShell(source, { ...quotePage, clearanceLive: false });
+  assert.match(preview, /Preview only/);
+  assert.doesNotMatch(preview, /api\.web3forms\.com|name="access_key"/);
   // The published page has no preview paragraph, so the script must not require one.
   const script = readFileSync(new URL('../clearance-quote.mjs', import.meta.url), 'utf8');
   assert.doesNotMatch(script, /\[data-clearance-preview\]'\)\./);

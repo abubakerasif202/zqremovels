@@ -4,14 +4,11 @@ import test from 'node:test';
 
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 
-// With trailingSlash on, Vercel answers /api/name with a 308 to /api/name/.
-// The enquiry client uses redirect: 'error' and Vercel Cron never follows redirects.
-test('clearance API callers use the slash form that Vercel serves without redirecting', () => {
-  assert.equal(JSON.parse(read('vercel.json')).trailingSlash, true);
-  const callers = [
-    ...read('clearance-quote.mjs').matchAll(/['"](\/api\/[^'"]*)['"]/g),
-    ...read('site-src/content/clearance/quote.html').matchAll(/action="(\/api\/[^"]*)"/g),
-  ].map(match => match[1]);
-  assert.equal(callers.length, 2);
-  for (const path of callers) assert.equal(path, '/api/clearance-enquiry/');
+test('the legacy clearance outbox cron keeps its slash route and the public form avoids the legacy API', () => {
+  const config = JSON.parse(read('vercel.json'));
+  assert.equal(config.trailingSlash, true);
+  assert.ok(config.crons.some(({ path }) => path === '/api/clearance-outbox/'));
+  for (const file of ['clearance-quote.mjs', 'site-src/content/clearance/quote.html']) {
+    assert.doesNotMatch(read(file), /\/api\/clearance-enquiry/);
+  }
 });
