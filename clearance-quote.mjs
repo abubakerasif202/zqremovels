@@ -128,7 +128,14 @@ function initialize(form) {
   });
 
   async function reveal() {
-    if (new URLSearchParams(location.search).get('intent') === 'partner') {
+    const query = new URLSearchParams(location.search);
+    const service = form.elements.namedItem('service');
+    const requestedServices = query.getAll('service');
+    if (!service.value && requestedServices.length === 1 &&
+        Array.from(service.options).some(option => option.value === requestedServices[0] && option.value)) {
+      service.value = requestedServices[0];
+    }
+    if (query.get('intent') === 'partner') {
       form.querySelector('[data-clearance-referral]').hidden = false;
       form.querySelector('[data-clearance-referral-copy]').hidden = false;
       form.elements.namedItem('partnerRole').disabled = false;

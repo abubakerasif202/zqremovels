@@ -59,7 +59,7 @@ test('keeps ZQ branding and uses the consolidated house clearance heading', () =
 
 test('mobile shortcuts preserve referral intent and leave the walkthrough controls unobstructed', () => {
   assert.deepEqual(clearanceQuickAction(get('property-clearance-adelaide')), {
-    href: '/get-clearance-quote/', label: 'Enquiry walkthrough',
+    href: '/get-clearance-quote/?service=full', label: 'Enquiry walkthrough',
   });
   assert.deepEqual(clearanceQuickAction(get('clearance-partnerships')), {
     href: '/get-clearance-quote/?intent=partner', label: 'Referral walkthrough',
