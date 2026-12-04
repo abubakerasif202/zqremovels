@@ -11,3 +11,10 @@ export function web3formsFields(subject) {
   const [accessKey, ...fallbackFields] = sharedFields;
   return [accessKey, { name: 'subject', value: subject }, ...fallbackFields];
 }
+
+export function clearanceWeb3FormsFields() {
+  return web3formsFields('Clearance assessment request - ZQ Removals')
+    .map(field => field.name === 'access_key'
+      ? { ...field, value: 'f1d0342d-1fe8-4128-8432-23960e4249cd' }
+      : field);
+}

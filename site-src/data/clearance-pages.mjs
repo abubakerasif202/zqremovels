@@ -1,4 +1,4 @@
-import { web3formsEndpoint, web3formsFields } from './web3forms.mjs';
+import { web3formsEndpoint, clearanceWeb3FormsFields } from './web3forms.mjs';
 import clearanceServiceData from '../../lib/clearance/services.cjs';
 import { businessIdentity } from './business.mjs';
 
@@ -368,7 +368,7 @@ export function clearanceQuickAction(page) {
 
 export function renderClearanceShell(content, page) {
   const walkthrough = page.canonical === site + quote;
-  const fields = web3formsFields('Clearance assessment request - ZQ Removals')
+  const fields = clearanceWeb3FormsFields()
     .map(({ name, value }) => `<input type="hidden" name="${name}" value="${escape(value)}">`).join('');
   const published = page.clearanceLive && walkthrough
     ? content.replace(/\s*<p data-clearance-preview>[^<]*<\/p>/, '')
