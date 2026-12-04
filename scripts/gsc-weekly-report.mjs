@@ -9,7 +9,7 @@ const SITE = 'https://zqremovalsadelaide.com.au';
 const PRIORITY_PAGES = ['/', '/office-removals-adelaide/', '/removalists-adelaide-prices/',
   '/adelaide-moving-guides/removalists-cost-adelaide/', '/same-day-removalists-adelaide/', '/removalists-hyde-park/',
   '/removalists-unley-park/', '/removalists-malvern/', '/removalists-medindie/', '/removalists-toorak-gardens/',
-  '/services/piano-movers-adelaide/', '/property-clearance-adelaide/', '/house-clearance-adelaide/',
+  '/services/piano-movers-adelaide/', '/property-clearance-adelaide/',
   '/deceased-estate-clearance-adelaide/', '/house-clearance-prices-adelaide/', '/furniture-disposal-adelaide/',
   '/downsizing-services-adelaide/', '/garage-clearance-adelaide/', '/get-clearance-quote/', '/clearance-partnerships/',
   '/clearance-restricted-items/'];

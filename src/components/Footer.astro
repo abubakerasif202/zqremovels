@@ -2,7 +2,7 @@
 import { businessIdentity, googleReviews } from '../../site-src/data/business.mjs';
 import { renderAgencyCreditHtml } from '../../site-src/data/agency-credit.mjs';
 
-const { clearanceContact } = Astro.props;
+const { clearance = false, clearanceContact } = Astro.props;
 const currentYear = new Date().getFullYear();
 const agencyCreditHtml = renderAgencyCreditHtml();
 ---
@@ -41,6 +41,7 @@ const agencyCreditHtml = renderAgencyCreditHtml();
           <h2 class="footer-title footer-title-styled">Services</h2>
           <ul class="footer-link-list">
             <li><a href="/house-removals-adelaide/">Home move services</a></li>
+            {clearance && <li><a href="/property-clearance-adelaide/">House clearance</a></li>}
             <li><a href="/furniture-removalists-adelaide/">Furniture handling support</a></li>
             <li><a href="/office-removals-adelaide/">Office relocation planning</a></li>
             <li><a href="/apartment-removalists-adelaide/">Apartment access planning</a></li>

@@ -12,7 +12,6 @@ const movingTemplates = [
 
 const clearanceTemplates = [
   '/property-clearance-adelaide/',
-  '/house-clearance-adelaide/',
   '/deceased-estate-clearance-adelaide/',
   '/downsizing-services-adelaide/',
   '/furniture-disposal-adelaide/',

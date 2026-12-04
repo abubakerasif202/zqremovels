@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import path from 'node:path';
+import { clearanceBuildMode } from '../lib/clearance/activation.server.mjs';
+import { clearanceReleasePages } from '../site-src/data/clearance-pages.mjs';
 
 // Requires a completed `npm run build` (site-dist).
 const HOST = 'https://zqremovalsadelaide.com.au';
@@ -12,6 +14,11 @@ const isPlain = (source) => !/[:*()]/.test(source);
 
 const rules = vercel.redirects.filter((rule) => isPlain(rule.source));
 const sources = new Set(rules.map((rule) => rule.source));
+
+// Normal builds omit the clearance hub behind its publish gate. Indexed builds must resolve it on disk.
+const clearanceHub = '/property-clearance-adelaide/';
+const gatedHouseAlias = clearanceBuildMode(process.env) === 'off'
+  && clearanceReleasePages(true).some(page => toPath(page.canonical) === clearanceHub);
 
 const builtExists = (p) => existsSync(path.join(DIST, p)) && (p.endsWith('/') ? existsSync(path.join(DIST, p, 'index.html')) : true);
 
@@ -61,7 +68,9 @@ test('no plain redirect rule chains, loops, duplicates or targets a missing page
     const destination = toPath(rule.destination);
     assert.notEqual(destination, rule.source, `${rule.source} loops`);
     assert.ok(!sources.has(destination), `${rule.source} chains through ${destination}`);
-    assert.ok(builtExists(destination), `${rule.source} -> ${destination} is not built`);
+    const gated = gatedHouseAlias && destination === clearanceHub
+      && ['/house-clearance-adelaide', '/house-clearance-adelaide/', '/house-clearance-adelaide/index.html'].includes(rule.source);
+    assert.ok(builtExists(destination) || gated, `${rule.source} -> ${destination} is not built`);
   }
 });
 

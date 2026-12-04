@@ -98,3 +98,7 @@
 - Replace AI imagery with real project photography when available
 - If verified business hours or more profile URLs exist, add them to schema
 - Continue the same level of manual copy improvement for lower-priority suburb pages if they become traffic drivers
+
+### Clearance redirect rationale
+
+The three house-clearance variants in `vercel.json` return 301 to `/property-clearance-adelaide/`. Owner approval for public indexing is recorded on 2026-12-01 in `lib/clearance/activation.server.mjs`. Before launch, clearance pages were noindex previews. The sitemap history records 2026-12-01 for the house and pricing URLs, and saved Search Console exports through 2026-11-23 contain neither URL. This supports consolidation as a launch-stage decision with no measured 90-day performance. The pricing guide keeps `/house-clearance-prices-adelaide/`.

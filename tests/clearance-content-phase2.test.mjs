@@ -8,11 +8,10 @@ const get = (slug) => pages.find(page => page.output === `${slug}/index.html`);
 const cardLinks = (page) => [...page.contentHtml.matchAll(/<article class="zqh-service-card clearance-card">(?:(?!<\/article>)[\s\S])*?<h3><a href="([^"]+)"/g)].map(match => match[1]);
 
 test('retains existing noindex routes and gives service pages distinct useful metadata and FAQs', () => {
-  assert.equal(pages.length, 14);
+  assert.equal(pages.length, 13);
   assert.ok(pages.every(page => page.robots === 'noindex,nofollow'));
   const targets = [
-    ['house-clearance-adelaide', /full or partial/i, /What if only one room needs clearing/],
-    ['deceased-estate-clearance-adelaide', /executors and families/i, /Can an interstate executor/],
+    ['deceased-estate-clearance-adelaide', /executors, families and lawyers/i, /Can an interstate executor/],
     ['downsizing-services-adelaide', /senior downsizing/i, /Do I need a complete inventory/],
     ['furniture-disposal-adelaide', /unwanted furniture/i, /Do I need to move furniture outside/],
     ['garage-clearance-adelaide', /garage and shed/i, /What can stay in the garage/],
@@ -30,9 +29,8 @@ test('retains existing noindex routes and gives service pages distinct useful me
 });
 
 test('relates only useful alternatives and routes deceased estate cost intent to one pricing guide', () => {
-  assert.deepEqual(cardLinks(get('house-clearance-adelaide')), ['/deceased-estate-clearance-adelaide/', '/pre-sale-property-clearance-adelaide/', '/furniture-disposal-adelaide/']);
   const estate = get('deceased-estate-clearance-adelaide');
-  assert.deepEqual(cardLinks(estate), ['/house-clearance-adelaide/', '/downsizing-services-adelaide/', '/clearance-partnerships/']);
+  assert.deepEqual(cardLinks(estate), ['/downsizing-services-adelaide/', '/clearance-partnerships/']);
   assert.match(estate.contentHtml, /href="\/house-clearance-prices-adelaide\/#estate-clearance-cost"/);
   const pricing = get('house-clearance-prices-adelaide');
   assert.match(pricing.contentHtml, /id="estate-clearance-cost"/);
@@ -50,13 +48,12 @@ test('uses the existing preview routes for privacy-conscious professional referr
   assert.match(html, /href="\/get-clearance-quote\/\?intent=partner"[^>]*>View the referral walkthrough/);
 });
 
-test('keeps ZQ branding and separates the labelled illustration from customer proof', () => {
+test('keeps ZQ branding and uses the consolidated house clearance heading', () => {
   const hub = get('property-clearance-adelaide');
   const html = renderClearanceShell(hub.contentHtml, hub);
   assert.match(html, /class="zqh clearance-main"/);
-  assert.match(html, /<h1>Property clearance in Adelaide<\/h1>/);
-  assert.match(html, /Professional house &amp; deceased estate clearances/);
-  assert.match(html, /Illustrative floor plan\. Not a ZQ project\./);
+  assert.match(html, /<h1>House Clearance Adelaide<\/h1>/);
+  assert.doesNotMatch(html, /clearance-plan\.svg/);
   assert.match(html, /href="\/clearance-partnerships\/"[^>]*>Partner referrals/);
 });
 

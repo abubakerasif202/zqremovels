@@ -14,18 +14,18 @@ test('the estate page answers deceased estate furniture removal without appraisa
   assert.ok(linksTo('deceased-estate-clearance-adelaide', 'furniture-disposal-adelaide'));
 });
 
-test('the house page explains full and partial house clearance scope', () => {
-  const page = text('house-clearance-adelaide');
+test('the clearance hub explains full and partial house clearance scope', () => {
+  const page = text('property-clearance-adelaide');
   assert.match(page, /Full house clearance or partial\?/);
   assert.match(page, /garage or shed is included only when the written scope lists it/i);
-  assert.ok(linksTo('house-clearance-adelaide', 'garage-clearance-adelaide'));
+  assert.ok(linksTo('property-clearance-adelaide', 'garage-clearance-adelaide'));
 });
 
 test('the garage page covers planning a garage clearance with hazards left undisturbed', () => {
   const page = text('garage-clearance-adelaide');
   assert.match(page, /Planning a garage clearance in Adelaide/);
   assert.match(page, /leave .{0,40}untouched/i);
-  assert.ok(linksTo('garage-clearance-adelaide', 'house-clearance-adelaide'));
+  assert.ok(linksTo('garage-clearance-adelaide', 'property-clearance-adelaide'));
 });
 
 test('the restricted items page explains exclusions, disclosure, retained items and next steps', () => {
@@ -39,7 +39,7 @@ test('the restricted items page explains exclusions, disclosure, retained items 
 });
 
 test('new clearance copy states no prices, rates, speed or unsupported specialist services', () => {
-  for (const slug of ['deceased-estate-clearance-adelaide', 'house-clearance-adelaide', 'garage-clearance-adelaide', 'clearance-restricted-items']) {
+  for (const slug of ['deceased-estate-clearance-adelaide', 'property-clearance-adelaide', 'garage-clearance-adelaide', 'clearance-restricted-items']) {
     assert.doesNotMatch(text(slug), /\$\s?\d|per (?:hour|30)|hourly|same[- ]day|free (?:quote|assessment)|we (?:remove|dispose of) (?:asbestos|hazardous)/i, slug);
   }
 });

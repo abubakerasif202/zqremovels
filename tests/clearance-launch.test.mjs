@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { clearanceBuildMode, approvedClearanceRelease } from '../lib/clearance/activation.server.mjs';
 import { clearanceReleasePages, clearanceNavigation, renderClearanceHome, renderClearanceShell } from '../site-src/data/clearance-pages.mjs';
+import { clearanceLinkTargets } from './helpers/clearance-routes.mjs';
 
 const evidence = { serviceScope: true, publicRelease: true, indexableRoutes: true, durableAdmission: true, customerMail: true, staffMail: true };
 const env = {
@@ -33,12 +34,12 @@ test('publication requires reviewed evidence and the approved intake and deliver
 
 test('every published clearance page is indexable only when indexing is on, and its links reach published routes', () => {
   const pages = clearanceReleasePages(true);
-  assert.equal(pages.length, 14);
+  assert.equal(pages.length, 13);
   const utilities = ['clearance-restricted-items', 'clearance-partnerships', 'get-clearance-quote'];
   assert.deepEqual(pages.filter(page => page.robots === 'noindex,follow').map(page => page.output),
     utilities.map(slug => `${slug}/index.html`));
   const indexable = pages.filter(page => page.robots === 'index,follow');
-  assert.equal(indexable.length, 11);
+  assert.equal(indexable.length, 10);
   assert.equal(clearanceReleasePages(false).filter(page => page.robots === 'index,follow').length, 0);
   assert.ok(indexable.every(page => page.jsonLd.length > 0));
   assert.ok(pages.filter(page => page.robots === 'noindex,follow').every(page => page.jsonLd.length === 0));
@@ -51,14 +52,14 @@ test('every published clearance page is indexable only when indexing is on, and 
   // The published page has no preview paragraph, so the script must not require one.
   const script = readFileSync(new URL('../clearance-quote.mjs', import.meta.url), 'utf8');
   assert.doesNotMatch(script, /\[data-clearance-preview\]'\)\./);
-  const routes = new Set(pages.map(page => '/' + page.output.replace(/index\.html$/, '')));
+  const routes = clearanceLinkTargets(pages);
   for (const page of pages) {
-    for (const [, href] of (page.contentHtml || '').matchAll(/href="(\/[a-z-]+\/)[^"]*"/g)) {
+    for (const [, href] of (page.contentHtml || '').matchAll(/href="(\/[^"#?]+)(?:[#?][^"]*)?"/g)) {
       assert.ok(routes.has(href), href);
     }
     assert.doesNotMatch(JSON.stringify(page.jsonLd), /priceRange|priceCurrency|aggregateRating|www\.zqremovals/);
   }
-  assert.ok(pages.find(page => page.output === 'house-clearance-adelaide/index.html').jsonLd.map(JSON.parse).some(block => block['@type'] === 'Service'));
+  assert.ok(pages.find(page => page.output === 'property-clearance-adelaide/index.html').jsonLd.map(JSON.parse).some(block => block['@type'] === 'Service'));
   for (const [, href] of clearanceNavigation) assert.ok(routes.has(href.split('#')[0]), href);
   assert.match(renderClearanceHome('local-review'), /clearance-launch-title/);
   assert.equal(renderClearanceHome('off'), '');
@@ -100,7 +101,7 @@ test('the four approved services have distinct metadata and exactly one Service 
 test('the project gallery exposes only approved local photo pairs and renders no empty section', async () => {
   const { renderClearanceGallery } = await import('../site-src/data/clearance-pages.mjs');
   const pair = {
-    slug: 'house-clearance-adelaide', approved: true, label: 'Owner-approved example',
+    slug: 'property-clearance-adelaide', approved: true, label: 'Owner-approved example',
     before: '/clearance-projects/approved-before.webp', beforeAlt: 'Contents in agreed clearance area',
     after: '/clearance-projects/approved-after.webp', afterAlt: 'Agreed clearance area after collection',
   };
