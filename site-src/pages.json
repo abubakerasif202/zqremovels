@@ -267,22 +267,22 @@
     "output": "adelaide-moving-guides/removalists-cost-adelaide/index.html",
     "layout": "standard",
     "title": "What Affects Removalist Costs in Adelaide? | ZQ Removals",
-    "description": "Inventory, stairs, lifts, parking, carry distance and packing all change how long a move takes. A practical guide to Adelaide removalist cost factors.",
+    "description": "Estimate loading time, carry distance, stairs and packing for an Adelaide move. Use the same inventory and access notes to compare removalist quotes.",
     "canonical": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/removalists-cost-adelaide/",
     "robots": "index,follow,max-image-preview:large",
     "themeColor": "#10151d",
     "ogTitle": "What Affects Removalist Costs in Adelaide? | ZQ Removals",
-    "ogDescription": "Inventory, stairs, lifts, parking, carry distance and packing all change how long a move takes. A practical guide to Adelaide removalist cost factors.",
+    "ogDescription": "Estimate loading time, carry distance, stairs and packing for an Adelaide move. Use the same inventory and access notes to compare removalist quotes.",
     "ogType": "article",
     "ogUrl": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/removalists-cost-adelaide/",
     "ogImage": "https://zqremovalsadelaide.com.au/zq-removals-social-share.webp",
     "twitterCard": "summary_large_image",
     "twitterTitle": "What Affects Removalist Costs in Adelaide? | ZQ Removals",
-    "twitterDescription": "Inventory, stairs, lifts, parking, carry distance and packing all change how long a move takes. A practical guide to Adelaide removalist cost factors.",
+    "twitterDescription": "Estimate loading time, carry distance, stairs and packing for an Adelaide move. Use the same inventory and access notes to compare removalist quotes.",
     "twitterImage": "https://zqremovalsadelaide.com.au/zq-removals-social-share.webp",
     "refresh": "",
     "jsonLd": [
-      "{\n  \"@context\": \"https://schema.org\",\n  \"@type\": \"Article\",\n  \"@id\": \"https://zqremovalsadelaide.com.au/adelaide-moving-guides/removalists-cost-adelaide/#article\",\n  \"headline\": \"What changes the cost of an Adelaide removal\",\n  \"description\": \"Inventory, stairs, lifts, parking, carry distance and packing all change how long a move takes. A practical guide to Adelaide removalist cost factors.\",\n  \"mainEntityOfPage\": \"https://zqremovalsadelaide.com.au/adelaide-moving-guides/removalists-cost-adelaide/\",\n  \"url\": \"https://zqremovalsadelaide.com.au/adelaide-moving-guides/removalists-cost-adelaide/\",\n  \"image\": \"https://zqremovalsadelaide.com.au/zq-removals-social-share.webp\",\n  \"author\": {\n    \"@type\": \"Organization\",\n    \"name\": \"ZQ Removals\",\n    \"url\": \"https://zqremovalsadelaide.com.au/\"\n  },\n  \"publisher\": {\n    \"@id\": \"https://zqremovalsadelaide.com.au/#business\"\n  },\n  \"dateModified\": \"2026-09-28\"\n}"
+      "{\n  \"@context\": \"https://schema.org\",\n  \"@type\": \"Article\",\n  \"@id\": \"https://zqremovalsadelaide.com.au/adelaide-moving-guides/removalists-cost-adelaide/#article\",\n  \"headline\": \"What changes the cost of an Adelaide removal\",\n  \"description\": \"Estimate loading time, carry distance, stairs and packing for an Adelaide move. Use the same inventory and access notes to compare removalist quotes.\",\n  \"mainEntityOfPage\": \"https://zqremovalsadelaide.com.au/adelaide-moving-guides/removalists-cost-adelaide/\",\n  \"url\": \"https://zqremovalsadelaide.com.au/adelaide-moving-guides/removalists-cost-adelaide/\",\n  \"image\": \"https://zqremovalsadelaide.com.au/zq-removals-social-share.webp\",\n  \"author\": {\n    \"@type\": \"Organization\",\n    \"name\": \"ZQ Removals\",\n    \"url\": \"https://zqremovalsadelaide.com.au/\"\n  },\n  \"publisher\": {\n    \"@id\": \"https://zqremovalsadelaide.com.au/#business\"\n  },\n  \"dateModified\": \"2026-09-28\"\n}"
     ],
     "contentFile": "content/adelaide-moving-guides/removalists-cost-adelaide/index.html"
   },

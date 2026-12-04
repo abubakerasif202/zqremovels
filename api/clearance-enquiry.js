@@ -1,12 +1,13 @@
 'use strict';
 
+const { clearanceServices } = require('../lib/clearance/services.cjs');
 const { Buffer } = require('node:buffer');
 const MAX_BYTES = 12_288;
 const ADMISSION_TIMEOUT_MS = 5_000;
 const PENDING_RETRY_SECONDS = 5;
 const UUID = /^[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/i;
 const CHOICES = {
-  service: ['full', 'partial', 'estate', 'downsizing', 'garage-shed', 'furniture', 'commercial', 'rental', 'other'],
+  service: Object.keys(clearanceServices),
   propertyType: ['house', 'unit', 'commercial', 'other', 'unsure'],
   bedrooms: ['studio', '1', '2', '3', '4', '5+', 'unsure', 'not-applicable'],
   propertySize: ['item-or-room', 'studio', '1-bedroom', '2-bedrooms', '3-bedrooms', '4-plus-bedrooms', 'garage-shed', 'unsure'],
@@ -24,7 +25,6 @@ const CHOICES = {
   partnerRole: ['agent', 'estate-solicitor', 'executor', 'property-manager', 'retirement-village', 'aged-care', 'organiser', 'auction-house'],
 };
 const REQUIRED_CHOICES = new Set(['service', 'propertyType', 'preferredContact']);
-const LAUNCH_SERVICES = new Set(['full', 'partial', 'estate', 'downsizing', 'garage-shed', 'furniture', 'other']);
 const ITEM_TYPES = ['furniture', 'appliances', 'household', 'heavy', 'outdoor'];
 const FIELDS = new Set([
   ...Object.keys(CHOICES), 'submissionId', 'consent', 'suburb', 'postcode', 'name',
@@ -61,7 +61,6 @@ function validate(value, requireCompact) {
   if (value.consent !== true) invalid('consent');
   const compact = value.propertySize !== undefined;
   if (requireCompact && !compact) invalid('propertySize');
-  if (compact && !LAUNCH_SERVICES.has(value.service)) invalid('service');
   const lead = { submissionId: value.submissionId.toLowerCase(), consent: true };
   for (const [key, values] of Object.entries(CHOICES)) {
     if (value[key] !== undefined || key === 'service' || (!compact && REQUIRED_CHOICES.has(key))) {

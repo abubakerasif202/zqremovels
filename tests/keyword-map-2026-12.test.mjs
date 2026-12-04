@@ -69,3 +69,16 @@ test('keyword map: prices page answers "how much do removalists cost in Adelaide
   assert.match(html, /How much do removalists cost in Adelaide\?/);
   assert.equal((html.match(/"@type":\s*"FAQPage"/g) || []).length, 1, 'one FAQPage block');
 });
+
+test('pricing, planning and urgent routes offer distinct next steps', () => {
+  const rates = page('removalists-adelaide-prices/index.html');
+  const guide = page('adelaide-moving-guides/removalists-cost-adelaide/index.html');
+  const urgent = page('same-day-removalists-adelaide/index.html');
+  const office = page('office-removals-adelaide/index.html');
+  assert.match(rates.audit.title, /Removalists Adelaide Prices/);
+  assert.match(guide.audit.title, /What Affects Removalist Costs/);
+  assert.match(guide.html, /href="\/removalists-adelaide-prices\/"[^>]*>published Adelaide truck and crew rates/);
+  assert.match(rates.html, /href="\/adelaide-moving-guides\/removalists-cost-adelaide\/"[^>]*>Moving cost guide: what drives moving time/);
+  assert.match(urgent.html, /href="tel:\+61433819989"[^>]*>Call to check availability/);
+  assert.match(office.html, /href="\/contact-us\/#quote-form"[^>]*>send us your office move brief/);
+});

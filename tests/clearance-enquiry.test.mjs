@@ -192,6 +192,14 @@ test('accepts the compact assessment brief and requires its phone, email and des
     assert.equal(reply.status, 400, field);
     assert.equal(reply.body.field, field);
   }
-  assert.equal((await invoke(handler, { ...compact, service: 'commercial' })).status, 400);
-  assert.equal(calls.length, 1);
+  const additionalServices = ['commercial', 'rental', 'rubbish', 'pre-sale'];
+  for (const service of additionalServices) {
+    assert.equal((await invoke(handler, { ...compact, service })).status, 201, service);
+  }
+  for (const service of ['', 'hazardous-waste', ['estate'], '__proto__']) {
+    const reply = await invoke(handler, { ...compact, service });
+    assert.equal(reply.status, 400);
+    assert.equal(reply.body.field, 'service');
+  }
+  assert.deepEqual(calls.map(lead => lead.service), ['estate', ...additionalServices]);
 });

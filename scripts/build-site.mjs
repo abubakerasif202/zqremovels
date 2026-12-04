@@ -238,7 +238,7 @@ const verifiedPricingMetadata = new Map([
   }],
   ['same-day-removalists-adelaide/index.html', {
     title: 'Same Day Removalists Adelaide | Check Availability',
-    description: 'Need same day or last minute removalists in Adelaide? Check current crew availability for urgent home, apartment and furniture moves after access review.',
+    description: 'Same day or last minute removalists in Adelaide? Call to check current crew availability. Have both suburbs, timing and bulky items ready.',
   }],
   ['door-2-door-movers-alternative-adelaide/index.html', {
     title: 'Door 2 Door Movers Adelaide Alternative | Compare ZQ',

@@ -31,7 +31,7 @@ test('clearance pages have distinct intent, indexable canonicals and matching sc
     if (type === 'Service') assert.equal(schema[0].provider['@id'], origin + '/#movingcompany');
     assert.equal(schema[1].itemListElement.at(-1).item, canonical);
     for (const link of related) assert.ok(page.contentHtml.includes('href="' + link), link);
-    assert.match(page.contentHtml, /href="\/get-clearance-quote\/"/);
+    assert.match(page.contentHtml, /href="\/get-clearance-quote\/(?:\?service=[a-z-]+)?"/);
     assert.ok(!redirects.some(rule => [route, route.slice(0, -1)].includes(rule.source)));
   }
 });

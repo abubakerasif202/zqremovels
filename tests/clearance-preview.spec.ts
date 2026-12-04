@@ -136,7 +136,7 @@ test('the single assessment brief has a phone alternative and sends no preview e
 });
 
 async function markMockIntake(page: Page) {
-  await page.route('**/get-clearance-quote/', async route => {
+  await page.route('**/get-clearance-quote/**', async route => {
     const response = await route.fetch();
     await route.fulfill({
       response,
@@ -145,10 +145,10 @@ async function markMockIntake(page: Page) {
   });
 }
 
-async function openMockIntake(page: Page) {
+async function openMockIntake(page: Page, service = 'estate') {
   await markMockIntake(page);
-  await page.goto('/get-clearance-quote/');
-  await page.getByRole('combobox', { name: 'Clearance type' }).selectOption('estate');
+  await page.goto('/get-clearance-quote/?service=' + service);
+  await expect(page.getByRole('combobox', { name: 'Clearance type' })).toHaveValue(service);
   await page.getByRole('combobox', { name: 'Approximate property size' }).selectOption('2-bedrooms');
   await page.getByRole('textbox', { name: 'Property suburb' }).fill('Adelaide');
   await page.getByRole('textbox', { name: 'Brief description' }).fill('Please assess the furniture left after keepsakes are collected.');
@@ -157,6 +157,52 @@ async function openMockIntake(page: Page) {
   await page.getByRole('textbox', { name: 'Email address' }).fill('fixture@example.test');
   await page.getByRole('checkbox', { name: /I agree that ZQ/ }).check();
 }
+
+test('clearance links select the requested service and invalid parameters fall back to a blank choice', async ({ page }) => {
+  for (const [slug, service] of [
+    ['property-clearance-adelaide', 'full'],
+    ['deceased-estate-clearance-adelaide', 'estate'],
+    ['downsizing-services-adelaide', 'downsizing'],
+    ['furniture-disposal-adelaide', 'furniture'],
+    ['garage-clearance-adelaide', 'garage-shed'],
+    ['rubbish-removal-adelaide', 'rubbish'],
+    ['rental-property-clearance-adelaide', 'rental'],
+    ['commercial-clearance-adelaide', 'commercial'],
+    ['pre-sale-property-clearance-adelaide', 'pre-sale'],
+  ]) {
+    await page.goto('/' + slug + '/');
+    const href = '/get-clearance-quote/?service=' + service;
+    await expect(page.locator('main .clearance-hero').getByRole('link', { name: 'View the enquiry walkthrough' })).toHaveAttribute('href', href);
+    await page.goto(href);
+    await expect(page.getByRole('combobox', { name: 'Clearance type' })).toHaveValue(service);
+  }
+  for (const query of ['', '?service=unknown', '?service=estate&service=rubbish']) {
+    await page.goto('/get-clearance-quote/' + query);
+    await expect(page.getByRole('combobox', { name: 'Clearance type' })).toHaveValue('');
+  }
+});
+
+test('a field error preserves the service choice and the corrected enquiry can be accepted', async ({ page }) => {
+  let attempts = 0;
+  await page.route('**/api/clearance-enquiry/', async route => {
+    if (route.request().method() === 'GET') return route.fulfill({ json: { status: 'ready' } });
+    const body = route.request().postDataJSON();
+    expect(body.service).toBe('rubbish');
+    attempts++;
+    if (attempts === 1) return route.fulfill({ status: 400, json: { status: 'invalid', field: 'suburb' } });
+    return route.fulfill({ status: 201, json: { status: 'accepted', submissionId: body.submissionId } });
+  });
+  await openMockIntake(page, 'rubbish');
+  const submit = page.locator('[data-clearance-submit]');
+  await submit.click();
+  await expect(page.getByRole('textbox', { name: 'Property suburb' })).toBeFocused();
+  await expect(page.getByRole('combobox', { name: 'Clearance type' })).toHaveValue('rubbish');
+  await expect(page.getByRole('textbox', { name: 'Brief description' })).not.toHaveValue('');
+  await page.getByRole('textbox', { name: 'Property suburb' }).fill('North Adelaide');
+  await submit.click();
+  await expect(page.getByRole('heading', { name: 'Clearance enquiry received' })).toBeVisible();
+  expect(attempts).toBe(2);
+});
 
 test('an unavailable intake leaves a clear phone alternative and hides submission', async ({ page }) => {
   await markMockIntake(page);
@@ -179,7 +225,9 @@ test('home preview adds clearance navigation and four cards while keeping the mo
   await expect(section.getByRole('heading', { level: 3 })).toHaveCount(4);
   await expect(section.getByRole('link', { name: 'Preview the clearance enquiry' })).toHaveAttribute('href', '/get-clearance-quote/');
   const nav = await openClearanceNavigation(page);
-  await expect(nav.getByRole('link')).toHaveCount(13);
+  await expect(nav.getByRole('link')).toHaveCount(12);
+  await expect(nav.locator('a[href="/property-clearance-adelaide/"]')).toHaveCount(1);
+  await expect(nav.locator('a[href="/house-clearance-adelaide/"]')).toHaveCount(0);
   for (const slug of ['rubbish-removal-adelaide', 'rental-property-clearance-adelaide', 'commercial-clearance-adelaide', 'pre-sale-property-clearance-adelaide']) {
     await expect(nav.locator(`a[href="/${slug}/"]`)).toBeVisible();
   }
@@ -315,7 +363,7 @@ test('all clearance routes remain usable, canonical and noindex at representativ
         await expect(page.getByRole('link', { name: /Prefer to talk/ })).toBeVisible();
         await expect(quickActions).toHaveCount(0);
       } else {
-        await expect(page.locator('a[href="/get-clearance-quote/"]:visible').first()).toBeVisible();
+        await expect(page.locator('a[href^="/get-clearance-quote/"]:visible').first()).toBeVisible();
       }
       await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex,nofollow');
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://zqremovalsadelaide.com.au' + route);

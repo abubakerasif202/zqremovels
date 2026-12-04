@@ -1696,10 +1696,10 @@ const commercialPages = [
       'Searching for same day removalists Adelaide? ZQ Removals provides urgent moving support for homes and apartments. Fast response subject to schedule availability.',
     canonical: '/same-day-removalists-adelaide/',
     type: 'money',
-    hero: 'Urgent moves need a fast but controlled response. Availability for same-day removals depends on our daily schedule and the specific requirements of your move brief.',
+    hero: 'Need to move today? Call ZQ Removals with your pickup and delivery suburbs, the latest time you can move and the largest items. We check crew availability and access before confirming a booking.',
     sections: [
-      'Same-day Adelaide removals are designed for high-urgency relocations, whether triggered by settlement changes or emergency property issues. We prioritise clear communication and fast scoping to see if we can help immediately.',
-      'Our ability to support same-day bookings depends on current crew locations and job complexity. We review your access and inventory details before confirming whether a team is available for your route.',
+      'If settlement or a lift booking has changed, tell us when keys and loading access are available at both ends. Flag stairs, long carries and any item that needs special handling.',
+      'Indicate what is packed and what must move today. If the whole inventory cannot move in the available window, tell us which items have priority when we review the scope.',
     ],
     faq: [
       {
@@ -7501,7 +7501,7 @@ const priorityCommercialProfiles = {
         `The small truck is ${movingRates.smallTruck}, equivalent to ${movingRates.smallTruckHourly}, with crew confirmed in your quote. Large-truck packages are ${movingRates.twoMenAndTruck} for 2 movers or ${movingRates.threeMenAndTruck} for 3 movers. Two half-hours make the hourly equivalent shown in the table.`,
         'How a part-increment at the end of a job is counted is confirmed in your quote, so ask before booking. A 3-man crew has a higher rate, but it can finish sooner on larger inventories, so ask which crew suits your move.',
       ] },
-      { type: 'text', module: 'pricing-package-fit', eyebrow: 'Confirm the scope', heading: 'Which truck package fits your move?', paragraphs: ['Send your inventory, largest furniture dimensions and access notes at both addresses. A smaller load does not by itself confirm that the small truck or a particular crew is suitable; ask the team to confirm the package and inclusions.', 'The examples below illustrate the large-truck packages only. Confirm part-increment treatment, packing or dismantling needs and any other applicable charges in your quote. Interstate moves require a route-specific quote; piano and office work need their own access and handling review.'] },
+      { type: 'text', module: 'pricing-package-fit', eyebrow: 'Confirm the scope', heading: 'Choose a package before booking', paragraphs: ['Send your inventory, largest furniture dimensions and access notes at both addresses. A smaller load does not by itself confirm that the small truck or a particular crew is suitable; ask the team to confirm the package and inclusions.', 'The examples below illustrate the large-truck packages only. Confirm part-increment treatment, packing or dismantling needs and any other applicable charges in your quote. Interstate moves require a route-specific quote; piano and office work need their own access and handling review.'] },
       { type: 'html', module: 'pricing-examples', eyebrow: 'How the rates add up', heading: 'Hypothetical example totals at the published rates', intro: 'These examples use the large-truck crew rates, not the small-truck package.', html: rateExamplesTableHtml },
       { type: 'text', module: 'pricing-callout', eyebrow: 'Call-out and travel', heading: 'Call-out and travel charges', paragraphs: [
         `A 1-hour call-out/travel charge applies to every job. It is one hour of the selected rate: ${incEx(ratePackages.small.callOut)} for the small truck, ${incEx(ratePackages.large2.callOut)} for 2 movers or ${incEx(ratePackages.large3.callOut)} for 3 movers. Include it when you budget for your move and when you compare quotes.`,
@@ -7515,7 +7515,7 @@ const priorityCommercialProfiles = {
       { type: 'html', module: 'pricing-suburb-links', eyebrow: 'Local move pages', heading: 'Access notes for popular inner-city suburbs', intro: 'Time on site depends on access, so these suburb pages list what to check at each address before you request a quote.', html: '<div class="inline-link-group" style="justify-content: flex-start;"><a href="/removalists-hyde-park/">Hyde Park removalists</a><a href="/removalists-unley-park/">Unley Park home moves</a><a href="/removalists-malvern/">Malvern removalists</a><a href="/removalists-medindie/">Medindie house moves</a><a href="/removalists-toorak-gardens/">Toorak Gardens moving help</a><a href="/removalists-kensington-gardens/">Kensington Gardens family moves</a></div>' },
       { type: 'text', module: 'move-planning', eyebrow: 'What changes the total', heading: 'What changes the time on site', intro: 'The rate is fixed. The time on site is the variable.', paragraphs: [
         'These are time-based rates, not a fixed total for every move. Volume, stairs, lifts, parking, carry distance and packing change the time, and a prepared inventory with clear access shortens the job.',
-        'The moving cost guide explains each factor in detail and what to tell the removalist, so you can brief every company the same way.',
+        'When requesting a quote, ask ZQ to confirm the package, call-out, billing increments and any packing or extra stops in writing. Use the moving cost guide below to prepare the inventory and access notes.',
       ] },
     ],
     faqs: [
@@ -8271,6 +8271,7 @@ function buildGuideFaqItems({ title, topic, slug = '' }) {
 
 function renderCommercialContent(page, canonical, image) {
   if (['moving-company-adelaide', 'removalists-adelaide-prices', 'cheap-removalists-adelaide'].includes(page.slug)) return renderPriorityCommercial(page, image);
+  const sameDay = page.slug === 'same-day-removalists-adelaide';
   const profile = commercialLinkProfiles[page.slug] || commercialLinkProfiles['cheap-removalists-adelaide'];
   const visibleTitle = cleanVisibleTitle(page.title);
   const visibleTitleLower = visibleTitle.split(' ').map((word) => (/^(Adelaide|CBD|SA|NSW|VIC|QLD|WA|ACT|NT|TAS)$/.test(word) ? word : word.toLowerCase())).join(' ');
@@ -8319,8 +8320,8 @@ ${renderPageHero({
     page.sections[1],
   ],
   points: buildCommercialHighlights(page),
-  primaryCta: { href: '/contact-us/#quote-form', label: 'Get My Moving Quote' },
-  secondaryCta: { href: '/removalists-adelaide/', label: 'Review Adelaide removals' },
+  primaryCta: sameDay ? { href: 'tel:+61433819989', label: 'Call to check availability' } : { href: '/contact-us/#quote-form', label: 'Get My Moving Quote' },
+  secondaryCta: sameDay ? { href: '/contact-us/#quote-form', label: 'Send move details' } : { href: '/removalists-adelaide/', label: 'Review Adelaide removals' },
   image,
   breadcrumbs: [
     { href: '/', label: 'Home' },
