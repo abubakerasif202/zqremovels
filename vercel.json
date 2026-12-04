@@ -308,6 +308,21 @@
       "permanent": true
     },
     {
+      "source": "/house-clearance-adelaide/",
+      "destination": "https://zqremovalsadelaide.com.au/property-clearance-adelaide/",
+      "statusCode": 301
+    },
+    {
+      "source": "/house-clearance-adelaide",
+      "destination": "https://zqremovalsadelaide.com.au/property-clearance-adelaide/",
+      "statusCode": 301
+    },
+    {
+      "source": "/house-clearance-adelaide/index.html",
+      "destination": "https://zqremovalsadelaide.com.au/property-clearance-adelaide/",
+      "statusCode": 301
+    },
+    {
       "source": "/blog",
       "destination": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/",
       "permanent": true

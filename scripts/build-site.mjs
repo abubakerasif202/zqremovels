@@ -4445,8 +4445,11 @@ const clearanceContextLinks = {
   'office-removals-adelaide/index.html': [
     'Office removalists quote checklist.', 'List the furniture that is moving separately from anything left behind for a <a href="/commercial-clearance-adelaide/">staged office clear-out</a>.',
   ],
+  'adelaide-moving-guides/index.html': [
+    'Find the right guide for your move.', 'Planning a clear-out? Read <a href="/house-clearance-prices-adelaide/">what affects house clearance costs in Adelaide</a>.',
+  ],
   'house-removals-adelaide/index.html': [
-    'Family homes and townhouse moves', 'If you are selling, <a href="/pre-sale-property-clearance-adelaide/">plan what to clear before property photos</a> and confirm what needs to stay for staging.',
+    'Family homes and townhouse moves', 'If you’re downsizing, moving to a retirement village or preparing a home for sale, agree what will go to the new address and what needs to stay for staging. Ask about <a href="/property-clearance-adelaide/">house clearance for belongings left behind</a>.',
   ],
 };
 

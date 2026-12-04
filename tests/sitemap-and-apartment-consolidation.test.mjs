@@ -81,20 +81,22 @@ test('generated HTML never links to the retired apartment-removals URL', () => {
   assert.deepEqual(offenders, []);
 });
 
-test('only approved clearance pages enter the sitemap and the four new routes are service entries', async () => {
+test('approved clearance services and the cost guide enter their respective sitemaps', async () => {
   const indexable = clearanceReleasePages(true);
   const unpublished = clearanceReleasePages(false);
   const liveSitemaps = await generator.renderSitemaps(indexable);
   const noindexSitemaps = await generator.renderSitemaps(unpublished);
   const serviceUrls = [
+    'property-clearance-adelaide', 'deceased-estate-clearance-adelaide',
     'rubbish-removal-adelaide', 'rental-property-clearance-adelaide',
     'commercial-clearance-adelaide', 'pre-sale-property-clearance-adelaide',
   ];
   for (const slug of serviceUrls) {
     const loc = `<loc>${HOST}/${slug}/</loc>`;
     assert.ok(liveSitemaps['sitemap-services.xml'].includes(loc), slug);
-    assert.equal(liveSitemaps['sitemap-pages.xml'].includes(loc), false, slug);
+    assert.ok(!liveSitemaps['sitemap-pages.xml']?.includes(loc), slug);
   }
+  assert.ok(liveSitemaps['sitemap-pages.xml'].includes(`<loc>${HOST}/house-clearance-prices-adelaide/</loc>`));
   for (const page of indexable.filter(page => page.robots.startsWith('noindex'))) {
     assert.equal(Object.values(liveSitemaps).some(xml => xml.includes(`<loc>${page.canonical}</loc>`)), false);
   }

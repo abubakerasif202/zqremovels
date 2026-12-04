@@ -83,7 +83,7 @@ test.describe('mobile sticky actions', () => {
 test('review hub is accessible, noindex and isolated from moving conversions', async ({ page }, info) => {
   const response = await page.goto('/property-clearance-adelaide/');
   expect(response?.status()).toBe(200);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Property clearance in Adelaide');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('House Clearance Adelaide');
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex,nofollow');
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://zqremovalsadelaide.com.au/property-clearance-adelaide/');
   await expect(page.locator('a[data-lead-event]')).toHaveCount(0);
@@ -94,7 +94,7 @@ test('review hub is accessible, noindex and isolated from moving conversions', a
   await expect(page.getByText(/written fixed-price quote/)).toBeVisible();
   await expect(page.getByText(/written hourly-rate quote/)).toHaveCount(0);
   await page.getByText('How is a fixed price worked out?', { exact: true }).click();
-  await expect(page.getByText(/Removalist hourly rates are not used/)).toBeVisible();
+  await expect(page.getByText(/The amount is based on the agreed clearance scope/)).toBeVisible();
   expect(await page.evaluate(overflow)).toBe(false);
   if (page.viewportSize()?.width === 320) {
     const nav = await openClearanceNavigation(page);
@@ -284,7 +284,7 @@ test('all clearance routes remain usable, canonical and noindex at representativ
   await expect(page.getByRole('combobox', { name: 'Referrer role' })).toBeVisible();
   await expect(page.locator('[name="email"]')).toBeDisabled();
   const slugs = [
-    'property-clearance-adelaide', 'house-clearance-adelaide', 'deceased-estate-clearance-adelaide',
+    'property-clearance-adelaide', 'deceased-estate-clearance-adelaide',
     'downsizing-services-adelaide', 'furniture-disposal-adelaide', 'garage-clearance-adelaide',
     'rental-property-clearance-adelaide', 'commercial-clearance-adelaide', 'rubbish-removal-adelaide',
     'pre-sale-property-clearance-adelaide', 'house-clearance-prices-adelaide', 'clearance-restricted-items',

@@ -75,5 +75,5 @@ const clearanceContact = isClearance
 <Layout headHtml={headHtml} bodyTopHtml={bodyTopHtml} layout={page.layout} bodyClasses={getBodyClasses(page)} clearanceAction={clearanceAction}>
   {hasSharedChrome && <Header clearance={showClearanceNavigation} clearanceContact={clearanceContact} />}
   <Fragment set:html={content} />
-  {hasSharedChrome && <Footer clearanceContact={clearanceContact} />}
+  {hasSharedChrome && <Footer clearance={showClearanceNavigation} clearanceContact={clearanceContact} />}
 </Layout>
