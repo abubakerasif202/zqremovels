@@ -1,3 +1,4 @@
+import { web3formsEndpoint, web3formsFields } from './web3forms.mjs';
 import clearanceServiceData from '../../lib/clearance/services.cjs';
 import { businessIdentity } from './business.mjs';
 
@@ -367,9 +368,13 @@ export function clearanceQuickAction(page) {
 
 export function renderClearanceShell(content, page) {
   const walkthrough = page.canonical === site + quote;
-  // Preserve the existing live form activation and local walkthrough.
+  const fields = web3formsFields('Clearance assessment request - ZQ Removals')
+    .map(({ name, value }) => `<input type="hidden" name="${name}" value="${escape(value)}">`).join('');
   const published = page.clearanceLive && walkthrough
-    ? content.replace(/\s*<p data-clearance-preview>[^<]*<\/p>/, '').replace('data-clearance-enquiry method', 'data-clearance-enquiry data-clearance-live method')
+    ? content.replace(/\s*<p data-clearance-preview>[^<]*<\/p>/, '')
+      .replace('<form data-clearance-enquiry method="post" hidden>', `<form data-clearance-enquiry method="post" action="${web3formsEndpoint}" hidden>${fields}<input type="checkbox" name="botcheck" hidden tabindex="-1" autocomplete="off">`)
+      .replaceAll(' disabled data-clearance-private', '')
+      .replace(' data-clearance-submit disabled hidden', ' data-clearance-submit')
     : content;
   const crumbs = `
     <nav class="clearance-crumbs" aria-label="Breadcrumb"><ol>

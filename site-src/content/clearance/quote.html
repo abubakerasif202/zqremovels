@@ -11,9 +11,7 @@
   <section class="container zqh-section clearance-form-shell" aria-labelledby="clearance-brief-title">
     <h2 id="clearance-brief-title">Your clearance brief</h2>
     <p data-clearance-preview>Preview only. Contact fields are disabled and this form does not send enquiries. Please leave personal details out of this preview.</p>
-    <p data-clearance-unavailable role="status" hidden>Online enquiries are temporarily unavailable. Call {{business.phoneDisplay}} to discuss the clearance.</p>
-    <noscript><p>Online requests require JavaScript. Call <a href="tel:{{business.phoneTel}}">{{business.phoneDisplay}}</a> to discuss your clearance.</p></noscript>
-    <form data-clearance-enquiry method="post" action="/api/clearance-enquiry/" hidden>
+    <form data-clearance-enquiry method="post" hidden>
       <fieldset data-clearance-details>
         <legend>Property and timing</legend>
         <div class="clearance-fields">
@@ -71,7 +69,7 @@
     </form>
     <section class="clearance-form-status" data-clearance-confirmation tabindex="-1" hidden>
       <h2>Clearance enquiry received</h2>
-      <p>Your reference is <strong data-clearance-reference></strong>. Keep it when following up with ZQ.</p>
+      <p>Your request has been sent to ZQ Removals.</p>
       <p>We’ll contact you to clarify the scope. Your appointment and quote will be confirmed separately.</p>
     </section>
   </section>

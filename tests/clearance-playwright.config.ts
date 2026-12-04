@@ -7,6 +7,8 @@ export default defineConfig({
   reporter: 'list',
   use: { baseURL: 'http://127.0.0.1:3117', contextOptions: { reducedMotion: 'reduce' } },
   projects: [
+    { name: 'chromium-1280', use: { viewport: { width: 1280, height: 800 } } },
+    { name: 'chromium-1920', use: { viewport: { width: 1920, height: 1080 } } },
     { name: 'chromium-320', use: { browserName: 'chromium', viewport: { width: 320, height: 740 } } },
     { name: 'chromium-375', use: { browserName: 'chromium', viewport: { width: 375, height: 812 } } },
     { name: 'chromium-tablet', use: { browserName: 'chromium', viewport: { width: 768, height: 1024 } } },

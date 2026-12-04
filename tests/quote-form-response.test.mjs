@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { web3formsEndpoint, web3formsFields } from '../site-src/data/web3forms.mjs';
 
 const client = readFileSync('site.js', 'utf8');
 const generator = readFileSync('scripts/build-site.mjs', 'utf8');
@@ -20,8 +21,12 @@ test('quote forms post JSON directly to Web3Forms with attribution and no redire
   assert.match(client, /"Content-Type": "application\/json"/);
   assert.match(client, /Accept: "application\/json"/);
   assert.match(client, /function syncQuoteFormHiddenFields\(\)/);
-  assert.match(generator, /name: 'access_key'/);
-  assert.match(generator, /action="https:\/\/api\.web3forms\.com\/submit"/);
+  const fields = Object.fromEntries(web3formsFields('Quote request - ZQ Removals').map(({ name, value }) => [name, value]));
+  assert.ok(typeof fields.access_key === 'string' && fields.access_key.length > 0);
+  assert.equal(fields.redirect, 'https://zqremovalsadelaide.com.au/thank-you/');
+  assert.equal(web3formsEndpoint, 'https://api.web3forms.com/submit');
+  assert.match(generator, /web3formsFields\('Quote request - ZQ Removals'\)/);
+  assert.match(generator, /action="\$\{web3formsEndpoint\}"/);
   assert.doesNotMatch(client, /QUOTE_API_ENDPOINT|\/api\/quote\//);
 });
 

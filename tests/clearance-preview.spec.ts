@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -114,7 +115,7 @@ test('review hub is accessible, noindex and isolated from moving conversions', a
 test('the single assessment brief has a phone alternative and sends no preview enquiry', async ({ page }, info) => {
   const outbound: string[] = [];
   page.on('request', request => {
-    if (request.url().includes('/api/clearance-enquiry')) outbound.push(request.method());
+    if (request.url().includes('/api/clearance-enquiry') || request.url() === web3forms) outbound.push(request.method());
   });
   await page.goto('/get-clearance-quote/');
   await expect(page.getByRole('link', { name: /Prefer to talk/ })).toHaveAttribute('href', 'tel:+61433819989');
@@ -135,13 +136,23 @@ test('the single assessment brief has a phone alternative and sends no preview e
   }
 });
 
+const web3forms = 'https://api.web3forms.com/submit';
+
+let fixtureMain: string | undefined;
+
 async function markMockIntake(page: Page) {
+  fixtureMain ??= execFileSync(process.execPath, ['--input-type=module', '-e', `
+    import { readFileSync } from 'node:fs';
+    import { clearanceReleasePages, renderClearanceShell } from './site-src/data/clearance-pages.mjs';
+    const source = readFileSync('site-src/content/clearance/quote.html', 'utf8');
+    const quotePage = clearanceReleasePages(true).find(entry => entry.output === 'get-clearance-quote/index.html');
+    process.stdout.write(renderClearanceShell(source, quotePage).split('</main>')[0] + '</main>');
+  `], { cwd: path.resolve(__dirname, '..'), encoding: 'utf8' });
+  const liveMain = fixtureMain;
   await page.route('**/get-clearance-quote/**', async route => {
     const response = await route.fetch();
-    await route.fulfill({
-      response,
-      body: (await response.text()).replace('data-clearance-enquiry method', 'data-clearance-enquiry data-clearance-live method'),
-    });
+    const body = (await response.text()).replace(/<main\b[\s\S]*?<\/main>/, liveMain);
+    await route.fulfill({ response, body });
   });
 }
 
@@ -182,35 +193,53 @@ test('clearance links select the requested service and invalid parameters fall b
   }
 });
 
-test('a field error preserves the service choice and the corrected enquiry can be accepted', async ({ page }) => {
+test('provider rejection preserves the brief and only confirmed success displays receipt', async ({ page }) => {
   let attempts = 0;
-  await page.route('**/api/clearance-enquiry/', async route => {
-    if (route.request().method() === 'GET') return route.fulfill({ json: { status: 'ready' } });
-    const body = route.request().postDataJSON();
+  await page.route(web3forms, route => {
+    const request = route.request();
+    const body = request.postDataJSON();
+    expect(request.method()).toBe('POST');
+    expect(request.headers()['content-type']).toBe('application/json');
     expect(body.service).toBe('rubbish');
+    expect(body.subject).toBe('Clearance assessment request - ZQ Removals');
+    expect(typeof body.access_key).toBe('string');
+    expect(body.redirect).toBeUndefined();
+    expect(body.email).toBe('fixture@example.test');
     attempts++;
-    if (attempts === 1) return route.fulfill({ status: 400, json: { status: 'invalid', field: 'suburb' } });
-    return route.fulfill({ status: 201, json: { status: 'accepted', submissionId: body.submissionId } });
+    if (attempts === 1) return route.fulfill({ json: { success: false } });
+    if (attempts === 2) return route.fulfill({ status: 503, json: { success: true } });
+    if (attempts === 3) return route.fulfill({ contentType: 'application/json', body: '{' });
+    if (attempts === 4) return route.abort();
+    return route.fulfill({ json: { success: true } });
   });
   await openMockIntake(page, 'rubbish');
   const submit = page.locator('[data-clearance-submit]');
+  const status = page.locator('[data-clearance-status]');
+  const receipt = page.getByRole('heading', { name: 'Clearance enquiry received' });
+  for (let attempt = 0; attempt < 4; attempt++) {
+    await submit.click();
+    await expect(status).toContainText(/could not confirm/i);
+    await expect(status).toBeFocused();
+    await expect(receipt).toBeHidden();
+    await expect(page.getByRole('combobox', { name: 'Clearance type' })).toHaveValue('rubbish');
+    await expect(page.getByRole('textbox', { name: 'Brief description' })).not.toHaveValue('');
+  }
   await submit.click();
-  await expect(page.getByRole('textbox', { name: 'Property suburb' })).toBeFocused();
-  await expect(page.getByRole('combobox', { name: 'Clearance type' })).toHaveValue('rubbish');
-  await expect(page.getByRole('textbox', { name: 'Brief description' })).not.toHaveValue('');
-  await page.getByRole('textbox', { name: 'Property suburb' }).fill('North Adelaide');
-  await submit.click();
-  await expect(page.getByRole('heading', { name: 'Clearance enquiry received' })).toBeVisible();
-  expect(attempts).toBe(2);
+  await expect(receipt).toBeVisible();
+  expect(attempts).toBe(5);
 });
 
-test('an unavailable intake leaves a clear phone alternative and hides submission', async ({ page }) => {
+test('native validation prevents an incomplete clearance submission', async ({ page }) => {
+  const requests: string[] = [];
+  await page.route(web3forms, route => {
+    requests.push(route.request().method());
+    return route.abort();
+  });
   await markMockIntake(page);
-  await page.route('**/api/clearance-enquiry/', route => route.fulfill({ status: 503, json: { status: 'unavailable' } }));
   await page.goto('/get-clearance-quote/');
-  await expect(page.getByText(/Online enquiries are temporarily unavailable/)).toBeVisible();
-  await expect(page.getByRole('link', { name: /Prefer to talk/ })).toBeVisible();
-  await expect(page.locator('form[data-clearance-enquiry]')).toBeHidden();
+  await page.locator('[data-clearance-submit]').click();
+  await expect(page.getByRole('combobox', { name: 'Clearance type' })).toBeFocused();
+  expect(requests).toEqual([]);
 });
 
 test('home preview adds clearance navigation and four cards while keeping the moving offer', async ({ page }, info) => {
@@ -238,82 +267,6 @@ test('home preview adds clearance navigation and four cards while keeping the mo
     await nav.screenshot({ path: path.join(process.env.ZQ_CLEARANCE_SCREENSHOTS, `${info.project.name}-navigation.png`) });
     await section.screenshot({ path: path.join(process.env.ZQ_CLEARANCE_SCREENSHOTS, `${info.project.name}-home-section.png`) });
   }
-});
-
-test('mock intake honours both Retry-After formats and keeps the same enquiry after a network failure', async ({ page }) => {
-  const start = new Date('2026-01-01T00:00:00Z');
-  await page.clock.install({ time: start });
-  await page.clock.pauseAt(new Date(start.getTime() + 1_000));
-  await page.addInitScript(() => {
-    window.addEventListener('zq:clearance-event', () => {
-      document.documentElement.dataset.clearanceEventObserved = 'yes';
-    });
-  });
-  const submissions: Array<{ submissionId: string }> = [];
-  let releaseFirstResponse!: () => void;
-  const firstResponse = new Promise<void>(resolve => { releaseFirstResponse = resolve; });
-  await page.route('**/api/clearance-enquiry/', async route => {
-    if (route.request().method() === 'GET') {
-      return route.fulfill({ status: 200, json: { status: 'ready' } });
-    }
-    const body = route.request().postDataJSON();
-    submissions.push(body);
-    switch (submissions.length) {
-      case 1:
-        await firstResponse;
-        return route.fulfill({ status: 503, headers: { 'Retry-After': '6' }, json: { status: 'pending', submissionId: body.submissionId } });
-      case 2:
-        return route.fulfill({ status: 429, headers: { 'Retry-After': 'Thu, 01 Jan 2026 00:00:13 GMT' }, json: { status: 'limited' } });
-      case 3:
-        return route.abort('failed');
-      default:
-        return route.fulfill({ status: 200, json: { status: 'duplicate', submissionId: body.submissionId } });
-    }
-  });
-  await openMockIntake(page);
-  const form = page.locator('[data-clearance-enquiry]');
-  const button = form.locator('[data-clearance-submit]');
-  const fields = form.getByRole('textbox', { name: 'Email address' });
-  const status = form.locator('[data-clearance-status]');
-  const forceSubmit = () => form.evaluate((element: HTMLFormElement) => element.requestSubmit());
-
-  await button.click();
-  try {
-    await expect.poll(() => submissions.length).toBe(1);
-    await expect(button).toBeDisabled();
-    await forceSubmit();
-    expect(submissions).toHaveLength(1);
-  } finally {
-    releaseFirstResponse();
-  }
-
-  for (const expectedCalls of [1, 2]) {
-    await expect(status).toContainText(/could not verify receipt|too many attempts/i);
-    await expect(status).toBeFocused();
-    await expect(button).toBeDisabled();
-    await expect(fields).toBeDisabled();
-    await expect(page.getByRole('heading', { name: 'Clearance enquiry received' })).toBeHidden();
-    await page.clock.runFor(5_000);
-    await forceSubmit();
-    expect(submissions).toHaveLength(expectedCalls);
-    await expect(button).toBeDisabled();
-    await page.clock.runFor(1_100);
-    await expect(button).toBeEnabled();
-    await expect(status).toContainText(/retry the same enquiry now/i);
-    await button.click();
-  }
-
-  await expect(status).toContainText(/could not verify receipt/i);
-  await expect(button).toBeDisabled();
-  await page.clock.runFor(2_100);
-  await expect(button).toBeEnabled();
-  await button.click();
-
-  await expect(page.getByRole('heading', { name: 'Clearance enquiry received' })).toBeVisible();
-  expect(submissions).toHaveLength(4);
-  await expect(page.locator('[data-clearance-event-observed]')).toHaveCount(0);
-  expect(submissions[0].submissionId).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
-  for (const submission of submissions) expect(submission).toEqual(submissions[0]);
 });
 
 test('all clearance routes remain usable, canonical and noindex at representative sizes', async ({ page }, info) => {
@@ -385,4 +338,29 @@ test('all clearance routes remain usable, canonical and noindex at representativ
       }
     });
   }
+});
+
+test('clearance blocks a concurrent submit and recovers after a timeout', async ({ page }) => {
+  await page.addInitScript(() => {
+    const timeout = AbortSignal.timeout.bind(AbortSignal);
+    AbortSignal.timeout = () => timeout(1500);
+  });
+  let attempts = 0;
+  await page.route(web3forms, async route => {
+    attempts++;
+    await new Promise(resolve => setTimeout(resolve, 1900));
+    await route.abort().catch(() => {});
+  });
+  await openMockIntake(page);
+  const form = page.locator('[data-clearance-enquiry]');
+  await form.evaluate((element: HTMLFormElement) => {
+    element.requestSubmit();
+    element.requestSubmit();
+  });
+  const submit = page.locator('[data-clearance-submit]');
+  await expect(submit).toBeDisabled();
+  await expect(page.locator('[data-clearance-status]')).toContainText(/could not confirm/i);
+  await expect(submit).toBeEnabled();
+  await expect(form.locator('[name=email]')).toHaveValue('fixture@example.test');
+  expect(attempts).toBe(1);
 });
