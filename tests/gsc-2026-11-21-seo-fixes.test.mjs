@@ -118,8 +118,9 @@ test('homepage MovingCompany JSON-LD publishes the shared opening hours and the 
     {
       '@type': 'OpeningHoursSpecification',
       dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
-      opens: '07:00',
-      closes: '19:00',
+      // Owner-confirmed 2026-12-06: open 24 hours, 7 days a week (schema.org/Google 24-hour form).
+      opens: '00:00',
+      closes: '23:59',
     },
   ]);
   // Service-area business: no street address or coordinates are published.
