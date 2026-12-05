@@ -289,7 +289,7 @@ const hyperlocalProfilesV7 = {
     context: 'Main North Road, Northern Expressway, and mixed residential access',
     access: 'Salisbury jobs should capture driveway position, unit access, and garage inventory before quoting.',
     roads: 'Main North Road and the Northern Expressway can shape timing when the route heads north or joins a broader Adelaide move.',
-    properties: 'Common property types include family homes, units, storage-linked moves, and small office inventory.',
+    properties: 'Common property types include family homes, townhouses, units, and small office inventory.',
   },
   'adelaide-cbd': {
     council: 'City of Adelaide',
@@ -879,7 +879,7 @@ const suburbData = [
   ['north-adelaide', 'North Adelaide', 'North Adelaide', 'CBD fringe', 'heritage access and parking', { hasPacking: true, hasApartment: true }],
   ['glenelg', 'Glenelg', 'Glenelg', 'coastal', 'beachside apartments, coastal parking and weekend access', { hasOffice: true, hasPacking: true, hasApartment: true }],
   ['marion', 'Marion', 'Marion', 'southern', 'family homes and townhouse access', { hasOffice: true, hasPacking: true }],
-  ['salisbury', 'Salisbury', 'Salisbury', 'northern', 'family homes and storage items', { hasOffice: true, hasPacking: true }],
+  ['salisbury', 'Salisbury', 'Salisbury', 'northern', 'houses, townhouses and units', { hasOffice: true, hasPacking: true }],
   ['elizabeth', 'Elizabeth', 'Elizabeth', 'northern', 'family-home access and staging', { hasPacking: true }],
   ['elizabeth-downs', 'Elizabeth Downs', 'Elizabeth Downs', 'northern', 'larger inventory and driveway access'],
   ['elizabeth-vale', 'Elizabeth Vale', 'Elizabeth Vale', 'northern', 'unit and townhouse access'],
@@ -2335,7 +2335,7 @@ const commercialLinkProfiles = {
       { href: '/adelaide-moving-guides/moving-checklist-adelaide/', label: 'moving checklist' },
     ],
     siblings: [
-      { href: '/storage-friendly-removals-adelaide/', label: 'storage-friendly removals' },
+      { href: '/packing-services-adelaide/', label: 'packing services' },
       { href: '/last-minute-removalists-adelaide/', label: 'last-minute removals' },
     ],
   },
@@ -2480,7 +2480,6 @@ const commercialLinkProfiles = {
     ],
     siblings: [
       { href: '/same-day-removalists-adelaide/', label: 'same-day removals' },
-      { href: '/storage-friendly-removals-adelaide/', label: 'storage-friendly removals' },
     ],
   },
   'storage-friendly-removals-adelaide': {
@@ -5642,7 +5641,7 @@ const prioritySuburbProfiles = {
       { title: 'Removalists Munno Para', copy: 'Moving between Andrews Farm and Munno Para? Include the access details for both addresses.', href: '/removalists-munno-para/', cta: 'View Munno Para removalists' },
       { title: 'Removalists Blakeview', copy: 'Estate homes in Blakeview have their own access notes.', href: '/removalists-blakeview/', cta: 'View Blakeview removalists' },
       { title: 'Removalists Elizabeth', copy: 'Planning a move that starts or ends in Elizabeth? Check the local access notes.', href: '/removalists-elizabeth/', cta: 'View Elizabeth removalists' },
-      { title: 'Removalists Salisbury', copy: 'Family homes and storage items in Salisbury.', href: '/removalists-salisbury/', cta: 'View Salisbury removalists' },
+      { title: 'Removalists Salisbury', copy: 'Houses, townhouses and units around John Street and Parabanks.', href: '/removalists-salisbury/', cta: 'View Salisbury removalists' },
       { title: 'Removalists Gawler', copy: 'Gawler combines older character homes with newer estates.', href: '/removalists-gawler/', cta: 'View Gawler removalists' },
       { eyebrow: 'Service area', title: 'Northern Adelaide removalists', copy: 'The northern suburbs hub covers the wider service area.', href: '/removalists-northern-adelaide/', cta: 'Northern Adelaide hub' },
       { eyebrow: 'Moving service', title: 'Packing help', copy: 'Kitchen contents, glassware and fragile items can be packed before the move.', href: '/packing-services-adelaide/', cta: 'Packing services' },
@@ -7003,7 +7002,7 @@ const prioritySuburbProfiles = {
       },
     ],
     nearby: [
-      { title: 'Removalists Salisbury', copy: 'Salisbury has its own page for northern-suburbs moves with houses and storage items.', href: '/removalists-salisbury/', cta: 'View Salisbury removalists' },
+      { title: 'Removalists Salisbury', copy: 'Salisbury has its own page for northern-suburbs moves from houses, townhouses and units.', href: '/removalists-salisbury/', cta: 'View Salisbury removalists' },
       { title: 'Removalists Golden Grove', copy: 'Golden Grove, in the City of Tea Tree Gully, is a planned suburb of estate houses.', href: '/removalists-golden-grove/', cta: 'View Golden Grove removalists' },
       { title: 'Removalists Modbury', copy: 'Modbury, in the City of Tea Tree Gully, covers houses, townhouses and the Tea Tree Plaza area.', href: '/removalists-modbury/', cta: 'View Modbury removalists' },
       { title: 'Removalists Prospect', copy: 'Prospect is an inner northern suburb with its own page for houses, townhouses and units.', href: '/removalists-prospect/', cta: 'View Prospect removalists' },
@@ -7204,7 +7203,7 @@ const prioritySuburbProfiles = {
       { title: 'Removalists Andrews Farm', copy: 'ZQ Removals is based in Andrews Farm, in the same northern corridor as Gawler.', href: '/removalists-andrews-farm/', cta: 'View Andrews Farm removalists' },
       { title: 'Removalists Munno Para', copy: 'Estate homes and newer builds in Munno Para.', href: '/removalists-munno-para/', cta: 'View Munno Para removalists' },
       { title: 'Removalists Elizabeth', copy: 'Family-home access and staging in Elizabeth.', href: '/removalists-elizabeth/', cta: 'View Elizabeth removalists' },
-      { title: 'Removalists Salisbury', copy: 'Family homes and storage items in Salisbury.', href: '/removalists-salisbury/', cta: 'View Salisbury removalists' },
+      { title: 'Removalists Salisbury', copy: 'Houses, townhouses and units around John Street and Parabanks.', href: '/removalists-salisbury/', cta: 'View Salisbury removalists' },
       { eyebrow: 'Service area', title: 'Northern Adelaide removalists', copy: 'The northern suburbs hub covers the wider service area.', href: '/removalists-northern-adelaide/', cta: 'Northern Adelaide hub' },
       { eyebrow: 'Moving service', title: 'Packing help', copy: 'Fragile items, glassware and antiques can be packed before the move.', href: '/packing-services-adelaide/', cta: 'Packing services' },
       { eyebrow: 'Moving service', title: 'Interstate removals', copy: 'Moving from Gawler to another state? Check what to send first.', href: '/interstate-removals-adelaide/', cta: 'Interstate moving information' },
@@ -8914,7 +8913,7 @@ function getClusterSupportProfile(clusterKey) {
       services: [
         { href: '/house-removals-adelaide/', label: 'house removals for coastal homes' },
         { href: '/furniture-removalists-adelaide/', label: 'specialist furniture handling' },
-        { href: '/storage-friendly-removals-adelaide/', label: 'storage-friendly removals' },
+        { href: '/packing-services-adelaide/', label: 'packing support for coastal homes' },
         { href: '/interstate-removals-adelaide/', label: 'interstate removals coastal' },
       ],
       guides: [
@@ -8935,7 +8934,6 @@ function getClusterSupportProfile(clusterKey) {
       services: [
         { href: '/house-removals-adelaide/', label: 'family home house removals' },
         { href: '/packing-services-adelaide/', label: 'packing support for larger homes' },
-        { href: '/storage-friendly-removals-adelaide/', label: 'storage-aware removals' },
         { href: '/furniture-removalists-adelaide/', label: 'furniture removalists southern suburbs' },
       ],
       guides: [
@@ -8956,7 +8954,7 @@ function getClusterSupportProfile(clusterKey) {
       services: [
         { href: '/house-removals-adelaide/', label: 'house removals northern Adelaide' },
         { href: '/cheap-removalists-adelaide/', label: 'budget-friendly removals' },
-        { href: '/storage-friendly-removals-adelaide/', label: 'storage-linked removals' },
+        { href: '/packing-services-adelaide/', label: 'packing services northern Adelaide' },
         { href: '/interstate-removals-adelaide/', label: 'interstate departures north' },
       ],
       guides: [
