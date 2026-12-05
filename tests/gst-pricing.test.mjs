@@ -115,13 +115,21 @@ test('site.js uses the shared calculator and injected rates, with no hard-coded 
   assert.doesNotMatch(site, /inc\. GST/);
 });
 
-test('files the build does not template carry the amounts derived from business.mjs', () => {
-  const astro = read('src/components/QuoteForm.astro');
-  const values = [...astro.matchAll(/name="crew_package"[^>]*value="([^"]+)"/g)].map((match) => match[1]);
-  assert.deepEqual(values, ['small', 'large2', 'large3'].map(quotePackageValue));
-  for (const phrase of [movingRates.smallTruckCompact, movingRates.twoMenAndTruckCompact, movingRates.threeMenAndTruckCompact]) {
-    assert.ok(astro.includes(`<small>${phrase}`), `QuoteForm.astro label is missing ${phrase}`);
+test('source files outside the pricing modules never hard-code a package rate', () => {
+  // Rates are derived from business.mjs; a literal copy elsewhere drifts when a rate changes.
+  const pricingSources = new Set(['site-src/data/business.mjs', 'site-src/data/pricing-math.mjs']);
+  const rateLiteral = /\$(?:65|75|89|130|150|178|71\.50|82\.50|97\.90|143|165|195\.80)(?![\d.,])/;
+  const offenders = [];
+  for (const sourceRoot of ['site-src', 'src']) {
+    for (const file of walk(path.join(root, sourceRoot))) {
+      const relative = path.relative(root, file).split(path.sep).join('/');
+      if (pricingSources.has(relative) || !/\.(?:mjs|js|astro|html|json)$/.test(relative)) continue;
+      readFileSync(file, 'utf8').split('\n').forEach((line, index) => {
+        if (rateLiteral.test(line)) offenders.push(`${relative}:${index + 1}`);
+      });
+    }
   }
+  assert.deepEqual(offenders, []);
 });
 
 // ---- Built-output guard ---------------------------------------------------------------------------------------
