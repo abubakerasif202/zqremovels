@@ -12738,7 +12738,8 @@ body.page-clearance .zqh :is(.clearance-section, .clearance-form-shell) :is(p, l
 .zqh .clearance-section .container > * + p { margin-top: 1rem; }
 .zqh .clearance-section :is(p + .zqh-service-grid, .zq-v2-button) { margin-top: 1rem; }
 .zqh .clearance-section ol:not(.zqh-steps) { list-style: decimal; padding-inline-start: 1.5rem; margin-block: 1rem; }
-.zqh .clearance-section :is(p, .clearance-inline-links) a {
+.zqh .clearance-section :is(p, .clearance-inline-links) a,
+.zqh .clearance-section .container > ul > li > a:not(.zq-v2-button) {
   color: var(--zq-brand-navy);
   text-decoration: underline;
   text-underline-offset: .2em;
