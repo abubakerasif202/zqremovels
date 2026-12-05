@@ -1040,19 +1040,19 @@ const suburbSeoOverrides = {
   },
   'hyde-park': {
     title: 'Hyde Park Removalists | Local Home Movers | ZQ Removals',
-    description: 'Hyde Park removalists for character homes and street parking. 2 men + truck $82.50, 3 men + truck $97.90 per 30 min inc GST. Plus 1-hour call-out.',
+    description: `Hyde Park removalists for character homes and street parking. 2 men + truck ${movingRates.twoMenAndTruckInc}, 3 men + truck ${movingRates.threeMenAndTruckInc} per 30 min inc GST. Plus 1-hour call-out.`,
   },
   'malvern': {
     title: 'Removalists Malvern, Adelaide, SA 5061 | ZQ Removals',
-    description: 'Malvern, Adelaide, SA 5061 removalists for villas and townhouses. 2 men + truck $82.50, 3 men + truck $97.90 per 30 minutes inc GST. Plus 1-hour call-out.',
+    description: `Malvern, Adelaide, SA 5061 removalists for villas and townhouses. 2 men + truck ${movingRates.twoMenAndTruckInc}, 3 men + truck ${movingRates.threeMenAndTruckInc} per 30 minutes inc GST. Plus 1-hour call-out.`,
   },
   'brighton': {
     title: 'Brighton SA Removalists | Local Movers | ZQ Removals',
-    description: 'Brighton SA removalists for family homes and apartments. 2 men + truck $82.50, 3 men + truck $97.90 per 30 minutes inc GST. Plus 1-hour call-out.',
+    description: `Brighton SA removalists for family homes and apartments. 2 men + truck ${movingRates.twoMenAndTruckInc}, 3 men + truck ${movingRates.threeMenAndTruckInc} per 30 minutes inc GST. Plus 1-hour call-out.`,
   },
   'medindie': {
     title: 'Medindie Removalists | Local House Movers | ZQ Removals',
-    description: 'Medindie removalists for larger homes. 2 men + truck $82.50, 3 men + truck $97.90 per 30 minutes inc GST. Plus 1-hour call-out. Send access details.',
+    description: `Medindie removalists for larger homes. 2 men + truck ${movingRates.twoMenAndTruckInc}, 3 men + truck ${movingRates.threeMenAndTruckInc} per 30 minutes inc GST. Plus 1-hour call-out. Send access details.`,
   },
   'colonel-light-gardens': {
     title: 'Colonel Light Gardens Removalists | ZQ Removals',
@@ -1072,11 +1072,11 @@ const suburbSeoOverrides = {
   },
   'unley-park': {
     title: 'Unley Park Removalists | Local Home Moves | ZQ Removals',
-    description: 'Unley Park removalists for homes and townhouses. 2 men + truck $82.50, 3 men + truck $97.90 per 30 min inc GST, plus call-out. Share parking and stairs for a quote.',
+    description: `Unley Park removalists for homes and townhouses. 2 men + truck ${movingRates.twoMenAndTruckInc}, 3 men + truck ${movingRates.threeMenAndTruckInc} per 30 min inc GST, plus call-out. Share parking and stairs for a quote.`,
   },
   'toorak-gardens': {
     title: `Toorak Gardens Removalists | From ${movingRates.smallTruckShort}`,
-    description: 'Toorak Gardens removalists for premium homes. 2 men + truck $82.50, 3 men + truck $97.90 per 30 minutes inc GST. Plus 1-hour call-out.',
+    description: `Toorak Gardens removalists for premium homes. 2 men + truck ${movingRates.twoMenAndTruckInc}, 3 men + truck ${movingRates.threeMenAndTruckInc} per 30 minutes inc GST. Plus 1-hour call-out.`,
   },
   'victor-harbor-road': {
     title: 'Victor Harbor Road Removalists | ZQ Removals',
@@ -2015,7 +2015,7 @@ const commercialPages = [
   {
     slug: 'removalists-adelaide-prices',
     title: 'Removalists Adelaide Prices | Truck Rates | ZQ Removals',
-    description: 'Compare Adelaide small truck $71.50 and large truck $82.50 or $97.90 per 30 min packages, inc GST. Confirm crew, call-out/travel and inclusions in your quote.',
+    description: `Compare Adelaide small truck ${movingRates.smallTruckInc} and large truck ${movingRates.twoMenAndTruckInc} or ${movingRates.threeMenAndTruckInc} per 30 min packages, inc GST. Confirm crew, call-out/travel and inclusions in your quote.`,
     canonical: '/removalists-adelaide-prices/',
     type: 'money',
     hero: 'Compare current Adelaide removalist rates before booking. A 1-hour call-out/travel charge applies to every job, and we confirm the crew package, access and route in writing.',
@@ -5025,7 +5025,7 @@ function makeCommercialPage(page) {
     },
     'removalists-adelaide-prices': {
       title: 'Removalists Adelaide Prices | Truck Rates | ZQ Removals',
-      description: 'Compare Adelaide small truck $71.50 and large truck $82.50 or $97.90 per 30 min packages, inc GST. Confirm crew, call-out/travel and inclusions in your quote.',
+      description: `Compare Adelaide small truck ${movingRates.smallTruckInc} and large truck ${movingRates.twoMenAndTruckInc} or ${movingRates.threeMenAndTruckInc} per 30 min packages, inc GST. Confirm crew, call-out/travel and inclusions in your quote.`,
     },
     'office-removalists-adelaide': {
       title: 'Office Removalists Adelaide | B2B Commercial Relocations',
