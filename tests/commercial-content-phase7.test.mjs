@@ -29,14 +29,14 @@ function visibleText(html) {
   }
 
   return collect(parse(html))
-    .replace(/&amp;/g, '&')
-    .replace(/&#39;|&rsquo;/g, "'")
+    .replace(/&(?:amp|#39|rsquo);/g, entity => entity === '&amp;' ? '&' : "'")
     .replace(/\s+/g, ' ');
 }
 
 test('visible text ignores script, style and template content with valid whitespace in end tags', () => {
   const html = '<main>Keep<script>hidden script</script ><style>hidden style</style ><template>hidden template</template><p>Pack &amp; move</p></main>';
   assert.equal(visibleText(html).trim(), 'Keep Pack & move');
+  assert.equal(visibleText('<p>&amp;#39; &amp;rsquo;</p>').trim(), '&#39; &rsquo;');
 });
 
 function faqSchemaItems(html) {
