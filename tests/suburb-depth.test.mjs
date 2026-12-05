@@ -37,6 +37,10 @@ const batchTwo = {
   'linden-park': ['Linden Park', [/City of Burnside/, /Hay Road/, /Toorak Gardens/, /61\.4%/]],
   'mawson-lakes': ['Mawson Lakes', [/City of Salisbury/, /Mawson Interchange/, /Parafield Gardens|Pooraka/, /66\.5%/]],
   prospect: ['Prospect', [/City of Prospect/, /Prospect Road/, /Medindie/, /67\.9%/]],
+  // Batch 3 (Northern Adelaide): sources in zqremovels-worktrees/phase2-research/suburb-facts-batch-3.md.
+  'munno-para': ['Munno Para', [/City of Playford/, /Curtis Road/, /Playford Alive/, /Munno Para West|Smithfield Plains/, /85\.1%/, /46\.2%/]],
+  elizabeth: ['Elizabeth', [/City of Playford/, /Elizabeth Shopping Centre/, /Mountbatten Square/, /Elizabeth Grove|Elizabeth Park/, /68\.7%/, /52\.9%/]],
+  salisbury: ['Salisbury', [/City of Salisbury/, /Parabanks Shopping Centre/, /Salisbury Interchange/, /Paralowie|Brahma Lodge/, /61\.3%/, /42\.2%/]],
 };
 
 for (const [slug, [name, facts]] of Object.entries(batchTwo)) {
