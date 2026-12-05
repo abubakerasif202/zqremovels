@@ -204,11 +204,16 @@ export function quotePackageValue(key) {
 // One service-area list for the #movingcompany entity, so every page describes it the same way.
 export const companyAreaServed = [...businessIdentity.serviceAreas, 'Western suburbs', 'Eastern suburbs'];
 
-// Opening hours match the Google Business Profile (owner-confirmed 2026-11-21): Monday to Sunday, 07:00-19:00.
+// Opening hours (owner-confirmed 2026-12-06): open 24 hours, 7 days a week. This is the only source of the
+// business hours: schema, the footer and page copy ({{business.hours}}, {{business.availability}}) read it.
+// Being open does not promise a truck: crew and vehicle availability is still confirmed at booking.
+// 00:00-23:59 on every day is the schema.org/Google form for a business open 24 hours.
 export const businessOpeningHours = {
   days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
-  opens: '07:00',
-  closes: '19:00',
+  opens: '00:00',
+  closes: '23:59',
+  label: 'Open 24 hours, 7 days a week.',
+  availabilityNote: 'Truck and crew availability is confirmed when you book.',
 };
 
 export function buildOpeningHoursSpecification() {

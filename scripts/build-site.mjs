@@ -36,7 +36,7 @@ import {
   seoConfig,
   zqServiceSitemapOutputs,
 } from '../site-src/data/seo-v4.mjs';
-import { buildOpeningHoursSpecification, buildPostalAddressSchema, businessIdentity, companyAreaServed, googleReviewCards, googleReviews, movingRates, quotePackageValue, RATE_EX_GST_CENTS, ratesCopyForPath, isIndividuallyAssessedPath } from '../site-src/data/business.mjs';
+import { buildOpeningHoursSpecification, businessOpeningHours, buildPostalAddressSchema, businessIdentity, companyAreaServed, googleReviewCards, googleReviews, movingRates, quotePackageValue, RATE_EX_GST_CENTS, ratesCopyForPath, isIndividuallyAssessedPath } from '../site-src/data/business.mjs';
 import { zqSuburbGeoData } from '../site-src/data/zq-suburbs.mjs';
 import { getGoogleMapsBrowserConfig } from '../site-src/data/maps.mjs';
 
@@ -3594,6 +3594,8 @@ function sanitizeTrustClaimText(value = '') {
     .replace(/\{\{\s*business\.addressLocality\s*\}\}/gi, businessIdentity.address.locality)
     .replace(/\{\{\s*business\.addressRegion\s*\}\}/gi, businessIdentity.address.region)
     .replace(/\{\{\s*business\.postalCode\s*\}\}/gi, businessIdentity.address.postalCode)
+    .replace(/\{\{\s*business\.hours\s*\}\}/gi, businessOpeningHours.label)
+    .replace(/\{\{\s*business\.availability\s*\}\}/gi, businessOpeningHours.availabilityNote)
     // {{rates.<name>}} -> the derived movingRates string (business.mjs). A function replacer keeps "$" literal.
     .replace(/\{\{\s*rates\.(\w+)\s*\}\}/g, (token, key) => {
       if (typeof movingRates[key] !== 'string') throw new Error(`Unknown rates token ${token}`);
