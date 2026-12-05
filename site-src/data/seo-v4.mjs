@@ -1710,17 +1710,69 @@ const commercialPages = [
     sections: [
       'If settlement or a lift booking has changed, tell us when keys and loading access are available at both ends. Flag stairs, long carries and any item that needs special handling.',
       'Indicate what is packed and what must move today. If the whole inventory cannot move in the available window, tell us which items have priority when we review the scope.',
+      'Same-day work depends on a truck and crew being free in your window. Tell us the earliest and latest times you can move, because a wider window gives more room when we check the schedule. Nothing is booked until we confirm it with you.',
+      'Access decides how long the job takes. Give us the parking or loading zone at both addresses, any lift booking times, the number of stairs and the carry distance from the truck to the door.',
+    ],
+    processSteps: [
+      {
+        title: 'Before you call',
+        copy: 'Have these details ready so the first call is short.',
+        points: [
+          'Pickup and delivery suburbs',
+          'The latest time you can move today',
+          'The largest and heaviest items',
+          'What is packed and what is not',
+        ],
+      },
+      {
+        title: 'On the call',
+        copy: 'We check crew and truck availability against your window, then go through the access and inventory.',
+        points: [
+          'Stairs, lifts and parking at both ends',
+          'Items that need special handling',
+          'Which items must move today if time is short',
+        ],
+      },
+      {
+        title: 'Before the booking is confirmed',
+        copy: 'Same-day bookings stay subject to availability. A booking is confirmed only after the schedule and access have been checked.',
+        points: [
+          'Crew and truck confirmed with you',
+          'Access at both addresses checked',
+          'Use the quote form instead if the move can wait',
+        ],
+      },
     ],
     faq: [
       {
-        question: 'Do you guarantee same-day availability?',
+        question: 'Can you confirm a same-day move when I first call?',
         answer:
-          'No. Availability depends on our current schedule and the scale of your move. We recommend calling us as early as possible for the best chance of securing a same-day booking.',
+          'Not until we have checked. Availability depends on our current schedule and the scale of your move. We recommend calling us as early as possible for the best chance of securing a same-day booking.',
       },
       {
         question: 'What is the fastest way to get a same-day quote?',
         answer:
           'Call us directly or submit your move brief with full details including pickup and delivery suburbs, property types, and a list of any heavy or bulky items.',
+      },
+      {
+        question: 'What information do you need for an urgent moving quote?',
+        answer:
+          'Pickup and delivery suburbs, property types, the latest time you can move, stairs or lifts at each end, parking or loading access, and a list of the largest items. Tell us what is already packed.',
+      },
+      {
+        question: 'Is a truck and crew available today?',
+        answer:
+          'It depends on the day. Call 0433 819 989 to check current crew availability. Same-day bookings stay subject to availability, and the truck and crew are confirmed only after your access and inventory have been checked.',
+      },
+      {
+        question: 'Do I need a full furniture inventory for a same-day move?',
+        answer:
+          'A short list is enough to start: beds, sofas, wardrobes, whitegoods, tables and any heavy or fragile items, plus a rough count of boxes. Heavy items that were not mentioned on the call can delay the move.',
+      },
+      {
+        question: 'What should I prepare before I call?',
+        answer:
+          'Write down both addresses, the access at each end and your largest items. Pack and label loose items if you can, and decide which items must move today in case the whole load does not fit the window.',
       },
     ],
   },
@@ -2139,6 +2191,13 @@ const seoV5CommercialIntentProfiles = {
     searchIntent: 'route planning and long-distance logistics',
     uniqueAngle: 'ties packing, inventory, route timing, storage, and handover risks at both ends',
     conversionCTA: 'Plan the interstate route',
+  },
+  'same-day-removalists-adelaide': {
+    primaryKeyword: 'same day removalists Adelaide',
+    secondaryKeywords: ['urgent removalists Adelaide', 'short-notice movers Adelaide', 'last minute removalists Adelaide'],
+    searchIntent: 'short-notice moves that depend on current crew availability',
+    uniqueAngle: 'same-day work depends on a free truck and crew, so access and inventory are checked before a booking is confirmed',
+    conversionCTA: 'Check same-day availability',
   },
   'office-removals-adelaide': {
     primaryKeyword: 'office removals Adelaide',
@@ -7811,6 +7870,7 @@ const priorityCommercialProfiles = {
         `ZQ Removals publishes its rates so the first two are easy to check: ${movingRates.smallTruck} for the small truck, ${movingRates.twoMenAndTruck} for 2 men and a truck, and ${movingRates.threeMenAndTruck} for 3 men and a truck. Ask any other removalist how a part-increment is counted, whether travel is charged and whether a rate includes GST, because those terms change the total as much as the headline rate does.`,
         'If you are working to a budget, the quickest saving is less time on site: boxes packed and labelled, furniture dismantled in advance and a short, clear carry from the truck to the door. The affordable moving guide linked below explains those preparation steps.',
       ] },
+      { type: 'html', module: 'pricing-budget-guide', eyebrow: 'Budget moves', heading: 'Cutting the hours on a budget move', intro: 'Each package has a set rate, so a budget move saves money by taking less time.', html: '<p>Our <a href="/cheap-removalists-adelaide/">guide to planning a budget move</a> covers the preparation that shortens a job, what a low quote can leave out, and how to describe a smaller load when you enquire.</p>' },
       { type: 'html', module: 'pricing-suburb-links', eyebrow: 'Local move pages', heading: 'Access notes for popular inner-city suburbs', intro: 'Time on site depends on access, so these suburb pages list what to check at each address before you request a quote.', html: '<div class="inline-link-group" style="justify-content: flex-start;"><a href="/removalists-hyde-park/">Hyde Park removalists</a><a href="/removalists-unley-park/">Unley Park home moves</a><a href="/removalists-malvern/">Malvern removalists</a><a href="/removalists-medindie/">Medindie house moves</a><a href="/removalists-toorak-gardens/">Toorak Gardens moving help</a><a href="/removalists-kensington-gardens/">Kensington Gardens family moves</a></div>' },
       { type: 'text', module: 'move-planning', eyebrow: 'What changes the total', heading: 'What changes the time on site', intro: 'The rate is fixed. The time on site is the variable.', paragraphs: [
         'These are time-based rates, not a fixed total for every move. Volume, stairs, lifts, parking, carry distance and packing change the time, and a prepared inventory with clear access shortens the job.',
@@ -7845,6 +7905,7 @@ const priorityCommercialProfiles = {
         'Ask whether a quote covers stairs, long carries, lift waits, travel and packing, and whether the crew size matches the inventory. Compare quotes against the same inventory and access notes.',
         `ZQ Removals publishes its rates so you can compare on the same terms: ${movingRates.smallTruck} for the small truck (crew confirmed in your quote), ${movingRates.twoMenAndTruck} for 2 men and a truck, ${movingRates.threeMenAndTruck} for 3 men and a truck, plus a 1-hour call-out/travel charge on every job. The prices page shows how those rates add up over time.`,
       ] },
+      { type: 'html', module: 'budget-rates-reference', eyebrow: 'Published rates', heading: 'Check the rate table before you compare quotes', intro: 'The steps on this page reduce time on site. The prices page shows what that time costs.', html: '<p>The <a href="/removalists-adelaide-prices/">full rate table and billing examples</a> show each package per 30 minutes, how time is billed in half-hours, the call-out charge for each truck and example totals at the published rates.</p>' },
       { type: 'text', module: 'budget-small', eyebrow: 'Smaller jobs', heading: 'Not every job needs a full house move', paragraphs: [
         'If you are moving a few large items or a small unit, say so in your enquiry and ask which crew size and time suit a smaller job.',
       ] },
