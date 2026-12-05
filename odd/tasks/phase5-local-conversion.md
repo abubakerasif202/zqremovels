@@ -23,7 +23,7 @@ Delivery: ask-on-risk, one PR per release. Runner: `node:test` (`npm test`), `np
 - T5 S9 inline: private GBP action plan and GSC indexing plan in `zqremovels-worktrees/phase2-research/`.
 - T6 S10,S11 inline: full validation, PRs, preview, deploy decision, report.
 
-Status: T1 done (L2). T2 done, commit 71be98b (L3). T3 done on branch seo/northern-suburb-profiles (L4). T5 done (L5). T4 done (L6). T6 in progress.
+Status: T1 done (L2). T2 done, commit 71be98b (L3). T3 done on branch seo/northern-suburb-profiles (L4). T5 done (L5). T4 done (L6). T6 done (L7). Feature closed 2026-12-06.
 
 ## Log
 - L1 2026-12-05 User request: "ZQ Removals Adelaide — Phase 5: Advanced SEO, Local Search & Conversion Recovery" (full brief in the session; 13 phases). Key lines quoted in S1-S11.
@@ -32,3 +32,14 @@ Status: T1 done (L2). T2 done, commit 71be98b (L3). T3 done on branch seo/northe
 - L4 T3 (branch seo/northern-suburb-profiles, separate PR): Munno Para, Elizabeth and Salisbury rebuilt as sourced priority profiles (Wikipedia + ABS 2021 QuickStats SAL40979/SAL40397/SAL41288; facts in the private phase2-research/suburb-facts-batch-3.md). Unique words: 206→1,425, 319→1,455, 429→1,465. Max similarity: 27.7%→20.7%, 25%→16.2%, 25%→16.4%; suburb median 23.4%→20.7% (--boilerplate baseline). The first draft reused Modbury sentences (Salisbury 52.4%) and was rewritten. Existing contracts kept: the FAQ "What affects the price of ..." (door2door test), service/furniture/urgency/quote FAQs for Salisbury, the council named in the census section, Salisbury Highway (first verified landmark), and the office-link cap of fewer than 10 suburb pages. Sitemap lastmod 2026-12-05 for the 3 URLs. RED 3 failing depth tests → GREEN 17/17; full suite 737/0.
 - L5 T5: private plans written to phase2-research/phase5-gbp-action-plan.md and phase5-gsc-indexing-plan.md. HF review: no website excerpt mentions HF (the only quotes are the 3 googleReviewCards); the listing-side review needs owner access. CrUX: no field data for the origin (insufficient traffic), so no real-user CWV claim is possible.
 - L6 T4 (on the R2 build): test:visual-mobile 102 passed / 42 conditional skips. Rebuilt pages plus Modbury at 320/360/390/430/768/1024/1440/1920: overflow 0 and no tap target under 24 px in main. Hero imagery carries an "Illustration" badge. Lighthouse lab only (CrUX has no field data). Local npm run lhci: home 0.79, contact 0.92, Adelaide hub 0.81 (local server sends CSS uncompressed). Live mobile Lighthouse, single run on this machine: home 0.84 (LCP 2.4 s, TBT 475 ms, CLS 0), Adelaide hub 0.80 (LCP 2.9 s, TBT 496 ms, CLS 0.003). Main thread is dominated by Style & Layout (1,406 ms vs 113 ms script); the consent-manager long task is layout triggered by the banner insertion, not script. CSS is 34-40 KB compressed with 11-17 KB unused. Recommendation, not done: per-page-type CSS split with visual regression across all routes. PageSpeed API quota exhausted (429) on 2026-12-05.
+- L7 2026-12-06 T4 extra checks and T6 release.
+  - Built JSON-LD on 79 indexable pages: 0 parse errors, 0 `aggregateRating`/`review` nodes, `priceRange` only on the `MovingCompany` entity, no duplicate `FAQPage` or `BreadcrumbList`.
+  - 7 live clearance pages show no removalist rates and no `crew_package` field.
+  - The hero Office and Interstate tabs disable the small truck (`site.js` `assessedScope`).
+  - The hero crew select's closed state contrasts at 15.5:1 in light and dark schemes.
+  - Playwright suites `conversion-tracking`, `contact-page-visual`, `stitch-functional`, `premium-ux`, `quote-overlay-layout` and `clearance-preview`: 376/376 passed, Chromium only. Firefox and WebKit are not configured.
+  - Native review assess for both PRs: medium, `under_budget`, no review due. `main` has no branch protection or rulesets.
+  - PR #157 merged as 3db4104.
+  - PR #158: a follow-up commit 5d41841 added description-only `suburbSeoOverrides`, so Salisbury's meta no longer says "storage items". Main was merged into the branch (7553ea6); full suite 737/0; CI green (CodeQL, lighthouse, Vercel, claude-review). Merged as 7a2b7f1.
+  - Preview (SSO-protected, read via Vercel MCP) and production both checked: the three pages return 200 with a self canonical, `index,follow`, census figures and no `{{`. Live review count 114. `sitemap-suburbs.xml` lastmod is 2026-12-05.
+  - Follow-up, not done: "storage items" remains in Salisbury's `logisticsLabel` (hero alt and three card copies). Another card links `/storage-friendly-removals-adelaide/`, which now 308-redirects to `/interstate-removals-adelaide/`.
