@@ -5997,6 +5997,10 @@ function normalizeFaqHeading(text = '') {
     .replace(/^Common questions about (.+)$/i, 'Common questions about $1');
 }
 
+// Commercial office jobs are assessed and quoted in writing, so these pages never show the household truck packages as
+// their price.
+const writtenQuoteOnlyOutputs = new Set(['office-removals-adelaide/index.html']);
+
 function renderAuthoritySection(page) {
   const output = page.output;
   if (output === 'index.html' || output === 'contact-us/index.html' || output === '404.html' || output === 'thank-you.html') {
@@ -6004,6 +6008,17 @@ function renderAuthoritySection(page) {
   }
 
   const sectionId = `${output.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '')}-authority`;
+  const pricingCard = writtenQuoteOnlyOutputs.has(output)
+    ? {
+        label: 'Commercial Pricing',
+        heading: 'Assessed and quoted in writing',
+        copy: 'Commercial jobs are assessed and quoted in writing from the inventory, building access and move window, not from household truck rates.',
+      }
+    : {
+        label: 'Moving Value',
+        heading: 'Published rates and applicable charges',
+        copy: `${ratesSummaryFor(page)} Total cost depends on moving time and the agreed requirements.`,
+      };
 
   return `
 <section aria-labelledby="${sectionId}" class="section section-dark-plan">
@@ -6025,9 +6040,9 @@ function renderAuthoritySection(page) {
         <p>Your moving quote is based on a professional review of your inventory volume and the actual time required to navigate your pickup and delivery locations.</p>
       </article>
       <article class="proof-card reveal-on-scroll">
-        <span class="proof-label">Moving Value</span>
-        <h3>Published rates and applicable charges</h3>
-        <p>${escapeHtml(ratesSummaryFor(page))} Total cost depends on moving time and the agreed requirements.</p>
+        <span class="proof-label">${escapeHtml(pricingCard.label)}</span>
+        <h3>${escapeHtml(pricingCard.heading)}</h3>
+        <p>${escapeHtml(pricingCard.copy)}</p>
       </article>
       <article class="proof-card reveal-on-scroll">
         <span class="proof-label">Accountability</span>

@@ -175,10 +175,10 @@ test('office page is linked from the homepage and regional hubs, not used as a s
   const officeHtml = readRoute(office);
   assert.equal(canonical(officeHtml), `${HOST}${office}`);
   assert.match(robots(officeHtml) ?? '', /index,follow/);
-  assert.match(strip(main(officeHtml)), /\$82\.50 per 30 minutes inc GST \(\$75 ex GST\)/);
-  // Office work is individually assessed: no small-truck starting rate (S5).
-  assert.doesNotMatch(strip(main(officeHtml)), /\$71\.50|\$65(?![\d.])/);
-  assert.doesNotMatch(strip(main(officeHtml)), /fixed[- ]price|guarantee|insured\b/i);
+  const officeText = strip(main(officeHtml));
+  assert.match(officeText, /commercial jobs are assessed and quoted in writing/i);
+  assert.doesNotMatch(officeText, /\$\s?\d|per 30 min/i);
+  assert.doesNotMatch(officeText, /fixed[- ]price|guarantee|insured\b/i);
 });
 
 test('office links from suburb pages do not grow beyond the current baseline', () => {
