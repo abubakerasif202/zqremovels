@@ -2,6 +2,11 @@ import { execFileSync } from 'node:child_process';
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import { externalRequests } from './helpers/server';
+
+test.beforeEach(async ({ page, baseURL }) => {
+  await page.route(externalRequests(baseURL), route => route.abort());
+});
 
 const axe = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 const overflow = () => document.documentElement.scrollWidth > window.innerWidth;
@@ -269,13 +274,13 @@ test('home preview adds clearance navigation and four cards while keeping the mo
   }
 });
 
-test('all clearance routes remain usable, canonical and noindex at representative sizes', async ({ page }, info) => {
+test('all clearance routes remain usable, canonical and noindex at representative sizes', async ({ page, baseURL }, info) => {
   test.skip(!['chromium-375', 'chromium-desktop'].includes(info.project.name), 'Representative mobile and desktop sizes');
   test.setTimeout(120_000);
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
   page.on('response', response => {
-    if (response.url().startsWith('http://127.0.0.1:3117/') && response.status() >= 400) {
+    if (new URL(response.url()).origin === baseURL && response.status() >= 400) {
       errors.push(`${response.status()} ${response.url()}`);
     }
   });

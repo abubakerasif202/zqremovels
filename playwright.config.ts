@@ -1,8 +1,12 @@
-import { defineConfig, devices } from '@playwright/test';
+import { defineConfig } from '@playwright/test';
+import { playwrightServer } from './tests/helpers/server';
+
+const server = playwrightServer(__dirname);
+export const defaultTestMatch = ['mobile-seo-visual.spec.ts', 'contact-page-visual.spec.ts', 'conversion-tracking.spec.ts', 'stitch-functional.spec.ts', 'quote-overlay-layout.spec.ts'];
 
 export default defineConfig({
   testDir: './tests',
-  testMatch: ['mobile-seo-visual.spec.ts', 'contact-page-visual.spec.ts', 'conversion-tracking.spec.ts', 'stitch-functional.spec.ts', 'quote-overlay-layout.spec.ts'],
+  testMatch: defaultTestMatch,
   timeout: 30 * 1000,
   expect: {
     timeout: 5000,
@@ -15,7 +19,7 @@ export default defineConfig({
   use: {
     actionTimeout: 0,
     trace: 'on-first-retry',
-    baseURL: 'http://127.0.0.1:3000',
+    baseURL: server.origin,
   },
   projects: [
     { name: 'Mobile Chrome (320px)', use: { viewport: { width: 320, height: 740 } } },
@@ -52,10 +56,5 @@ export default defineConfig({
       },
     },
   ],
-  webServer: {
-    command: 'node scripts/serve-site.mjs',
-    url: 'http://127.0.0.1:3000',
-    reuseExistingServer: !process.env.CI,
-    timeout: 120 * 1000,
-  },
+  webServer: server.webServer,
 });

@@ -1,6 +1,7 @@
 import { createReadStream } from 'node:fs';
 import { access, stat } from 'node:fs/promises';
 import { createServer } from 'node:http';
+import { createServer as createSecureServer } from 'node:https';
 import { extname, join, normalize, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -45,7 +46,10 @@ async function resolveFile(requestUrl) {
   return null;
 }
 
-const server = createServer(async (request, response) => {
+const readyToken = process.env.ZQ_PLAYWRIGHT_READY_TOKEN;
+const useTestHttps = Boolean(readyToken && process.argv.includes('--https'));
+
+async function serve(request, response) {
   try {
     const file = await resolveFile(request.url || '/');
     if (!file) {
@@ -69,9 +73,13 @@ const server = createServer(async (request, response) => {
     response.writeHead(400, { 'content-type': 'text/plain; charset=utf-8' });
     response.end('Bad request');
   }
-});
+}
 
-await access(root);
+const server = useTestHttps
+  ? createSecureServer({ key: process.env.ZQ_PLAYWRIGHT_TLS_KEY, cert: process.env.ZQ_PLAYWRIGHT_TLS_CERT }, serve)
+  : createServer(serve);
+await access(readyToken ? join(root, 'index.html') : root);
 server.listen(port, '127.0.0.1', () => {
-  process.stdout.write(`Serving ${root} at http://127.0.0.1:${port}/\n`);
+  process.stdout.write(`Serving ${root} at ${useTestHttps ? 'https' : 'http'}://127.0.0.1:${port}/\n`);
+  if (readyToken) process.stdout.write(`ZQ_PLAYWRIGHT_READY:${readyToken}\n`);
 });

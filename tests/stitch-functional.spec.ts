@@ -1,8 +1,9 @@
 import { test, expect } from '@playwright/test';
+import { externalRequests } from './helpers/server';
 
-test.beforeEach(async ({ page }) => {
+test.beforeEach(async ({ page, baseURL }) => {
   // Only local assets and explicitly mocked endpoints may receive requests.
-  await page.route(/^https?:\/\/(?!127\.0\.0\.1:3000)/, route => route.abort());
+  await page.route(externalRequests(baseURL), route => route.abort());
 });
 
 test('submit artwork survives initial pageshow, rejected submission and history restoration', async ({ page }) => {
@@ -120,7 +121,7 @@ test('quick estimator changes rates and transfers the chosen move into the quote
 });
 
 for (const width of [320, 375, 390, 768, 1366, 1920]) {
-  test(`truck packages preserve choices and enquiry rates at ${width}px`, async ({ page }) => {
+  test(`truck packages preserve choices and enquiry rates at ${width}px`, async ({ page }, testInfo) => {
     await page.setViewportSize({ width, height: 900 });
     await page.emulateMedia({ reducedMotion: 'reduce' });
     let payload: Record<string, unknown> | undefined;
@@ -162,6 +163,9 @@ for (const width of [320, 375, 390, 768, 1366, 1920]) {
     await form.locator('[name="name"]').fill('QA fixture');
     await form.locator('[name="email"]').fill('qa@example.com');
     await form.locator('[name="phone"]').fill('0400000000');
+    await form.locator('[name="pickup_suburb"]').fill('Norwood');
+    await form.locator('[name="dropoff_suburb"]').fill('Glenelg');
+    expect(await form.evaluate((element: HTMLFormElement) => element.checkValidity())).toBe(true);
     await form.locator('button[type="submit"]').click();
     await expect(form.locator('[data-form-feedback]')).toContainText('Fixture rejected');
     expect(payload?.crew_package).toContain('Small truck');
@@ -190,14 +194,14 @@ for (const width of [320, 375, 390, 768, 1366, 1920]) {
       return img.complete && img.naturalWidth > 0 && chosen >= Math.min(1760, Math.floor(img.getBoundingClientRect().width));
     })).toBe(true);
     await expect(section.locator('.hero-truck-surface').first()).toHaveCSS('transition-duration', '0s');
-    await section.screenshot({ path: `artifacts/truck-selection/premium-${width}.png` });
+    await section.screenshot({ path: testInfo.outputPath(`truck-selection-${width}.png`) });
     if (width >= 768) {
       const cards = await section.locator('.hero-truck-surface').evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().toJSON()));
       expect(cards[0].y).toBe(cards[1].y);
       expect(cards[0].height).toBe(cards[1].height);
     }
     await page.emulateMedia({ reducedMotion: 'no-preference' });
-    await large.hover();
+    await section.locator('.truck-card-large').hover();
     await expect(section.locator('.truck-photo img').last()).toHaveCSS('transition-duration', '0.65s');
   });
 }

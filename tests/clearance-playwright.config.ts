@@ -1,11 +1,14 @@
 import path from 'node:path';
 import { defineConfig } from '@playwright/test';
+import { playwrightServer } from './helpers/server';
+
+const server = playwrightServer(path.resolve(__dirname, '..'), { defaultPort: 3117, clearanceReview: true });
 
 export default defineConfig({
   testDir: '.',
   testMatch: 'clearance-preview.spec.ts',
   reporter: 'list',
-  use: { baseURL: 'http://127.0.0.1:3117', contextOptions: { reducedMotion: 'reduce' } },
+  use: { baseURL: server.origin, contextOptions: { reducedMotion: 'reduce' } },
   projects: [
     { name: 'chromium-1280', use: { viewport: { width: 1280, height: 800 } } },
     { name: 'chromium-1920', use: { viewport: { width: 1920, height: 1080 } } },
@@ -16,11 +19,5 @@ export default defineConfig({
     { name: 'webkit-mobile', use: { browserName: 'webkit', viewport: { width: 390, height: 844 } } },
     { name: 'firefox-desktop', use: { browserName: 'firefox', viewport: { width: 1366, height: 768 } } },
   ],
-  webServer: {
-    cwd: path.resolve(__dirname, '..'),
-    command: 'node scripts/serve-clearance-preview.mjs',
-    url: 'http://127.0.0.1:3117/property-clearance-adelaide/',
-    env: { PORT: '3117' },
-    timeout: 120_000,
-  },
+  webServer: server.webServer,
 });

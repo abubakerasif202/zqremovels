@@ -1,12 +1,13 @@
 import { test, expect } from '@playwright/test';
+import { externalRequests } from './helpers/server';
 
-test.beforeEach(async ({ page }) => {
-  await page.route(/^https?:\/\/(?!127\.0\.0\.1:3000)/, route => route.abort());
+test.beforeEach(async ({ page, baseURL }) => {
+  await page.route(externalRequests(baseURL), route => route.abort());
 });
 
 test('contact page matches the homepage design system and remains readable', async ({ page }, testInfo) => {
   await page.goto('/contact-us/');
-  await page.waitForLoadState('networkidle');
+  await page.evaluate(async () => { await document.fonts.ready; });
 
   await expect(page.locator('h1')).toHaveCount(1);
   await expect(page.locator('.contact-hero-shell a.zq-v2-button-primary')).toContainText('Get My Moving Quote');
@@ -87,7 +88,7 @@ test('contact page matches the homepage design system and remains readable', asy
   await moveScope.focus();
   await expect(moveScope).toBeFocused();
   await page.screenshot({
-    path: `test-results/screenshots/${testInfo.project.name}-contact-us.png`,
+    path: testInfo.outputPath('contact-us.png'),
     fullPage: true,
   });
 });

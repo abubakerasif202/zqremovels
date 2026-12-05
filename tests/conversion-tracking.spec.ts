@@ -1,12 +1,13 @@
 import { test, expect, type Route } from '@playwright/test';
+import { externalRequests } from './helpers/server';
 import axe from 'axe-core';
 
 const WEB3FORMS = 'https://api.web3forms.com/submit';
 const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-test.beforeEach(async ({ page }) => {
+test.beforeEach(async ({ page, baseURL }) => {
   // Analytics and all external delivery are blocked unless a test installs a mock route.
-  await page.route(/^https?:\/\/(?!127\.0\.0\.1:3000)/, route => route.abort());
+  await page.route(externalRequests(baseURL), route => route.abort());
   await page.addInitScript(() => {
     const layer: any[] = [];
     const originalPush = layer.push.bind(layer);
@@ -139,7 +140,11 @@ test('malformed Web3Forms responses and network failures do not count as convers
   await page.route(WEB3FORMS, route => route.abort('failed'));
   await page.locator('form[data-quote-form="quote"] [name="message"]').fill('Second attempt after a failed provider request');
   await page.locator('form[data-quote-form="quote"] button[type="submit"]').first().click();
-  await expect(page.locator('[data-form-feedback]').first()).toContainText('Could not send');
+  const failure = page.locator('[data-form-feedback]').first();
+  await expect(failure).toHaveClass(/is-error/);
+  await expect(failure).toContainText(/Could not send|Load failed|NetworkError/i);
+  await expect(page).toHaveURL('/contact-us/');
+  await expect(page.locator('form[data-quote-form="quote"] button[type="submit"]').first()).toBeEnabled();
   expect(await events(page)).toEqual([]);
 });
 
@@ -248,9 +253,8 @@ test('one GTM loader, consent defaults, delegated contacts and history navigatio
     document.body.appendChild(a);
     a.click();
   });
-  await expect.poll(async () => (await events(page)).length).toBe(2);
+  await expect.poll(async () => (await events(page)).map((entry: any) => entry.event)).toEqual(['phone_click', 'whatsapp_click']);
   const recorded = await events(page);
-  expect(recorded.map((entry: any) => entry.event)).toEqual(['phone_click', 'whatsapp_click']);
   expect(recorded[1]).toEqual({ event: 'whatsapp_click', contact_method: 'whatsapp', link_location: 'qa_fixture', page_path: '/contact-us/' });
   expect(JSON.stringify(recorded)).not.toContain('private@example.com');
 });

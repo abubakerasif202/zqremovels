@@ -1,7 +1,8 @@
 import { test, expect, type Locator } from '@playwright/test';
+import { externalRequests } from './helpers/server';
 
-test.beforeEach(async ({ page }) => {
-  await page.route(/^https?:\/\/(?!127\.0\.0\.1:3000)/, route => route.abort());
+test.beforeEach(async ({ page, baseURL }) => {
+  await page.route(externalRequests(baseURL), route => route.abort());
 });
 
 async function expectReadableText(locator: Locator) {
@@ -66,8 +67,7 @@ for (const route of routes) {
     // Navigate to the route
     await page.goto(route);
 
-    // Wait for network to be idle to ensure fonts/images are loaded
-    await page.waitForLoadState('networkidle');
+    await page.evaluate(async () => { await document.fonts.ready; });
 
     const viewport = page.viewportSize();
     const overflow = await page.evaluate(() => ({
@@ -154,9 +154,25 @@ for (const route of routes) {
     // Take a full page screenshot
     // Sanitise route for filename
     const sanitizedRoute = route === '/' ? 'home' : route.replace(/\//g, '-').replace(/^-|-$/g, '');
-    const screenshotPath = `test-results/screenshots/${testInfo.project.name}-${sanitizedRoute}.png`;
-
-    await page.screenshot({ path: screenshotPath, fullPage: true });
+    const dimensions = await page.evaluate(() => ({
+      width: document.documentElement.scrollWidth,
+      height: document.documentElement.scrollHeight,
+    }));
+    // WebKit caps screenshot dimensions at 32,767 pixels. Capture long routes
+    // in complete, ordered slices and use CSS-pixel output for high-DPI projects.
+    const maxSliceHeight = 16_000;
+    if (dimensions.height <= maxSliceHeight) {
+      await page.screenshot({ path: testInfo.outputPath(`${sanitizedRoute}.png`), fullPage: true, scale: 'css' });
+    } else {
+      for (let y = 0; y < dimensions.height; y += maxSliceHeight) {
+        await page.screenshot({
+          path: testInfo.outputPath(`${sanitizedRoute}-${y}.png`),
+          fullPage: true,
+          scale: 'css',
+          clip: { x: 0, y, width: dimensions.width, height: Math.min(maxSliceHeight, dimensions.height - y) },
+        });
+      }
+    }
 
     // Ensure the page has an H1
     const h1 = page.locator('h1').first();

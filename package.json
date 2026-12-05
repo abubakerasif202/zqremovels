@@ -15,6 +15,8 @@
     "test": "node scripts/quote-api-smoke.mjs && node scripts/run-node-tests.mjs",
     "test:quote-api": "node scripts/quote-api-smoke.mjs",
     "test:visual-mobile": "playwright test tests/mobile-seo-visual.spec.ts",
+    "test:cross-browser": "playwright test --config=playwright.cross-browser.config.ts",
+    "test:cross-browser:quick": "playwright test --config=playwright.cross-browser.config.ts tests/cross-browser.spec.ts",
     "lhci": "node scripts/lighthouse-audit.mjs",
     "check:sitemap": "node scripts/seo-validate.mjs",
     "seo:audit": "node scripts/seo-validate.mjs",
