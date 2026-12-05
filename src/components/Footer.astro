@@ -1,5 +1,5 @@
 ---
-import { businessIdentity, googleReviews } from '../../site-src/data/business.mjs';
+import { businessIdentity, businessOpeningHours, googleReviews } from '../../site-src/data/business.mjs';
 import { renderAgencyCreditHtml } from '../../site-src/data/agency-credit.mjs';
 
 const { clearance = false, clearanceContact } = Astro.props;
@@ -23,6 +23,7 @@ const agencyCreditHtml = renderAgencyCreditHtml();
         <span>ABN {businessIdentity.abn.formatted}</span>
         <a href={`tel:${businessIdentity.phone.tel}`} itemprop="telephone">{businessIdentity.phone.display}</a>
         <a href={`mailto:${businessIdentity.email}`} itemprop="email">{businessIdentity.email}</a>
+        <span data-business-hours>{businessOpeningHours.label}</span>
       </address>
       <p class="field-note">Business details available on request. Ask about cover, building requirements, and move protection before booking.</p>
 
