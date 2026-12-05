@@ -140,7 +140,11 @@ test('malformed Web3Forms responses and network failures do not count as convers
   await page.route(WEB3FORMS, route => route.abort('failed'));
   await page.locator('form[data-quote-form="quote"] [name="message"]').fill('Second attempt after a failed provider request');
   await page.locator('form[data-quote-form="quote"] button[type="submit"]').first().click();
-  await expect(page.locator('[data-form-feedback]').first()).toContainText('Could not send');
+  const failure = page.locator('[data-form-feedback]').first();
+  await expect(failure).toHaveClass(/is-error/);
+  await expect(failure).toContainText(/Could not send|Load failed|NetworkError/i);
+  await expect(page).toHaveURL('/contact-us/');
+  await expect(page.locator('form[data-quote-form="quote"] button[type="submit"]').first()).toBeEnabled();
   expect(await events(page)).toEqual([]);
 });
 

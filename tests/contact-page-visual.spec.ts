@@ -88,7 +88,7 @@ test('contact page matches the homepage design system and remains readable', asy
   await moveScope.focus();
   await expect(moveScope).toBeFocused();
   await page.screenshot({
-    path: `test-results/screenshots/${testInfo.project.name}-contact-us.png`,
+    path: testInfo.outputPath('contact-us.png'),
     fullPage: true,
   });
 });

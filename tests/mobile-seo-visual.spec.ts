@@ -155,7 +155,7 @@ for (const route of routes) {
     // Take a full page screenshot
     // Sanitise route for filename
     const sanitizedRoute = route === '/' ? 'home' : route.replace(/\//g, '-').replace(/^-|-$/g, '');
-    const screenshotPath = `test-results/screenshots/${testInfo.project.name}-${sanitizedRoute}.png`;
+    const screenshotPath = testInfo.outputPath(`${sanitizedRoute}.png`);
 
     await page.screenshot({ path: screenshotPath, fullPage: true });
 

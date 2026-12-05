@@ -121,7 +121,7 @@ test('quick estimator changes rates and transfers the chosen move into the quote
 });
 
 for (const width of [320, 375, 390, 768, 1366, 1920]) {
-  test(`truck packages preserve choices and enquiry rates at ${width}px`, async ({ page }) => {
+  test(`truck packages preserve choices and enquiry rates at ${width}px`, async ({ page }, testInfo) => {
     await page.setViewportSize({ width, height: 900 });
     await page.emulateMedia({ reducedMotion: 'reduce' });
     let payload: Record<string, unknown> | undefined;
@@ -194,7 +194,7 @@ for (const width of [320, 375, 390, 768, 1366, 1920]) {
       return img.complete && img.naturalWidth > 0 && chosen >= Math.min(1760, Math.floor(img.getBoundingClientRect().width));
     })).toBe(true);
     await expect(section.locator('.hero-truck-surface').first()).toHaveCSS('transition-duration', '0s');
-    await section.screenshot({ path: `artifacts/truck-selection/premium-${width}.png` });
+    await section.screenshot({ path: testInfo.outputPath(`truck-selection-${width}.png`) });
     if (width >= 768) {
       const cards = await section.locator('.hero-truck-surface').evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().toJSON()));
       expect(cards[0].y).toBe(cards[1].y);
