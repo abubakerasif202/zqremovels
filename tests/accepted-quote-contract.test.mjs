@@ -97,3 +97,44 @@ test('GA4 analytics event also clears inherited accepted keys', t => {
   dataLayer.find(e => e.event === 'generate_lead').eventCallback();
   assert.equal(dataLayer.at(-1).submission_status, undefined);
 });
+
+// GTM has no GA4 tag, so the accepted lead reaches GA4 only through this direct gtag event,
+// the same path phone and email clicks use. It needs analytics consent and fires once per lead.
+function ga4Window(consent) {
+  const gtagCalls = [];
+  const dataLayer = [['consent', 'default', consent]];
+  const win = {
+    dataLayer,
+    __analyticsConfig: { gaMeasurementId: 'G-TEST000001', gtmId: 'GTM-TEST' },
+    __loadGtag: () => {},
+    gtag: (...args) => gtagCalls.push(args),
+    sessionStorage: { getItem: () => null, setItem: () => {} },
+  };
+  return { win, gtagCalls };
+}
+
+test('an accepted quote sends one generate_lead event to GA4 with analytics consent', t => {
+  const original = global.window;
+  const { win, gtagCalls } = ga4Window({ ad_storage: 'granted', analytics_storage: 'granted' });
+  global.window = win;
+  t.after(() => { global.window = original; });
+  const leadId = '5d1c2b3a-4e5f-4a6b-9c7d-8e9f0a1b2c3d';
+  assert.equal(trackFormSuccess('contact-us_quote_1', leadId), true);
+  assert.equal(trackFormSuccess('contact-us_quote_1', leadId), false);
+  const leads = gtagCalls.filter(([command, name]) => command === 'event' && name === 'generate_lead');
+  assert.equal(leads.length, 1);
+  assert.deepEqual(leads[0][2], {
+    lead_type: 'removal_quote', form_name: 'quote_form', source_form: 'contact-us_quote_1',
+    lead_id: leadId, send_to: 'G-TEST000001',
+  });
+});
+
+test('an accepted quote sends nothing to GA4 without analytics consent', t => {
+  const original = global.window;
+  const { win, gtagCalls } = ga4Window({ ad_storage: 'granted', analytics_storage: 'denied' });
+  global.window = win;
+  t.after(() => { global.window = original; });
+  assert.equal(trackFormSuccess('quote_form', '6e2d3c4b-5f60-4b7c-8d8e-9f0a1b2c3d4e'), true);
+  assert.equal(gtagCalls.some(([command]) => command === 'event'), false);
+  assert.equal(win.dataLayer.filter(event => event.event === 'zq_quote_submitted').length, 1, 'Ads path is unchanged');
+});
