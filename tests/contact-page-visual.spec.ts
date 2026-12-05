@@ -7,7 +7,7 @@ test.beforeEach(async ({ page, baseURL }) => {
 
 test('contact page matches the homepage design system and remains readable', async ({ page }, testInfo) => {
   await page.goto('/contact-us/');
-  await page.waitForLoadState('networkidle');
+  await page.evaluate(async () => { await document.fonts.ready; });
 
   await expect(page.locator('h1')).toHaveCount(1);
   await expect(page.locator('.contact-hero-shell a.zq-v2-button-primary')).toContainText('Get My Moving Quote');

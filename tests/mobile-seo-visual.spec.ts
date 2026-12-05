@@ -67,8 +67,7 @@ for (const route of routes) {
     // Navigate to the route
     await page.goto(route);
 
-    // Wait for network to be idle to ensure fonts/images are loaded
-    await page.waitForLoadState('networkidle');
+    await page.evaluate(async () => { await document.fonts.ready; });
 
     const viewport = page.viewportSize();
     const overflow = await page.evaluate(() => ({
