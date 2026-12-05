@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
+import { parse, TEXT_NODE } from 'ultrahtml';
 import { buildOpeningHoursSpecification, businessOpeningHours } from '../site-src/data/business.mjs';
 
 // Owner decision 2026-12-06: ZQ Removals Adelaide is open 24 hours, 7 days a week. Truck and crew availability is
@@ -19,12 +20,13 @@ function builtPages(dir = distDir) {
 }
 
 function visibleText(html) {
-  return html
-    .replace(/<script\b[\s\S]*?<\/script>/gi, ' ')
-    .replace(/<style\b[\s\S]*?<\/style>/gi, ' ')
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/&nbsp;|&#160;/g, ' ')
-    .replace(/\s+/g, ' ');
+  function collect(node) {
+    if (node.type === TEXT_NODE) return node.value;
+    if (['script', 'style', 'template'].includes(node.name)) return '';
+    return (node.children ?? []).map(collect).join(' ');
+  }
+
+  return collect(parse(html)).replace(/&nbsp;|&#160;/g, ' ').replace(/\s+/g, ' ');
 }
 
 function jsonLdNodes(html) {
@@ -35,6 +37,9 @@ function jsonLdNodes(html) {
   });
 }
 
+test('visible text ignores script and style content even with whitespace in their end tags', () => {
+  assert.equal(visibleText('<main>Open<script>not visible</script ><style>also hidden</style ><p>now</p></main>').trim(), 'Open now');
+});
 test('the shared hours are 24/7 in the schema.org 24-hour form', () => {
   assert.equal(businessOpeningHours.label, LABEL);
   assert.equal(businessOpeningHours.availabilityNote, NOTE);
