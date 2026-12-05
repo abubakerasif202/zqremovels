@@ -23,7 +23,7 @@ const clickScope = (page: Page, selector: string) => page.locator(selector).clic
 
 // These controls are not tested through moving animations. The dedicated test
 // below separately verifies that the site's reduced-motion handling is effective.
-test.use({ reducedMotion: 'reduce' });
+test.use({ contextOptions: { reducedMotion: 'reduce' } });
 const viewportWidth = (page: Page) => page.viewportSize()!.width;
 
 test('mobile navigation opens, traps focus and closes with Escape', async ({ page }) => {
