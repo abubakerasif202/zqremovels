@@ -1016,6 +1016,16 @@ const suburbDataByName = new Map(
 );
 
 const suburbSeoOverrides = {
+  // Description-only overrides for the batch-3 profiles; titles keep the generated "<Suburb> Removalists" form.
+  'munno-para': {
+    description: 'Munno Para removalists for houses either side of the Gawler line. Driveway, parking and carry distance planned before your moving quote.',
+  },
+  'elizabeth': {
+    description: 'Elizabeth removalists for houses, townhouses and units around the Playford town centre. Stairs, parking and lease-end timing planned before your quote.',
+  },
+  'salisbury': {
+    description: 'Salisbury removalists for houses, townhouses and units near John Street and Parabanks. Parking, stairs and shared driveways planned before your quote.',
+  },
   'queens-park': {
     title: 'Queens Park Home Movers | Sydney to Adelaide | ZQ Removals',
     description: 'Queens Park NSW home movers for houses, terraces and apartments connecting with Adelaide. Plan access, furniture handling and the interstate route.',
