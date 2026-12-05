@@ -1,8 +1,9 @@
 import { test, expect } from '@playwright/test';
+import { externalRequests } from './helpers/server';
 
-test.beforeEach(async ({ page }) => {
+test.beforeEach(async ({ page, baseURL }) => {
   // Only local assets and explicitly mocked endpoints may receive requests.
-  await page.route(/^https?:\/\/(?!127\.0\.0\.1:3000)/, route => route.abort());
+  await page.route(externalRequests(baseURL), route => route.abort());
 });
 
 test('submit artwork survives initial pageshow, rejected submission and history restoration', async ({ page }) => {
@@ -162,6 +163,9 @@ for (const width of [320, 375, 390, 768, 1366, 1920]) {
     await form.locator('[name="name"]').fill('QA fixture');
     await form.locator('[name="email"]').fill('qa@example.com');
     await form.locator('[name="phone"]').fill('0400000000');
+    await form.locator('[name="pickup_suburb"]').fill('Norwood');
+    await form.locator('[name="dropoff_suburb"]').fill('Glenelg');
+    expect(await form.evaluate((element: HTMLFormElement) => element.checkValidity())).toBe(true);
     await form.locator('button[type="submit"]').click();
     await expect(form.locator('[data-form-feedback]')).toContainText('Fixture rejected');
     expect(payload?.crew_package).toContain('Small truck');

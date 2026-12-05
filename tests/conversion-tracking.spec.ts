@@ -1,12 +1,13 @@
 import { test, expect, type Route } from '@playwright/test';
+import { externalRequests } from './helpers/server';
 import axe from 'axe-core';
 
 const WEB3FORMS = 'https://api.web3forms.com/submit';
 const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-test.beforeEach(async ({ page }) => {
+test.beforeEach(async ({ page, baseURL }) => {
   // Analytics and all external delivery are blocked unless a test installs a mock route.
-  await page.route(/^https?:\/\/(?!127\.0\.0\.1:3000)/, route => route.abort());
+  await page.route(externalRequests(baseURL), route => route.abort());
   await page.addInitScript(() => {
     const layer: any[] = [];
     const originalPush = layer.push.bind(layer);

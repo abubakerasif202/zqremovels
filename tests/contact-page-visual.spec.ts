@@ -1,7 +1,8 @@
 import { test, expect } from '@playwright/test';
+import { externalRequests } from './helpers/server';
 
-test.beforeEach(async ({ page }) => {
-  await page.route(/^https?:\/\/(?!127\.0\.0\.1:3000)/, route => route.abort());
+test.beforeEach(async ({ page, baseURL }) => {
+  await page.route(externalRequests(baseURL), route => route.abort());
 });
 
 test('contact page matches the homepage design system and remains readable', async ({ page }, testInfo) => {
