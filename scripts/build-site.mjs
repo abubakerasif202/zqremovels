@@ -6286,7 +6286,7 @@ function getRelatedLinksProfile(page) {
       eyebrow: 'Residential planning links',
       heading: 'Support for your house move.',
       intro:
-        'Some Adelaide house-move searches are really about apartment access, storage staging, or urgent booking windows. Use the page that matches the brief before requesting the quote.',
+        'Some Adelaide house-move searches are really about apartment access, budget limits or urgent booking windows. Use the page that matches the brief before requesting the quote.',
       links: [
         {
           eyebrow: 'Budget-led moves',
@@ -6301,13 +6301,6 @@ function getRelatedLinksProfile(page) {
           copy: 'Use the apartment page when lifts, stairs, shared corridors, and booked loading windows drive the move more than the suburb alone.',
           url: '/apartment-removalists-adelaide/',
           cta: 'View apartment removals',
-        },
-        {
-          eyebrow: 'Storage staging',
-          title: 'Storage-friendly removals Adelaide',
-          copy: 'Use the storage page when the route needs a staged delivery, renovation gap, or temporary hold between addresses.',
-          url: '/storage-friendly-removals-adelaide/',
-          cta: 'View storage-friendly removals',
         },
         {
           eyebrow: 'Short notice',
