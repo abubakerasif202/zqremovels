@@ -6011,6 +6011,296 @@ const prioritySuburbProfiles = {
       { question: 'Do you move between Modbury, Golden Grove and Tea Tree Gully?', answer: 'Yes. Each suburb has its own page. Send the access notes for both addresses and we will discuss the crew size.' },
     ],
   },
+  // Munno Para: City of Playford; 5115; adjoining Munno Para Downs, Kudla, Evanston South, Munno Para West, Blakeview,
+  // Smithfield Plains, Smithfield; older part from a 1955 subdivision east of the railway; Playford Alive renewal west of
+  // the line from the early 2000s (Curtis Road, Peachey Road, Playford Town Centre, Stretton Centre 2015); Curtis Road is
+  // the only road across the railway; Main North Road east boundary, Stebonheath Road west; Gawler line, Munno Para
+  // station; 2025 funding to remove the Curtis Road level crossing. ABS SAL40979.
+  'munno-para': {
+    h1: 'Munno Para removalists: house moves either side of the Gawler line',
+    lead: 'Most Munno Para homes are separate houses, from the original streets east of the railway to the newer estates to the west. Send both addresses, the inventory and a note on where the truck can stop, and ZQ Removals will discuss the crew and the time the job needs.',
+    points: ['Houses and townhouses in Munno Para, SA 5115', 'Rental moves timed around the key return', 'Truck position and carry path agreed before booking'],
+    sections: [
+      {
+        module: 'local-intro',
+        eyebrow: 'Munno Para at a glance',
+        heading: 'Moving house in Munno Para',
+        intro: 'Munno Para is in the City of Playford, on the Gawler railway line north of Smithfield.',
+        paragraphs: [
+          'The older part of the suburb grew from a 1955 subdivision east of the railway. From the early 2000s, the Playford Alive urban renewal program brought large-scale development west of the line, around Curtis Road, Peachey Road and the Playford Town Centre precinct, where the Stretton Centre opened in 2015. Around Munno Para are Munno Para Downs, Munno Para West, Blakeview, Smithfield, Smithfield Plains, Kudla and Evanston South.',
+          'Because the two halves of the suburb were built decades apart, two Munno Para addresses can need quite different plans. Tell us which side of the railway you are on, how many bedrooms you have, and any large items, such as a fridge, a corner lounge or a washing machine, that will need a trolley.',
+        ],
+      },
+      {
+        module: 'logistics-access',
+        eyebrow: 'Getting the truck close',
+        heading: 'Curtis Road, Main North Road and newer estate streets',
+        intro: 'The route to your door shapes the day as much as the inventory does.',
+        paragraphs: [
+          'Curtis Road is the only road across the railway line in Munno Para, so a move between the east and west sides passes through it. Main North Road runs along the eastern edge of the suburb and Stebonheath Road along the western edge. Funding to remove the Curtis Road level crossing was announced in 2025, so check for roadworks or detours close to your moving date.',
+          'In the newer estate streets, check whether the truck can stand in your driveway or on the street outside, and whether parked cars, bins or a narrow frontage will push it further away. Send a photo of the frontage and tell us how far the walk is from that spot to the front door.',
+          'For a house with a garage, list what is in it. Tools, a second fridge, bikes and garden furniture all add loading time, and leaving them off the inventory is a common reason a move runs longer than planned.',
+        ],
+      },
+      {
+        module: 'local-insights',
+        eyebrow: 'Homes in Munno Para',
+        heading: 'What the census says about Munno Para homes',
+        intro: 'Almost every home is a separate house or a townhouse, and nearly half are rented.',
+        paragraphs: [
+          'Of the 1,783 occupied private dwellings counted in Munno Para in 2021, 85.1% were separate houses, 14.5% were semi-detached, row, terrace or townhouse dwellings and 0.2% were flats or apartments. Most moves here are ground-level house moves, where the driveway and the carry to the door matter more than stairs or lifts.',
+          'Nearly half of Munno Para homes (46.2%) were rented at the census, and 41.3% were owned with a mortgage. If your lease ends on moving day, book a start time that leaves room for the final clean and the key return, and tell us if the property manager has set an inspection time. Source: ABS 2021 Census QuickStats, Munno Para (SA).',
+        ],
+      },
+      {
+        module: 'local-service-summary',
+        eyebrow: 'Services in Munno Para',
+        heading: 'Moves ZQ Removals handles in Munno Para',
+        intro: 'From a single item to a whole house.',
+        paragraphs: [
+          'In Munno Para, ZQ Removals quotes house and townhouse moves, furniture-only jobs, and packing, which has its own quote. For a business or a move to another state, ask about office or interstate removals.',
+        ],
+      },
+      {
+        module: 'nearby-suburbs',
+        eyebrow: 'Around Munno Para',
+        heading: 'When the other address is close by',
+        intro: 'Several suburbs border Munno Para.',
+        paragraphs: [
+          'A move to Munno Para West, Munno Para Downs, Blakeview or Smithfield is a short trip, so send the stairs, parking and carry details for both homes. Andrews Farm, Elizabeth and Gawler have their own pages, linked below.',
+        ],
+      },
+      {
+        module: 'local-route',
+        eyebrow: 'Where Munno Para moves go',
+        heading: 'Gawler, Elizabeth, Salisbury or interstate',
+        intro: 'Main North Road links Munno Para with Gawler, Elizabeth and Salisbury.',
+        paragraphs: [
+          'When the other address is in Andrews Farm, Elizabeth or Gawler, the access at each end usually matters more than the drive between them. For a move further across Adelaide, tell us the suburb early so the travel time is part of the plan.',
+          'Heading interstate from Munno Para? Name the destination city in your first message, because interstate jobs are priced one by one from the inventory, the access at both addresses and the dates you can move.',
+        ],
+      },
+      {
+        module: 'trust',
+        eyebrow: 'Verify first',
+        heading: 'Ratings and registration',
+        intro: 'Both are public, so you can check them before you call.',
+        paragraphs: [
+          'ZQ Removals currently shows {{google.rating}} on Google from {{google.reviewCount}} reviews. They cover all kinds of moves across Adelaide rather than Munno Para alone, so look for reviews of jobs like yours.',
+          `The business ABN is ${businessIdentity.abn.formatted}, trading as ZQ Removals Adelaide. Questions about cover are best asked before the booking is confirmed.`,
+        ],
+      },
+    ],
+    nearby: [
+      { title: 'Removalists Andrews Farm', copy: 'Andrews Farm has its own page for estate and new-build house moves.', href: '/removalists-andrews-farm/', cta: 'View Andrews Farm removalists' },
+      { title: 'Removalists Elizabeth', copy: 'Elizabeth, home of the City of Playford civic centre, mixes houses, townhouses and units.', href: '/removalists-elizabeth/', cta: 'View Elizabeth removalists' },
+      { title: 'Removalists Gawler', copy: 'Gawler, linked to Munno Para by Main North Road, has its own page.', href: '/removalists-gawler/', cta: 'View Gawler removalists' },
+      { eyebrow: 'Area hub', title: 'Northern Adelaide removalists', copy: 'The northern suburb pages, gathered on one hub.', href: '/removalists-northern-adelaide/', cta: 'Northern Adelaide removals' },
+      { eyebrow: 'Moving service', title: 'House removals', copy: 'Whole-house moves where the garage and the yard are part of the job.', href: '/house-removals-adelaide/', cta: 'House removals' },
+      { eyebrow: 'Moving service', title: 'Packing services', copy: 'Packing is quoted separately from the move itself.', href: '/packing-services-adelaide/', cta: 'Packing services' },
+    ],
+    faqs: [
+      { question: 'How is the cost of a Munno Para move worked out?', answer: 'From the hours the job takes: the furniture and boxes, the carry from the truck to each room, any stairs, plus packing or extra pick-ups. Each job carries a 1-hour call-out/travel charge, and the published rates are on the prices page.' },
+      { question: 'Does it matter which side of the railway my Munno Para home is on?', answer: 'It can. Curtis Road is the only road across the railway line in the suburb, so tell us your street and the other address, and the route and timing can be planned with that in mind.' },
+      { question: 'Can the truck use my driveway in a newer estate?', answer: 'Often it can, if the driveway is clear and the truck fits. Tell us whether cars or a trailer will be there on the day, and send a photo of the frontage so the plan suits the driveway or the street.' },
+      { question: 'I am renting in Munno Para. When should the move start?', answer: 'Early enough to finish loading before the final clean and the key return. Tell us any inspection time the property manager has set, and we will discuss a start time that fits it.' },
+      { question: 'Do you move between Munno Para, Andrews Farm and Elizabeth?', answer: 'Yes, and each of those suburbs has its own page. Short local moves still depend on the access at both homes, so send stairs, parking and carry notes for each.' },
+    ],
+  },
+  // Elizabeth: City of Playford; 5112; adjoining Edinburgh North, Elizabeth North, Elizabeth Park, Edinburgh, Elizabeth
+  // East, Elizabeth South, Elizabeth Grove; South Australian Housing Trust program; established 16 November 1955; Main
+  // North Road to the city centre; Philip Highway; Elizabeth Way; Elizabeth railway station at Mountbatten Square, a major
+  // bus interchange; Elizabeth Shopping Centre at the heart of the suburb; Playford civic centre; Elizabeth Oval. ABS SAL40397.
+  'elizabeth': {
+    h1: 'Elizabeth removalists: houses, townhouses and units in the Playford centre',
+    lead: 'Elizabeth mixes separate houses with townhouses, units and flats around the shopping centre and the station. Send both addresses, the inventory and a note on where the truck can stop, and ZQ Removals will discuss the crew and the time the job needs.',
+    points: ['Houses, townhouses and units in Elizabeth, SA 5112', 'Lease-end moves planned around the vacate date', 'Stairs, lifts and shared entries checked before booking'],
+    sections: [
+      {
+        module: 'local-intro',
+        eyebrow: 'Elizabeth at a glance',
+        heading: 'Moving house or unit in Elizabeth',
+        intro: 'Elizabeth is in the City of Playford, with Elizabeth Shopping Centre at the heart of the suburb.',
+        paragraphs: [
+          'The township of Elizabeth was established on 16 November 1955, after the South Australian Housing Trust began a housing development program in the area. The suburb is home to the City of Playford civic centre, Elizabeth Oval and Elizabeth railway station at Mountbatten Square, a major bus interchange for the region. Around it are Elizabeth North, Elizabeth East, Elizabeth South, Elizabeth Grove, Elizabeth Park, Edinburgh and Edinburgh North.',
+          'Before quoting an Elizabeth move, the crew needs to know what is at each address: a house, a townhouse or a flat, how many bedrooms, and which pieces are too big or heavy for one person, such as a fridge, a washing machine or a sofa bed.',
+        ],
+      },
+      {
+        module: 'logistics-access',
+        eyebrow: 'Getting the truck close',
+        heading: 'Main North Road, Philip Highway and town-centre streets',
+        intro: 'Where the truck stops decides how long every carry takes.',
+        paragraphs: [
+          'Main North Road connects Elizabeth to the Adelaide city centre, and Philip Highway and Elizabeth Way run through the suburb. Streets near the shopping centre, the station at Mountbatten Square and the civic centre can carry bus stops and time limits, so read the parking signs where the truck would wait and send us a photo of them. If your move falls on a match day at Elizabeth Oval, mention it.',
+          'In a block of flats or a townhouse complex, the question is where the truck waits while the crew carries: a visitor park, the shared driveway or the kerb. Count the stairs to your door, say whether there is a lift, and let us know if the entry is shared with neighbours.',
+          'At a house, the crew wants to know whether the truck can back into the driveway, or whether a carport, a side gate or overhanging branches will keep it on the street. A photo taken from the road answers most of these questions.',
+        ],
+      },
+      {
+        module: 'local-insights',
+        eyebrow: 'Homes in Elizabeth',
+        heading: 'What the census says about Elizabeth homes',
+        intro: 'Separate houses lead in this City of Playford suburb, but more than one in ten homes is a flat or apartment, and over half are rented.',
+        paragraphs: [
+          'Of the 403 occupied private dwellings counted in the suburb of Elizabeth in 2021, 68.7% were separate houses, 17.9% were semi-detached, row, terrace or townhouse dwellings and 11.4% were flats or apartments. With more than one home in ten a flat, the crew often meets common stairwells here, so say which floor you are on at each address.',
+          'More than half of Elizabeth homes (52.9%) were rented at the census. Tenants should check the vacate date and the inspection time in the lease before choosing a moving day, so the truck is loaded with time to spare for cleaning. Source: ABS 2021 Census QuickStats, Elizabeth (SA).',
+        ],
+      },
+      {
+        module: 'local-service-summary',
+        eyebrow: 'Services in Elizabeth',
+        heading: 'Moves ZQ Removals handles in Elizabeth',
+        intro: 'Homes, single items and small businesses.',
+        paragraphs: [
+          'ZQ Removals takes on Elizabeth house and unit moves, furniture-only jobs, shop and office relocations, and packing, which is quoted on its own. Moves to other states are handled as interstate removals.',
+        ],
+      },
+      {
+        module: 'nearby-suburbs',
+        eyebrow: 'Around Elizabeth',
+        heading: 'Moving within the Elizabeth suburbs',
+        intro: 'Several suburbs carry the Elizabeth name.',
+        paragraphs: [
+          'Elizabeth North, Elizabeth East, Elizabeth South, Elizabeth Grove and Elizabeth Park all border the suburb, so a move between them is mostly about the two properties rather than the drive. Munno Para, Salisbury and Andrews Farm each have a page, linked below.',
+        ],
+      },
+      {
+        module: 'local-route',
+        eyebrow: 'Where Elizabeth moves go',
+        heading: 'Across the north, into the city or interstate',
+        intro: 'Main North Road links Elizabeth with the city centre and the northern suburbs.',
+        paragraphs: [
+          'Between Elizabeth and Munno Para, Salisbury or Andrews Farm the drive is short, and loading time at each home sets most of the cost. A business near the town centre should list its workstations, computers and reopening time, so the job fits around trading.',
+          'If you are leaving South Australia, say where to when you first call. Each interstate job gets its own quote, based on what is going, the stairs and parking at each home, and the dates.',
+        ],
+      },
+      {
+        module: 'trust',
+        eyebrow: 'Verify first',
+        heading: 'Ratings and registration',
+        intro: 'Both are public, so you can check them before you call.',
+        paragraphs: [
+          'On Google, ZQ Removals has {{google.rating}} from {{google.reviewCount}} reviews, covering moves all over Adelaide; reviews that describe moves like yours are the most useful to read.',
+          `ABN ${businessIdentity.abn.formatted}, trading as ZQ Removals Adelaide. If your unit block has moving rules, or you have questions about cover, raise them before the booking is confirmed.`,
+        ],
+      },
+    ],
+    nearby: [
+      { title: 'Removalists Salisbury', copy: 'Salisbury, the seat of the City of Salisbury, covers house, townhouse and unit moves.', href: '/removalists-salisbury/', cta: 'View Salisbury removalists' },
+      { title: 'Removalists Munno Para', copy: 'Munno Para, on the Gawler line in the City of Playford, is mostly separate houses.', href: '/removalists-munno-para/', cta: 'View Munno Para removalists' },
+      { title: 'Removalists Andrews Farm', copy: 'Andrews Farm has its own page for estate and new-build house moves.', href: '/removalists-andrews-farm/', cta: 'View Andrews Farm removalists' },
+      { eyebrow: 'Area hub', title: 'Northern Adelaide removalists', copy: 'The northern suburb pages, gathered on one hub.', href: '/removalists-northern-adelaide/', cta: 'Northern Adelaide removals' },
+      { eyebrow: 'Moving service', title: 'House removals', copy: 'Whole-home moves, with the crew matched to the inventory.', href: '/house-removals-adelaide/', cta: 'House removals' },
+      { eyebrow: 'Moving service', title: 'Packing services', copy: 'Packing is quoted separately from the move itself.', href: '/packing-services-adelaide/', cta: 'Packing services' },
+    ],
+    faqs: [
+      { question: 'What affects the price of an Elizabeth move?', answer: 'By the time it takes. Furniture and box count, stairs, the length of each carry and any packing or extra stops all add time. Every job includes a 1-hour call-out/travel charge, and the published rates are on the prices page.' },
+      { question: 'Can you move a unit or flat in Elizabeth?', answer: 'Yes. Tell us the floor, the number of steps, whether there is a lift, and where a truck can stand near the entrance, so the crew size and the time allowed suit the carry.' },
+      { question: 'Where can the truck stop near the shopping centre or the station?', answer: 'Read the signs where the truck would stop and tell us what they allow on your moving day. If the nearest legal spot is a walk away, say how far, so the time allowed covers it.' },
+      { question: 'I am renting in Elizabeth. What should I check first?', answer: 'The vacate date, the final inspection time and when the keys are due back. Share them with us and the start time can be set so loading finishes with room for cleaning.' },
+      { question: 'Can you move me from Elizabeth to Salisbury or Munno Para?', answer: 'Yes. Both have their own pages. On a short move like this, the stairs, parking and carry at each home set the time, so send those details for both.' },
+    ],
+  },
+  // Salisbury: City of Salisbury (its seat); 5108; adjoining Salisbury North, Elizabeth South, Salisbury Park, Paralowie,
+  // Salisbury Plain, Salisbury Downs, Salisbury South, Brahma Lodge; John Harvey sold town allotments from 1848 and named
+  // the town after Salisbury in Wiltshire; railway station 1857 on the main northern line to Gawler, bus-rail interchange
+  // from 1985 (Salisbury Interchange); Parabanks Shopping Centre (about 1977, redeveloped 2017); John Street the main
+  // thoroughfare. ABS SAL41288.
+  'salisbury': {
+    h1: 'Salisbury removalists: houses, townhouses and units around John Street',
+    lead: 'Salisbury moves range from family houses to townhouses and units near Parabanks and the Salisbury Interchange. Send both addresses, the inventory and a note on where the truck can stop, and ZQ Removals will discuss the crew and the time the job needs.',
+    points: ['Houses, townhouses and units in Salisbury, SA 5108', 'Shop and office moves planned around trading', 'Clearways, bays and shared driveways checked first'],
+    sections: [
+      {
+        module: 'local-intro',
+        eyebrow: 'Salisbury at a glance',
+        heading: 'Moving house or unit in Salisbury',
+        intro: 'Salisbury is the seat of the City of Salisbury and is home to Parabanks Shopping Centre and the Salisbury Interchange.',
+        paragraphs: [
+          'John Harvey began selling town allotments in 1848 and named the town after Salisbury in Wiltshire. The railway station dates from 1857, on the main northern line to Gawler, and since 1985 the site has been a bus and rail interchange. John Street is the main thoroughfare. Around Salisbury are Salisbury North, Salisbury Park, Salisbury Plain, Salisbury Downs, Salisbury South, Paralowie, Brahma Lodge and Elizabeth South.',
+          'To scope a Salisbury move, the crew needs the home type at both addresses, the bedroom count and a list of the awkward pieces: a corner lounge, a dining suite, a fridge or anything else that needs two people and a trolley.',
+        ],
+      },
+      {
+        module: 'logistics-access',
+        eyebrow: 'Getting the truck close',
+        heading: 'John Street, Parabanks and unit car parks',
+        intro: 'The distance from the truck to your door matters more than the drive.',
+        paragraphs: [
+          'John Street, Salisbury Highway, the streets around Parabanks Shopping Centre and the Salisbury Interchange can have clearways, bus stops or time-limited bays. Look at the signs where the truck would stop on your moving day and photograph them; if the nearest legal spot is a short walk away, tell us roughly how far.',
+          'Townhouse and flat moves in Salisbury usually turn on the shared areas: whether the truck can wait in a visitor bay or the common driveway, how many stairs lead to your door, and whether neighbours use the same path while the crew is carrying.',
+          'For a house, tell us whether the truck can reverse up the driveway or will park on the street, and whether a carport, gate or low branches are in the way. A photo of the frontage taken from the road is usually enough.',
+        ],
+      },
+      {
+        module: 'local-insights',
+        eyebrow: 'Homes in Salisbury',
+        heading: 'What the census says about Salisbury homes',
+        intro: 'Six in ten homes in this City of Salisbury suburb are separate houses; most of the rest are townhouses or flats.',
+        paragraphs: [
+          'Of the 3,303 occupied private dwellings counted in Salisbury in 2021, 61.3% were separate houses, 23.9% were semi-detached, row, terrace or townhouse dwellings and 14.6% were flats or apartments. With close to four in ten homes a townhouse or a flat, stairs and shared entries come up on many Salisbury jobs, so count the steps and note any landing at both ends.',
+          'At the census, 42.2% of Salisbury homes were rented. Renters should match the moving day to the lease: check when the keys are due back and when the final inspection is booked, and leave cleaning time after the truck is loaded. Source: ABS 2021 Census QuickStats, Salisbury (SA).',
+        ],
+      },
+      {
+        module: 'local-service-summary',
+        eyebrow: 'Services in Salisbury',
+        heading: 'Moves ZQ Removals handles in Salisbury',
+        intro: 'Homes, furniture and businesses.',
+        paragraphs: [
+          'For Salisbury, ZQ Removals quotes moves of houses, townhouses and units, single items and furniture, offices and shops, and packing as a separate quote. Leaving South Australia? Ask about interstate removals.',
+        ],
+      },
+      {
+        module: 'nearby-suburbs',
+        eyebrow: 'Around Salisbury',
+        heading: 'Moving between Salisbury suburbs',
+        intro: 'Several suburbs share the Salisbury name.',
+        paragraphs: [
+          'Salisbury North, Salisbury Park, Salisbury Downs, Paralowie and Brahma Lodge all border Salisbury, so a move between them is short and the two properties shape the job. Elizabeth, Mawson Lakes and Modbury have their own pages below.',
+        ],
+      },
+      {
+        module: 'local-route',
+        eyebrow: 'Where Salisbury moves go',
+        heading: 'Across the north, across Adelaide or interstate',
+        intro: 'Many Salisbury moves stay in the northern suburbs, but not all.',
+        paragraphs: [
+          'A move to Elizabeth, Mawson Lakes or Modbury is a short drive, so loading and unloading make up most of the time. A shop or office near John Street or Parabanks should tell us the workstation count, the IT gear and when it has to reopen, and the loading order can follow that.',
+          'Moving to another state? Tell us the destination early; an interstate quote is built around your furniture list, both properties and your timing.',
+        ],
+      },
+      {
+        module: 'trust',
+        eyebrow: 'Verify first',
+        heading: 'Ratings and registration',
+        intro: 'Both are public, so you can check them before you call.',
+        paragraphs: [
+          'Google currently lists ZQ Removals at {{google.rating}} from {{google.reviewCount}} reviews of jobs across Adelaide, so read the ones that describe moves similar to yours.',
+          `Registered ABN ${businessIdentity.abn.formatted} (ZQ Removals Adelaide). Ask about cover, or check your unit group's moving rules, before you confirm the booking.`,
+        ],
+      },
+    ],
+    nearby: [
+      { title: 'Removalists Mawson Lakes', copy: 'Mawson Lakes combines houses, townhouses and apartments around a recreation lake.', href: '/removalists-mawson-lakes/', cta: 'View Mawson Lakes removalists' },
+      { title: 'Removalists Elizabeth', copy: 'Elizabeth, home of the City of Playford civic centre, mixes houses, townhouses and units.', href: '/removalists-elizabeth/', cta: 'View Elizabeth removalists' },
+      { title: 'Removalists Modbury', copy: 'Modbury, at the end of the O-Bahn near Tea Tree Plaza, has its own page.', href: '/removalists-modbury/', cta: 'View Modbury removalists' },
+      { eyebrow: 'Area hub', title: 'Northern Adelaide removalists', copy: 'The northern suburb pages, gathered on one hub.', href: '/removalists-northern-adelaide/', cta: 'Northern Adelaide removals' },
+      { eyebrow: 'Moving service', title: 'House removals', copy: 'Whole-home moves, with the crew matched to the inventory.', href: '/house-removals-adelaide/', cta: 'House removals' },
+      { eyebrow: 'Moving service', title: 'Packing services', copy: 'Packing is quoted separately from the move itself.', href: '/packing-services-adelaide/', cta: 'Packing services' },
+    ],
+    faqs: [
+      { question: 'What affects the price of a Salisbury move?', answer: 'Time on the job. More furniture, more boxes, more stairs, longer carries and extra stops or packing all add to it. A 1-hour call-out/travel charge is added to every job; the prices page lists the published rates.' },
+      { question: 'Do you service Salisbury?', answer: 'Yes. ZQ Removals moves houses, townhouses, units, shops and offices in Salisbury. When you ask for a quote for Salisbury, include the street, the home type and the parking at both addresses.' },
+      { question: 'Can you move furniture in Salisbury?', answer: 'Yes. One wardrobe, a lounge suite or a few heavy pieces can be booked on their own. Send the measurements and the steps at each end.' },
+      { question: 'Can you take a last-minute Salisbury move?', answer: 'Get in touch once the date is known. Whether a last-minute or same-day job fits depends on the bookings already in the diary; a list of what is moving and both addresses lets us answer quickly.' },
+      { question: 'Do you move townhouses and flats with stairs in Salisbury?', answer: 'Yes. Say how many flights there are, whether any landing is tight, and which furniture can be dismantled beforehand, so enough movers and time are booked.' },
+      { question: 'Can you relocate a Salisbury office or shop?', answer: 'Yes. List the workstations and IT equipment and tell us when the business must reopen; the crew and the loading order are then planned to that deadline.' },
+      { question: 'Where can the truck stop near Parabanks or the interchange?', answer: 'It depends on the signs in your street. Tell us what they allow on your moving day; if the closest legal bay is some distance away, the quote can allow for the longer carry.' },
+      { question: 'Can you move me between Salisbury, Mawson Lakes and Elizabeth?', answer: 'Yes, each has a page of its own. Send the stairs, parking and carry details for both homes so the crew size suits the job.' },
+    ],
+  },
   // Tea Tree Gully (the suburb): City of Tea Tree Gully; 5091; adjoining Redwood Park, Banksia Park, Upper Hermitage,
   // Houghton, Ridgehaven, St Agnes, Vista; Highercombe Hotel (1854) on Perseverance Road, now the Tea Tree Gully Heritage
   // Museum; old council chambers on Haines Road; the gully as "a gradient negotiable by bullock wagons". ABS SAL41432.
