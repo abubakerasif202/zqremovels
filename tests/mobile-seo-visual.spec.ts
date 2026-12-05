@@ -155,9 +155,25 @@ for (const route of routes) {
     // Take a full page screenshot
     // Sanitise route for filename
     const sanitizedRoute = route === '/' ? 'home' : route.replace(/\//g, '-').replace(/^-|-$/g, '');
-    const screenshotPath = testInfo.outputPath(`${sanitizedRoute}.png`);
-
-    await page.screenshot({ path: screenshotPath, fullPage: true });
+    const dimensions = await page.evaluate(() => ({
+      width: document.documentElement.scrollWidth,
+      height: document.documentElement.scrollHeight,
+    }));
+    // WebKit caps screenshot dimensions at 32,767 pixels. Capture long routes
+    // in complete, ordered slices and use CSS-pixel output for high-DPI projects.
+    const maxSliceHeight = 16_000;
+    if (dimensions.height <= maxSliceHeight) {
+      await page.screenshot({ path: testInfo.outputPath(`${sanitizedRoute}.png`), fullPage: true, scale: 'css' });
+    } else {
+      for (let y = 0; y < dimensions.height; y += maxSliceHeight) {
+        await page.screenshot({
+          path: testInfo.outputPath(`${sanitizedRoute}-${y}.png`),
+          fullPage: true,
+          scale: 'css',
+          clip: { x: 0, y, width: dimensions.width, height: Math.min(maxSliceHeight, dimensions.height - y) },
+        });
+      }
+    }
 
     // Ensure the page has an H1
     const h1 = page.locator('h1').first();
