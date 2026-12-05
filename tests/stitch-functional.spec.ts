@@ -201,7 +201,7 @@ for (const width of [320, 375, 390, 768, 1366, 1920]) {
       expect(cards[0].height).toBe(cards[1].height);
     }
     await page.emulateMedia({ reducedMotion: 'no-preference' });
-    await section.locator('.hero-truck-surface').last().hover();
+    await section.locator('.truck-card-large').hover();
     await expect(section.locator('.truck-photo img').last()).toHaveCSS('transition-duration', '0.65s');
   });
 }
