@@ -249,9 +249,8 @@ test('one GTM loader, consent defaults, delegated contacts and history navigatio
     document.body.appendChild(a);
     a.click();
   });
-  await expect.poll(async () => (await events(page)).length).toBe(2);
+  await expect.poll(async () => (await events(page)).map((entry: any) => entry.event)).toEqual(['phone_click', 'whatsapp_click']);
   const recorded = await events(page);
-  expect(recorded.map((entry: any) => entry.event)).toEqual(['phone_click', 'whatsapp_click']);
   expect(recorded[1]).toEqual({ event: 'whatsapp_click', contact_method: 'whatsapp', link_location: 'qa_fixture', page_path: '/contact-us/' });
   expect(JSON.stringify(recorded)).not.toContain('private@example.com');
 });
