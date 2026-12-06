@@ -393,3 +393,15 @@ test('no generated page path matches site-dist/**/index/index.html', () => {
     );
   }
 });
+
+test('generated pricing and suburb CTA groups show a single call next to the quote link', () => {
+  for (const route of ['removalists-adelaide-prices', 'removalists-salisbury']) {
+    const html = readDist(route + '/index.html');
+    const groups = [...html.matchAll(/<div[^>]+data-generated-cta="(?:top|bottom)"[^>]*>([\s\S]*?)<\/div>/g)];
+    assert.equal(groups.length, 2, route);
+    for (const [, group] of groups) {
+      assert.equal((group.match(/href="tel:\+61433819989"/g) ?? []).length, 1, route);
+      assert.match(group, /href="\/contact-us\/[^"]*#quote-form"/);
+    }
+  }
+});
