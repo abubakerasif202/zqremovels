@@ -252,6 +252,8 @@ test('phones get a lighter hero image and the homepage skips the footer-only fon
   assert.match(mobilePreload, /media="\(max-width: 760px\)"/i);
   assert.match(mobilePreload, /fetchpriority="low"/i);
   assert.match(desktopPreload, /media="\(min-width: 761px\)"/i);
+  const interPreload = homepage.match(/<link[^>]+rel="preload"[^>]+inter-latin\.woff2[^>]*>/i)?.[0] || '';
+  assert.match(interPreload, /media="\(min-width: 761px\)"/i);
   assert.match(stylesheet, /@media \(max-width: 760px\)\s*\{\s*body\.page-home \.zqh \.zqh-hero::before[^}]*premium-template-hero-mobile\.webp/);
   assert.ok(statSync(path.join(distDir, 'media', 'premium-template-hero-mobile.webp')).size < 80 * 1024, 'mobile hero must stay under 80KB');
   assert.doesNotMatch(homepage, /<link[^>]+rel="preload"[^>]+fraunces-latin\.woff2/i);
