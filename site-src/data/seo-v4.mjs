@@ -3316,7 +3316,7 @@ function renderPageHero({ eyebrow, title, lead, supporting = [], points = [], pr
         <div class="cta-cluster" data-generated-cta="top" data-generated-page-type="${escapeAttribute(pageType)}">
           <a class="button button-primary hvr-grow" href="${escapeAttribute(normalizeInternalHref(primaryCta.href))}">${escapeHtml(primaryCta.label)}</a>
           <a class="button button-secondary hvr-grow" href="${escapeAttribute(normalizeInternalHref(secondaryCta.href))}">${escapeHtml(secondaryCta.label)}</a>
-          <a class="button button-secondary hvr-pulse" href="tel:+61433819989">Call 0433 819 989</a>
+          ${secondaryCta.href === 'tel:+61433819989' ? '' : `<a class="button button-secondary hvr-pulse" href="tel:+61433819989">Call 0433 819 989</a>`}
         </div>
         <div class="cta-reassurance" aria-label="Quote reassurance">
           <p>Published hourly rates with applicable charges disclosed</p>
@@ -3516,7 +3516,7 @@ function renderQuoteStrip({ id = '', eyebrow, heading, copy, primaryCta, seconda
       <div class="cta-cluster" data-generated-cta="bottom" data-generated-page-type="${escapeAttribute(pageType)}">
         <a class="button button-primary hvr-grow" href="${escapeAttribute(normalizeInternalHref(primaryCta.href))}">${escapeHtml(primaryCta.label)}</a>
         <a class="button button-secondary hvr-grow" href="${escapeAttribute(normalizeInternalHref(secondaryCta.href))}">${escapeHtml(secondaryCta.label)}</a>
-        <a class="button button-secondary hvr-pulse" href="tel:+61433819989">Call 0433 819 989</a>
+        ${secondaryCta.href === 'tel:+61433819989' ? '' : `<a class="button button-secondary hvr-pulse" href="tel:+61433819989">Call 0433 819 989</a>`}
       </div>
     </div>
   </div>
