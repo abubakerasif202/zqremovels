@@ -3388,7 +3388,7 @@ function reassuranceRateLines(ratePath = '') {
   return [...rates, 'Plus a 1-hour call-out/travel charge on every job'];
 }
 
-function renderTextSection({ id = '', module, eyebrow, heading, intro = '', paragraphs = [], soft = false, ratePath = '' }) {
+function renderTextSection({ id = '', module, eyebrow, heading, intro = '', paragraphs = [], links = [], soft = false, ratePath = '' }) {
   const conversionNudge = shouldRenderConversionNudge(module)
     ? `<div class="conversion-cta-block" data-generated-cta="mid" data-generated-module="${escapeAttribute(module)}">
   <span class="eyebrow">${escapeHtml('Calculate Move Cost')}</span>
@@ -3410,7 +3410,8 @@ function renderTextSection({ id = '', module, eyebrow, heading, intro = '', para
   <div class="container">
     ${renderSectionHeading(eyebrow, heading, intro)}
     ${paragraphs.map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`).join('')}
-    ${conversionNudge}
+    ${links.length ? `<ul class="bullet-list">${renderLinkListItems(links)}</ul>
+    ` : ''}${conversionNudge}
   </div>
 </section>`;
 }
@@ -6337,6 +6338,10 @@ const prioritySuburbProfiles = {
         paragraphs: [
           'A move to Elizabeth, Mawson Lakes or Modbury is a short drive, so loading and unloading make up most of the time. A shop or office near John Street or Parabanks should tell us the workstation count, the IT gear and when it has to reopen, and the loading order can follow that.',
           'Moving to another state? Tell us the destination early; an interstate quote is built around your furniture list, both properties and your timing.',
+        ],
+        links: [
+          { href: '/adelaide-moving-guides/office-relocation-checklist-adelaide/', label: 'Office relocation checklist for your team' },
+          { href: '/interstate-removals-adelaide/', label: 'Plan your interstate move from Adelaide' },
         ],
       },
       {
