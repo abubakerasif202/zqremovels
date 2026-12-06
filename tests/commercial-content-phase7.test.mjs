@@ -51,6 +51,14 @@ function faqSchemaItems(html) {
   return faqPages[0].mainEntity;
 }
 
+test('Adelaide hub points to pricing and the pricing page explains how to request two movers', () => {
+  const hub = mainHtml(readDist('removalists-adelaide'));
+  const pricing = moduleHtml(readDist('removalists-adelaide-prices'), 'pricing-package-fit');
+  assert.match(hub, /<a href="\/removalists-adelaide-prices\/">Compare truck and crew rates<\/a>/);
+  assert.match(visibleText(pricing), /select the large truck with two movers as your preference/);
+  assert.match(visibleText(pricing), /Truck and crew availability is confirmed at booking/);
+});
+
 function anchorTexts(html, href) {
   return [...html.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)]
     .filter(([, target]) => target === href)
