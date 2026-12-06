@@ -256,3 +256,11 @@ for (const [slug, heading] of Object.entries(improvedClearancePages)) {
     assert.doesNotMatch(text, /\$\s?\d|per 30 min|per hour|hourly|small truck|men and a truck/i, slug);
   });
 }
+
+test('Salisbury route advice links to the office checklist and interstate service', () => {
+  const routeAdvice = mainHtml(readDist('removalists-salisbury'))
+    .match(/<section[^>]+data-generated-module="local-route"[^>]*>[\s\S]*?<\/section>/)?.[0];
+  assert.ok(routeAdvice);
+  assert.match(routeAdvice, /href="\/adelaide-moving-guides\/office-relocation-checklist-adelaide\/"/);
+  assert.match(routeAdvice, /href="\/interstate-removals-adelaide\/"/);
+});
