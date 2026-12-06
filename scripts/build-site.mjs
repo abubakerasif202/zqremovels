@@ -3005,7 +3005,9 @@ export function renderHead(page, content) {
 
   if (page.layout !== 'redirect') {
     if (page.layout !== 'clearance') tags.push('<link rel="dns-prefetch" href="https://www.googletagmanager.com" />');
-    tags.push('<link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />');
+    // On phones the homepage stylesheet and hero benefit from fetching ahead of Inter.
+    const interPreloadMedia = page.output === 'index.html' ? ' media="(min-width: 761px)"' : '';
+    tags.push(`<link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin${interPreloadMedia} />`);
     // Fraunces (headings) is intentionally not preloaded on any page. It competes with the blocking stylesheet and
     // Inter for bandwidth, delaying first paint and LCP; font-display: swap keeps headings visible meanwhile.
     // Measured with applied slow-4G throttling: LCP -325 to -520 ms on four page types with CLS unchanged at 0.
