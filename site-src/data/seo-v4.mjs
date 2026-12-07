@@ -7799,7 +7799,7 @@ ${renderPriorityPlanningFaq(slug)}${renderQuoteStrip({ eyebrow: 'Talk to ZQ Remo
 const rateTableStyle = '<style>.table-wrap table.rate-table{min-width:0}.table-wrap table.rate-table th,.table-wrap table.rate-table td{padding:.65rem .5rem;font-size:.92rem}.table-wrap table.rate-table caption{text-align:left;padding:.5rem}</style>';
 const incEx = (lines) => `${formatMoney(lines.inc)} inc GST (${formatMoney(lines.ex)} ex GST)`;
 
-const rateTableHtml = `${rateTableStyle}<div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable comparison table" style="margin-top: 1.5rem;">
+const rateTableHtml = `${rateTableStyle}<div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable table: published truck and crew rates" style="margin-top: 1.5rem;">
   <table class="rate-table">
     <caption>Published truck and crew rates</caption>
     <thead>
@@ -7817,7 +7817,7 @@ ${[
 <p class="field-note" style="margin-top: 1rem;">The published package rates exclude GST, so each rate is shown with GST included first. The hourly equivalent is the 30-minute rate doubled. ${movingRates.travelCharge}</p>`;
 
 const durationCell = (key, hours) => incEx(priceLines(RATE_EX_GST_CENTS[key] * hours * 2 + ratePackages[key].callOut.ex));
-const rateExamplesTableHtml = `${rateTableStyle}<div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable comparison table" style="margin-top: 1.5rem;">
+const rateExamplesTableHtml = `${rateTableStyle}<div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable table: example move totals" style="margin-top: 1.5rem;">
   <table class="rate-table">
     <caption>Hypothetical example totals including the 1-hour call-out/travel charge</caption>
     <thead>

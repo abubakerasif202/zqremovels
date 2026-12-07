@@ -1,7 +1,7 @@
 ---
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { getBodyClasses, pages, transformContent, renderHead, renderBodyTop, showClearanceNavigation, srcRoot } from '../../scripts/build-site.mjs';
+import { getBodyClasses, pages, transformContent, renderHead, insertVisibleBreadcrumb, showClearanceNavigation, srcRoot } from '../../scripts/build-site.mjs';
 import { clearanceQuickAction } from '../../site-src/data/clearance-pages.mjs';
 import Layout from '../layouts/Layout.astro';
 import Header from '../components/Header.astro';
@@ -53,18 +53,18 @@ export async function getStaticPaths() {
     // Transform content using build-site's transformContent
     const transformedContent = transformContent(content, page);
     const headHtml = renderHead(page, transformedContent);
-    const bodyTopHtml = renderBodyTop(page, transformedContent);
+    const pageContent = insertVisibleBreadcrumb(page, transformedContent);
 
     paths.push({
       params: { slug },
-      props: { page, content: transformedContent, headHtml, bodyTopHtml }
+      props: { page, content: pageContent, headHtml }
     });
   }
 
   return paths;
 }
 
-const { page, content, headHtml, bodyTopHtml } = Astro.props;
+const { page, content, headHtml } = Astro.props;
 const isClearance = page.layout === 'clearance';
 const hasSharedChrome = isClearance || page.layout === 'standard';
 const clearanceAction = isClearance ? clearanceQuickAction(page) : undefined;
@@ -72,7 +72,7 @@ const clearanceContact = isClearance
   ? clearanceAction || { href: '#clearance-brief-title', label: 'Clearance enquiry' }
   : undefined;
 ---
-<Layout headHtml={headHtml} bodyTopHtml={bodyTopHtml} layout={page.layout} bodyClasses={getBodyClasses(page)} clearanceAction={clearanceAction}>
+<Layout headHtml={headHtml} layout={page.layout} bodyClasses={getBodyClasses(page)} clearanceAction={clearanceAction}>
   {hasSharedChrome && <Header clearance={showClearanceNavigation} clearanceContact={clearanceContact} />}
   <Fragment set:html={content} />
   {hasSharedChrome && <Footer clearance={showClearanceNavigation} clearanceContact={clearanceContact} />}

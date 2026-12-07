@@ -197,13 +197,16 @@ test('sitemap contains only intended indexable routes', () => {
 
 test('visible breadcrumbs are rendered on key page types and align with JSON-LD', () => {
   const pagesToCheck = [
-    ['index.html', ['aria-label="Breadcrumb"', 'li aria-current="page">Home']],
     [path.join('removalists-adelaide', 'index.html'), ['aria-label="Breadcrumb"', '/">Home</a>', 'Removalists Adelaide']],
     [path.join('removalists-salisbury', 'index.html'), ['aria-label="Breadcrumb"', '/">Home</a>', 'Salisbury']],
     [path.join('adelaide-moving-guides', 'removalists-cost-adelaide', 'index.html'), ['aria-label="Breadcrumb"', 'Adelaide Moving Guides', 'What changes the cost of an Adelaide removal']],
-    [path.join('adelaide-to-sydney-removals', 'index.html'), ['aria-label="Breadcrumb"', 'Interstate Removals', 'Adelaide to Sydney Removals']],
+    // adelaide-to-sydney-removals/ is a noindex redirect alias; its canonical route carries the trail.
+    [path.join('adelaide-to-sydney-removalists', 'index.html'), ['aria-label="Breadcrumb"', 'Interstate Removals', 'Adelaide to Sydney']],
     [path.join('adelaide-moving-guides', 'moving-house-checklist-adelaide', 'index.html'), ['aria-label="Breadcrumb"', 'Adelaide Moving Guides', 'Moving house checklist Adelaide']],
   ];
+
+  // A one-item "Home" trail adds nothing on the homepage; tests/visible-breadcrumbs.test.mjs guards its absence.
+  assert.doesNotMatch(readDist('index.html'), /aria-label="Breadcrumb"/);
 
   for (const [output, needles] of pagesToCheck) {
     const html = readDist(output);
@@ -1006,8 +1009,12 @@ test('homepage targets Adelaide removalists and keeps above-fold conversion cont
   assert.match(hero, /Your Adelaide removalists for home, furniture, office and interstate moves/i);
   assert.match(hero, /href="#quote-form"[^>]*>Get a Free Quote/i);
   assert.match(hero, /href="tel:\+61433819989"/);
-  assert.match(hero, new RegExp(String.raw`${googleReviews.rating.toFixed(1)}[\s\S]*from ${googleReviews.reviewCount}[\s\S]*Google reviews`, 'i'));
-  assert.ok(hero.includes(`aria-label="${googleReviews.rating.toFixed(1)} from ${googleReviews.reviewCount} Google reviews - Read ZQ Removals verified reviews"`));
+  assert.match(hero, new RegExp(String.raw`${googleReviews.rating.toFixed(1)}[\s\S]*from (?:<span>)?${googleReviews.reviewCount}[\s\S]*Google reviews`, 'i'));
+  // WCAG 2.5.3: the review link's accessible name comes from its visible text, so no aria-label overrides it.
+  const reviewBadge = hero.match(/<a class="google-review-badge[^"]*"[^>]*>/)?.[0] || '';
+  assert.ok(reviewBadge, 'homepage hero keeps the Google review badge');
+  assert.doesNotMatch(reviewBadge, /aria-label=/);
+  assert.match(hero, /Read reviews on Google<span class="sr-only"> \(opens in a new tab\)<\/span>/);
   assert.match(hero, /href="https:\/\/share\.google\/afUxDQxO7PBWGSsxP"/i);
   assert.doesNotMatch(hero, /guaranteed|fully insured/i);
   for (const href of [
