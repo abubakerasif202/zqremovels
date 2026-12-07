@@ -3034,7 +3034,7 @@ export function renderHead(page, content) {
     tags.push(`<meta http-equiv="refresh" content="${escapeAttribute(page.refresh)}" />`);
   }
 
-  for (const jsonLd of normalizeJsonLdBlocks(page)) {
+  for (const jsonLd of normalizeJsonLdBlocks(page, content)) {
     tags.push(`<script type="application/ld+json">\n${jsonLd.replace(/</g, '\\u003c')}\n</script>`);
   }
 
@@ -3466,17 +3466,9 @@ function buildBreadcrumbJsonLd(page, content) {
     return '';
   }
 
-  const items = extractBreadcrumbItems(content);
-  if (items.length < 2) {
-    items.push(...buildFallbackBreadcrumbItems(page));
-  }
-
+  const items = resolveBreadcrumbItems(page, content);
   if (items.length < 2) {
     return '';
-  }
-
-  if (!items.at(-1)?.url) {
-    items[items.length - 1].url = page.canonical;
   }
 
   return JSON.stringify(
@@ -3496,15 +3488,65 @@ function buildBreadcrumbJsonLd(page, content) {
   );
 }
 
+function resolveBreadcrumbItems(page, content) {
+  const declared = declaredBreadcrumbItems(page);
+  if (declared.length >= 2) {
+    return declared;
+  }
+
+  const items = extractBreadcrumbItems(content);
+  if (items.length < 2) {
+    items.push(...buildFallbackBreadcrumbItems(page));
+  }
+
+  if (items.length >= 2 && !items.at(-1)?.url) {
+    items[items.length - 1].url = page.canonical;
+  }
+
+  return items;
+}
+
+function declaredBreadcrumbItems(page) {
+  for (const jsonLd of page.jsonLd || []) {
+    let value;
+    try {
+      value = JSON.parse(jsonLd);
+    } catch {
+      continue;
+    }
+    const list = findJsonLdNode(value, 'BreadcrumbList');
+    if (!Array.isArray(list?.itemListElement)) continue;
+    return [...list.itemListElement]
+      .sort((a, b) => Number(a.position) - Number(b.position))
+      .map((entry) => ({
+        name: stripTitleSuffix(cleanHtmlText(String(entry.name || entry.item?.name || ''))),
+        url: normalizeBreadcrumbUrl(typeof entry.item === 'string' ? entry.item : entry.item?.['@id'] || ''),
+      }))
+      .filter((entry) => entry.name);
+  }
+  return [];
+}
+
+function findJsonLdNode(value, type) {
+  if (!value || typeof value !== 'object') return null;
+  if (Array.isArray(value)) {
+    for (const entry of value) {
+      const found = findJsonLdNode(entry, type);
+      if (found) return found;
+    }
+    return null;
+  }
+  const nodeType = value['@type'];
+  if (nodeType === type || (Array.isArray(nodeType) && nodeType.includes(type))) return value;
+  return Array.isArray(value['@graph']) ? findJsonLdNode(value['@graph'], type) : null;
+}
+
 function buildFallbackBreadcrumbItems(page) {
   if (!isIndexablePage(page) || page.output === 'index.html') {
     return [];
   }
 
-  const title = cleanHtmlText(page.title || '')
-    .replace(/\s*\|\s*ZQ Removals.*$/i, '')
-    .replace(/\s*\|\s*Get a Moving Quote.*$/i, '')
-    .trim();
+  const title = stripTitleSuffix(cleanHtmlText(page.title || ''));
   const items = [{ name: 'Home', url: `${preferredSiteOrigin}/` }];
 
   if (page.output.startsWith('adelaide-moving-guides/')) {
@@ -3560,16 +3602,46 @@ function jsonLdValueContainsType(value, type) {
   return Object.values(value).some((entry) => jsonLdValueContainsType(entry, type));
 }
 
-function normalizeJsonLdBlocks(page) {
+function normalizeJsonLdBlocks(page, content = '') {
+  const visibleTrail = visibleBreadcrumbTrail(page, content);
   return (page.jsonLd || []).map((jsonLd) => {
     try {
       const value = JSON.parse(jsonLd);
-      const normalized = normalizeJsonLdValue(value, page);
+      const normalized = alignBreadcrumbLists(normalizeJsonLdValue(value, page), visibleTrail);
       return JSON.stringify(sanitizeJsonLdTrustClaims(normalized), null, 2);
     } catch {
       return sanitizeTrustClaimText(jsonLd);
     }
   });
+}
+
+// A declared BreadcrumbList must describe the trail visitors see. When the route shows its own
+// breadcrumb, that trail is the source; otherwise page-title suffixes are trimmed from item names.
+function visibleBreadcrumbTrail(page, content) {
+  const items = extractBreadcrumbItems(content);
+  if (items.length < 2) return null;
+  return items.map((item, index) => ({
+    name: item.name,
+    url: index === items.length - 1 ? page.canonical : item.url || page.canonical,
+  }));
+}
+
+function alignBreadcrumbLists(value, visibleTrail) {
+  if (Array.isArray(value)) return value.map((entry) => alignBreadcrumbLists(entry, visibleTrail));
+  if (!value || typeof value !== 'object') return value;
+  if (Array.isArray(value['@graph'])) {
+    return { ...value, '@graph': value['@graph'].map((entry) => alignBreadcrumbLists(entry, visibleTrail)) };
+  }
+  const types = Array.isArray(value['@type']) ? value['@type'] : [value['@type']];
+  if (!types.includes('BreadcrumbList') || !Array.isArray(value.itemListElement)) return value;
+  const itemListElement = visibleTrail
+    ? visibleTrail.map((item, index) => ({ '@type': 'ListItem', position: index + 1, name: item.name, item: item.url }))
+    : value.itemListElement.map((entry) => ({ ...entry, name: stripTitleSuffix(entry.name) }));
+  return { ...value, itemListElement };
+}
+
+function stripTitleSuffix(name) {
+  return typeof name === 'string' ? name.replace(/\s+\|\s+.*$/, '').trim() || name : name;
 }
 
 function sanitizeJsonLdTrustClaims(value) {
@@ -4005,7 +4077,7 @@ function decodeHtmlEntities(value = '') {
 
 function extractBreadcrumbItems(content) {
   const navMatch = content.match(
-    /<nav[^>]*class="breadcrumb"[^>]*>[\s\S]*?<ol>([\s\S]*?)<\/ol>[\s\S]*?<\/nav>/i,
+    /<nav[^>]*class="(?:[^"]*\s)?breadcrumb(?:\s[^"]*)?"[^>]*>[\s\S]*?<ol\b[^>]*>([\s\S]*?)<\/ol>[\s\S]*?<\/nav>/i,
   );
 
   if (!navMatch) {
@@ -4013,7 +4085,7 @@ function extractBreadcrumbItems(content) {
   }
 
   const items = [];
-  const listItemPattern = /<li>([\s\S]*?)<\/li>/gi;
+  const listItemPattern = /<li\b[^>]*>([\s\S]*?)<\/li>/gi;
 
   for (const match of navMatch[1].matchAll(listItemPattern)) {
     const itemHtml = match[1];
@@ -7025,9 +7097,20 @@ function escapeAttribute(value = '') {
   return escapeHtml(value).replaceAll('"', '&quot;');
 }
 
-export function renderBodyTop(page, content) {
-  if (page.layout === 'clearance') return '';
-  return renderVisibleBreadcrumbs(page, content);
+/**
+ * Places a generated breadcrumb inside <main> when the route content has none of its own.
+ * The trail reuses the items behind the page's BreadcrumbList JSON-LD so the visible
+ * navigation and the structured data always describe the same hierarchy.
+ */
+export function insertVisibleBreadcrumb(page, content) {
+  if (page.layout === 'clearance' || page.layout === 'redirect') return content;
+  const nav = renderVisibleBreadcrumbs(page, content);
+  if (!nav) return content;
+  const shell = `<div class="container breadcrumb-shell">${nav}</div>`;
+  const mainOpen = content.match(/<main\b[^>]*>/i);
+  if (!mainOpen) return `${shell}\n${content}`;
+  const insertAt = mainOpen.index + mainOpen[0].length;
+  return `${content.slice(0, insertAt)}\n${shell}${content.slice(insertAt)}`;
 }
 
 function renderVisibleBreadcrumbs(page, content) {
@@ -7035,78 +7118,32 @@ function renderVisibleBreadcrumbs(page, content) {
     return '';
   }
 
-  const items = buildVisibleBreadcrumbItems(page);
-  if (items.length === 0) {
+  const items = resolveBreadcrumbItems(page, content);
+  if (items.length < 2) {
     return '';
   }
 
   const currentIndex = items.length - 1;
   const listItems = items
     .map((item, index) => {
-      const isCurrent = index === currentIndex;
-      if (!item.href || isCurrent) {
-        return `<li aria-current="page">${escapeHtml(item.label)}</li>`;
+      const href = toSitePath(item.url);
+      if (index === currentIndex || !href) {
+        return `<li aria-current="page">${escapeHtml(item.name)}</li>`;
       }
-      return `<li><a href="${escapeAttribute(item.href)}">${escapeHtml(item.label)}</a></li>`;
+      return `<li><a href="${escapeAttribute(href)}">${escapeHtml(item.name)}</a></li>`;
     })
-    .join('\n          ');
+    .join('');
 
-  return `<nav aria-label="Breadcrumb" class="breadcrumb reveal-on-scroll">
-  <ol>
-          ${listItems}
-  </ol>
-</nav>`;
+  return `<nav aria-label="Breadcrumb" class="breadcrumb"><ol>${listItems}</ol></nav>`;
+}
+
+function toSitePath(url = '') {
+  if (!url) return '';
+  return url.startsWith(preferredSiteOrigin) ? url.slice(preferredSiteOrigin.length) || '/' : url;
 }
 
 function hasVisibleBreadcrumb(content) {
   return /<nav[^>]*aria-label="Breadcrumb"[^>]*>/i.test(content);
-}
-
-function buildVisibleBreadcrumbItems(page) {
-  const items = [{ label: 'Home', href: '/' }];
-  const output = page.output.replace(/\\/g, '/');
-
-  if (output === 'index.html') {
-    return items;
-  }
-
-  if (output === 'adelaide-moving-guides/index.html') {
-    items.push({ label: 'Adelaide Moving Guides', href: '/adelaide-moving-guides/' });
-    return items;
-  }
-
-  if (output.startsWith('adelaide-moving-guides/')) {
-    items.push({ label: 'Adelaide Moving Guides', href: '/adelaide-moving-guides/' });
-    items.push({ label: cleanHtmlText(page.title || 'Guide') });
-    return items;
-  }
-
-  // Queens Park NSW is an inbound interstate (Sydney to Adelaide) page, not an Adelaide suburb.
-  if (output === 'removalists-queens-park/index.html') {
-    items.push({ label: 'Interstate Removals', href: '/interstate-removals-adelaide/' });
-    items.push({ label: cleanHtmlText(page.title || 'Queens Park NSW to Adelaide') });
-    return items;
-  }
-
-  if (output.startsWith('removalists-')) {
-    items.push({ label: 'Suburb Removalists', href: '/removalists-adelaide/' });
-    items.push({ label: cleanHtmlText(page.title || 'Suburb') });
-    return items;
-  }
-
-  if (output.startsWith('adelaide-to-') && /-(removals|removalists)\/index\.html$/.test(output)) {
-    items.push({ label: 'Interstate Removals', href: '/interstate-removals-adelaide/' });
-    items.push({ label: cleanHtmlText(page.title || 'Route') });
-    return items;
-  }
-
-  if (output.includes('removals') || output.includes('removalists') || output.startsWith('services/')) {
-    items.push({ label: 'Services', href: '/house-removals-adelaide/' });
-    items.push({ label: cleanHtmlText(page.title || 'Service') });
-    return items;
-  }
-
-  return items;
 }
 
 async function pathExists(target) {

@@ -224,6 +224,34 @@ iframe {
   text-decoration: none;
 }
 
+/* Generated trail placed at the top of <main> on routes whose content has no breadcrumb of its own. */
+.breadcrumb-shell {
+  padding-top: 1rem;
+}
+
+.breadcrumb-shell .breadcrumb {
+  margin-bottom: 0;
+}
+
+.breadcrumb-shell .breadcrumb a {
+  text-decoration: none;
+}
+
+.breadcrumb-shell .breadcrumb a:hover,
+.breadcrumb-shell .breadcrumb a:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* Suburb routes sit on a light <main>; match the hero-authored trail on those pages. */
+.page-suburb .breadcrumb-shell .breadcrumb {
+  color: #526477;
+}
+
+.page-suburb .breadcrumb-shell .breadcrumb li + li::before {
+  color: #c3cfdb;
+}
+
 .breadcrumb a:hover {
   color: var(--color-accent-strong);
 }

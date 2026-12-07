@@ -3,13 +3,12 @@ import 'animate.css/animate.min.css';
 import { businessIdentity } from '../../site-src/data/business.mjs';
 export interface Props {
   headHtml: string;
-  bodyTopHtml?: string;
   layout: string;
   bodyClasses?: string[];
   clearanceAction?: { href: string; label: string };
 }
 
-const { headHtml, bodyTopHtml, layout, bodyClasses = [], clearanceAction } = Astro.props;
+const { headHtml, layout, bodyClasses = [], clearanceAction } = Astro.props;
 const isClearance = layout === 'clearance';
 const stickyContact = clearanceAction || { href: '/contact-us/#quote-form', label: 'Get a Free Quote' };
 const pageBodyClasses = ['bg-navy', 'text-slate-100', ...bodyClasses];
@@ -112,8 +111,6 @@ const trackingConfigStr = JSON.stringify(
   </head>
 
   <body class:list={pageBodyClasses}>
-    {bodyTopHtml && <Fragment set:html={bodyTopHtml} />}
-
     {(layout === 'standard' || isClearance) && (
       <a class="skip-link" href="#main-content">Skip to content</a>
     )}
