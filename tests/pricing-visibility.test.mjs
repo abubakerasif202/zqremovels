@@ -92,10 +92,11 @@ test('house and furniture pages may now show the small-truck rate with all three
   }
 });
 
-test('the homepage rate note lists all three packages and the call-out charge from the shared source', () => {
+test('the homepage lists all three packages and discloses the hourly minimum and call-out', () => {
   const text = mainText(read(''));
   for (const rate of [movingRates.smallTruck, movingRates.twoMenAndTruck, movingRates.threeMenAndTruck]) {
     assert.ok(text.includes(rate), `home is missing ${rate}`);
   }
-  assert.ok(text.includes(movingRates.travelCharge), 'home is missing the call-out/travel charge');
+  assert.ok(text.includes(movingRates.policyCompact), 'home is missing the compact policy');
+  assert.ok(text.includes(movingRates.policyFull), 'home is missing the full hourly policy');
 });

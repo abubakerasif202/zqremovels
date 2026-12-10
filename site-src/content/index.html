@@ -216,6 +216,7 @@
           <div class="hero-est-copy">
             <span class="hero-est-label" id="heroEstLabel">Selected truck rate</span>
             <div class="hero-est-price" id="heroEstPrice">{{rates.twoMenAndTruckInc}} / 30 min inc GST <small>({{rates.twoMenAndTruckEx}} ex GST)</small></div>
+            <div class="hero-est-sub" id="heroEstMinimum" hidden></div>
             <div class="hero-est-sub" id="heroEstSub">Large truck · 2 movers. Duration and final quote confirmed after review.</div>
           </div>
           <button type="button" onclick="window.transferHeroToQuote?.()" class="zq-v2-button zq-v2-button-primary hero-transfer-btn">
@@ -223,7 +224,7 @@
             <svg aria-hidden="true"><use href="#zq-i-arrow" /></svg>
           </button>
         </div>
-        <p class="zqh-note">Published rates: small truck {{rates.smallTruck}} (crew confirmed with your quote), 2 movers {{rates.twoMenAndTruck}}, 3 movers {{rates.threeMenAndTruck}}. {{rates.travelCharge}}</p>
+        <p class="zqh-note">Published rates: small truck {{rates.smallTruck}} (crew confirmed with your quote), 2 movers {{rates.twoMenAndTruck}}, 3 movers {{rates.threeMenAndTruck}}. {{rates.policyFull}}</p>
       </div>
     </div>
   </section>
@@ -274,7 +275,7 @@
           <a class="truck-continue" href="#hero-estimator">Continue your move brief <span aria-hidden="true">↑</span></a>
         </div>
       </fieldset>
-      <p class="truck-disclosure">{{rates.travelCharge}} Interstate moves require a route-specific quote.</p>
+      <p class="truck-disclosure">{{rates.policyCompact}} Interstate moves require a route-specific quote.</p>
       <p class="truck-art-disclosure">Illustrative artwork supplied and approved for ZQ. Not photographs of the actual fleet or crew.</p>
     </div>
   </section>
@@ -282,7 +283,7 @@
   <!-- 2. Trust summary: verified facts only -->
   <section class="zqh-trust" aria-label="What to expect from ZQ Removals">
     <div class="container">
-      <p class="zqh-pricing-note">Published local rates: small truck {{rates.smallTruck}}; 2 men and a truck {{rates.twoMenAndTruck}}; 3 men and a truck {{rates.threeMenAndTruck}}. {{rates.travelCharge}} <a href="/office-removals-adelaide/">Office removalists Adelaide</a>.</p>
+      <p class="zqh-pricing-note">Published local rates: small truck {{rates.smallTruck}}; 2 men and a truck {{rates.twoMenAndTruck}}; 3 men and a truck {{rates.threeMenAndTruck}}. {{rates.policyCompact}} <a href="/office-removals-adelaide/">Office removalists Adelaide</a>.</p>
       <ul class="zqh-trust-grid">
         <li><svg aria-hidden="true"><use href="#zq-i-map" /></svg><span><strong>Adelaide based</strong>Based in Andrews Farm, moving across Adelaide</span></li>
         <li><svg aria-hidden="true"><use href="#zq-i-home" /></svg><span><strong>Homes to offices</strong>Houses, apartments and commercial moves</span></li>
@@ -443,19 +444,23 @@
             <summary>View price breakdown</summary>
             <div class="calc-breakdown-list">
               <div class="calc-breakdown-item">
-                <span>Estimated loading &amp; unloading</span>
+                <span>Estimated moving time</span>
                 <strong id="calcEstHours">—</strong>
               </div>
               <div class="calc-breakdown-item">
-                <span>Published crew rate</span>
-                <strong id="calcHourlyRate">{{rates.twoMenAndTruckCompact}}</strong>
+                <span>Billable moving time (minimum applied)</span>
+                <strong id="calcBillableHours">—</strong>
+              </div>
+              <div class="calc-breakdown-item">
+                <span>Recommended package hourly rate</span>
+                <strong id="calcHourlyRate">—</strong>
               </div>
               <div class="calc-breakdown-item">
                 <span>Blankets and straps</span>
                 <strong class="text-emerald">Included</strong>
               </div>
               <div class="calc-breakdown-item">
-                <span>1-hour call-out/travel charge</span>
+                <span>Call-out fee (additional)</span>
                 <strong id="calcCallOut">—</strong>
               </div>
               <div class="calc-breakdown-item">
@@ -470,9 +475,9 @@
           </details>
 
           <div class="calc-total-card">
-            <div class="calc-total-label">Indicative local Adelaide total inc GST</div>
+            <div class="calc-total-label">Estimated local moving total inc GST</div>
             <div id="calcTotalCostRange" class="calc-total-range" aria-live="polite">—</div>
-            <p class="calc-total-note">The total includes the 1-hour call-out/travel charge, which applies to every job. Packing is quoted separately and is not included.</p>
+            <p class="calc-total-note">{{rates.policyCompact}} {{rates.minimumTotalCopy}} This is an estimate, not a confirmed quote. Packing is quoted separately and is not included.</p>
             <p class="calc-total-note">Moving interstate? Include <span id="calcInterstateM3Text">your estimated load size</span> in your quote and we will review the route options with you.</p>
           </div>
 
@@ -690,7 +695,8 @@
             <label class="zqh-field-full"><span>Move type</span><select name="move_scope" required><option value="">Select an option</option><option>House move</option><option>Apartment move</option><option>Office move</option><option>Interstate move</option><option>Furniture or selected items</option><option>Packing or other support</option></select></label>
             <label class="zqh-field-full"><span>Property size</span><select name="move_size" required><option value="">Select an option</option><option>Studio or one bedroom</option><option>Two bedrooms</option><option>Three bedrooms</option><option>Four or more bedrooms</option><option>Office or commercial</option><option>Furniture or selected items</option></select></label>
             <label class="zqh-field-full"><span>Message</span><textarea name="message" rows="3" placeholder="Access, stairs, heavy items or anything else we should know"></textarea></label>
-            <label class="zqh-field-full"><span>Truck &amp; crew preference</span><select name="crew_package" id="quoteTruckPackage"><option value="">Please recommend a truck</option><option data-package="small">Small truck — {{rates.smallTruckCompact}}; crew confirmed with quote</option><option data-package="large2">Large truck — 2 movers — {{rates.twoMenAndTruckCompact}}</option><option data-package="large3">Large truck — 3 movers — {{rates.threeMenAndTruckCompact}}</option></select><small>Published local rates, not a total quote. Interstate pricing is route-specific. A one-hour call-out/travel charge applies to every job.</small></label>
+            <label class="zqh-field-full"><span>Truck &amp; crew preference</span><select name="crew_package" id="quoteTruckPackage"><option value="">Please recommend a truck</option><option data-package="small">Small truck — {{rates.smallTruckCompact}}; crew confirmed with quote</option><option data-package="large2">Large truck — 2 movers — {{rates.twoMenAndTruckCompact}}</option><option data-package="large3">Large truck — 3 movers — {{rates.threeMenAndTruckCompact}}</option></select><small>Published local rates, not a total quote. Interstate pricing is route-specific.</small></label>
+            <p class="zqh-field-full">{{rates.policyFull}} {{rates.minimumTotalCopy}}</p>
           </div>
           <div class="zqh-form-footer">
             <button class="zq-v2-button zq-v2-button-primary" type="submit">Request my quote <svg aria-hidden="true"><use href="#zq-i-arrow" /></svg></button>

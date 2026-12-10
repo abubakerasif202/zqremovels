@@ -123,7 +123,7 @@ test('generated sitemap and canonicals stay on the apex host', () => {
   assert.match(homepage, /<title>Removalists Adelaide \| From \$71\.50\/30 Min inc GST \| ZQ<\/title>/);
   assert.match(
     homepage,
-    /<meta name="description" content="Removalists Adelaide rated 5\.0 from \d+ Google reviews\. Small-truck moves from \$71\.50 per 30 min inc GST, plus 1-hour call-out\. Call 0433 819 989\." \/>/,
+    /<meta name="description" content="Adelaide removalists rated 5\.0 from \d+ Google reviews\. Small truck from \$71\.50 per 30 min inc GST\. 3-hour minimum \+ 1-hour call-out fee\." \/>/,
   );
   assert.match(
     interstateHub,
@@ -335,7 +335,7 @@ test('live-audit commercial snippets and guide publication schema stay fixed', (
   assert.match(pricing, /<title>Removalists Adelaide Prices \| From \$71\.50\/30min inc GST \| ZQ<\/title>/i);
   assert.match(pricing, /\$82\.50 per 30 minutes inc GST \(\$75 ex GST\)/i);
   assert.match(pricing, /\$97\.90 per 30 minutes inc GST \(\$89 ex GST\)/i);
-  assert.match(pricing, /1-hour call-out(?: or travel|\/travel) charge applies to every job/i);
+  assert.match(pricing, /3-hour minimum \+ 1-hour call-out fee|minimum charge of 3 hours, plus a 1-hour call-out fee/i);
   assert.match(office, /<title>Office Removalists Adelaide\s*\|[^<]*Commercial Moves[^<]*ZQ<\/title>/i);
   // S6: no grand-piano promise in the snippet; piano moves are assessed case by case.
   assert.match(piano, /<title>Piano Movers Adelaide \| Assessed Case by Case \| ZQ<\/title>/i);
@@ -904,7 +904,7 @@ test('priority Adelaide suburb pages are substantial and keep service, nearby, F
       assert.match(main, /Where Toorak Gardens sits/);
       assert.match(main, /\$82\.50 per 30 minutes inc GST \(\$75 ex GST\)/);
       assert.match(main, /\$97\.90 per 30 minutes inc GST \(\$89 ex GST\)/);
-      assert.match(main, /1-hour call-out\/travel charge applies to every job/);
+      assert.match(main, /3-hour minimum \+ 1-hour call-out fee|minimum charge of 3 hours, plus a 1-hour call-out fee/);
       assert.ok(links.includes('/removalists-adelaide/'));
       assert.ok(links.includes('/removalists-norwood/'));
       assert.ok((main.match(/class="faq-item/g) || []).length >= 5, 'toorak-gardens missing FAQ depth');
@@ -915,7 +915,7 @@ test('priority Adelaide suburb pages are substantial and keep service, nearby, F
       assert.match(main, /Parking and loading around Hyde Park|Streets, driveways and stairs in Unley Park/i);
       assert.match(main, /\$82\.50 per 30 minutes inc GST \(\$75 ex GST\)/);
       assert.match(main, /\$97\.90 per 30 minutes inc GST \(\$89 ex GST\)/);
-      assert.match(main, /1-hour call-out\/travel charge applies to every job/);
+      assert.match(main, /3-hour minimum \+ 1-hour call-out fee|minimum charge of 3 hours, plus a 1-hour call-out fee/);
       assert.ok(links.includes('/removalists-adelaide/'));
       assert.ok(links.includes('/contact-us/#quote-form'));
       assert.ok(links.includes('/removalists-' + (slug === 'hyde-park' ? 'unley-park' : 'hyde-park') + '/'));
@@ -1004,7 +1004,7 @@ test('homepage targets Adelaide removalists and keeps above-fold conversion cont
   const hero = homepage.match(/<section class="zqh-hero[\s\S]*?<\/section>/i)?.[0] || '';
 
   assert.match(homepage, /<title>Removalists Adelaide \| From \$71\.50\/30 Min inc GST \| ZQ<\/title>/);
-  assert.match(homepage, /<meta name="description" content="Removalists Adelaide rated 5\.0 from \d+ Google reviews\. Small-truck moves from \$71\.50 per 30 min inc GST, plus 1-hour call-out\. Call 0433 819 989\."/i);
+  assert.match(homepage, /<meta name="description" content="Adelaide removalists rated 5\.0 from \d+ Google reviews\. Small truck from \$71\.50 per 30 min inc GST\. 3-hour minimum \+ 1-hour call-out fee\."/i);
   assert.match(hero, /<h1\b[^>]*>\s*Removalists Adelaide\b[\s\S]*?<\/h1>/);
   assert.match(hero, /Your Adelaide removalists for home, furniture, office and interstate moves/i);
   assert.match(hero, /href="#quote-form"[^>]*>Get a Free Quote/i);

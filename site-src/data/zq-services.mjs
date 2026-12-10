@@ -837,7 +837,7 @@ export const zqServiceAeoProfiles = {
   'homepage': {
     question: 'What are the published ZQ Removals Adelaide moving rates?',
     answer:
-      `${movingRates.summary} Total cost depends on the time required and the agreed move details.`,
+      `${movingRates.summary} ${movingRates.minimumTotalCopy} Total cost depends on the time required and the agreed move details.`,
   },
 };
 

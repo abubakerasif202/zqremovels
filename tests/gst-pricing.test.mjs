@@ -13,7 +13,7 @@ import {
   RATE_EX_GST_CENTS,
   ratePackages,
 } from '../site-src/data/business.mjs';
-import { calculatorEstimate, CALCULATOR_TIERS } from '../site-src/data/pricing-math.mjs';
+import { calculateMovingEstimate, calculatorEstimate, CALCULATOR_TIERS } from '../site-src/data/pricing-math.mjs';
 import { dollarAmounts, decodeEntities, htmlPassages } from './helpers/price-passages.mjs';
 
 const root = path.resolve('.');
@@ -65,12 +65,30 @@ test('rate phrases lead with the GST-inclusive figure and label the ex-GST figur
   assert.equal(movingRates.threeMenAndTruck, '$97.90 per 30 minutes inc GST ($89 ex GST)');
   assert.equal(movingRates.threeMenAndTruckHourly, '$195.80 per hour inc GST ($178 ex GST)');
   assert.equal(movingRates.smallTruckShort, '$71.50/30 Min inc GST');
-  assert.equal(movingRates.priceRange, '$71.50-$97.90 per 30 minutes inc GST, plus 1-hour call-out');
-  assert.match(movingRates.travelCharge, /applies to every job/);
+  assert.equal(movingRates.priceRange, '$71.50-$97.90 per 30 minutes inc GST. 3-hour minimum + 1-hour call-out fee.');
+  assert.ok(movingRates.travelCharge.includes(movingRates.policyFull));
   assert.match(movingRates.travelCharge, /one hour of the selected rate \(\$143, \$165 or \$195\.80 inc GST\)/);
   assert.doesNotMatch(movingRates.largeTruckSummary, /\$71\.50|\$65\b|\$143/);
   assert.equal(quotePackageValue('small'), 'Small truck, crew confirmed with quote — $71.50 / 30 min inc GST ($65 ex GST)');
   assert.equal(quotePackageValue('large3'), '3 Men + Truck — $97.90 / 30 min inc GST ($89 ex GST)');
+});
+
+test('standard hourly estimates apply the minimum and exactly one call-out at every approved package rate', () => {
+  for (const ratePerHalfHour of Object.values(RATE_EX_GST_CENTS)) {
+    for (const [requestedHours, billedHours] of [[1, 3], [2, 3], [3, 3], [3.5, 3.5], [3.26, 3.5], [4, 4], [5, 5]]) {
+      const estimate = calculateMovingEstimate({ requestedHours, ratePerHalfHour });
+      assert.equal(estimate.requestedHours, requestedHours);
+      assert.equal(estimate.billedHours, billedHours);
+      assert.equal(estimate.minimum.ex, ratePerHalfHour * 8);
+      assert.equal(estimate.moving.ex, ratePerHalfHour * billedHours * 2);
+      assert.equal(estimate.callOut.ex, ratePerHalfHour * 2);
+      assert.deepEqual(estimate.total, priceLines(estimate.moving.ex + estimate.callOut.ex));
+    }
+  }
+  for (const requestedHours of [undefined, null, '', '3', 0, -1, NaN, Infinity]) {
+    assert.equal(calculateMovingEstimate({ requestedHours, ratePerHalfHour: RATE_EX_GST_CENTS.large2 }), null);
+  }
+  assert.equal(calculateMovingEstimate(), null);
 });
 
 test('calculator: ex-GST subtotal from half-hours x rate, GST once on the subtotal, total inc GST', () => {
@@ -80,9 +98,10 @@ test('calculator: ex-GST subtotal from half-hours x rate, GST once on the subtot
   assert.equal(small.truckName, '4.5T Truck + 2 Men');
   assert.equal(small.packageKey, 'large2');
   assert.deepEqual([small.minHours, small.maxHours], [2, 3]);
-  // 1-hour call-out (one hour of the rate) is part of every total: 2h on site + 1h call-out = 6 half-hours.
+  // A 2–3h moving estimate is charged at the three-hour minimum, then one call-out.
+  assert.deepEqual([small.billedMinHours, small.billedMaxHours], [3, 3]);
   assert.deepEqual(small.callOut, { ex: 15000, gst: 1500, inc: 16500 });
-  assert.deepEqual(small.low, { ex: 45000, gst: 4500, inc: 49500 });
+  assert.deepEqual(small.low, { ex: 60000, gst: 6000, inc: 66000 });
   assert.deepEqual(small.high, { ex: 60000, gst: 6000, inc: 66000 });
 
   const large = calculatorEstimate({ totalM3: 30, access: 'stairs', ratesExCents: RATE_EX_GST_CENTS });
@@ -280,7 +299,8 @@ test('the homepage calculator shows ex-GST subtotal, GST and total, and no longe
   assert.doesNotMatch(home, /Blankets, straps &amp; GST|Blankets, straps & GST|inc\. GST/);
   assert.match(calculator, /<span>Blankets and straps<\/span>/);
   assert.match(calculator, /Packing is quoted separately and is not included\./);
-  assert.match(calculator, /total includes the 1-hour call-out\/travel charge/i);
+  assert.ok(calculator.includes(movingRates.minimumTotalCopy));
+  assert.match(calculator, /1-hour call-out/i);
 });
 
 test('the built site.js bundle carries the rates injected from business.mjs', () => {
@@ -308,14 +328,13 @@ test('copy that mentions interstate work beside the small-truck rate limits that
   assert.deepEqual(offenders, []);
 });
 
-// Owner-confirmed: the 1-hour call-out/travel charge applies to every job, so nothing may present it as conditional.
-// Generic advice about comparing other removalists is not matched.
-const CONDITIONAL_CALLOUT = /call-?out(?:\/travel)?(?: or travel)?(?: charge)?[^.]{0,40}?(?:where applicable|may apply)|applicable 1-hour call-?out|applicable call-?out or travel charge in writing|whether (?:it|the call-?out) applies|before call-?out|no call-?out\/travel charge applies|assume the call-?out\/travel charge applies|call-?out\/travel charge is additional|any call-?out\/travel charge|travel charge applies where/i;
+// The standard hourly policy is mandatory, but must not be described as applying to fixed-price work.
+const STALE_POLICY = /(?:2|two)[- ]hour (?:booking )?minimum|(?:1|one)[- ]hour call-?out(?:\/travel)? (?:charge|fee) applies to every job|every (?:job|booking) (?:also )?(?:includes|has|carries) a (?:1|one)[- ]hour call-?out/i;
 
-test('no built page or text file presents the call-out/travel charge as conditional', () => {
+test('no built page or text file publishes an obsolete minimum or universal call-out policy', () => {
   const offenders = [];
   const check = (name, text) => {
-    const match = text.match(CONDITIONAL_CALLOUT);
+    const match = text.match(STALE_POLICY);
     if (match) offenders.push(`${name}: ${text.slice(Math.max(0, match.index - 80), match.index + match[0].length + 20)}`);
   };
   for (const file of builtHtml()) check(rel(file), decodeEntities(readFileSync(file, 'utf8').replace(/<[^>]+(?<!content="[^"]*")>/g, ' ')));
@@ -335,7 +354,7 @@ test('every example total on the prices page includes the 1-hour call-out', () =
   assert.match(table, /including the 1-hour call-out\/travel charge/i);
   for (const hours of [2, 3, 4]) {
     for (const key of ['large2', 'large3']) {
-      const lines = priceLines(RATE_EX_GST_CENTS[key] * (hours + 1) * 2);
+      const lines = calculateMovingEstimate({ requestedHours: hours, ratePerHalfHour: RATE_EX_GST_CENTS[key] }).total;
       assert.ok(table.includes(`${formatMoney(lines.inc)} inc GST (${formatMoney(lines.ex)} ex GST)`), `${hours}h ${key}`);
     }
   }
@@ -371,8 +390,8 @@ test('descriptions and structured-data text that show a package rate also state 
 
 const ASSESSED_ROUTE = /interstate|adelaide-to-|-to-adelaide|piano|office|commercial|business-relocation/i;
 
-test('individually assessed pages carry no company-wide price range, and elsewhere it states the call-out', () => {
-  assert.match(movingRates.priceRange, /plus 1-hour call-out/);
+test('individually assessed pages carry no company-wide price range, and elsewhere it states the minimum and call-out', () => {
+  assert.ok(movingRates.priceRange.includes(movingRates.policyCompact));
   const offenders = [];
   let assessed = 0;
   for (const file of builtHtml()) {

@@ -99,6 +99,7 @@ test('review hub is accessible, noindex and isolated from moving conversions', a
   await expect(page.locator('.clearance-header, .clearance-footer')).toHaveCount(0);
   await expect(page.getByText(/written fixed-price quote/)).toBeVisible();
   await expect(page.getByText(/written hourly-rate quote/)).toHaveCount(0);
+  await expect(page.locator('main')).not.toContainText(/3-hour minimum|1-hour call-out|minimum total charge/i);
   await page.getByText('How is a fixed price worked out?', { exact: true }).click();
   await expect(page.getByText(/The amount is based on the agreed clearance scope/)).toBeVisible();
   expect(await page.evaluate(overflow)).toBe(false);
@@ -123,6 +124,7 @@ test('the single assessment brief has a phone alternative and sends no preview e
     if (request.url().includes('/api/clearance-enquiry') || request.url() === web3forms) outbound.push(request.method());
   });
   await page.goto('/get-clearance-quote/');
+  await expect(page.locator('main')).not.toContainText(/3-hour minimum|1-hour call-out|minimum total charge/i);
   await expect(page.getByRole('link', { name: /Prefer to talk/ })).toHaveAttribute('href', 'tel:+61433819989');
   await expect(page.getByRole('combobox', { name: 'Clearance type' })).toBeVisible();
   await page.getByRole('combobox', { name: 'Clearance type' }).selectOption('estate');

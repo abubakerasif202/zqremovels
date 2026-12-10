@@ -142,7 +142,7 @@ test('inventory presets, GST, access, reset and quote transfer use the calculate
   const subtotal = await amounts('#calcSubtotalExGst');
   const gst = await amounts('#calcGstAmount');
   expect(await amounts('#calcTotalCostRange')).toEqual(subtotal.map((amount, index) => amount + gst[index]));
-  await expect(page.locator('#calcCallOut')).toHaveText('$195.80 inc GST ($178 ex GST)');
+  await expect(page.locator('#calcCallOut')).toHaveText('1 hour · $195.80 inc GST ($178 ex GST)');
   await page.locator('.calculator-builder summary').click();
   const totalBeforeAccess = await amounts('#calcTotalCostRange');
   await page.locator('#calcAccess').selectOption('stairs');

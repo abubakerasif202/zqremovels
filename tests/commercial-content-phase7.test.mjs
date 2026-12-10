@@ -129,12 +129,12 @@ const FROZEN_SEARCH_PRESENTATION = {
   },
   'cheap-removalists-adelaide': {
     title: 'Cheap Removalists Adelaide | From $71.50/30 Min inc GST | ZQ',
-    description: 'Affordable Adelaide removalists with published rates from $71.50 per 30 min inc GST (small truck), plus 1-hour call-out. Compare crew rates and moving tips.',
+    description: 'Affordable Adelaide removalists with small-truck rates from $71.50 per 30 min inc GST. 3-hour minimum + 1-hour call-out fee.',
     h1: 'Cheap removalists Adelaide: plan a budget move',
   },
   'removalists-adelaide-prices': {
     title: 'Removalists Adelaide Prices | From $71.50/30min inc GST | ZQ',
-    description: 'Compare Adelaide small truck $71.50 and large truck $82.50 or $97.90 per 30 min packages, inc GST. Confirm crew, call-out/travel and inclusions in your quote.',
+    description: 'Compare Adelaide small- and large-truck removalist rates, billed in half-hour increments. 3-hour minimum + 1-hour call-out fee.',
     h1: 'Removalists Adelaide prices and hourly rates',
   },
   'contact-us': {
@@ -144,7 +144,7 @@ const FROZEN_SEARCH_PRESENTATION = {
   },
   '': {
     title: 'Removalists Adelaide | From $71.50/30 Min inc GST | ZQ',
-    description: `Removalists Adelaide rated ${Number(googleReviews.rating).toFixed(1)} from ${googleReviews.reviewCount} Google reviews. Small-truck moves from $71.50 per 30 min inc GST, plus 1-hour call-out. Call 0433 819 989.`,
+    description: `Adelaide removalists rated ${Number(googleReviews.rating).toFixed(1)} from ${googleReviews.reviewCount} Google reviews. Small truck from $71.50 per 30 min inc GST. 3-hour minimum + 1-hour call-out fee.`,
     h1: 'Removalists Adelaide,<br />planned properly.',
   },
 };
@@ -153,7 +153,7 @@ function meta(html, attribute, name) {
   return html.match(new RegExp(`<meta ${attribute}="${name}" content="([^"]*)"`))?.[1];
 }
 
-test('frozen title-experiment pages keep their title, description, social metadata and H1', () => {
+test('title-experiment pages retain their titles and H1s and use the approved pricing descriptions', () => {
   for (const [route, expected] of Object.entries(FROZEN_SEARCH_PRESENTATION)) {
     const html = readDist(route);
     const label = `/${route}`;

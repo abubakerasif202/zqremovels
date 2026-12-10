@@ -190,7 +190,7 @@ const verifiedPricingMetadata = new Map([
   // review count come from the shared business data so they cannot drift from the on-page figures.
   ['index.html', {
     title: `Removalists Adelaide | From ${smallTruckShortRate} | ZQ`,
-    description: `Removalists Adelaide rated ${Number(googleReviews.rating).toFixed(1)} from ${googleReviews.reviewCount} Google reviews. Small-truck moves from ${smallTruckSnippetRate}, plus 1-hour call-out. Call ${businessIdentity.phone.display}.`,
+    description: `Adelaide removalists rated ${Number(googleReviews.rating).toFixed(1)} from ${googleReviews.reviewCount} Google reviews. Small truck from ${smallTruckSnippetRate}. ${movingRates.policyCompact}`,
   }],
   ['services/furniture-removals-adelaide/index.html', {
     title: 'Furniture Removals Adelaide | Careful Movers',
@@ -202,7 +202,7 @@ const verifiedPricingMetadata = new Map([
   }],
   ['removalists-kensington-gardens/index.html', {
     title: 'Removalists Kensington Gardens | Adelaide Movers',
-    description: 'Kensington Gardens removalists for family homes. 2 men + truck $82.50, 3 men + truck $97.90 per 30 minutes inc GST. Plus 1-hour call-out.',
+    description: `Kensington Gardens movers. 2 men + truck ${movingRates.twoMenAndTruckInc}, 3 men + truck ${movingRates.threeMenAndTruckInc} per 30 minutes inc GST. ${movingRates.policyCompact}`,
   }],
   ['removalists-parafield-gardens/index.html', {
     title: 'Removalists Parafield Gardens | Adelaide Movers',
@@ -214,7 +214,7 @@ const verifiedPricingMetadata = new Map([
   }],
   ['removalists-hyde-park/index.html', {
     title: 'Hyde Park Removalists | Local Home Movers | ZQ Removals',
-    description: 'Local removalists for Hyde Park houses, units and furniture. 2 men + truck $82.50, 3 men + truck $97.90 per 30 min inc GST. Plus 1-hour call-out.',
+    description: `Hyde Park removalists for houses, units and furniture. 2 men + truck ${movingRates.twoMenAndTruckShort}. ${movingRates.policyCompact}`,
   }],
   ['removalists-adelaide-cbd/index.html', {
     title: 'Removalists Adelaide CBD | Apartment & Office Movers',
@@ -222,16 +222,16 @@ const verifiedPricingMetadata = new Map([
   }],
   ['removalists-unley-park/index.html', {
     title: 'Unley Park Removalists | Local Home Moves | ZQ Removals',
-    description: 'Unley Park removalists for homes, townhouses and furniture. Share parking and stairs for a quote. 2 men + truck $82.50 per 30 min inc GST, plus call-out.',
+    description: `Unley Park removalists for homes, townhouses and furniture. 2 men + truck ${movingRates.twoMenAndTruckShort}. ${movingRates.policyCompact}`,
   }],
   ['removalists-toorak-gardens/index.html', {
     title: `Toorak Gardens Removalists | From ${smallTruckShortRate}`,
-    description: 'Toorak Gardens removalists for premium homes. 2 men + truck $82.50, 3 men + truck $97.90 per 30 minutes inc GST. Plus 1-hour call-out.',
+    description: `Toorak Gardens removalists for local moves. 2 men + truck ${movingRates.twoMenAndTruckShort}. ${movingRates.policyCompact}`,
   }],
   ['removalists-adelaide-prices/index.html', {
     // Leads with the cheapest published package (small truck), GST-inclusive; "/30min" keeps it at 60 characters.
     title: `Removalists Adelaide Prices | From ${smallTruckShortRate.replace('/30 Min', '/30min')} | ZQ`,
-    description: 'Compare Adelaide small truck $71.50 and large truck $82.50 or $97.90 per 30 min packages, inc GST. Confirm crew, call-out/travel and inclusions in your quote.',
+    description: `Compare Adelaide small- and large-truck removalist rates, billed in half-hour increments. ${movingRates.policyCompact}`,
   }],
   ['services/piano-movers-adelaide/index.html', {
     // S6 owner decision (2026-11-30) keeps "assessed case by case" in the title and snippet.
@@ -257,7 +257,7 @@ const verifiedPricingMetadata = new Map([
   }],
   ['cheap-removalists-adelaide/index.html', {
     title: `Cheap Removalists Adelaide | From ${smallTruckShortRate} | ZQ`,
-    description: `Affordable Adelaide removalists with published rates from ${smallTruckSnippetRate} (small truck), plus 1-hour call-out. Compare crew rates and moving tips.`,
+    description: `Affordable Adelaide removalists with small-truck rates from ${smallTruckSnippetRate}. ${movingRates.policyCompact}`,
   }],
   ['budget-removalists-adelaide/index.html', {
     title: 'Budget Removalists Adelaide | Efficient Planning | ZQ Removals',
@@ -5083,7 +5083,7 @@ function renderStrictFaqSection(page) {
         ]
       : [
           [`What details help with ${title}?`, 'The most useful details are pickup suburb, delivery suburb, property type, stairs, lifts, parking, carry distance, room count, large furniture, fragile items, packing needs, and move date.'],
-          ['Can I get a moving quote?', 'Moving quotes are reviewed after the route, access, inventory, timing and handling requirements are clear. Published rates are charged per 30 minutes; a 1-hour call-out/travel charge applies to every job.'],
+          ['Can I get a moving quote?', `Moving quotes are reviewed after the route, access, inventory, timing and handling requirements are clear. ${movingRates.policyFull}`],
           ['Which service page should I compare?', 'Compare house removals, furniture removals, office removals, packing services, apartment removals, and interstate removals depending on the main risk in the job.'],
           ['Do suburb details affect the quote?', 'Yes. CBD loading windows, coastal parking, southern and northern corridors, stairs, lifts, and mixed-use access can all change the required plan.'],
         ];
@@ -5264,7 +5264,7 @@ function injectQuotePackageChoices(content) {
   const packageMarkup = `
 <fieldset class="quote-package-group">
   <legend>Crew and truck package</legend>
-  <p class="field-note">Choose the package you want included in your quote request. A 1-hour call-out/travel charge applies to every job.</p>
+  <p class="field-note">Choose your preferred package for review. ${movingRates.policyFull} ${movingRates.minimumTotalCopy}</p>
   <div class="quote-package-options">
 ${renderQuotePackageOption('small', 'Small truck', 'Crew confirmed with your quote', 'smallTruck')}
 ${renderQuotePackageOption('large2', 'Large truck', '2 movers', 'twoMenAndTruck')}

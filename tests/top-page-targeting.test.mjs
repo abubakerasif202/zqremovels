@@ -46,7 +46,7 @@ test('homepage keeps Adelaide positioning, search intent and visible published r
   assert.match(pricing, /\$71\.50 per 30 minutes inc GST \(\$65 ex GST\)/);
   assert.match(pricing, /\$82\.50 per 30 minutes inc GST \(\$75 ex GST\)/);
   assert.match(pricing, /\$97\.90 per 30 minutes inc GST \(\$89 ex GST\)/);
-  assert.match(pricing, /(?:one|1)-hour call-out\/travel/i);
+  assert.match(pricing, /3-hour minimum \+ 1-hour call-out fee/);
   assert.ok(hasLink(html, '/office-removals-adelaide/'), 'homepage must link to the office page');
   assert.match(html, /data-lead-event="quote_cta_click"/);
 });
@@ -136,14 +136,14 @@ test('every worked example is labelled hypothetical and uses only approved arith
       assert.equal(toCents(attr(row, 'total')), subtotal + Math.round(subtotal / 10), `${route}: example total does not add up`);
     }
 
-    // The example totals table: whole hours on site plus the 1-hour call-out that applies to every job.
+    // Hourly worked examples apply the three-hour minimum and one call-out.
     const durationTable = html.match(/<table class="rate-table">\s*<caption>Hypothetical example totals[\s\S]*?<\/table>/)?.[0];
     if (durationTable) {
       const cells = [...durationTable.matchAll(/<th scope="row">(\d) hours<\/th><td>\$([\d.,]+) inc GST \(\$([\d.,]+) ex GST\)<\/td><td>\$([\d.,]+) inc GST \(\$([\d.,]+) ex GST\)<\/td>/g)];
       assert.equal(cells.length, 3, 'duration table rows');
       for (const [, hours, twoInc, twoEx, threeInc, threeEx] of cells) {
         for (const [crew, inc, ex] of [[2, twoInc, twoEx], [3, threeInc, threeEx]]) {
-          const expectedEx = Number(hours) * 2 * APPROVED_RATES[crew] + APPROVED_CALLOUT[crew];
+          const expectedEx = Math.max(Number(hours), 3) * 2 * APPROVED_RATES[crew] + APPROVED_CALLOUT[crew];
           assert.equal(toCents(ex), expectedEx, `${hours} hours at ${crew} men (ex GST)`);
           assert.equal(toCents(inc), expectedEx + Math.round(expectedEx / 10), `${hours} hours at ${crew} men (inc GST)`);
         }

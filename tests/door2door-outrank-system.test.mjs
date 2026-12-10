@@ -60,7 +60,7 @@ function readDist(relativePath) {
 const amountPattern = (centsList) => `\\$(?:${[...new Set(centsList)].map((cents) => formatMoney(cents).slice(1).replace('.', '\\.')).join('|')})(?![\\d.]*\\d)`;
 const approvedAmount = amountPattern(Object.values(ratePackages).flatMap((pack) => [pack.halfHour.ex, pack.halfHour.inc, pack.hourly.ex, pack.hourly.inc]));
 const exampleTotal = amountPattern(['large2', 'large3'].flatMap((key) => [2, 3, 4].flatMap((hours) => {
-  const lines = priceLines(RATE_EX_GST_CENTS[key] * (hours + 1) * 2); // plus the 1-hour call-out
+  const lines = priceLines(RATE_EX_GST_CENTS[key] * (Math.max(hours, 3) + 1) * 2);
   return [lines.ex, lines.inc];
 })));
 

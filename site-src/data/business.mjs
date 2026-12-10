@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { formatMoney, incExPhrase, priceLines } from './pricing-math.mjs';
+import { callOutHours, CALL_OUT_HALF_HOURS, formatMoney, incExPhrase, minimumBookingHours, priceLines } from './pricing-math.mjs';
 
 const googleProfileUrl = 'https://share.google/afUxDQxO7PBWGSsxP';
 const googleReviewUrl = 'https://g.page/r/Cb5kWH_Fcs9LEBM/review';
@@ -121,11 +121,10 @@ const PACKAGE_LABELS = Object.freeze({
   large3: { name: '3 men and a truck', formName: '3 Men + Truck', crew: '3 movers' },
 });
 
-// For each package: halfHour, hourly and callOut as { ex, gst, inc } cents. The call-out/travel charge applies to
-// every job (owner-confirmed 2026-11-30) and is one hour of the selected rate. GST is computed once on each ex-GST amount.
+// For each package: halfHour, hourly and callOut as { ex, gst, inc } cents.
 export const ratePackages = Object.freeze(Object.fromEntries(Object.entries(RATE_EX_GST_CENTS).map(([key, exCents]) => {
   const hourly = priceLines(exCents * 2);
-  return [key, Object.freeze({ key, ...PACKAGE_LABELS[key], halfHour: priceLines(exCents), hourly, callOut: hourly })];
+  return [key, Object.freeze({ key, ...PACKAGE_LABELS[key], halfHour: priceLines(exCents), hourly, callOut: priceLines(exCents * CALL_OUT_HALF_HOURS) })];
 })));
 
 const { small, large2, large3 } = ratePackages;
@@ -135,9 +134,12 @@ const hourlyPhrase = (pack) => incExPhrase(pack.hourly, 'per hour');
 // Compact form for form options and price panels: "$71.50 / 30 min inc GST ($65 ex GST)".
 const compactPhrase = (pack) => incExPhrase(pack.halfHour, '/ 30 min');
 
-const travelCharge = `A 1-hour call-out/travel charge applies to every job: one hour of the selected rate (${money(small.callOut.inc)}, ${money(large2.callOut.inc)} or ${money(large3.callOut.inc)} inc GST).`;
+const policyFull = `All hourly moving bookings have a minimum charge of ${minimumBookingHours} hours, plus a ${callOutHours}-hour call-out fee. Additional moving time is charged at the applicable rate.`;
+const policyCompact = `${minimumBookingHours}-hour minimum + ${callOutHours}-hour call-out fee.`;
+const minimumTotalCopy = `Minimum total charge: equivalent to ${minimumBookingHours + callOutHours} hours at your selected hourly rate.`;
+const travelCharge = `${policyFull} The call-out fee is one hour of the selected rate (${money(small.callOut.inc)}, ${money(large2.callOut.inc)} or ${money(large3.callOut.inc)} inc GST).`;
 // Large-truck contexts (office, interstate, piano and other individually assessed work) never quote the small truck.
-const largeTruckTravelCharge = `A 1-hour call-out/travel charge applies to every job: one hour of the selected large-truck rate (${money(large2.callOut.inc)} or ${money(large3.callOut.inc)} inc GST).`;
+const largeTruckTravelCharge = `For hourly moving bookings: ${policyCompact} The call-out fee is one hour of the selected large-truck rate (${money(large2.callOut.inc)} or ${money(large3.callOut.inc)} inc GST). Individually assessed work follows the written quote.`;
 
 const publishedRates = {
   smallTruck: halfHourPhrase(small),
@@ -164,7 +166,10 @@ const publishedRates = {
   smallTruckHourlyInc: money(small.hourly.inc),
   twoMenAndTruckHourlyInc: money(large2.hourly.inc),
   // Structured-data priceRange: GST-inclusive amounts.
-  priceRange: `${money(small.halfHour.inc)}-${money(large3.halfHour.inc)} per 30 minutes inc GST, plus 1-hour call-out`,
+  priceRange: `${money(small.halfHour.inc)}-${money(large3.halfHour.inc)} per 30 minutes inc GST. ${policyCompact}`,
+  policyFull,
+  policyCompact,
+  minimumTotalCopy,
   travelCharge,
   largeTruckTravelCharge,
 };
