@@ -31,7 +31,8 @@ test('Premium template homepage contract is generator-native and complete', asyn
 
   for (const html of [source, built]) {
     assert.equal((html.match(/<h1\b/gi) || []).length, 1);
-    assert.match(html, /<h1\b[^>]*>\s*Removalists Adelaide\b[\s\S]*?<\/h1>/i);
+    const h1 = html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)?.[1];
+    assert.match(h1, /(?:Removalists Adelaide\b|Professional Removalists &amp; <span>House Clearance<\/span> in Adelaide)/i);
     assert.equal((html.match(/data-service-card/g) || []).length, 6);
     assert.equal((html.match(/itemtype="https:\/\/schema\.org\/Question"/g) || []).length, 8);
     assert.equal((html.match(/data-quote-form="quote"/g) || []).length, 1);

@@ -1,6 +1,7 @@
 "use strict";
 const { createHash, timingSafeEqual } = require("node:crypto");
 const { requestWeb3Forms } = require("../lib/server/web3forms.js");
+const { isReviewPreview } = require("../lib/server/review-preview.js");
 const MAX_BODY_BYTES = 16384;
 const MAX_REQUESTS_PER_MINUTE = 30;
 const REDIS_TIMEOUT_MS = 5000;
@@ -87,6 +88,9 @@ function createHandler({ env = process.env, fetch: fetchImpl = globalThis.fetch,
     if (req.method !== "POST") {
       res.setHeader("Allow", "POST");
       return reply(405, "method_not_allowed", "Use POST.");
+    }
+    if (isReviewPreview(env)) {
+      return reply(403, "forbidden", "Preview enquiries are not sent.");
     }
     if (Object.keys(req.headers || {}).some(key => key.toLowerCase() === "origin")) {
       return reply(403, "forbidden", "Server-to-server requests only.");

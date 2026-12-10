@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { clearanceBuildMode, approvedClearanceRelease } from '../lib/clearance/activation.server.mjs';
-import { clearanceReleasePages, clearanceNavigation, renderClearanceHome, renderClearanceShell } from '../site-src/data/clearance-pages.mjs';
+import { clearanceReleasePages, clearanceNavigation, renderClearanceShell } from '../site-src/data/clearance-pages.mjs';
 import { clearanceLinkTargets } from './helpers/clearance-routes.mjs';
 
 const evidence = { serviceScope: true, publicRelease: true, indexableRoutes: true, durableAdmission: true, customerMail: true, staffMail: true };
@@ -12,6 +13,43 @@ const env = {
   ZQ_CLEARANCE_LIVE_ENQUIRIES: '1', ZQ_CLEARANCE_STAFF_NOTIFICATIONS: '1',
   ZQ_CLEARANCE_CUSTOMER_ACKNOWLEDGEMENTS: '1',
 };
+
+for (const reviewEnvironment of [
+  { ZQ_CLEARANCE_MODE: 'preview', VERCEL_GIT_COMMIT_REF: '' },
+  { ZQ_CLEARANCE_MODE: '', VERCEL_GIT_COMMIT_REF: 'feat/phase-14-clearance-seo-homepage' },
+]) {
+  test(`hosted review moving quotes cannot submit (${reviewEnvironment.ZQ_CLEARANCE_MODE ? 'configured' : 'first push'})`, () => {
+    execFileSync(process.execPath, ['--input-type=module', '-e', `
+    import assert from 'node:assert/strict';
+    import { readFileSync } from 'node:fs';
+    import quote from './api/quote.js';
+    import aiLead from './api/ai-lead.js';
+    // Match the generator's Astro import path without writing build output.
+    process.argv.push('astro-test');
+    const { pages, transformContent } = await import('./scripts/build-site.mjs');
+    for (const output of ['index.html', 'contact-us/index.html', 'removalists-andrews-farm/index.html']) {
+      const page = pages.find(entry => entry.output === output);
+      assert.equal(page.robots, 'noindex,nofollow');
+      const html = transformContent(readFileSync('./site-src/content/' + output, 'utf8'), page);
+      assert.match(html, /<div[^>]+id="quote-form"/);
+      assert.match(html, /Moving quote preview — online enquiries are not sent/);
+      assert.match(html, /<fieldset disabled><legend>Moving quote form preview/);
+      assert.doesNotMatch(html, /<form|api\\.web3forms\\.com|name="access_key"/i);
+    }
+    for (const handler of [quote, aiLead]) {
+      const response = {
+        status(code) { this.statusCode = code; return this; },
+        setHeader() {},
+        end(body) { this.body = JSON.parse(body); },
+        json(body) { this.body = body; },
+      };
+      await handler({ method: 'POST' }, response);
+      assert.equal(response.statusCode, 403);
+      assert.equal(response.body.success, false);
+    }
+    `], { env: { ...process.env, VERCEL: '1', VERCEL_ENV: 'preview', ...reviewEnvironment } });
+  });
+}
 
 test('publication requires reviewed evidence and the approved intake and delivery flags', () => {
   // The reviewed pilot records exactly these five proofs.
@@ -67,9 +105,6 @@ test('every published clearance page is indexable only when indexing is on, and 
   }
   assert.ok(pages.find(page => page.output === 'property-clearance-adelaide/index.html').jsonLd.map(JSON.parse).some(block => block['@type'] === 'Service'));
   for (const [, href] of clearanceNavigation) assert.ok(routes.has(href.split('#')[0]), href);
-  assert.match(renderClearanceHome('local-review'), /clearance-launch-title/);
-  assert.equal(renderClearanceHome('off'), '');
-  assert.doesNotMatch(renderClearanceHome('live'), /<h1\b|data-lead-event/);
 });
 
 test('the four approved services have distinct metadata and exactly one Service and BreadcrumbList', () => {

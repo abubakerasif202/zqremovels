@@ -43,8 +43,28 @@ export const CALCULATOR_TIERS = Object.freeze([
   { maxM3: Infinity, truckName: 'Semi-Trailer / Multiple Trips + 3 Men', truckCapacity: 65, packageKey: 'large3', minBaseHours: 5.5, m3PerHour: 7.0 },
 ]);
 
-// Owner-confirmed 2026-11-30: a 1-hour call-out/travel charge, at the selected rate, applies to every job.
-export const CALL_OUT_HALF_HOURS = 2;
+// The standard hourly moving policy. Individually quoted and clearance jobs do not use it.
+export const minimumBookingHours = 3;
+export const callOutHours = 1;
+export const CALL_OUT_HALF_HOURS = callOutHours * 2;
+
+export function calculateMovingEstimate({ requestedHours, ratePerHalfHour } = {}) {
+  if (!Number.isFinite(requestedHours) || requestedHours <= 0) return null;
+  assertCents(ratePerHalfHour, 'half-hour rate');
+  // Preserve the inventory estimator's nearest-half-hour estimate convention.
+  // The written quote confirms actual part-increment treatment.
+  const billedHalfHours = Math.max(minimumBookingHours * 2, Math.round(requestedHours * 2));
+  return {
+    requestedHours,
+    billedHalfHours,
+    billedHours: billedHalfHours / 2,
+    hourly: priceLines(ratePerHalfHour * 2),
+    callOut: priceLines(CALL_OUT_HALF_HOURS * ratePerHalfHour),
+    minimum: priceLines((minimumBookingHours * 2 + CALL_OUT_HALF_HOURS) * ratePerHalfHour),
+    moving: priceLines(billedHalfHours * ratePerHalfHour),
+    total: priceLines((billedHalfHours + CALL_OUT_HALF_HOURS) * ratePerHalfHour),
+  };
+}
 
 export const CALCULATOR_ACCESS_HOURS = Object.freeze({ easy: 0, stairs: 0.75, lift: 0.5, steep: 0.5 });
 
@@ -52,7 +72,7 @@ export const CALCULATOR_ACCESS_HOURS = Object.freeze({ easy: 0, stairs: 0.75, li
 // Returns null when nothing is selected. The low and high totals each carry { ex, gst, inc } cents, with GST
 // applied once to the ex-GST subtotal: (time on site + call-out) half-hours x rate. Packing is not included.
 export function calculatorEstimate({ totalM3, access = 'easy', ratesExCents }) {
-  if (!(totalM3 > 0)) return null;
+  if (!Number.isFinite(totalM3) || totalM3 <= 0) return null;
   const tier = CALCULATOR_TIERS.find((candidate) => totalM3 <= candidate.maxM3);
   const ratePerHalfHour = ratesExCents?.[tier.packageKey];
   assertCents(ratePerHalfHour, `${tier.packageKey} rate`);
@@ -60,8 +80,8 @@ export function calculatorEstimate({ totalM3, access = 'easy', ratesExCents }) {
   const accessHours = CALCULATOR_ACCESS_HOURS[access] ?? 0;
   const minHours = Math.max(2.0, Math.round((baseHours + accessHours - 0.4) * 2) / 2);
   const maxHours = Math.max(minHours + 1.0, Math.round((baseHours + accessHours + 0.6) * 2) / 2);
-  const minHalfHours = Math.round(minHours * 2);
-  const maxHalfHours = Math.round(maxHours * 2);
+  const low = calculateMovingEstimate({ requestedHours: minHours, ratePerHalfHour });
+  const high = calculateMovingEstimate({ requestedHours: maxHours, ratePerHalfHour });
   return {
     truckName: tier.truckName,
     truckCapacity: tier.truckCapacity,
@@ -69,8 +89,12 @@ export function calculatorEstimate({ totalM3, access = 'easy', ratesExCents }) {
     fillPct: Math.min(100, Math.round((totalM3 / tier.truckCapacity) * 100)),
     minHours,
     maxHours,
-    callOut: priceLines(CALL_OUT_HALF_HOURS * ratePerHalfHour),
-    low: priceLines((minHalfHours + CALL_OUT_HALF_HOURS) * ratePerHalfHour),
-    high: priceLines((maxHalfHours + CALL_OUT_HALF_HOURS) * ratePerHalfHour),
+    billedMinHours: low.billedHours,
+    billedMaxHours: high.billedHours,
+    hourly: low.hourly,
+    minimum: low.minimum,
+    callOut: low.callOut,
+    low: low.total,
+    high: high.total,
   };
 }

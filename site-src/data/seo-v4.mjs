@@ -22,11 +22,10 @@ import { companyAreaServed,
   isIndividuallyAssessedPath,
   movingRates,
   ratesCopyForPath,
-  priceLines,
-  RATE_EX_GST_CENTS,
   ratePackages,
 } from './business.mjs';
 import { zqSuburbGeoData } from './zq-suburbs.mjs';
+import { calculateMovingEstimate, callOutHours, minimumBookingHours } from './pricing-math.mjs';
 
 export { businessIdentifiers };
 
@@ -1040,19 +1039,19 @@ const suburbSeoOverrides = {
   },
   'hyde-park': {
     title: 'Hyde Park Removalists | Local Home Movers | ZQ Removals',
-    description: `Hyde Park removalists for character homes and street parking. 2 men + truck ${movingRates.twoMenAndTruckInc}, 3 men + truck ${movingRates.threeMenAndTruckInc} per 30 min inc GST. Plus 1-hour call-out.`,
+    description: `Hyde Park removalists for character homes and street parking. 2 men + truck ${movingRates.twoMenAndTruckInc} per 30 min inc GST. ${movingRates.policyCompact}`,
   },
   'malvern': {
     title: 'Removalists Malvern, Adelaide, SA 5061 | ZQ Removals',
-    description: `Malvern, Adelaide, SA 5061 removalists for villas and townhouses. 2 men + truck ${movingRates.twoMenAndTruckInc}, 3 men + truck ${movingRates.threeMenAndTruckInc} per 30 minutes inc GST. Plus 1-hour call-out.`,
+    description: `Malvern, Adelaide, SA 5061 removalists for villas and townhouses. 2 men + truck ${movingRates.twoMenAndTruckInc} per 30 min inc GST. ${movingRates.policyCompact}`,
   },
   'brighton': {
     title: 'Brighton SA Removalists | Local Movers | ZQ Removals',
-    description: `Brighton SA removalists for family homes and apartments. 2 men + truck ${movingRates.twoMenAndTruckInc}, 3 men + truck ${movingRates.threeMenAndTruckInc} per 30 minutes inc GST. Plus 1-hour call-out.`,
+    description: `Brighton removalists for family homes and apartments. 2 men + truck ${movingRates.twoMenAndTruckInc} per 30 min inc GST. ${movingRates.policyCompact}`,
   },
   'medindie': {
     title: 'Medindie Removalists | Local House Movers | ZQ Removals',
-    description: `Medindie removalists for larger homes. 2 men + truck ${movingRates.twoMenAndTruckInc}, 3 men + truck ${movingRates.threeMenAndTruckInc} per 30 minutes inc GST. Plus 1-hour call-out. Send access details.`,
+    description: `Medindie removalists for larger homes. 2 men + truck ${movingRates.twoMenAndTruckInc} per 30 min inc GST. ${movingRates.policyCompact}`,
   },
   'colonel-light-gardens': {
     title: 'Colonel Light Gardens Removalists | ZQ Removals',
@@ -1072,11 +1071,11 @@ const suburbSeoOverrides = {
   },
   'unley-park': {
     title: 'Unley Park Removalists | Local Home Moves | ZQ Removals',
-    description: `Unley Park removalists for homes and townhouses. 2 men + truck ${movingRates.twoMenAndTruckInc}, 3 men + truck ${movingRates.threeMenAndTruckInc} per 30 min inc GST, plus call-out. Share parking and stairs for a quote.`,
+    description: `Unley Park removalists for homes and townhouses. 2 men + truck ${movingRates.twoMenAndTruckInc} per 30 min inc GST. ${movingRates.policyCompact}`,
   },
   'toorak-gardens': {
     title: `Toorak Gardens Removalists | From ${movingRates.smallTruckShort}`,
-    description: `Toorak Gardens removalists for premium homes. 2 men + truck ${movingRates.twoMenAndTruckInc}, 3 men + truck ${movingRates.threeMenAndTruckInc} per 30 minutes inc GST. Plus 1-hour call-out.`,
+    description: `Toorak Gardens removalists for premium homes. 2 men + truck ${movingRates.twoMenAndTruckInc} per 30 min inc GST. ${movingRates.policyCompact}`,
   },
   'victor-harbor-road': {
     title: 'Victor Harbor Road Removalists | ZQ Removals',
@@ -1647,7 +1646,7 @@ const commercialPages = [
     slug: 'cheap-removalists-adelaide',
     title: 'Cheap & Affordable Removalists Adelaide | ZQ Removals',
     description:
-      'Planning an affordable Adelaide move? Compare ZQ crew rates, the 1-hour call-out and practical ways to reduce moving time before requesting a budget quote.',
+      `Plan an affordable Adelaide move. Compare ZQ crew rates and get practical tips to reduce moving time. ${movingRates.policyCompact}`,
     canonical: '/cheap-removalists-adelaide/',
     type: 'money',
     hero: 'Affordable pricing works best when access, inventory, and timing are scoped clearly before the truck is booked.',
@@ -1913,7 +1912,7 @@ const commercialPages = [
       },
       {
         question: 'Are last-minute move quotes fixed?',
-        answer: 'Quotes use your inventory and access details to estimate moving time. Published rates are charged per 30 minutes, plus a 1-hour call-out/travel charge on every job.',
+        answer: `Quotes use your inventory and access details to estimate moving time. Published rates are charged per 30 minutes. ${movingRates.policyFull}`,
       },
     ],
   },
@@ -1992,7 +1991,7 @@ const commercialPages = [
       { question: 'Can I get a budget quote for a house move?', answer: 'Yes. Send the room count, large furniture list, access notes, and date so the team can estimate the crew and time required.' },
       { question: 'What makes budget moving more expensive?', answer: 'Unlisted heavy items, stairs, long carries, poor parking, extra packing, after-hours timing, and unclear inventory can increase the work required.' },
       { question: 'Do budget removalists move apartments?', answer: 'Yes, provided lift bookings, loading zones, stairs, and corridor access are included in the quote brief.' },
-      { question: 'How do I avoid surprise costs?', answer: 'Confirm the hourly rate, the 1-hour call-out charge, access, inventory, packing and timing details before booking.' },
+      { question: 'How do I avoid surprise costs?', answer: 'Confirm the hourly rate, minimum charge, access, inventory, packing and timing details before booking.' },
     ],
   },
   {
@@ -2056,7 +2055,7 @@ const commercialPages = [
     faq: [
       {
         question: 'Do you have a minimum charge for small moves?',
-        answer: 'We offer moving quotes based on the specific items and access conditions, meaning you only pay for the exact scope of your small move rather than a high hourly minimum.'
+        answer: `We quote for the specific items and access conditions. ${movingRates.policyFull} If your move is individually assessed, ask for the charging basis in writing.`
       },
       {
         question: 'Can you move a single heavy item like a piano or double fridge?',
@@ -2067,10 +2066,10 @@ const commercialPages = [
   {
     slug: 'removalists-adelaide-prices',
     title: 'Removalists Adelaide Prices | Truck Rates | ZQ Removals',
-    description: `Compare Adelaide small truck ${movingRates.smallTruckInc} and large truck ${movingRates.twoMenAndTruckInc} or ${movingRates.threeMenAndTruckInc} per 30 min packages, inc GST. Confirm crew, call-out/travel and inclusions in your quote.`,
+    description: `Compare Adelaide small truck ${movingRates.smallTruckInc} and large truck ${movingRates.twoMenAndTruckInc} or ${movingRates.threeMenAndTruckInc} per 30 min packages, inc GST. ${movingRates.policyCompact}`,
     canonical: '/removalists-adelaide-prices/',
     type: 'money',
-    hero: 'Compare current Adelaide removalist rates before booking. A 1-hour call-out/travel charge applies to every job, and we confirm the crew package, access and route in writing.',
+    hero: `Compare current Adelaide removalist rates before booking. ${movingRates.policyFull} We confirm the crew package, access and route in writing.`,
     sections: [
       `ZQ Removals publishes three packages. ${movingRates.summary}`,
       'Furniture volume, stairs, lifts, parking, carry distance, packing and the route can change the crew and time required. We review those details before booking so the applicable charges are clear.',
@@ -3384,8 +3383,10 @@ function shouldRenderConversionNudge(module = '') {
 function reassuranceRateLines(ratePath = '') {
   if (/piano/i.test(ratePath)) return [];
   const large = [`Large truck, 2 men: ${movingRates.twoMenAndTruckCompact}`, `Large truck, 3 men: ${movingRates.threeMenAndTruckCompact}`];
-  const rates = isIndividuallyAssessedPath(ratePath) ? large : [`Small truck: ${movingRates.smallTruckCompact}`, ...large];
-  return [...rates, 'Plus a 1-hour call-out/travel charge on every job'];
+  if (isIndividuallyAssessedPath(ratePath)) {
+    return [...large, `Hourly moves only: ${movingRates.policyCompact} Individually assessed work follows the written quote.`];
+  }
+  return [`Small truck: ${movingRates.smallTruckCompact}`, ...large, movingRates.policyCompact];
 }
 
 function renderTextSection({ id = '', module, eyebrow, heading, intro = '', paragraphs = [], links = [], soft = false, ratePath = '' }) {
@@ -4192,7 +4193,7 @@ function buildComparisonFaqItems(data) {
     },
     {
       question: `Can I get a quote for both ${data.subjectA} and ${data.subjectB}?`,
-      answer: `ZQ Removals reviews your inventory and access details to estimate moving time. Confirm the published crew rate before booking; a 1-hour call-out/travel charge applies to every job.`,
+      answer: `ZQ Removals reviews your inventory and access details to estimate moving time. Confirm the published crew rate before booking. ${movingRates.policyFull}`,
     },
   ];
 }
@@ -5084,7 +5085,7 @@ function makeCommercialPage(page) {
     },
     'removalists-adelaide-prices': {
       title: 'Removalists Adelaide Prices | Truck Rates | ZQ Removals',
-      description: `Compare Adelaide small truck ${movingRates.smallTruckInc} and large truck ${movingRates.twoMenAndTruckInc} or ${movingRates.threeMenAndTruckInc} per 30 min packages, inc GST. Confirm crew, call-out/travel and inclusions in your quote.`,
+      description: `Compare Adelaide small truck ${movingRates.smallTruckInc} and large truck ${movingRates.twoMenAndTruckInc} or ${movingRates.threeMenAndTruckInc} per 30 min packages, inc GST. ${movingRates.policyCompact}`,
     },
     'office-removalists-adelaide': {
       title: 'Office Removalists Adelaide | B2B Commercial Relocations',
@@ -5643,7 +5644,7 @@ const prioritySuburbProfiles = {
   'andrews-farm': {
     h1: 'Andrews Farm removalists: local house, unit and furniture moves',
     lead: 'ZQ Removals is based in Andrews Farm, SA 5114, so moves that start or finish here begin close to the crew. Send both addresses and what needs moving, and we will discuss the crew size and likely moving time.',
-    points: ['Local base in Andrews Farm, SA 5114', 'House, unit and furniture moves', 'Published crew rates, call-out/travel disclosed'],
+    points: ['Local base in Andrews Farm, SA 5114', 'House, unit and furniture moves', movingRates.policyCompact],
     sections: [
       {
         module: 'local-intro',
@@ -5683,7 +5684,7 @@ const prioritySuburbProfiles = {
         intro: 'Most moves from Andrews Farm stay in the northern suburbs, but some travel further.',
         paragraphs: [
           'Andrews Farm sits among Munno Para, Blakeview, Elizabeth, Salisbury and Gawler, and moves between these suburbs are mostly loading and unloading time. Use the nearby suburb pages below when the other address is in one of them.',
-          'If you are moving across to inner Adelaide, the coast or another state, tell us early. A 1-hour call-out/travel charge applies to every job.',
+          'If you are moving across to inner Adelaide, the coast or another state, tell us early.',
         ],
       },
       {
@@ -5713,7 +5714,7 @@ const prioritySuburbProfiles = {
       { question: 'Can you move furniture in Andrews Farm?', answer: 'Yes. Single pieces and furniture-only moves can be quoted. Send the item list, dimensions and access notes for both addresses.' },
       { question: 'Can you do a same-day or last-minute move from Andrews Farm?', answer: 'Availability for a same-day, urgent or last-minute move depends on the crew calendar. Call 0433 819 989 to check availability before you book.' },
       { question: 'How do I get a quote for Andrews Farm?', answer: 'Send both addresses, your preferred date, a furniture and box list, stairs or lift access, parking restrictions and any packing requirements through the quote form, or call 0433 819 989 to discuss the move.' },
-      { question: 'Is ZQ Removals based in Andrews Farm?', answer: 'Yes. ZQ Removals is based in Andrews Farm, SA 5114, and moves homes, units and furniture across metropolitan Adelaide and interstate. A 1-hour call-out/travel charge applies to every job.' },
+      { question: 'Is ZQ Removals based in Andrews Farm?', answer: 'Yes. ZQ Removals is based in Andrews Farm, SA 5114, and moves homes, units and furniture across metropolitan Adelaide and interstate.' },
       { question: 'Do you move homes in Munno Para, Blakeview and Elizabeth?', answer: 'Yes. These northern suburbs each have their own page. Send both addresses and the access notes, and we will discuss the crew size and moving time.' },
       { question: 'Can you move garage and outdoor items as well as the house?', answer: 'Yes. List garage shelving, fridges, outdoor settings, bikes and play equipment in the brief, and say which pieces need dismantling so the time allowed matches the work.' },
       { question: 'Can you move me from Andrews Farm to another state?', answer: 'Yes. Interstate pricing is route-specific, so send both addresses, the inventory and your preferred dates and ask for an interstate quote.' },
@@ -5728,7 +5729,7 @@ const prioritySuburbProfiles = {
   'grange': {
     h1: 'Grange removalists: coastal houses, townhouses and units',
     lead: 'Moving in or out of Grange, SA 5022? ZQ Removals moves houses, townhouses, units and furniture in Grange and the western coastal suburbs. Send both addresses, the inventory and the street parking near each entrance, and we will discuss the crew size and moving time.',
-    points: ['Houses, townhouses and units near the coast', 'Published crew rates and the 1-hour call-out', 'Street parking and carry distance checked before booking'],
+    points: ['Houses, townhouses and units near the coast', movingRates.policyCompact, 'Street parking and carry distance checked before booking'],
     sections: [
       {
         module: 'local-intro',
@@ -5769,7 +5770,7 @@ const prioritySuburbProfiles = {
         intro: 'Most Grange moves stay in the western suburbs, but some travel further.',
         paragraphs: [
           'Moves between Grange and Henley Beach, West Lakes, Seaton, Fulham Gardens or Tennyson are mostly loading and unloading time. Use the nearby suburb pages below when the other address is one of them.',
-          'If you are moving to the eastern suburbs, the hills or another state, tell us early so the crew, truck and timing are planned around the whole route. A 1-hour call-out/travel charge applies to every job.',
+          'If you are moving to the eastern suburbs, the hills or another state, tell us early so the crew, truck and timing are planned around the whole route.',
         ],
       },
       {
@@ -5809,7 +5810,7 @@ const prioritySuburbProfiles = {
   'west-beach': {
     h1: 'West Beach removalists: coastal and airport-side moves',
     lead: 'From beachside units to airport-side houses, West Beach, SA 5024 moves start with one question: which entrance should the crew use, and where can the truck stop near it? Send that for both addresses with your inventory, and ZQ Removals will discuss the crew size and moving time.',
-    points: ['Houses, units and furniture on the coast', 'Published crew rates and the 1-hour call-out', 'Entrances, parking and carry distance checked before booking'],
+    points: ['Houses, units and furniture on the coast', movingRates.policyCompact, 'Entrances, parking and carry distance checked before booking'],
     sections: [
       {
         module: 'local-intro',
@@ -5850,7 +5851,7 @@ const prioritySuburbProfiles = {
         intro: 'Next door is often the easy part; the access at each end decides the day.',
         paragraphs: [
           'A move to Henley Beach South, Fulham, Lockleys or Glenelg North is short on the road, so the time on site is mostly carrying, loading and unloading. If you are heading inland along Sir Donald Bradman Drive or up to the northern suburbs, say so when you ask for the quote.',
-          'For a move to the hills or another state, the truck, crew and timing are planned around the whole route, so tell us the destination early. Every job includes a 1-hour call-out/travel charge.',
+          'For a move to the hills or another state, the truck, crew and timing are planned around the whole route, so tell us the destination early.',
         ],
       },
       {
@@ -6073,7 +6074,7 @@ const prioritySuburbProfiles = {
       { eyebrow: 'Moving service', title: 'Packing services', copy: 'Packing is quoted separately from the move itself.', href: '/packing-services-adelaide/', cta: 'Packing services' },
     ],
     faqs: [
-      { question: 'What affects the price of a Modbury move?', answer: 'The time the job takes: the amount of furniture and boxes, the number of stairs, how far the crew carries each item from the truck, and any packing or extra stops. A 1-hour call-out/travel charge applies to every job, and the published rates are on the prices page.' },
+      { question: 'What affects the price of a Modbury move?', answer: 'The time the job takes: the amount of furniture and boxes, the number of stairs, how far the crew carries each item from the truck, and any packing or extra stops. The prices page lists the published rates. ' + movingRates.policyFull },
       { question: 'Can you move a Modbury townhouse with internal stairs?', answer: 'Yes. Count the stairs, note any tight landing, and tell us which beds, desks or tables can be taken apart, so the crew size and time allowed suit the stairs.' },
       { question: 'Do you move offices or shops in Modbury?', answer: 'Yes. Tell us the number of workstations, any IT equipment and the time the business must be running again, and we will plan the crew and the loading order around it.' },
       { question: 'Where should the truck park near Tea Tree Plaza?', answer: 'That depends on your street. Check the posted signs outside your address for the day of the move and tell us what they say; if the nearest legal spot is further away, tell us how far, so the quote allows for the longer carry.' },
@@ -6169,7 +6170,7 @@ const prioritySuburbProfiles = {
       { eyebrow: 'Moving service', title: 'Packing services', copy: 'Packing is quoted separately from the move itself.', href: '/packing-services-adelaide/', cta: 'Packing services' },
     ],
     faqs: [
-      { question: 'How is the cost of a Munno Para move worked out?', answer: 'From the hours the job takes: the furniture and boxes, the carry from the truck to each room, any stairs, plus packing or extra pick-ups. Each job carries a 1-hour call-out/travel charge, and the published rates are on the prices page.' },
+      { question: 'How is the cost of a Munno Para move worked out?', answer: 'From the hours the job takes: the furniture and boxes, the carry from the truck to each room, any stairs, plus packing or extra pick-ups. The prices page lists the published rates. ' + movingRates.policyFull },
       { question: 'Does it matter which side of the railway my Munno Para home is on?', answer: 'It can. Curtis Road is the only road across the railway line in the suburb, so tell us your street and the other address, and the route and timing can be planned with that in mind.' },
       { question: 'Can the truck use my driveway in a newer estate?', answer: 'Often it can, if the driveway is clear and the truck fits. Tell us whether cars or a trailer will be there on the day, and send a photo of the frontage so the plan suits the driveway or the street.' },
       { question: 'I am renting in Munno Para. When should the move start?', answer: 'Early enough to finish loading before the final clean and the key return. Tell us any inspection time the property manager has set, and we will discuss a start time that fits it.' },
@@ -6264,7 +6265,7 @@ const prioritySuburbProfiles = {
       { eyebrow: 'Moving service', title: 'Packing services', copy: 'Packing is quoted separately from the move itself.', href: '/packing-services-adelaide/', cta: 'Packing services' },
     ],
     faqs: [
-      { question: 'What affects the price of an Elizabeth move?', answer: 'By the time it takes. Furniture and box count, stairs, the length of each carry and any packing or extra stops all add time. Every job includes a 1-hour call-out/travel charge, and the published rates are on the prices page.' },
+      { question: 'What affects the price of an Elizabeth move?', answer: 'By the time it takes. Furniture and box count, stairs, the length of each carry and any packing or extra stops all add time. The prices page lists the published rates. ' + movingRates.policyFull },
       { question: 'Can you move a unit or flat in Elizabeth?', answer: 'Yes. Tell us the floor, the number of steps, whether there is a lift, and where a truck can stand near the entrance, so the crew size and the time allowed suit the carry.' },
       { question: 'Where can the truck stop near the shopping centre or the station?', answer: 'Read the signs where the truck would stop and tell us what they allow on your moving day. If the nearest legal spot is a walk away, say how far, so the time allowed covers it.' },
       { question: 'I am renting in Elizabeth. What should I check first?', answer: 'The vacate date, the final inspection time and when the keys are due back. Share them with us and the start time can be set so loading finishes with room for cleaning.' },
@@ -6365,7 +6366,7 @@ const prioritySuburbProfiles = {
       { eyebrow: 'Moving service', title: 'Packing services', copy: 'Packing is quoted separately from the move itself.', href: '/packing-services-adelaide/', cta: 'Packing services' },
     ],
     faqs: [
-      { question: 'What affects the price of a Salisbury move?', answer: 'Time on the job. More furniture, more boxes, more stairs, longer carries and extra stops or packing all add to it. A 1-hour call-out/travel charge is added to every job; the prices page lists the published rates.' },
+      { question: 'What affects the price of a Salisbury move?', answer: 'Time on the job. More furniture, more boxes, more stairs, longer carries and extra stops or packing all add to it. The prices page lists the published rates. ' + movingRates.policyFull },
       { question: 'Do you service Salisbury?', answer: 'Yes. ZQ Removals moves houses, townhouses, units, shops and offices in Salisbury. When you ask for a quote for Salisbury, include the street, the home type and the parking at both addresses.' },
       { question: 'Can you move furniture in Salisbury?', answer: 'Yes. One wardrobe, a lounge suite or a few heavy pieces can be booked on their own. Send the measurements and the steps at each end.' },
       { question: 'Can you take a last-minute Salisbury move?', answer: 'Get in touch once the date is known. Whether a last-minute or same-day job fits depends on the bookings already in the diary; a list of what is moving and both addresses lets us answer quickly.' },
@@ -6440,7 +6441,7 @@ const prioritySuburbProfiles = {
         intro: 'Plan the route around both ends of the move.',
         paragraphs: [
           'Moves to Modbury or Golden Grove stay in the same council area and have their own pages. If the new home is in the Adelaide Hills, say whether that driveway is steep or unsealed too, because then both ends shape the plan.',
-          'Heading into the inner suburbs, a city apartment or another state? Tell us about lifts, loading docks or a storage stop early. Every booking carries a 1-hour call-out/travel charge.',
+          'Heading into the inner suburbs, a city apartment or another state? Tell us about lifts, loading docks or a storage stop early.',
         ],
       },
       {
@@ -7078,7 +7079,7 @@ const prioritySuburbProfiles = {
       { eyebrow: 'Planning guide', title: 'Apartment moving tips', copy: 'Lifts, fobs, building rules and measuring furniture.', href: '/adelaide-moving-guides/apartment-moving-tips-adelaide/', cta: 'Read the apartment tips' },
     ],
     faqs: [
-      { question: 'What affects the price of a Mawson Lakes move?', answer: 'Mostly the time on site: how much furniture and how many boxes, the stairs or lift at each address, how far each item is carried, and any packing or extra stops. Every job also has a 1-hour call-out/travel charge, and the published rates are on the prices page.' },
+      { question: 'What affects the price of a Mawson Lakes move?', answer: 'Mostly the time on site: how much furniture and how many boxes, the stairs or lift at each address, how far each item is carried, and any packing or extra stops. The prices page lists the published rates. ' + movingRates.policyFull },
       { question: 'Do you service Mawson Lakes?', answer: 'Yes. ZQ Removals moves houses, townhouses, apartments and offices in Mawson Lakes. When you ask for a quote for Mawson Lakes, include the village or building name and the access at both addresses.' },
       { question: 'Can you move furniture in Mawson Lakes?', answer: 'Yes. A single sofa, a bed or a few large pieces can be moved without a whole-home booking. Send the sizes and the stairs or lift at each end.' },
       { question: 'Can you do a last-minute Mawson Lakes move?', answer: 'Ask as soon as you know the date. Whether a short-notice or same-day move can be done depends on existing bookings, so send both addresses and the inventory and we will tell you what is possible.' },
@@ -7155,7 +7156,7 @@ const prioritySuburbProfiles = {
         intro: 'Medindie adjoins Prospect; other nearby pages follow below.',
         paragraphs: [
           'Medindie has its own page, and so do Walkerville and the Adelaide CBD. For a move into the city, tell us about apartment lifts, loading docks and building rules at the other end.',
-          'Moving north to Mawson Lakes or Salisbury, or out of the state? Include the destination and any storage stop when you ask for a quote, so the truck and crew are planned for the whole route. A 1-hour call-out/travel charge applies to every job.',
+          'Moving north to Mawson Lakes or Salisbury, or out of the state? Include the destination and any storage stop when you ask for a quote, so the truck and crew are planned for the whole route.',
         ],
       },
       {
@@ -7192,7 +7193,7 @@ const prioritySuburbProfiles = {
   'gawler': {
     h1: 'Gawler removalists: heritage homes, estates and northern moves',
     lead: 'Moving in or out of Gawler, SA 5118? ZQ Removals moves houses, units and furniture in Gawler and across the northern suburbs. Send both addresses, the inventory and any access limits, and we will discuss the crew size and moving time.',
-    points: ['Older character homes and newer estates', 'Published crew rates, call-out/travel disclosed', 'Access and parking reviewed before booking'],
+    points: ['Older character homes and newer estates', movingRates.policyCompact, 'Access and parking reviewed before booking'],
     sections: [
       {
         module: 'local-intro',
@@ -7249,7 +7250,7 @@ const prioritySuburbProfiles = {
         heading: 'Moving to or from Gawler',
         intro: 'Gawler is on the northern fringe, so the drive is part of the job.',
         paragraphs: [
-          'Moves between Gawler and the closer northern suburbs are a mix of driving and loading. Moves to the city, the coast or the southern suburbs involve a longer drive, and a 1-hour call-out/travel charge applies to every job.',
+          'Moves between Gawler and the closer northern suburbs are a mix of driving and loading. Moves to the city, the coast or the southern suburbs involve a longer drive.',
           'ZQ Removals is based in Andrews Farm, in the same northern corridor. For a move to another state, ask about interstate removals and start planning early.',
         ],
       },
@@ -7275,10 +7276,10 @@ const prioritySuburbProfiles = {
     ],
     faqs: [
       { question: 'What affects the price of a Gawler move?', answer: 'Gawler moves are charged by time on site, so the total depends on the volume of items, access, stairs, carry distance and the drive from your other address. ZQ Removals gives a transparent-rate quote using its published rates. ' + movingRates.summary },
-      { question: 'Do you offer removalists in Gawler?', answer: 'Yes. ZQ Removals moves homes, units and furniture in Gawler and across the northern suburbs. A 1-hour call-out/travel charge applies to every job.' },
+      { question: 'Do you offer removalists in Gawler?', answer: 'Yes. ZQ Removals moves homes, units and furniture in Gawler and across the northern suburbs.' },
       { question: 'Can you move furniture out of an older stone home in Gawler?', answer: 'Yes. Tell us about steps, narrow doorways, timber floors and heavy or antique pieces when you request a quote, so protection and crew size can be planned.' },
       { question: 'Can you move a piano or antique furniture in Gawler?', answer: 'Antique and heavy timber pieces can be planned for when they are disclosed before booking. Piano moves are assessed case by case: send the piano type, the steps at both addresses and photos, and the team confirms whether the move can be accepted before the day.' },
-      { question: 'Do you move homes from Gawler to Adelaide or interstate?', answer: 'Yes. Send both addresses and the inventory. Interstate pricing is route-specific. A 1-hour call-out/travel charge applies to every job.' },
+      { question: 'Do you move homes from Gawler to Adelaide or interstate?', answer: 'Yes. Send both addresses and the inventory. Interstate pricing is route-specific.' },
       { question: 'Is a 2-man or 3-man crew better for a Gawler house move?', answer: 'For a Gawler move, crew size depends on the property. An older home with steps and narrow doorways can need a different plan from a newer estate house. Send the inventory and access notes and we will discuss whether 2 men or 3 men suits the move.' },
     ],
   },
@@ -7287,7 +7288,7 @@ const prioritySuburbProfiles = {
   'mount-barker': {
     h1: 'Mount Barker removalists: Adelaide Hills house and furniture moves',
     lead: 'Moving in or out of Mount Barker, SA 5251? ZQ Removals moves houses, units and furniture between Mount Barker, the Adelaide Hills and metropolitan Adelaide. Send both addresses, the inventory and any access limits, and we will discuss the crew size and moving time.',
-    points: ['Hills and metro Adelaide moves', 'Published crew rates, call-out/travel disclosed', 'Sloping driveways and access reviewed before booking'],
+    points: ['Hills and metro Adelaide moves', movingRates.policyCompact, 'Sloping driveways and access reviewed before booking'],
     sections: [
       {
         module: 'local-intro',
@@ -7344,7 +7345,7 @@ const prioritySuburbProfiles = {
         heading: 'Moving to or from Mount Barker',
         intro: 'Mount Barker moves include a drive between the Hills and the metro address.',
         paragraphs: [
-          'Adelaide is reached from Mount Barker by the South Eastern Freeway, so a move to or from the metro area includes a drive in addition to the loading and unloading. A 1-hour call-out/travel charge applies to every job.',
+          'Adelaide is reached from Mount Barker by the South Eastern Freeway, so a move to or from the metro area includes a drive in addition to the loading and unloading.',
           'For moves within the Hills, see the nearby suburb pages below. For a move to another state, ask about interstate removals and start planning early.',
         ],
       },
@@ -7370,17 +7371,17 @@ const prioritySuburbProfiles = {
     ],
     faqs: [
       { question: 'What affects the price of a Mount Barker move?', answer: 'Mount Barker moves are charged by time on site, so the total depends on the volume of items, driveway access, carry distance and the drive between the Hills and your other address. ZQ Removals gives a transparent-rate quote using its published rates. ' + movingRates.summary },
-      { question: 'Do you offer removalists in Mount Barker?', answer: 'Yes. ZQ Removals moves homes, units and furniture in Mount Barker and across the Adelaide Hills and metropolitan Adelaide. A 1-hour call-out/travel charge applies to every job.' },
+      { question: 'Do you offer removalists in Mount Barker?', answer: 'Yes. ZQ Removals moves homes, units and furniture in Mount Barker and across the Adelaide Hills and metropolitan Adelaide.' },
       { question: 'Can you move from a sloping or gravel driveway?', answer: 'Yes. Tell us about the slope, the surface and the carry distance when you request a quote, so the time allowed matches the access.' },
       { question: 'Can you move shed and outdoor items as well as the house?', answer: 'Yes. List shed contents, garden equipment, outdoor settings and any items that need dismantling in the brief, so the time allowed matches the work.' },
-      { question: 'Do you move homes from Mount Barker to Adelaide or interstate?', answer: 'Yes. Send both addresses and the inventory. Interstate pricing is route-specific. A 1-hour call-out/travel charge applies to every job.' },
+      { question: 'Do you move homes from Mount Barker to Adelaide or interstate?', answer: 'Yes. Send both addresses and the inventory. Interstate pricing is route-specific.' },
       { question: 'Is a 2-man or 3-man crew better for a Mount Barker house move?', answer: 'For a Mount Barker move, crew size depends on the slope, the carry distance and what is stored outside. Send the inventory and access notes and we will discuss whether 2 men or 3 men suits the move.' },
     ],
   },
   'hyde-park': {
     h1: 'Hyde Park removalists: local home and furniture moves',
     lead: 'Moving a house, unit or individual pieces of furniture in Hyde Park? Send both addresses and your inventory. For a unit, tell us about stairs, shared entries and any booked loading space so we can discuss crew size and moving time.',
-    points: ['House, unit and furniture moves in Hyde Park', 'Published crew rates, call-out/travel disclosed', 'Access and parking reviewed before booking'],
+    points: ['House, unit and furniture moves in Hyde Park', movingRates.policyCompact, 'Access and parking reviewed before booking'],
     sections: [
       {
         module: 'local-intro',
@@ -7432,7 +7433,7 @@ const prioritySuburbProfiles = {
       { eyebrow: 'Moving service', title: 'Packing help', copy: 'Fragile glassware, artwork and antiques can be packed before the move.', href: '/packing-services-adelaide/', cta: 'Packing services' },
     ],
     faqs: [
-      { question: 'Do you offer local removalists for Hyde Park?', answer: 'Yes. ZQ Removals is based in Andrews Farm and moves homes, units and furniture across metropolitan Adelaide, including Hyde Park. A 1-hour call-out/travel charge applies to every job.' },
+      { question: 'Do you offer local removalists for Hyde Park?', answer: 'Yes. ZQ Removals is based in Andrews Farm and moves homes, units and furniture across metropolitan Adelaide, including Hyde Park.' },
       { question: 'Can you move furniture only, without a full house move?', answer: 'Yes. Send the item list, dimensions and access notes for the pieces that need moving, and ask about the crew size and time that suits a smaller job.' },
       { question: 'Do you move unit and apartment contents in Hyde Park?', answer: 'Yes. Include stairs, lift availability, building rules and the distance from the entrance to the truck so the moving time can be estimated realistically.' },
       { question: 'How do you protect floors and doorways in an older Hyde Park home?', answer: 'Tell us about timber floors, leadlight doors and narrow hallways when you request a quote, so floor and door protection can be allowed for. Measurements of the tightest doorway help confirm whether large pieces need dismantling.' },
@@ -7443,7 +7444,7 @@ const prioritySuburbProfiles = {
   'unley-park': {
     h1: 'Unley Park removalists: home, townhouse and furniture moves',
     lead: 'Moving in Unley Park? ZQ Removals handles house, townhouse and furniture moves in Unley Park and nearby inner-south suburbs. Include driveway and gate clearances, upstairs furniture and the distance from the truck to each entrance when asking for a quote.',
-    points: ['Houses, townhouses and furniture', 'Packing help can be discussed before booking', 'Published crew rates, call-out/travel disclosed'],
+    points: ['Houses, townhouses and furniture', 'Packing help can be discussed before booking', movingRates.policyCompact],
     sections: [
       {
         module: 'local-intro',
@@ -7474,7 +7475,7 @@ const prioritySuburbProfiles = {
     ],
     faqs: [
       { question: 'Is this page for Unley Park or Unley?', answer: 'This page covers Unley Park. Unley is a separate suburb with its own page, so use the Unley removalists page if your address is around Unley Road.' },
-      { question: 'Do you offer local removalists for Unley Park?', answer: 'Yes. ZQ Removals is based in Andrews Farm and moves homes, townhouses and furniture across metropolitan Adelaide, including Unley Park. A 1-hour call-out/travel charge applies to every job.' },
+      { question: 'Do you offer local removalists for Unley Park?', answer: 'Yes. ZQ Removals is based in Andrews Farm and moves homes, townhouses and furniture across metropolitan Adelaide, including Unley Park.' },
       { question: 'Can you help pack fragile items before an Unley Park move?', answer: 'Packing help can be discussed before booking. List mirrors, artwork, glassware and delicate furniture in the brief so the time allowed matches the work.' },
     ],
   },
@@ -7483,7 +7484,7 @@ const prioritySuburbProfiles = {
   'toorak-gardens': {
     h1: 'Toorak Gardens removalists: careful moves for eastern-suburbs homes',
     lead: 'Moving in Toorak Gardens, SA 5065? ZQ Removals handles house, unit and furniture moves in Toorak Gardens and the nearby eastern suburbs. Send both addresses, the inventory and any fragile or valuable pieces, and we will discuss the crew and moving time.',
-    points: ['Houses, units and furniture in Toorak Gardens 5065', 'Wrapping and fragile items planned before the day', 'Published crew rates, call-out/travel disclosed'],
+    points: ['Houses, units and furniture in Toorak Gardens 5065', 'Wrapping and fragile items planned before the day', movingRates.policyCompact],
     sections: [
       {
         module: 'local-intro',
@@ -7535,7 +7536,7 @@ const prioritySuburbProfiles = {
     ],
     faqs: [
       { question: 'Is this page for Toorak Gardens in Adelaide or Toorak in Melbourne?', answer: 'This page covers Toorak Gardens, SA 5065, in the City of Burnside. Toorak in Melbourne is a different suburb, so give South Australian addresses with postcodes when you request a quote.' },
-      { question: 'Do you offer local removalists for Toorak Gardens?', answer: 'Yes. ZQ Removals is based in Andrews Farm and moves homes, units and furniture across metropolitan Adelaide, including Toorak Gardens. A 1-hour call-out/travel charge applies to every job.' },
+      { question: 'Do you offer local removalists for Toorak Gardens?', answer: 'Yes. ZQ Removals is based in Andrews Farm and moves homes, units and furniture across metropolitan Adelaide, including Toorak Gardens.' },
       { question: 'Can you move mirrors, artwork and glass furniture?', answer: 'Yes, when they are disclosed before booking. Send photos and approximate dimensions so wrapping and handling time can be allowed for, and ask about packing help for fragile items.' },
       { question: 'What should I check about parking near the main roads?', answer: 'If an address is close to Kensington Road, Portrush Road or Greenhill Road, check the posted parking and clearway signs for the day and time of the move, and tell us the distance from the nearest legal stop to the door.' },
     ],
@@ -7695,10 +7696,21 @@ function renderSuburbReviewProof(slug) {
   });
 }
 
+const suburbClearanceContext = {
+  'adelaide-cbd': 'If unwanted furniture will not go to the next address, tell our <a href="/furniture-disposal-adelaide/">furniture disposal service</a> about the booking window, lift size and the route to the loading bay.',
+  'andrews-farm': 'For an Andrews Farm property handover, separate items for the move from any garage or shed contents to clear. See what to list for a <a href="/garage-clearance-adelaide/">garage and shed clearance assessment</a>.',
+  'glenelg': 'For a Glenelg flat that needs clearing before handover, give the <a href="/rental-property-clearance-adelaide/">rental clearance team</a> the lift booking, inspection date and a list of any fittings that must stay.',
+  'salisbury': 'If you are clearing a Salisbury home as part of a downsizing move, list the pieces going to the new home separately from those that may be cleared. See the <a href="/downsizing-services-adelaide/">downsizing planning checklist</a>.',
+};
+
 function renderSuburbMoveBrief(slug) {
   const brief = suburbMoveBriefs[slug];
   const moveBrief = brief ? renderTextSection({ module: 'suburb-move-brief', ...brief }) : '';
-  return `${moveBrief}${renderSuburbReviewProof(slug)}`;
+  const clearanceCopy = suburbClearanceContext[slug];
+  const clearanceNote = clearanceCopy ? `<!-- zq:clearance-enabled -->
+<section class="section"><div class="container"><h2>Clearing belongings that are not moving?</h2><p>${clearanceCopy}</p></div></section>
+<!-- /zq:clearance-enabled -->` : '';
+  return `${moveBrief}${clearanceNote}${renderSuburbReviewProof(slug)}`;
 }
 
 // Curated nearby pages for the priority suburbs that use the shared suburb template. Pairs are adjacent suburbs or
@@ -7796,7 +7808,7 @@ ${renderPriorityPlanningFaq(slug)}${renderQuoteStrip({ eyebrow: 'Talk to ZQ Remo
 }
 
 // Rate tables on the prices page are generated from business.mjs: the GST-inclusive amount leads, the ex-GST amount
-// follows in the same cell, labelled. GST is applied once to each ex-GST amount (priceLines).
+// follows in the same cell, labelled. Worked totals use the same pricing helper as the estimator.
 const rateTableStyle = '<style>.table-wrap table.rate-table{min-width:0}.table-wrap table.rate-table th,.table-wrap table.rate-table td{padding:.65rem .5rem;font-size:.92rem}.table-wrap table.rate-table caption{text-align:left;padding:.5rem}</style>';
 const incEx = (lines) => `${formatMoney(lines.inc)} inc GST (${formatMoney(lines.ex)} ex GST)`;
 
@@ -7817,28 +7829,30 @@ ${[
 </div>
 <p class="field-note" style="margin-top: 1rem;">The published package rates exclude GST, so each rate is shown with GST included first. The hourly equivalent is the 30-minute rate doubled. ${movingRates.travelCharge}</p>`;
 
-const durationCell = (key, hours) => incEx(priceLines(RATE_EX_GST_CENTS[key] * hours * 2 + ratePackages[key].callOut.ex));
+const estimateFor = (key, requestedHours) => calculateMovingEstimate({
+  requestedHours,
+  ratePerHalfHour: ratePackages[key].halfHour.ex,
+});
+const durationCell = (key, hours) => incEx(estimateFor(key, hours).total);
 const rateExamplesTableHtml = `${rateTableStyle}<div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable table: example move totals" style="margin-top: 1.5rem;">
   <table class="rate-table">
-    <caption>Hypothetical example totals including the 1-hour call-out/travel charge</caption>
+    <caption>Hypothetical example totals including the ${callOutHours}-hour call-out/travel charge</caption>
     <thead>
-      <tr><th scope="col">Time on site</th><th scope="col">2 men and a truck</th><th scope="col">3 men and a truck</th></tr>
+      <tr><th scope="col">Moving time</th><th scope="col">2 men and a truck</th><th scope="col">3 men and a truck</th></tr>
     </thead>
     <tbody>
-${[2, 3, 4].map((hours) => `      <tr><th scope="row">${hours} hours</th><td>${durationCell('large2', hours)}</td><td>${durationCell('large3', hours)}</td></tr>`).join('\n')}
+${[minimumBookingHours - 1, minimumBookingHours, minimumBookingHours + 1].map((hours) => `      <tr><th scope="row">${hours} hours</th><td>${durationCell('large2', hours)}</td><td>${durationCell('large3', hours)}</td></tr>`).join('\n')}
     </tbody>
   </table>
 </div>
-<p class="field-note" style="margin-top: 1rem;">Hypothetical example: these figures are simple arithmetic on the published rates, with GST added once to the ex-GST amount, assuming the crew is on site for the whole time shown, with the 1-hour call-out/travel charge included. They are not an estimate for your move. The time your move takes depends on volume, access and travel.</p>`;
+<p class="field-note" style="margin-top: 1rem;">Hypothetical examples, not quotes. The first two examples cost the same because the shorter move is billed at the minimum. The call-out fee is added once. ${movingRates.minimumTotalCopy}</p>`;
 
-// Worked call-out examples: ex-GST time charge plus ex-GST call-out (one hour of the crew rate) gives the ex-GST
-// subtotal; GST is added once to that subtotal. The data-* attributes let tests re-check the arithmetic.
-function renderCalloutExampleRow({ key, crew, halfHours, hoursLabel }) {
+// Preserve the separate request and billed duration for worked examples, including a subminimum job.
+function renderCalloutExampleRow({ key, crew, requestedHours }) {
   const pack = ratePackages[key];
-  const time = pack.halfHour.ex * halfHours;
-  const total = priceLines(time + pack.callOut.ex);
+  const { billedHours, billedHalfHours, moving, callOut, total } = estimateFor(key, requestedHours);
   const cents = (value) => (value / 100).toFixed(2).replace(/\.00$/, '');
-  return `      <tr data-crew="${crew}" data-rate="${cents(pack.halfHour.ex)}" data-half-hours="${halfHours}" data-callout="${cents(pack.callOut.ex)}" data-subtotal-ex="${cents(total.ex)}" data-gst="${cents(total.gst)}" data-total="${cents(total.inc)}"><th scope="row">${crew} men and a truck, ${hoursLabel} (${halfHours} x 30 minutes), call-out applies</th><td>${halfHours} x ${formatMoney(pack.halfHour.inc)} = ${formatMoney(priceLines(time).inc)} inc GST (${formatMoney(time)} ex GST)</td><td>${incEx(pack.callOut)}</td><td>${formatMoney(total.inc)} inc GST (${formatMoney(total.ex)} ex GST + ${formatMoney(total.gst)} GST)</td></tr>`;
+  return `      <tr data-crew="${crew}" data-rate="${cents(pack.halfHour.ex)}" data-requested-hours="${requestedHours}" data-half-hours="${billedHalfHours}" data-callout="${cents(callOut.ex)}" data-subtotal-ex="${cents(total.ex)}" data-gst="${cents(total.gst)}" data-total="${cents(total.inc)}"><th scope="row">${crew} men and a truck, ${requestedHours} hours moving</th><td>${billedHours} billable hours (${billedHalfHours} x 30 minutes): ${incEx(moving)}</td><td>${incEx(callOut)}</td><td>${formatMoney(total.inc)} inc GST (${formatMoney(total.ex)} ex GST + ${formatMoney(total.gst)} GST)</td></tr>`;
 }
 
 const rateCalloutExamplesHtml = `<div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable hypothetical examples with call-out" style="margin-top: 1.5rem;">
@@ -7848,17 +7862,17 @@ const rateCalloutExamplesHtml = `<div class="table-wrap" tabindex="0" role="regi
       <tr><th scope="col">Assumptions</th><th scope="col">Time charge</th><th scope="col">Call-out/travel</th><th scope="col">Total</th></tr>
     </thead>
     <tbody>
-${renderCalloutExampleRow({ key: 'large2', crew: 2, halfHours: 6, hoursLabel: '3 hours' })}
-${renderCalloutExampleRow({ key: 'large3', crew: 3, halfHours: 5, hoursLabel: '2.5 hours' })}
+${renderCalloutExampleRow({ key: 'large2', crew: 2, requestedHours: minimumBookingHours })}
+${renderCalloutExampleRow({ key: 'large3', crew: 3, requestedHours: minimumBookingHours - 0.5 })}
     </tbody>
   </table>
 </div>
-<p class="field-note" style="margin-top: 1rem;">Hypothetical examples, not quotes. The call-out/travel charge applies to every job and equals one hour of the selected crew rate (${formatMoney(ratePackages.large2.callOut.inc)} inc GST for 2 men and a truck, ${formatMoney(ratePackages.large3.callOut.inc)} inc GST for 3 men and a truck). GST is added once to the ex-GST subtotal. They assume the stated time on site only and exclude packing, extra stops and any other applicable charges. Ask ZQ Removals how part-increments are counted.</p>`;
+<p class="field-note" style="margin-top: 1rem;">Hypothetical examples, not quotes. They assume the stated moving time and exclude separately quoted work such as packing. GST is added once to the ex-GST subtotal. ${movingRates.policyFull}</p>`;
 
 const priorityCommercialProfiles = {
   'removalists-adelaide-prices': {
     h1: 'Removalists Adelaide prices and hourly rates',
-    lead: 'Compare small- and large-truck packages below. Rates are charged per 30 minutes, plus a 1-hour call-out/travel charge. Request a written quote to confirm the truck, crew and inclusions.',
+    lead: `Compare small- and large-truck packages below. Small-truck rates start at ${movingRates.smallTruck}; crew confirmed with your quote. ${movingRates.policyFull} Request a written quote to confirm the truck, crew and inclusions.`,
     blocks: [
       { type: 'html', module: 'pricing-rates', eyebrow: 'Current rates', heading: 'Adelaide removalist rates', intro: 'Rates are quoted per 30 minutes and shown including GST, with the ex-GST amount in brackets. Confirm the truck and crew package before booking.', html: rateTableHtml },
       { type: 'text', module: 'pricing-billing', eyebrow: 'How billing works', heading: 'Rates are charged in 30-minute increments', intro: 'Confirm a truck and crew package, then time on site is counted in half-hours.', paragraphs: [
@@ -7872,7 +7886,7 @@ const priorityCommercialProfiles = {
       ] },
       { type: 'html', module: 'pricing-examples', eyebrow: 'How the rates add up', heading: 'Hypothetical example totals at the published rates', intro: 'These examples use the large-truck crew rates, not the small-truck package.', html: rateExamplesTableHtml },
       { type: 'text', module: 'pricing-callout', eyebrow: 'Call-out and travel', heading: 'Call-out and travel charges', paragraphs: [
-        `A 1-hour call-out/travel charge applies to every job. It is one hour of the selected rate: ${incEx(ratePackages.small.callOut)} for the small truck, ${incEx(ratePackages.large2.callOut)} for 2 movers or ${incEx(ratePackages.large3.callOut)} for 3 movers. Include it when you budget for your move and when you compare quotes.`,
+        `The call-out fee for an hourly move is ${callOutHours} hour at the selected rate: ${incEx(ratePackages.small.callOut)} for the small truck, ${incEx(ratePackages.large2.callOut)} for 2 movers or ${incEx(ratePackages.large3.callOut)} for 3 movers. It is charged once, separately from billable moving time. ${movingRates.minimumTotalCopy}`,
       ] },
       { type: 'html', module: 'pricing-callout-examples', eyebrow: 'Putting it together', heading: 'Hypothetical examples including call-out', intro: 'Time charge plus call-out/travel, with the assumptions shown.', html: rateCalloutExamplesHtml },
       { type: 'text', module: 'pricing-compare-quotes', eyebrow: 'Removalist cost and quotes', heading: 'How to compare removal quotes in Adelaide', intro: 'A fair comparison starts with the same brief for every company.', paragraphs: [
@@ -7880,7 +7894,7 @@ const priorityCommercialProfiles = {
         `ZQ Removals publishes its rates so the first two are easy to check: ${movingRates.smallTruck} for the small truck, ${movingRates.twoMenAndTruck} for 2 men and a truck, and ${movingRates.threeMenAndTruck} for 3 men and a truck. Ask any other removalist how a part-increment is counted, whether travel is charged and whether a rate includes GST, because those terms change the total as much as the headline rate does.`,
         'If you are working to a budget, the quickest saving is less time on site: boxes packed and labelled, furniture dismantled in advance and a short, clear carry from the truck to the door. The affordable moving guide linked below explains those preparation steps.',
       ] },
-      { type: 'html', module: 'pricing-budget-guide', eyebrow: 'Budget moves', heading: 'Compare the right rates for your move', intro: 'Each package has a set rate, so a budget move saves money by taking less time.', html: '<p>Our <a href="/cheap-removalists-adelaide/">guide to planning a budget move</a> covers the preparation that shortens a job, what a low quote can leave out, and how to describe a smaller load when you enquire.</p><p>For a household move, start with <a href="/house-removals-adelaide/">home moving options</a>. For business premises, request a <a href="/office-removals-adelaide/">written office moving quote</a>. If the move needs to happen today, <a href="/same-day-removalists-adelaide/">call to check availability</a> before making plans.</p>' },
+      { type: 'html', module: 'pricing-budget-guide', eyebrow: 'Budget moves', heading: 'Compare the right rates for your move', intro: 'Good preparation can reduce the moving time billed above the minimum.', html: '<p>Our <a href="/cheap-removalists-adelaide/">guide to planning a budget move</a> covers the preparation that shortens a job, what a low quote can leave out, and how to describe a smaller load when you enquire.</p><p>For a household move, start with <a href="/house-removals-adelaide/">home moving options</a>. For business premises, request a <a href="/office-removals-adelaide/">written office moving quote</a>. If the move needs to happen today, <a href="/same-day-removalists-adelaide/">call to check availability</a> before making plans.</p><!-- zq:clearance-enabled --><p>These rates apply to moves. If items are staying behind, <a href="/house-clearance-prices-adelaide/">see how clearance quotes are calculated</a> separately for contents, access, labour and disposal.</p><!-- /zq:clearance-enabled -->' },
       { type: 'html', module: 'pricing-suburb-links', eyebrow: 'Local move pages', heading: 'Access notes for popular inner-city suburbs', intro: 'Time on site depends on access, so these suburb pages list what to check at each address before you request a quote.', html: '<div class="inline-link-group" style="justify-content: flex-start;"><a href="/removalists-hyde-park/">Hyde Park removalists</a><a href="/removalists-unley-park/">Unley Park home moves</a><a href="/removalists-malvern/">Malvern removalists</a><a href="/removalists-medindie/">Medindie house moves</a><a href="/removalists-toorak-gardens/">Toorak Gardens moving help</a><a href="/removalists-kensington-gardens/">Kensington Gardens family moves</a></div>' },
       { type: 'text', module: 'move-planning', eyebrow: 'What changes the total', heading: 'What changes the time on site', intro: 'The rate is fixed. The time on site is the variable.', paragraphs: [
         'These are time-based rates, not a fixed total for every move. Volume, stairs, lifts, parking, carry distance and packing change the time, and a prepared inventory with clear access shortens the job.',
@@ -7889,10 +7903,10 @@ const priorityCommercialProfiles = {
     ],
     faqs: [
       { question: 'What is the hourly rate for removalists in Adelaide?', answer: `The small truck is ${movingRates.smallTruck}, equivalent to ${movingRates.smallTruckHourly}, with crew confirmed in the quote. Large-truck packages are 2 movers at ${movingRates.twoMenAndTruck} (${movingRates.twoMenAndTruckHourly.replace(' per hour', '/hour')}) or 3 movers at ${movingRates.threeMenAndTruck} (${movingRates.threeMenAndTruckHourly.replace(' per hour', '/hour')}). ${movingRates.travelCharge}` },
-      { question: 'How is time billed?', answer: `A 1-hour call-out/travel charge applies to every job. Time is charged per 30 minutes at the agreed package rate: small truck ${movingRates.smallTruck} with crew confirmed in the quote, or large truck ${movingRates.twoMenAndTruck} for 2 movers or ${movingRates.threeMenAndTruck} for 3 movers. Confirm how a part-increment is counted when you request a quote.` },
-      { question: 'Is the call-out or travel charge always added?', answer: `Yes. The call-out applies to every job and is one hour of the selected rate: ${incEx(ratePackages.small.callOut)} for the small truck, ${incEx(ratePackages.large2.callOut)} for 2 movers or ${incEx(ratePackages.large3.callOut)} for 3 movers.` },
+      { question: 'How is time billed?', answer: `${movingRates.policyFull} Time is charged per 30 minutes at the agreed package rate. Confirm how a part-increment is counted when you request a quote.` },
+      { question: 'Is the call-out fee included in the moving minimum?', answer: `No. The ${callOutHours}-hour call-out fee is additional to the ${minimumBookingHours}-hour moving minimum and is charged once for each hourly booking. ${movingRates.minimumTotalCopy}` },
       { question: 'Can I get a fixed total from these rates?', answer: 'The published rates describe time-based charging. Request an estimate based on your inventory and access, then confirm the charging basis and inclusions with ZQ Removals.' },
-      { question: 'How much do removalists cost in Adelaide?', answer: `The cost is time-based. ZQ Removals charges ${movingRates.smallTruck} for the small truck, ${movingRates.twoMenAndTruck} for 2 men and a truck and ${movingRates.threeMenAndTruck} for 3 men and a truck, plus a 1-hour call-out/travel charge on every job. The total depends on how long your move takes.` },
+      { question: 'How much do removalists cost in Adelaide?', answer: `ZQ Removals charges ${movingRates.smallTruck} for the small truck, ${movingRates.twoMenAndTruck} for 2 men and a truck and ${movingRates.threeMenAndTruck} for 3 men and a truck. ${movingRates.policyFull}` },
       { question: 'How do I compare removal quotes?', answer: 'Give each company the same inventory, access notes and date, then compare the crew size, rate, call-out or travel treatment, how part-increments are counted and what is excluded.' },
       { question: 'Do stairs or long carries change the cost?', answer: 'They can, because they add time on site. Include stairs, lift access and the distance from the truck to the door in your enquiry.' },
     ],
@@ -7913,7 +7927,7 @@ const priorityCommercialProfiles = {
       ] },
       { type: 'text', module: 'budget-compare', eyebrow: 'Comparing low quotes', heading: 'Check what a low price leaves out', intro: 'A low headline price is only useful if it covers your real move.', paragraphs: [
         'Ask whether a quote covers stairs, long carries, lift waits, travel and packing, and whether the crew size matches the inventory. Compare quotes against the same inventory and access notes.',
-        `ZQ Removals publishes its rates so you can compare on the same terms: ${movingRates.smallTruck} for the small truck (crew confirmed in your quote), ${movingRates.twoMenAndTruck} for 2 men and a truck, ${movingRates.threeMenAndTruck} for 3 men and a truck, plus a 1-hour call-out/travel charge on every job. The prices page shows how those rates add up over time.`,
+        `ZQ Removals publishes its rates so you can compare on the same terms: ${movingRates.smallTruck} for the small truck (crew confirmed in your quote), ${movingRates.twoMenAndTruck} for 2 men and a truck, and ${movingRates.threeMenAndTruck} for 3 men and a truck. ${movingRates.policyFull} The prices page shows worked totals.`,
       ] },
       { type: 'html', module: 'budget-rates-reference', eyebrow: 'Published rates', heading: 'Check the rate table before you compare quotes', intro: 'The steps on this page reduce time on site. The prices page shows what that time costs.', html: '<p>The <a href="/removalists-adelaide-prices/">full rate table and billing examples</a> show each package per 30 minutes, how time is billed in half-hours, the call-out charge for each truck and example totals at the published rates.</p>' },
       { type: 'text', module: 'budget-small', eyebrow: 'Smaller jobs', heading: 'Not every job needs a full house move', paragraphs: [

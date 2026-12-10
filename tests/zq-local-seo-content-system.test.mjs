@@ -101,7 +101,7 @@ test('requested guide pages are useful, schema-backed, in the guide sitemap, and
       assert.ok(schema.has('BreadcrumbList'));
       assert.match(main, /\$82\.50 per 30 minutes inc GST \(\$75 ex GST\)/);
       assert.match(main, /\$97\.90 per 30 minutes inc GST \(\$89 ex GST\)/);
-      assert.match(main, /1-hour call-out\/travel charge applies to every job/);
+      assert.match(main, /3-hour minimum \+ 1-hour call-out fee|minimum charge of 3 hours, plus a 1-hour call-out fee/);
       assert.match(main, /What affects the time your move takes\?/);
       assert.ok(links.includes('/removalists-adelaide-prices/'));
       assert.ok(links.includes('/contact-us/#quote-form'));

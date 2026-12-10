@@ -1,5 +1,5 @@
 import { setupFooterNavigation, setupHeaderDetails } from "./site-navigation.mjs";
-import { calculatorEstimate, formatMoney, incExPhrase, priceLines } from "./site-src/data/pricing-math.mjs";
+import { calculateMovingEstimate, calculatorEstimate, callOutHours, formatMoney, incExPhrase, minimumBookingHours, priceLines } from "./site-src/data/pricing-math.mjs";
 
 // Ex-GST cents per 30 minutes, injected at build time from site-src/data/business.mjs (see scripts/build-site.mjs).
 const RATE_EX_GST_CENTS = __ZQ_RATE_EX_GST_CENTS__;
@@ -990,10 +990,13 @@ function setupHeroEstimator() {
     if (!quoteForm) return;
     const key = quotePackage.selectedOptions[0]?.dataset.package;
     const pack = PACKAGES[key];
-    const interstate = quoteForm.elements.move_scope.value === "Interstate move";
+    const scope = quoteForm.elements.move_scope.value;
+    const publishedRate = scope === "Interstate move" ? "Route-specific quote required"
+      : /office|commercial|packing/i.test(scope) ? "Written quote required"
+      : pack?.rate || "Quote required";
     ensureHiddenField(quoteForm, "truck_preference", pack?.truck || "Please recommend");
     ensureHiddenField(quoteForm, "crew_request", pack?.crew || "Please recommend");
-    ensureHiddenField(quoteForm, "published_rate", pack ? (interstate ? "Route-specific quote required" : pack.rate) : "Quote required");
+    ensureHiddenField(quoteForm, "published_rate", publishedRate);
   };
 
   const updateEstimates = () => {
@@ -1003,13 +1006,26 @@ function setupHeroEstimator() {
     if (assessedScope && selectedPackage === "small") selectedPackage = preferredLargePackage;
     const pack = PACKAGES[selectedPackage];
     const interstate = currentScope === "interstate";
-    if (labelDisplay) labelDisplay.textContent = interstate ? "Interstate truck preference" : "Selected truck rate";
+    if (labelDisplay) labelDisplay.textContent = assessedScope ? "Selected truck preference" : "Selected truck rate";
     if (interstate) {
       priceDisplay.textContent = "Route-specific quote required";
+    } else if (assessedScope) {
+      priceDisplay.textContent = "Written quote required";
     } else {
       // The GST-inclusive rate leads at full size; the ex-GST rate is smaller and labelled.
       const lines = priceLines(RATE_EX_GST_CENTS[selectedPackage]);
       priceDisplay.innerHTML = `${formatMoney(lines.inc)} / 30 min inc GST <small>(${formatMoney(lines.ex)} ex GST)</small>`;
+    }
+    const minimumDisplay = document.getElementById("heroEstMinimum");
+    if (minimumDisplay) {
+      const estimate = assessedScope ? null : calculateMovingEstimate({
+        requestedHours: minimumBookingHours,
+        ratePerHalfHour: RATE_EX_GST_CENTS[selectedPackage],
+      });
+      minimumDisplay.hidden = !estimate;
+      minimumDisplay.textContent = estimate
+        ? `Minimum total charge: ${formatMoney(estimate.minimum.inc)} inc GST`
+        : "";
     }
     if (subDisplay) subDisplay.textContent = `${pack.truck} · ${pack.crew}. ${interstate ? "Route and load reviewed before confirmation." : "Duration and final quote confirmed after review."}`;
     truckInputs.forEach(input => { input.checked = input.value === (selectedPackage === "small" ? "small" : "large"); });
@@ -1120,7 +1136,7 @@ function setupHeroEstimator() {
 
     if (quotePackage) {
       quotePackage.value = Array.from(quotePackage.options).find(option => option.dataset.package === selectedPackage)?.value || "";
-      syncQuotePackage();
+      quotePackage.dispatchEvent(new Event("change", { bubbles: true }));
     }
     targetForm.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "start" });
     const nameInput = targetForm.querySelector('input[name="name"]');
@@ -1238,6 +1254,28 @@ function setupInventoryCalculator() {
   const presetButtons = Array.from(calcRoot.querySelectorAll("[data-calc-preset]"));
   const accessSelect = document.getElementById("calcAccess");
   const packingSelect = document.getElementById("calcPacking");
+  const quoteTarget = document.getElementById("quote-form") || document.querySelector('[data-quote-form="quote"]');
+  const quoteScope = quoteTarget?.querySelector('[name="move_scope"]');
+  const quotePackage = quoteTarget?.querySelector('select[name="crew_package"]');
+  const quoteMessage = quoteTarget?.querySelector('textarea[name="message"]');
+  let displayedEstimate = null;
+  let attachedQuotePricing = null;
+  const quoteCanIncludeLocalEstimate = (packageKey) => {
+    const preference = quotePackage?.selectedOptions[0]?.dataset.package;
+    const scope = quoteScope?.value || "";
+    return (!scope || /^(?:House move|Apartment move|Furniture or selected items)$/.test(scope)) &&
+      (!preference || preference === packageKey);
+  };
+  const reconcileAttachedQuotePricing = () => {
+    if (attachedQuotePricing && !quoteCanIncludeLocalEstimate(attachedQuotePricing.packageKey)) {
+      if (quoteMessage) quoteMessage.value = quoteMessage.value.replace(attachedQuotePricing.text, "");
+      attachedQuotePricing = null;
+    }
+  };
+  quoteScope?.addEventListener("change", reconcileAttachedQuotePricing);
+  quotePackage?.addEventListener("change", reconcileAttachedQuotePricing);
+  quoteTarget?.addEventListener("zq:move-scope-set", reconcileAttachedQuotePricing);
+  quoteTarget?.addEventListener("submit", reconcileAttachedQuotePricing, true);
   const storageKey = "zq-calculator-v1";
   let activePreset = "3bed";
   calcQuantities = { ...CALC_PRESETS[activePreset] };
@@ -1330,8 +1368,7 @@ function setupInventoryCalculator() {
     const totalItems = Object.values(calcQuantities).reduce((acc, qty) => acc + qty, 0);
     calcCurrentTotalM3 = totalM3;
 
-    // Pure estimate (site-src/data/pricing-math.mjs): ex-GST subtotal from half-hours x rate, GST once on that subtotal.
-    // The 1-hour call-out applies to every job, so it is in the total. Packing is quoted separately and is not.
+    // The shared hourly estimate applies the moving minimum and one call-out before GST.
     const accessVal = accessSelect?.value || "easy";
     try {
       sessionStorage.setItem(storageKey, JSON.stringify({
@@ -1341,13 +1378,14 @@ function setupInventoryCalculator() {
       // A storage restriction must not interrupt the estimate.
     }
     const estimate = calculatorEstimate({ totalM3, access: accessVal, ratesExCents: RATE_EX_GST_CENTS });
+    displayedEstimate = estimate;
     const truckName = estimate ? estimate.truckName : "Select items to calculate";
     const truckCapacity = estimate ? estimate.truckCapacity : 20;
-    const rateText = packageRateText(estimate ? estimate.packageKey : "large2");
-    const minHours = estimate ? estimate.minHours.toFixed(1) : "2.0";
-    const maxHours = estimate ? estimate.maxHours.toFixed(1) : "3.0";
     const fillPct = estimate ? estimate.fillPct : 0;
-    const range = (key) => `${formatMoney(estimate.low[key])} – ${formatMoney(estimate.high[key])}`;
+    const amountRange = (key) => estimate.low[key] === estimate.high[key]
+      ? formatMoney(estimate.low[key])
+      : `${formatMoney(estimate.low[key])} – ${formatMoney(estimate.high[key])}`;
+    const hoursRange = (min, max) => min === max ? `${min} hours` : `${min} – ${max} hours`;
 
     const totalM3Node = document.getElementById("calcTotalM3");
     if (totalM3Node) totalM3Node.textContent = totalM3.toFixed(1);
@@ -1375,26 +1413,29 @@ function setupInventoryCalculator() {
     if (fillBarNode) fillBarNode.style.width = `${fillPct}%`;
 
     const estHoursNode = document.getElementById("calcEstHours");
-    if (estHoursNode) estHoursNode.textContent = totalM3 > 0 ? `${minHours} – ${maxHours} Hours` : "—";
+    if (estHoursNode) estHoursNode.textContent = estimate ? hoursRange(estimate.minHours, estimate.maxHours) : "—";
+
+    const billableHoursNode = document.getElementById("calcBillableHours");
+    if (billableHoursNode) billableHoursNode.textContent = estimate ? hoursRange(estimate.billedMinHours, estimate.billedMaxHours) : "—";
 
     const hourlyRateNode = document.getElementById("calcHourlyRate");
-    if (hourlyRateNode) hourlyRateNode.textContent = rateText;
+    if (hourlyRateNode) hourlyRateNode.textContent = estimate ? incExPhrase(estimate.hourly, "per hour") : "—";
 
     const callOutNode = document.getElementById("calcCallOut");
-    if (callOutNode) callOutNode.textContent = estimate ? `${formatMoney(estimate.callOut.inc)} inc GST (${formatMoney(estimate.callOut.ex)} ex GST)` : "—";
+    if (callOutNode) callOutNode.textContent = estimate ? `${callOutHours} hour · ${formatMoney(estimate.callOut.inc)} inc GST (${formatMoney(estimate.callOut.ex)} ex GST)` : "—";
 
     const exNode = document.getElementById("calcSubtotalExGst");
-    if (exNode) exNode.textContent = estimate ? range("ex") : "—";
+    if (exNode) exNode.textContent = estimate ? amountRange("ex") : "—";
 
     const gstNode = document.getElementById("calcGstAmount");
-    if (gstNode) gstNode.textContent = estimate ? range("gst") : "—";
+    if (gstNode) gstNode.textContent = estimate ? amountRange("gst") : "—";
 
     const totalCostNode = document.getElementById("calcTotalCostRange");
-    if (totalCostNode) totalCostNode.innerHTML = estimate ? `${range("inc")} <small>inc GST</small>` : "—";
+    if (totalCostNode) totalCostNode.innerHTML = estimate ? `${amountRange("inc")} <small>inc GST</small>` : "—";
   };
 
   window.sendCalculatorToForm = () => {
-    const targetForm = document.getElementById("quote-form") || document.querySelector('[data-quote-form="quote"]');
+    const targetForm = quoteTarget;
     if (!targetForm) return;
 
     const totalItems = Object.values(calcQuantities).reduce((acc, qty) => acc + qty, 0);
@@ -1415,12 +1456,12 @@ function setupInventoryCalculator() {
     const packingLabel = packingSelect?.options[packingSelect.selectedIndex]?.text || "Self-Packed";
 
     const truckName = document.getElementById("calcTruckName")?.textContent || "Truck";
-    const estHours = document.getElementById("calcEstHours")?.textContent || "";
-    const readCost = (id) => document.getElementById(id)?.textContent?.replace(/\s+/g, " ").trim() || "";
-    // Submitted with the enquiry: the ex-GST subtotal, the GST and the GST-inclusive total, exactly as displayed.
-    const totalCost = `Ex GST ${readCost("calcSubtotalExGst")} · GST ${readCost("calcGstAmount")} · Total ${readCost("calcTotalCostRange")}, including the 1-hour call-out/travel charge`;
-
-    const inventorySummary = `[Attached Inventory: ${calcCurrentTotalM3.toFixed(1)} m³ | ${truckName} | Est: ${estHours} (${totalCost}) | Access: ${accessLabel} | Packing: ${packingLabel}]\nSelected items: ${activeList}`;
+    const readLine = (id) => document.getElementById(id)?.textContent?.replace(/\s+/g, " ").trim() || "";
+    const pricing = displayedEstimate && quoteCanIncludeLocalEstimate(displayedEstimate.packageKey)
+      ? ` | Local estimate (not a quote): ${readLine("calcEstHours")} moving, ${readLine("calcBillableHours")} billable moving time · Hourly rate ${readLine("calcHourlyRate")} · Call-out ${readLine("calcCallOut")} · Ex GST ${readLine("calcSubtotalExGst")} · GST ${readLine("calcGstAmount")} · Total ${readLine("calcTotalCostRange")}`
+      : "";
+    attachedQuotePricing = pricing ? { packageKey: displayedEstimate.packageKey, text: pricing } : null;
+    const inventorySummary = `[Attached Inventory: ${calcCurrentTotalM3.toFixed(1)} m³ | ${truckName}${pricing} | Access: ${accessLabel} | Packing: ${packingLabel}]\nSelected items: ${activeList}`;
 
     const messageField = targetForm.querySelector('textarea[name="message"]');
     if (messageField) {
@@ -1465,6 +1506,7 @@ function setupInventoryCalculator() {
   };
 
   window.clearAttachedInventory = () => {
+    attachedQuotePricing = null;
     const banner = document.getElementById("attachedInventoryBanner");
     if (banner) banner.classList.add("hidden");
 

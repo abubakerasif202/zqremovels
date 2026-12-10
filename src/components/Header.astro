@@ -3,10 +3,10 @@ import { businessIdentity } from '../../site-src/data/business.mjs';
 import { normalizeSchedulingUrl } from '../../site-src/data/scheduling.mjs';
 import { clearanceNavigation } from '../../site-src/data/clearance-pages.mjs';
 const consultationUrl = normalizeSchedulingUrl(import.meta.env.PUBLIC_ZQ_CAL_CONSULTATION_URL);
-const { clearance = false, clearanceContact } = Astro.props;
+const { clearance = false, clearanceReview = false, clearanceContact } = Astro.props;
 const contact = clearanceContact || { href: '/contact-us/#quote-form', label: 'Get a Free Quote' };
 ---
-<header class="site-header zq-site-navigation">
+<header class:list={['site-header', 'zq-site-navigation', { 'header-with-clearance': clearance }]}>
   <div class="container header-main">
     <a class="brand" href="/" aria-label="ZQ Removals home">
       <span class="brand-mark brand-mark-logo" aria-hidden="true">
@@ -17,7 +17,7 @@ const contact = clearanceContact || { href: '/contact-us/#quote-form', label: 'G
 
     <nav class="desktop-nav" aria-label="Primary navigation">
       <details class="nav-group">
-        <summary>Services</summary>
+        <summary>{clearance ? 'Removals' : 'Services'}</summary>
         <div class="nav-panel">
           <a class="nav-panel-link nav-panel-link-featured" href="/house-removals-adelaide/"><span class="nav-link-icon nav-link-icon-home" aria-hidden="true"></span><span class="nav-link-title">House Removals</span><span class="nav-link-desc">Homes, units and carefully planned move days.</span></a>
           <a class="nav-panel-link" href="/apartment-removalists-adelaide/"><span class="nav-link-icon nav-link-icon-tower" aria-hidden="true"></span><span class="nav-link-title">Apartment Removals</span><span class="nav-link-desc">Lifts, loading zones, stairs and shared access.</span></a>
@@ -28,10 +28,10 @@ const contact = clearanceContact || { href: '/contact-us/#quote-form', label: 'G
         </div>
       </details>
       {clearance && <details class="nav-group clearance-nav">
-        <summary>Property Clearance</summary>
+        <summary>House Clearance</summary>
         <div class="nav-panel">
           <a class="nav-panel-link" href="/property-clearance-adelaide/"><span class="nav-link-title">All clearance services</span></a>
-          {clearanceNavigation.map(([label, href]) => <a class="nav-panel-link" href={href}><span class="nav-link-title">{label}</span></a>)}
+          {clearanceNavigation.map(([label, href]) => <a class="nav-panel-link" href={href}><span class="nav-link-title">{clearanceReview && href === '/get-clearance-quote/' ? 'Preview the clearance enquiry' : label}</span></a>)}
         </div>
       </details>}
       <details class="nav-group">
@@ -60,6 +60,10 @@ const contact = clearanceContact || { href: '/contact-us/#quote-form', label: 'G
       <a class="header-phone hvr-pulse" href={`tel:${businessIdentity.phone.tel}`}>{businessIdentity.phone.display}</a>
       <a class="button button-primary hvr-grow" href={contact.href}>{contact.label}</a>
     </div>
+    {clearance && <nav class="clearance-mobile-shortcuts" aria-label="House clearance shortcuts">
+      <a href="/property-clearance-adelaide/">House Clearance</a>
+      <a class="clearance-mobile-quote" href={clearanceContact?.href === '#clearance-brief-title' ? '#clearance-brief-title' : '/get-clearance-quote/'}>{clearanceReview ? 'Preview Enquiry' : 'Clearance Quote'}</a>
+    </nav>}
     <nav class="mobile-nav" aria-label="Mobile navigation">
       <details>
         <summary class="mobile-menu-trigger" aria-controls="mobile-nav-panel">Menu</summary>
@@ -69,7 +73,11 @@ const contact = clearanceContact || { href: '/contact-us/#quote-form', label: 'G
             <a class="button button-primary" href={contact.href}>{contact.label}</a>
           </div>
           <a class="mobile-nav-link" href="/">Home</a>
-          <div class="mobile-nav-section"><p class="mobile-nav-heading">Services</p><div class="nav-panel">
+          {clearance && <div class="mobile-nav-section clearance-nav"><p class="mobile-nav-heading">House Clearance</p><div class="nav-panel">
+            <a class="nav-panel-link" href="/property-clearance-adelaide/"><span class="nav-link-title">All clearance services</span></a>
+            {clearanceNavigation.map(([label, href]) => <a class="nav-panel-link" href={href}><span class="nav-link-title">{clearanceReview && href === '/get-clearance-quote/' ? 'Preview the clearance enquiry' : label}</span></a>)}
+          </div></div>}
+          <div class="mobile-nav-section"><p class="mobile-nav-heading">{clearance ? 'Removals' : 'Services'}</p><div class="nav-panel">
             <a class="nav-panel-link" href="/house-removals-adelaide/"><span class="nav-link-title">House removals</span></a>
             <a class="nav-panel-link" href="/apartment-removalists-adelaide/"><span class="nav-link-title">Apartment removals</span></a>
             <a class="nav-panel-link" href="/office-removals-adelaide/"><span class="nav-link-title">Office removals</span></a>
@@ -84,10 +92,6 @@ const contact = clearanceContact || { href: '/contact-us/#quote-form', label: 'G
             <a class="nav-panel-link" href="/removalists-southern-adelaide/"><span class="nav-link-title">Southern Adelaide</span></a>
             <a class="nav-panel-link" href="/removalists-adelaide-hills/"><span class="nav-link-title">Adelaide Hills</span></a>
           </div></div>
-          {clearance && <div class="mobile-nav-section clearance-nav"><p class="mobile-nav-heading">Property Clearance</p><div class="nav-panel">
-            <a class="nav-panel-link" href="/property-clearance-adelaide/"><span class="nav-link-title">All clearance services</span></a>
-            {clearanceNavigation.map(([label, href]) => <a class="nav-panel-link" href={href}><span class="nav-link-title">{label}</span></a>)}
-          </div></div>}
           <a class="mobile-nav-link" href="/removalists-adelaide-prices/">Pricing</a>
           <a class="mobile-nav-link" href="/about/">About</a>
           <a class="mobile-nav-link" href="/#reviews">Reviews</a>

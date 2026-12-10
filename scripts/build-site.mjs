@@ -1,7 +1,8 @@
 import { web3formsEndpoint, web3formsFields } from '../site-src/data/web3forms.mjs';
+import { isReviewPreview } from '../lib/server/review-preview.js';
 import { clearanceBuildMode, clearanceReadiness } from '../lib/clearance/activation.server.mjs';
 import { clearanceProviderSettings } from '../lib/clearance/provider.server.mjs';
-import { clearanceGalleryFiles, clearancePreviewPages, clearanceReleasePages, renderClearanceHome, renderClearanceShell } from '../site-src/data/clearance-pages.mjs';
+import { clearanceGalleryFiles, clearancePreviewPages, clearanceReleasePages, renderClearanceShell } from '../site-src/data/clearance-pages.mjs';
 import { copyFile, cp, mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -56,7 +57,8 @@ const astroLocalReview = invokedScript === astroExecutable &&
   process.argv[process.argv.indexOf('--outDir') + 1] === localReviewRoot;
 const clearanceMode = clearanceBuildMode(process.env, { localReview: explicitLocalReview || astroLocalReview });
 export const showClearanceNavigation = clearanceMode !== 'off';
-const clearanceReview = ['local-review', 'hosted-review'].includes(clearanceMode);
+export const clearanceReview = ['local-review', 'hosted-review'].includes(clearanceMode);
+const hostedReviewSafety = isReviewPreview(process.env);
 if (explicitLocalReview && clearanceMode !== 'local-review') {
   throw new Error('The local clearance review command is not available in Vercel builds.');
 }
@@ -113,7 +115,7 @@ const clearancePages = clearanceMode === 'live'
 const generatedPages = getGeneratedPages();
 export const pages = mergePagesByOutput(staticPages, [...generatedPages, ...clearancePages])
   .filter((page) => !isVerifiedRedirectSource(page))
-  .map(page => clearanceReview ? { ...page, robots: 'noindex,nofollow' } : page);
+  .map(page => clearanceReview || hostedReviewSafety ? { ...page, robots: 'noindex,nofollow' } : page);
 const buildEnv = { ...process.env };
 
 // SEO route consolidation: rewrite any in-page link that still points at a URL
@@ -188,7 +190,7 @@ const verifiedPricingMetadata = new Map([
   // review count come from the shared business data so they cannot drift from the on-page figures.
   ['index.html', {
     title: `Removalists Adelaide | From ${smallTruckShortRate} | ZQ`,
-    description: `Removalists Adelaide rated ${Number(googleReviews.rating).toFixed(1)} from ${googleReviews.reviewCount} Google reviews. Small-truck moves from ${smallTruckSnippetRate}, plus 1-hour call-out. Call ${businessIdentity.phone.display}.`,
+    description: `Adelaide removalists rated ${Number(googleReviews.rating).toFixed(1)} from ${googleReviews.reviewCount} Google reviews. Small truck from ${smallTruckSnippetRate}. ${movingRates.policyCompact}`,
   }],
   ['services/furniture-removals-adelaide/index.html', {
     title: 'Furniture Removals Adelaide | Careful Movers',
@@ -200,7 +202,7 @@ const verifiedPricingMetadata = new Map([
   }],
   ['removalists-kensington-gardens/index.html', {
     title: 'Removalists Kensington Gardens | Adelaide Movers',
-    description: 'Kensington Gardens removalists for family homes. 2 men + truck $82.50, 3 men + truck $97.90 per 30 minutes inc GST. Plus 1-hour call-out.',
+    description: `Kensington Gardens movers. 2 men + truck ${movingRates.twoMenAndTruckInc}, 3 men + truck ${movingRates.threeMenAndTruckInc} per 30 minutes inc GST. ${movingRates.policyCompact}`,
   }],
   ['removalists-parafield-gardens/index.html', {
     title: 'Removalists Parafield Gardens | Adelaide Movers',
@@ -212,7 +214,7 @@ const verifiedPricingMetadata = new Map([
   }],
   ['removalists-hyde-park/index.html', {
     title: 'Hyde Park Removalists | Local Home Movers | ZQ Removals',
-    description: 'Local removalists for Hyde Park houses, units and furniture. 2 men + truck $82.50, 3 men + truck $97.90 per 30 min inc GST. Plus 1-hour call-out.',
+    description: `Hyde Park removalists for houses, units and furniture. 2 men + truck ${movingRates.twoMenAndTruckShort}. ${movingRates.policyCompact}`,
   }],
   ['removalists-adelaide-cbd/index.html', {
     title: 'Removalists Adelaide CBD | Apartment & Office Movers',
@@ -220,16 +222,16 @@ const verifiedPricingMetadata = new Map([
   }],
   ['removalists-unley-park/index.html', {
     title: 'Unley Park Removalists | Local Home Moves | ZQ Removals',
-    description: 'Unley Park removalists for homes, townhouses and furniture. Share parking and stairs for a quote. 2 men + truck $82.50 per 30 min inc GST, plus call-out.',
+    description: `Unley Park removalists for homes, townhouses and furniture. 2 men + truck ${movingRates.twoMenAndTruckShort}. ${movingRates.policyCompact}`,
   }],
   ['removalists-toorak-gardens/index.html', {
     title: `Toorak Gardens Removalists | From ${smallTruckShortRate}`,
-    description: 'Toorak Gardens removalists for premium homes. 2 men + truck $82.50, 3 men + truck $97.90 per 30 minutes inc GST. Plus 1-hour call-out.',
+    description: `Toorak Gardens removalists for local moves. 2 men + truck ${movingRates.twoMenAndTruckShort}. ${movingRates.policyCompact}`,
   }],
   ['removalists-adelaide-prices/index.html', {
     // Leads with the cheapest published package (small truck), GST-inclusive; "/30min" keeps it at 60 characters.
     title: `Removalists Adelaide Prices | From ${smallTruckShortRate.replace('/30 Min', '/30min')} | ZQ`,
-    description: 'Compare Adelaide small truck $71.50 and large truck $82.50 or $97.90 per 30 min packages, inc GST. Confirm crew, call-out/travel and inclusions in your quote.',
+    description: `Compare Adelaide small- and large-truck removalist rates, billed in half-hour increments. ${movingRates.policyCompact}`,
   }],
   ['services/piano-movers-adelaide/index.html', {
     // S6 owner decision (2026-11-30) keeps "assessed case by case" in the title and snippet.
@@ -255,7 +257,7 @@ const verifiedPricingMetadata = new Map([
   }],
   ['cheap-removalists-adelaide/index.html', {
     title: `Cheap Removalists Adelaide | From ${smallTruckShortRate} | ZQ`,
-    description: `Affordable Adelaide removalists with published rates from ${smallTruckSnippetRate} (small truck), plus 1-hour call-out. Compare crew rates and moving tips.`,
+    description: `Affordable Adelaide removalists with small-truck rates from ${smallTruckSnippetRate}. ${movingRates.policyCompact}`,
   }],
   ['budget-removalists-adelaide/index.html', {
     title: 'Budget Removalists Adelaide | Efficient Planning | ZQ Removals',
@@ -269,7 +271,8 @@ const verifiedPricingMetadata = new Map([
 
 function applyVerifiedSeoPolicy(page) {
   const output = page.output.replace(/\\/g, '/');
-  const override = verifiedPricingMetadata.get(output);
+  const clearanceMetadata = showClearanceNavigation ? page.clearanceMetadata : undefined;
+  const override = clearanceMetadata || verifiedPricingMetadata.get(output);
   if (override) {
     Object.assign(page, override);
     page.ogTitle = override.title || page.title;
@@ -281,7 +284,18 @@ function applyVerifiedSeoPolicy(page) {
   const normalizeEntityId = (value) => typeof value === 'string'
     ? value.replaceAll('https://zqremovalsadelaide.com.au/#business', 'https://zqremovalsadelaide.com.au/#movingcompany')
     : value;
-  page.jsonLd = (page.jsonLd || []).map(normalizeEntityId);
+  page.jsonLd = (page.jsonLd || []).map((block) => {
+    const normalized = normalizeEntityId(block);
+    if (!clearanceMetadata) return normalized;
+    const schema = JSON.parse(normalized);
+    for (const node of schema['@graph'] || [schema]) {
+      if (node['@type'] === 'WebPage') {
+        node.name = clearanceMetadata.title;
+        node.description = clearanceMetadata.description;
+      }
+    }
+    return JSON.stringify(schema);
+  });
 }
 
 function stripTags(value = '') {
@@ -2869,14 +2883,9 @@ export async function runLegacyGenerator() {
         const isClearance = page.layout === 'clearance';
         const trackedHtml = isClearance ? normalizedHtml :
           decorateLeadTracking(applyVerifiedPricingLanguageToVisibleHtml(normalizedHtml), page);
-        // Keep the clearance offer outside the removalist pricing and attribution passes.
-        const commercialHtml = showClearanceNavigation && page.output === 'index.html'
-          ? trackedHtml.replace('<section class="zqh-section zqh-dark" id="why-zq"', anchor =>
-            renderClearanceHome(clearanceMode) + '\n' + anchor)
-          : trackedHtml;
         const responsiveHtml = responsiveVariants.size > 0
-          ? injectResponsiveSrcset(commercialHtml, responsiveVariants)
-          : commercialHtml;
+          ? injectResponsiveSrcset(trackedHtml, responsiveVariants)
+          : trackedHtml;
         const finalHtml = retainVisibleFaqSchema(versionPerformanceAssetReferences(discloseIllustrations(responsiveHtml), assetVersion), isClearance);
 
         await writeFile(actualPath, `${finalHtml}\n`, 'utf8');
@@ -2942,7 +2951,8 @@ body.page-home .zq-v2-home{overflow:clip;color:var(--zq-v2-ink);background:var(-
 body.page-home .zq-v2-hero{position:relative;padding:clamp(2.7rem,5vw,4.4rem) 0 clamp(4rem,7vw,6rem)}body.page-home .zq-v2-hero:before{position:absolute;inset:0 0 auto;height:68%;background:var(--zq-v2-mint);content:""}
 body.page-home .zq-v2-hero-grid{position:relative;display:grid;grid-template-columns:minmax(0,.88fr) minmax(34rem,1.12fr);align-items:center;gap:clamp(2rem,5vw,4.5rem)}body.page-home .zq-v2-home h1{margin:0;max-width:11ch;color:var(--zq-v2-ink);font-family:var(--font-heading);font-size:clamp(3rem,5.8vw,5.25rem);line-height:1.04;letter-spacing:-.045em}
 body.page-home .zq-v2-quote-panel{overflow:hidden;border:1px solid var(--zq-v2-border);border-radius:1.35rem;background:var(--zq-v2-surface);box-shadow:0 24px 70px rgba(7,23,19,.16)}body.page-home .zq-v2-quote-media{min-height:14.5rem;overflow:hidden;background:var(--zq-v2-mint)}body.page-home .zq-v2-quote-form{padding:1.5rem;color:var(--zq-v2-ink);background:var(--zq-v2-surface)}
-@media(max-width:1120px){body.page-home .desktop-nav,body.page-home .header-actions{display:none}body.page-home .mobile-nav{display:block}body.page-home .zq-v2-hero-grid{grid-template-columns:1fr}}
+@media(max-width:1100px){body.page-home .desktop-nav,body.page-home .header-actions{display:none}body.page-home .mobile-nav{display:block}}
+@media(max-width:1120px){body.page-home .zq-v2-hero-grid{grid-template-columns:1fr}}
 @media(max-width:640px){body.page-home .zq-v2-home .container{width:min(calc(100% - 24px),1220px)}body.page-home .zq-v2-home h1{font-size:clamp(2.65rem,14vw,4rem)}}
 `);
 
@@ -3005,16 +3015,18 @@ export function renderHead(page, content) {
 
   if (page.layout !== 'redirect') {
     if (page.layout !== 'clearance') tags.push('<link rel="dns-prefetch" href="https://www.googletagmanager.com" />');
-    // On phones the homepage stylesheet and hero benefit from fetching ahead of Inter.
-    const interPreloadMedia = page.output === 'index.html' ? ' media="(min-width: 761px)"' : '';
+    // The clearance hero headline is mobile LCP and uses Inter. Keep the legacy image-first priority on the default homepage.
+    const interPreloadMedia = page.output === 'index.html' && !showClearanceNavigation ? ' media="(min-width: 761px)"' : '';
     tags.push(`<link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin${interPreloadMedia} />`);
     // Fraunces (headings) is intentionally not preloaded on any page. It competes with the blocking stylesheet and
     // Inter for bandwidth, delaying first paint and LCP; font-display: swap keeps headings visible meanwhile.
     // Measured with applied slow-4G throttling: LCP -325 to -520 ms on four page types with CLS unchanged at 0.
 
     if (page.output === 'index.html') {
-      tags.push('<link rel="preload" as="image" href="/media/premium-template-hero-mobile.webp" type="image/webp" fetchpriority="low" media="(max-width: 760px)" />');
-      tags.push('<link rel="preload" as="image" href="/media/premium-template-hero.webp" type="image/webp" fetchpriority="high" media="(min-width: 761px)" />');
+      if (!showClearanceNavigation) {
+        tags.push('<link rel="preload" as="image" href="/media/premium-template-hero-mobile.webp" type="image/webp" fetchpriority="low" media="(max-width: 760px)" />');
+        tags.push('<link rel="preload" as="image" href="/media/premium-template-hero.webp" type="image/webp" fetchpriority="high" media="(min-width: 761px)" />');
+      }
       tags.push(`<link rel="stylesheet" href="/${performanceStylesheetNames.home}" />`);
     } else if (page.output === 'contact-us/index.html') {
       tags.push(`<link rel="stylesheet" href="/${performanceStylesheetNames.contact}" />`);
@@ -4395,7 +4407,12 @@ function isServiceHeroRoute(output) {
 
 export function transformContent(content, page) {
   if (page.layout === 'clearance') return renderClearanceShell(content, page);
-  let next = renderSuburbPage(page) || content;
+  // Resolve service availability before extracting headings, FAQ schema and links.
+  let next = (renderSuburbPage(page) || content)
+    .replace(/<!-- zq:clearance-(enabled|disabled) -->([\s\S]*?)<!-- \/zq:clearance-\1 -->/g,
+      (_match, state, html) => showClearanceNavigation === (state === 'enabled') ? html : '')
+    .replaceAll('{{PHASE14_CLEARANCE_REVIEW_NOTICE}}', clearanceReview ? '<p>Clearance preview — online enquiries are not sent.</p>' : '')
+    .replaceAll('{{PHASE14_CLEARANCE_QUOTE_LABEL}}', clearanceReview ? 'Preview the clearance enquiry' : 'Get a House Clearance Quote');
   next = next.replaceAll('href="/#quote-form"', 'href="/contact-us/#quote-form"');
   next = next.replace(/\/contact-us(?:\/contact-us)+\/#quote-form/g, '/contact-us/#quote-form');
   next = next.replace(/<script\b[^>]*type="application\/ld\+json"[^>]*>[\s\S]*?<\/script>/gi, '');
@@ -4434,8 +4451,9 @@ export function transformContent(content, page) {
 
   next = injectSeoV5GuideToc(next, page);
   next = injectSeoV5GuideFaq(next, page);
-  next = injectLeadMachineHiddenFields(next);
-  next = injectQuotePackageChoices(next);
+  next = hostedReviewSafety
+    ? renderNonSubmittingMovingQuotes(injectQuotePackageChoices(next))
+    : injectQuotePackageChoices(injectLeadMachineHiddenFields(next));
 
   const skipSupplemental = page.generatedKind === 'suburb';
   const proofSection = skipSupplemental ? '' : renderLocalProofSection(page);
@@ -4636,6 +4654,14 @@ function injectSeoV5GuideFaq(content, page) {
   return content.includes('</main>')
     ? content.replace('</main>', `${faq}\n</main>`)
     : `${content}\n${faq}`;
+}
+
+function renderNonSubmittingMovingQuotes(content) {
+  return content.replace(/<form\b([^>]*\s(?:data-quote-form="quote"|id="quote-form")[^>]*)>([\s\S]*?)<\/form>/gi,
+    (_form, attributes, fields) => {
+      const displayAttributes = [...attributes.matchAll(/\s(?:id|class)="[^"]*"/gi)].join('');
+      return `<div${displayAttributes}><p>Moving quote preview — online enquiries are not sent.</p><fieldset disabled><legend>Moving quote form preview</legend>${fields}</fieldset></div>`;
+    });
 }
 
 function injectLeadMachineHiddenFields(content) {
@@ -5057,7 +5083,7 @@ function renderStrictFaqSection(page) {
         ]
       : [
           [`What details help with ${title}?`, 'The most useful details are pickup suburb, delivery suburb, property type, stairs, lifts, parking, carry distance, room count, large furniture, fragile items, packing needs, and move date.'],
-          ['Can I get a moving quote?', 'Moving quotes are reviewed after the route, access, inventory, timing and handling requirements are clear. Published rates are charged per 30 minutes; a 1-hour call-out/travel charge applies to every job.'],
+          ['Can I get a moving quote?', `Moving quotes are reviewed after the route, access, inventory, timing and handling requirements are clear. ${movingRates.policyFull}`],
           ['Which service page should I compare?', 'Compare house removals, furniture removals, office removals, packing services, apartment removals, and interstate removals depending on the main risk in the job.'],
           ['Do suburb details affect the quote?', 'Yes. CBD loading windows, coastal parking, southern and northern corridors, stairs, lifts, and mixed-use access can all change the required plan.'],
         ];
@@ -5238,7 +5264,7 @@ function injectQuotePackageChoices(content) {
   const packageMarkup = `
 <fieldset class="quote-package-group">
   <legend>Crew and truck package</legend>
-  <p class="field-note">Choose the package you want included in your quote request. A 1-hour call-out/travel charge applies to every job.</p>
+  <p class="field-note">Choose your preferred package for review. ${movingRates.policyFull} ${movingRates.minimumTotalCopy}</p>
   <div class="quote-package-options">
 ${renderQuotePackageOption('small', 'Small truck', 'Crew confirmed with your quote', 'smallTruck')}
 ${renderQuotePackageOption('large2', 'Large truck', '2 movers', 'twoMenAndTruck')}

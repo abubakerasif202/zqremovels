@@ -28,7 +28,7 @@ test('entry pages preserve canonical indexing, valid schema, rates and conversio
     assert.match(html, /href="\/contact-us\/#quote-form"/);
     assert.match(text(html), /\$82\.50 per 30 min(?:utes)? inc GST \(\$75 ex GST\)/);
     assert.match(text(html), /\$97\.90 per 30 min(?:utes)? inc GST \(\$89 ex GST\)/);
-    assert.match(text(html), /call-out\/travel charge/i);
+    assert.match(text(html), /3-hour minimum \+ 1-hour call-out fee|minimum charge of 3 hours, plus a 1-hour call-out fee/i);
     for (const match of html.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)) JSON.parse(match[1]);
     const main = html.match(/<main\b[\s\S]*?<\/main>/)?.[0] || '';
     for (const [, href] of main.matchAll(/href="(\/[^"#?]*\/)(?:#[^"]*)?"/g)) {

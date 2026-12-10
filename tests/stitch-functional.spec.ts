@@ -58,14 +58,16 @@ test('calculator updates and preserves attached inventory in the actual quote en
   // GST is added once: the displayed total is the ex-GST subtotal plus GST.
   const amounts = async (id: string) => ((await page.locator(id).textContent())!.match(/\$[\d,.]+/g) ?? []).map(value => Math.round(Number(value.slice(1).replace(/,/g, '')) * 100));
   const [ex, gst, inc] = [await amounts('#calcSubtotalExGst'), await amounts('#calcGstAmount'), await amounts('#calcTotalCostRange')];
-  expect(ex).toHaveLength(2);
+  expect(ex).toEqual([60000]);
   expect(gst).toEqual(ex.map(cents => Math.round(cents / 10)));
   expect(inc).toEqual(ex.map((cents, index) => cents + gst[index]));
-  // Every total includes the 1-hour call-out: time on site plus one hour at the selected rate.
-  const [halfHourEx] = (await amounts('#calcHourlyRate')).slice(-1);
-  const hours = (await page.locator('#calcEstHours').textContent())!.match(/\d+(?:\.\d+)?/g)!.map(Number);
-  expect(ex).toEqual(hours.map(value => (value + 1) * 2 * halfHourEx));
-  expect((await amounts('#calcCallOut')).at(-1)).toBe(2 * halfHourEx);
+  // A small load may take less than three hours, but the quote includes three
+  // billable moving hours plus one call-out at the selected hourly rate.
+  await expect(page.locator('#calcEstHours')).toHaveText('2 – 3 hours');
+  await expect(page.locator('#calcBillableHours')).toHaveText('3 hours');
+  const [hourlyEx] = (await amounts('#calcHourlyRate')).slice(-1);
+  expect(ex).toEqual([4 * hourlyEx]);
+  expect((await amounts('#calcCallOut')).at(-1)).toBe(hourlyEx);
   await page.locator('.calc-attach-btn').click();
   const form = page.locator('#quote-form');
   const inventory = await form.locator('[name="attached_inventory"]').inputValue();
@@ -83,10 +85,23 @@ test('calculator updates and preserves attached inventory in the actual quote en
   await expect(form.locator('[data-form-feedback]')).toContainText('Fixture rejected');
   expect(payload?.attached_inventory).toBe(inventory);
   expect(payload?.message).toContain('Selected items:');
-  expect(payload?.message).toMatch(/Ex GST \$.* · GST \$.* · Total \$.*inc GST/);
+  expect(payload?.message).toContain('2 – 3 hours moving, 3 hours billable moving time · Hourly rate $165 per hour inc GST ($150 ex GST) · Call-out 1 hour · $165 inc GST ($150 ex GST) · Ex GST $600 · GST $60 · Total $660 inc GST');
   expect(String(payload?.message).match(/Packing: [^\]]*quoted separately/)).not.toBeNull();
   expect(String(payload?.message)).not.toMatch(/quoted separately\), quoted separately/);
   await expect(form.locator('[name="attached_inventory"]')).toHaveValue(inventory);
+  await form.locator('[name="crew_package"]').selectOption({ label: 'Large truck — 3 movers — $97.90 / 30 min inc GST ($89 ex GST)' });
+  await expect(form.locator('[name="message"]')).not.toHaveValue(/Local estimate/);
+  await form.locator('[name="crew_package"]').selectOption({ label: 'Large truck — 2 movers — $82.50 / 30 min inc GST ($75 ex GST)' });
+  await page.locator('.calc-attach-btn').click();
+  await expect(form.locator('[name="message"]')).toHaveValue(/Total \$660/);
+  await form.locator('[name="move_scope"]').selectOption('Packing or other support');
+  await expect(form.locator('[name="message"]')).not.toHaveValue(/Local estimate/);
+  await expect(form.locator('[name="published_rate"]')).toHaveValue('Written quote required');
+  await form.locator('[name="move_scope"]').selectOption('House move');
+  await page.locator('.calc-attach-btn').click();
+  await form.locator('[name="move_scope"]').selectOption('Interstate move');
+  await expect(form.locator('[name="message"]')).toHaveValue(/Attached Inventory:/);
+  await expect(form.locator('[name="message"]')).not.toHaveValue(/Local estimate|Total \$660/);
 });
 
 test('service-area filters and route selection produce usable quote inputs', async ({ page }) => {
@@ -134,9 +149,10 @@ for (const width of [320, 375, 390, 768, 1366, 1920]) {
     await expect(page.locator('#hero-estimator')).not.toContainText(/Typical total|m³|\d+T Truck/);
     const small = page.getByRole('radio', { name: /Small truck/i });
     const large = page.getByRole('radio', { name: /Large truck/i });
-    for (const [size, rate] of [[0, '$71.50'], [1, '$82.50'], [2, '$97.90'], [3, '$71.50']] as const) {
+    for (const [size, rate, minimum] of [[0, '$71.50', '$572'], [1, '$82.50', '$660'], [2, '$97.90', '$783.20'], [3, '$71.50', '$572']] as const) {
       await page.locator(`.hero-size-btn[data-size="${size}"]`).click();
       await expect(page.locator('#heroEstPrice')).toContainText(rate);
+      await expect(page.locator('#heroEstMinimum')).toHaveText(`Minimum total charge: ${minimum} inc GST`);
     }
     await small.click();
     await expect(page.locator('#heroEstPrice')).toHaveText('$71.50 / 30 min inc GST ($65 ex GST)');
@@ -149,9 +165,11 @@ for (const width of [320, 375, 390, 768, 1366, 1920]) {
     await page.locator('#heroCrew').selectOption('large3');
     await expect(page.locator('#heroEstPrice')).toHaveText('$97.90 / 30 min inc GST ($89 ex GST)');
     await page.locator('#scope-office').click();
-    await expect(page.locator('#heroEstPrice')).toHaveText('$97.90 / 30 min inc GST ($89 ex GST)');
+    await expect(page.locator('#heroEstPrice')).toHaveText('Written quote required');
+    await expect(page.locator('#heroEstMinimum')).toBeHidden();
     await page.locator('#scope-interstate').click();
     await expect(page.locator('#heroEstPrice')).toHaveText('Route-specific quote required');
+    await expect(page.locator('#heroEstMinimum')).toBeHidden();
     await page.locator('#scope-local').click();
     await expect(page.locator('#heroEstPrice')).toHaveText('$97.90 / 30 min inc GST ($89 ex GST)');
     await page.locator('.hero-transfer-btn').click();

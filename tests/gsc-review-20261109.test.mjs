@@ -14,7 +14,7 @@ test('pricing distinguishes published truck packages without inventing a small-t
   assert.match(prices.contentHtml, /Large truck[\s\S]*?\$82\.50 inc GST \(\$75 ex GST\)[\s\S]*?\$165 inc GST \(\$150 ex GST\)/);
   assert.match(prices.contentHtml, /\$97\.90 inc GST \(\$89 ex GST\)[\s\S]*?\$195\.80 inc GST \(\$178 ex GST\)/);
   assert.match(prices.contentHtml, /Hypothetical examples/);
-  assert.match(prices.contentHtml, /1-hour call-out\/travel charge applies to every job/);
+  assert.match(prices.contentHtml, /3-hour minimum \+ 1-hour call-out fee|minimum charge of 3 hours, plus a 1-hour call-out fee/);
   assert.match(prices.description, /small truck/i);
 });
 

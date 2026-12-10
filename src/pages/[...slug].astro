@@ -1,7 +1,7 @@
 ---
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { getBodyClasses, pages, transformContent, renderHead, insertVisibleBreadcrumb, showClearanceNavigation, srcRoot } from '../../scripts/build-site.mjs';
+import { getBodyClasses, pages, transformContent, renderHead, insertVisibleBreadcrumb, showClearanceNavigation, clearanceReview, srcRoot } from '../../scripts/build-site.mjs';
 import { clearanceQuickAction } from '../../site-src/data/clearance-pages.mjs';
 import Layout from '../layouts/Layout.astro';
 import Header from '../components/Header.astro';
@@ -73,7 +73,7 @@ const clearanceContact = isClearance
   : undefined;
 ---
 <Layout headHtml={headHtml} layout={page.layout} bodyClasses={getBodyClasses(page)} clearanceAction={clearanceAction}>
-  {hasSharedChrome && <Header clearance={showClearanceNavigation} clearanceContact={clearanceContact} />}
+  {hasSharedChrome && <Header clearance={showClearanceNavigation} clearanceReview={clearanceReview} clearanceContact={clearanceContact} />}
   <Fragment set:html={content} />
-  {hasSharedChrome && <Footer clearance={showClearanceNavigation} clearanceContact={clearanceContact} />}
+  {hasSharedChrome && <Footer clearance={showClearanceNavigation} clearanceReview={clearanceReview} clearanceContact={clearanceContact} />}
 </Layout>
