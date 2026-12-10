@@ -137,9 +137,9 @@ test('generated sitemap and canonicals stay on the apex host', () => {
   assert.doesNotMatch(llms, /money pages/i);
   assert.match(homepage, /<meta property="og:image:width" content="1536" \/>/);
   assert.match(homepage, /<meta property="og:image:height" content="1024" \/>/);
-  assert.match(llms, /\[Local Removalists Adelaide \| Suburbs & Access \| ZQ Removals\]\(https:\/\/zqremovalsadelaide\.com\.au\/removalists-adelaide\/\)/);
+  assert.match(llms, /\[Adelaide Moving Services & Suburb Guide \| ZQ Removals\]\(https:\/\/zqremovalsadelaide\.com\.au\/removalists-adelaide\/\)/);
   assert.match(llms, /^## Best pages by task$/m);
-  assert.match(llms, /\[Quote request: Local Removalists Adelaide \| Suburbs & Access \| ZQ Removals\]\(https:\/\/zqremovalsadelaide\.com\.au\/removalists-adelaide\/\)/);
+  assert.match(llms, /\[Quote request: Adelaide Moving Services & Suburb Guide \| ZQ Removals\]\(https:\/\/zqremovalsadelaide\.com\.au\/removalists-adelaide\/\)/);
   assert.match(llms, /\[Packing help: Packing Services Adelaide \| Professional Packing Help\]\(https:\/\/zqremovalsadelaide\.com\.au\/packing-services-adelaide\/\)/);
   assert.match(llms, /^## Best entry pages$/m);
   assert.match(ai, /Entity: ZQ Removals/);
@@ -1142,7 +1142,7 @@ test('removalists Adelaide hub has focused intent, schema, CTA and supporting in
   const firstSection = main.match(/<section\b[\s\S]*?<\/section>/i)?.[0] || '';
 
   assert.equal((main.match(/<h1\b/gi) || []).length, 1);
-  assert.match(html, /<title>Local Removalists Adelaide \| Suburbs &amp; Access \| ZQ Removals<\/title>/i);
+  assert.match(html, /<title>Adelaide Moving Services &amp; Suburb Guide \| ZQ Removals<\/title>/i);
   assert.match(html, /<link rel="canonical" href="https:\/\/zqremovalsadelaide\.com\.au\/removalists-adelaide\/"/i);
   assert.match(html, /"@type":"BreadcrumbList"|"@type": "BreadcrumbList"/i);
   assert.match(html, /"@type":"Service"|"@type": "Service"/i);

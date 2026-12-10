@@ -12,7 +12,7 @@ test('commercial entry pages retain distinct primary titles and customer intent'
   assert.equal(new Set(titles).size, routes.length);
   // Titles quote the GST-inclusive small-truck rate (rates exclude GST; owner-confirmed 2026-11-30).
   assert.match(titles[0], /^Removalists Adelaide \| From \$71\.50\/30 Min inc GST/);
-  assert.match(titles[1], /Local Removalists Adelaide/);
+  assert.match(titles[1], /Adelaide Moving Services &amp; Suburb Guide/);
   assert.match(titles[2], /^Cheap Removalists Adelaide \| From \$71\.50\/30 Min inc GST/);
   assert.match(titles[3], /Prices \| From \$71\.50\/30min inc GST/);
   assert.match(text(read('/removalists-adelaide/')), /both suburbs and postcodes/);

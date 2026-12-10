@@ -14,8 +14,8 @@ test('office metadata reflects the commercial brief and CTA is concise', () => {
   assert.equal(route.twitterDescription, route.description);
   const html = read('site-src/content/office-removals-adelaide/index.html');
   assert.match(html, /<h1>Office Removalists Adelaide<\/h1>/);
-  assert.ok(html.indexOf('Get an Office Move Quote') < html.indexOf('Office relocation highlights'));
-  assert.match(html, /href="\/contact-us\/#quote-form">Get an Office Move Quote<\/a>/);
+  assert.ok(html.indexOf('Request a written office moving quote') < html.indexOf('Office relocation highlights'));
+  assert.match(html, /href="\/contact-us\/#quote-form">Request a written office moving quote<\/a>/);
   assert.match(html, /href="tel:\+61433819989"/);
 });
 

@@ -20,6 +20,6 @@ test('director section retains the optimised portrait and links to the existing 
 
 test('moving cost guide passes rate-table intent to the pricing page', () => {
   const guide = read('site-src/content/adelaide-moving-guides/removalists-cost-adelaide/index.html');
-  assert.match(guide, /href="\/removalists-adelaide-prices\/">See published crew and truck rates/);
+  assert.match(guide, /href="\/removalists-adelaide-prices\/">published Adelaide truck and crew rates/);
   assert.doesNotMatch(guide, /<h2>Rates in brief<\/h2>/);
 });

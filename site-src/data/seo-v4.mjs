@@ -6289,6 +6289,7 @@ const prioritySuburbProfiles = {
         paragraphs: [
           'John Harvey began selling town allotments in 1848 and named the town after Salisbury in Wiltshire. The railway station dates from 1857, on the main northern line to Gawler, and since 1985 the site has been a bus and rail interchange. John Street is the main thoroughfare. Around Salisbury are Salisbury North, Salisbury Park, Salisbury Plain, Salisbury Downs, Salisbury South, Paralowie, Brahma Lodge and Elizabeth South.',
           'To scope a Salisbury move, the crew needs the home type at both addresses, the bedroom count and a list of the awkward pieces: a corner lounge, a dining suite, a fridge or anything else that needs two people and a trolley.',
+          'If your Salisbury move includes a storage stop, share the facility’s access window, gate clearance and distance from the loading bay to the unit. List shelving or garage items separately so they are included in the quote.',
         ],
       },
       {
@@ -7857,7 +7858,7 @@ ${renderCalloutExampleRow({ key: 'large3', crew: 3, halfHours: 5, hoursLabel: '2
 const priorityCommercialProfiles = {
   'removalists-adelaide-prices': {
     h1: 'Removalists Adelaide prices and hourly rates',
-    lead: `Compare the published small-truck rate of ${movingRates.smallTruck} with large-truck packages: 2 movers at ${movingRates.twoMenAndTruck} or 3 movers at ${movingRates.threeMenAndTruck}. The small-truck crew is confirmed with your quote. ${movingRates.travelCharge}`,
+    lead: 'Compare small- and large-truck packages below. Rates are charged per 30 minutes, plus a 1-hour call-out/travel charge. Request a written quote to confirm the truck, crew and inclusions.',
     blocks: [
       { type: 'html', module: 'pricing-rates', eyebrow: 'Current rates', heading: 'Adelaide removalist rates', intro: 'Rates are quoted per 30 minutes and shown including GST, with the ex-GST amount in brackets. Confirm the truck and crew package before booking.', html: rateTableHtml },
       { type: 'text', module: 'pricing-billing', eyebrow: 'How billing works', heading: 'Rates are charged in 30-minute increments', intro: 'Confirm a truck and crew package, then time on site is counted in half-hours.', paragraphs: [
@@ -7879,7 +7880,7 @@ const priorityCommercialProfiles = {
         `ZQ Removals publishes its rates so the first two are easy to check: ${movingRates.smallTruck} for the small truck, ${movingRates.twoMenAndTruck} for 2 men and a truck, and ${movingRates.threeMenAndTruck} for 3 men and a truck. Ask any other removalist how a part-increment is counted, whether travel is charged and whether a rate includes GST, because those terms change the total as much as the headline rate does.`,
         'If you are working to a budget, the quickest saving is less time on site: boxes packed and labelled, furniture dismantled in advance and a short, clear carry from the truck to the door. The affordable moving guide linked below explains those preparation steps.',
       ] },
-      { type: 'html', module: 'pricing-budget-guide', eyebrow: 'Budget moves', heading: 'Cutting the hours on a budget move', intro: 'Each package has a set rate, so a budget move saves money by taking less time.', html: '<p>Our <a href="/cheap-removalists-adelaide/">guide to planning a budget move</a> covers the preparation that shortens a job, what a low quote can leave out, and how to describe a smaller load when you enquire.</p>' },
+      { type: 'html', module: 'pricing-budget-guide', eyebrow: 'Budget moves', heading: 'Compare the right rates for your move', intro: 'Each package has a set rate, so a budget move saves money by taking less time.', html: '<p>Our <a href="/cheap-removalists-adelaide/">guide to planning a budget move</a> covers the preparation that shortens a job, what a low quote can leave out, and how to describe a smaller load when you enquire.</p><p>For a household move, start with <a href="/house-removals-adelaide/">home moving options</a>. For business premises, request a <a href="/office-removals-adelaide/">written office moving quote</a>. If the move needs to happen today, <a href="/same-day-removalists-adelaide/">call to check availability</a> before making plans.</p>' },
       { type: 'html', module: 'pricing-suburb-links', eyebrow: 'Local move pages', heading: 'Access notes for popular inner-city suburbs', intro: 'Time on site depends on access, so these suburb pages list what to check at each address before you request a quote.', html: '<div class="inline-link-group" style="justify-content: flex-start;"><a href="/removalists-hyde-park/">Hyde Park removalists</a><a href="/removalists-unley-park/">Unley Park home moves</a><a href="/removalists-malvern/">Malvern removalists</a><a href="/removalists-medindie/">Medindie house moves</a><a href="/removalists-toorak-gardens/">Toorak Gardens moving help</a><a href="/removalists-kensington-gardens/">Kensington Gardens family moves</a></div>' },
       { type: 'text', module: 'move-planning', eyebrow: 'What changes the total', heading: 'What changes the time on site', intro: 'The rate is fixed. The time on site is the variable.', paragraphs: [
         'These are time-based rates, not a fixed total for every move. Volume, stairs, lifts, parking, carry distance and packing change the time, and a prepared inventory with clear access shortens the job.',
@@ -7916,7 +7917,7 @@ const priorityCommercialProfiles = {
       ] },
       { type: 'html', module: 'budget-rates-reference', eyebrow: 'Published rates', heading: 'Check the rate table before you compare quotes', intro: 'The steps on this page reduce time on site. The prices page shows what that time costs.', html: '<p>The <a href="/removalists-adelaide-prices/">full rate table and billing examples</a> show each package per 30 minutes, how time is billed in half-hours, the call-out charge for each truck and example totals at the published rates.</p>' },
       { type: 'text', module: 'budget-small', eyebrow: 'Smaller jobs', heading: 'Not every job needs a full house move', paragraphs: [
-        'If you are moving a few large items or a small unit, say so in your enquiry and ask which crew size and time suit a smaller job.',
+        'If you are moving a few large items or a small unit, list the largest pieces and any stairs before asking which truck and crew suit the load. Include packing or dismantling you need help with so the quote covers the work you expect.',
       ] },
     ],
     faqs: [
