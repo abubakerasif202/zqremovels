@@ -1,7 +1,7 @@
 import { web3formsEndpoint, web3formsFields } from '../site-src/data/web3forms.mjs';
 import { clearanceBuildMode, clearanceReadiness } from '../lib/clearance/activation.server.mjs';
 import { clearanceProviderSettings } from '../lib/clearance/provider.server.mjs';
-import { clearanceGalleryFiles, clearancePreviewPages, clearanceReleasePages, renderClearanceHome, renderClearanceShell } from '../site-src/data/clearance-pages.mjs';
+import { clearanceGalleryFiles, clearancePreviewPages, clearanceReleasePages, renderClearanceShell } from '../site-src/data/clearance-pages.mjs';
 import { copyFile, cp, mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -56,7 +56,7 @@ const astroLocalReview = invokedScript === astroExecutable &&
   process.argv[process.argv.indexOf('--outDir') + 1] === localReviewRoot;
 const clearanceMode = clearanceBuildMode(process.env, { localReview: explicitLocalReview || astroLocalReview });
 export const showClearanceNavigation = clearanceMode !== 'off';
-const clearanceReview = ['local-review', 'hosted-review'].includes(clearanceMode);
+export const clearanceReview = ['local-review', 'hosted-review'].includes(clearanceMode);
 if (explicitLocalReview && clearanceMode !== 'local-review') {
   throw new Error('The local clearance review command is not available in Vercel builds.');
 }
@@ -269,7 +269,8 @@ const verifiedPricingMetadata = new Map([
 
 function applyVerifiedSeoPolicy(page) {
   const output = page.output.replace(/\\/g, '/');
-  const override = verifiedPricingMetadata.get(output);
+  const clearanceMetadata = showClearanceNavigation ? page.clearanceMetadata : undefined;
+  const override = clearanceMetadata || verifiedPricingMetadata.get(output);
   if (override) {
     Object.assign(page, override);
     page.ogTitle = override.title || page.title;
@@ -281,7 +282,18 @@ function applyVerifiedSeoPolicy(page) {
   const normalizeEntityId = (value) => typeof value === 'string'
     ? value.replaceAll('https://zqremovalsadelaide.com.au/#business', 'https://zqremovalsadelaide.com.au/#movingcompany')
     : value;
-  page.jsonLd = (page.jsonLd || []).map(normalizeEntityId);
+  page.jsonLd = (page.jsonLd || []).map((block) => {
+    const normalized = normalizeEntityId(block);
+    if (!clearanceMetadata) return normalized;
+    const schema = JSON.parse(normalized);
+    for (const node of schema['@graph'] || [schema]) {
+      if (node['@type'] === 'WebPage') {
+        node.name = clearanceMetadata.title;
+        node.description = clearanceMetadata.description;
+      }
+    }
+    return JSON.stringify(schema);
+  });
 }
 
 function stripTags(value = '') {
@@ -2869,14 +2881,9 @@ export async function runLegacyGenerator() {
         const isClearance = page.layout === 'clearance';
         const trackedHtml = isClearance ? normalizedHtml :
           decorateLeadTracking(applyVerifiedPricingLanguageToVisibleHtml(normalizedHtml), page);
-        // Keep the clearance offer outside the removalist pricing and attribution passes.
-        const commercialHtml = showClearanceNavigation && page.output === 'index.html'
-          ? trackedHtml.replace('<section class="zqh-section zqh-dark" id="why-zq"', anchor =>
-            renderClearanceHome(clearanceMode) + '\n' + anchor)
-          : trackedHtml;
         const responsiveHtml = responsiveVariants.size > 0
-          ? injectResponsiveSrcset(commercialHtml, responsiveVariants)
-          : commercialHtml;
+          ? injectResponsiveSrcset(trackedHtml, responsiveVariants)
+          : trackedHtml;
         const finalHtml = retainVisibleFaqSchema(versionPerformanceAssetReferences(discloseIllustrations(responsiveHtml), assetVersion), isClearance);
 
         await writeFile(actualPath, `${finalHtml}\n`, 'utf8');
@@ -2942,7 +2949,8 @@ body.page-home .zq-v2-home{overflow:clip;color:var(--zq-v2-ink);background:var(-
 body.page-home .zq-v2-hero{position:relative;padding:clamp(2.7rem,5vw,4.4rem) 0 clamp(4rem,7vw,6rem)}body.page-home .zq-v2-hero:before{position:absolute;inset:0 0 auto;height:68%;background:var(--zq-v2-mint);content:""}
 body.page-home .zq-v2-hero-grid{position:relative;display:grid;grid-template-columns:minmax(0,.88fr) minmax(34rem,1.12fr);align-items:center;gap:clamp(2rem,5vw,4.5rem)}body.page-home .zq-v2-home h1{margin:0;max-width:11ch;color:var(--zq-v2-ink);font-family:var(--font-heading);font-size:clamp(3rem,5.8vw,5.25rem);line-height:1.04;letter-spacing:-.045em}
 body.page-home .zq-v2-quote-panel{overflow:hidden;border:1px solid var(--zq-v2-border);border-radius:1.35rem;background:var(--zq-v2-surface);box-shadow:0 24px 70px rgba(7,23,19,.16)}body.page-home .zq-v2-quote-media{min-height:14.5rem;overflow:hidden;background:var(--zq-v2-mint)}body.page-home .zq-v2-quote-form{padding:1.5rem;color:var(--zq-v2-ink);background:var(--zq-v2-surface)}
-@media(max-width:1120px){body.page-home .desktop-nav,body.page-home .header-actions{display:none}body.page-home .mobile-nav{display:block}body.page-home .zq-v2-hero-grid{grid-template-columns:1fr}}
+@media(max-width:1100px){body.page-home .desktop-nav,body.page-home .header-actions{display:none}body.page-home .mobile-nav{display:block}}
+@media(max-width:1120px){body.page-home .zq-v2-hero-grid{grid-template-columns:1fr}}
 @media(max-width:640px){body.page-home .zq-v2-home .container{width:min(calc(100% - 24px),1220px)}body.page-home .zq-v2-home h1{font-size:clamp(2.65rem,14vw,4rem)}}
 `);
 
@@ -3013,8 +3021,10 @@ export function renderHead(page, content) {
     // Measured with applied slow-4G throttling: LCP -325 to -520 ms on four page types with CLS unchanged at 0.
 
     if (page.output === 'index.html') {
-      tags.push('<link rel="preload" as="image" href="/media/premium-template-hero-mobile.webp" type="image/webp" fetchpriority="low" media="(max-width: 760px)" />');
-      tags.push('<link rel="preload" as="image" href="/media/premium-template-hero.webp" type="image/webp" fetchpriority="high" media="(min-width: 761px)" />');
+      if (!showClearanceNavigation) {
+        tags.push('<link rel="preload" as="image" href="/media/premium-template-hero-mobile.webp" type="image/webp" fetchpriority="low" media="(max-width: 760px)" />');
+        tags.push('<link rel="preload" as="image" href="/media/premium-template-hero.webp" type="image/webp" fetchpriority="high" media="(min-width: 761px)" />');
+      }
       tags.push(`<link rel="stylesheet" href="/${performanceStylesheetNames.home}" />`);
     } else if (page.output === 'contact-us/index.html') {
       tags.push(`<link rel="stylesheet" href="/${performanceStylesheetNames.contact}" />`);
@@ -4395,7 +4405,12 @@ function isServiceHeroRoute(output) {
 
 export function transformContent(content, page) {
   if (page.layout === 'clearance') return renderClearanceShell(content, page);
-  let next = renderSuburbPage(page) || content;
+  // Resolve service availability before extracting headings, FAQ schema and links.
+  let next = (renderSuburbPage(page) || content)
+    .replace(/<!-- zq:clearance-(enabled|disabled) -->([\s\S]*?)<!-- \/zq:clearance-\1 -->/g,
+      (_match, state, html) => showClearanceNavigation === (state === 'enabled') ? html : '')
+    .replaceAll('{{PHASE14_CLEARANCE_REVIEW_NOTICE}}', clearanceReview ? '<p>Clearance preview — online enquiries are not sent.</p>' : '')
+    .replaceAll('{{PHASE14_CLEARANCE_QUOTE_LABEL}}', clearanceReview ? 'Preview the clearance enquiry' : 'Get a House Clearance Quote');
   next = next.replaceAll('href="/#quote-form"', 'href="/contact-us/#quote-form"');
   next = next.replace(/\/contact-us(?:\/contact-us)+\/#quote-form/g, '/contact-us/#quote-form');
   next = next.replace(/<script\b[^>]*type="application\/ld\+json"[^>]*>[\s\S]*?<\/script>/gi, '');

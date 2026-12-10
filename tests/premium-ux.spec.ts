@@ -64,7 +64,7 @@ for (const width of [320, 360, 375, 390, 414, 768, 820, 1024, 1150, 1280, 1440, 
   }
 }
 
-test('mobile navigation traps keyboard focus, restores it and unlocks on resize', async ({ page }) => {
+test('mobile navigation traps keyboard focus, restores it and unlocks on resize', async ({ page, browserName }) => {
   await page.setViewportSize({ width: 390, height: 740 });
   await page.goto('/');
   const trigger = page.locator('.mobile-menu-trigger');
@@ -89,9 +89,15 @@ test('mobile navigation traps keyboard focus, restores it and unlocks on resize'
   await expect(page.locator('main')).not.toHaveAttribute('inert', '');
   const clearance = page.locator('.desktop-nav .clearance-nav');
   await clearance.locator('summary').press('Enter');
-  await expect(clearance.getByRole('link', { name: 'All clearance services' })).toBeVisible();
-  await page.keyboard.press('Tab');
-  await expect(clearance.getByRole('link', { name: 'All clearance services' })).toBeFocused();
+  const allClearance = clearance.getByRole('link', { name: 'All clearance services' });
+  await expect(allClearance).toBeVisible();
+  // Windows WebKit omits links from native Tab traversal.
+  if (browserName === 'webkit' && process.platform === 'win32') {
+    await allClearance.focus();
+  } else {
+    await page.keyboard.press('Tab');
+  }
+  await expect(allClearance).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(clearance.locator('summary')).toBeFocused();
 });
@@ -164,13 +170,16 @@ test('clearance illustration and navigation work without scripts', async ({ brow
     await page.goto(baseURL!);
     const section = page.locator('#property-clearance');
     await section.scrollIntoViewIfNeeded();
-    await expect(section.getByRole('heading', { name: 'Complete Property Clearance in Adelaide' })).toBeVisible();
-    await expect(section.getByRole('article')).toHaveCount(4);
-    await expect.poll(() => section.locator('img').evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
-    await expect(section.locator('figcaption')).toContainText('Illustrative assessment plan');
+    await expect(section.getByRole('heading', { name: 'Need a property cleared?' })).toBeVisible();
+    await expect(section.getByRole('article')).toHaveCount(6);
+    await expect.poll(() => page.locator('.zqh-clearance-hero-visual img').evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+    await expect(page.locator('.zqh-dual-hero figcaption')).toHaveText('Illustrative scene, not a photograph of a ZQ job.');
     await page.goto(baseURL + '/property-clearance-adelaide/');
-    await page.locator('.clearance-service-nav summary').click();
-    await expect(page.getByRole('link', { name: 'Senior Downsizing', exact: true }).first()).toBeVisible();
+    const navigation = page.getByRole('navigation', { name: 'Mobile navigation' });
+    await navigation.getByText('Menu', { exact: true }).click();
+    const downsizing = navigation.getByRole('link', { name: 'Senior Downsizing', exact: true });
+    await expect(downsizing).toBeVisible();
+    await expect(downsizing).toHaveAttribute('href', '/downsizing-services-adelaide/');
   } finally {
     await context.close();
   }

@@ -24,18 +24,27 @@
   </svg>
 
   <!-- Premium template hero; the existing estimator retains its quote hand-off. -->
-  <section class="zqh-hero" aria-labelledby="home-hero-title">
+  <section class="zqh-hero<!-- zq:clearance-enabled --> zqh-dual-hero<!-- /zq:clearance-enabled -->" aria-labelledby="home-hero-title">
     <div class="container zqh-hero-grid">
       <div class="zqh-hero-copy">
-        <p class="zqh-eyebrow">Adelaide local and interstate removalists</p>
-        <h1 id="home-hero-title">Removalists Adelaide,<br />planned properly.</h1>
-        <p class="zqh-lead">Your Adelaide removalists for home, furniture, office and interstate moves. Tell our moving company what needs moving and where, so we can plan the crew and access.</p>
+        <!-- zq:clearance-enabled --><p class="zqh-eyebrow">Adelaide removals &amp; property clearance</p><!-- /zq:clearance-enabled -->
+        <!-- zq:clearance-disabled --><p class="zqh-eyebrow">Adelaide local and interstate removalists</p><!-- /zq:clearance-disabled -->
+        <h1 id="home-hero-title"><!-- zq:clearance-enabled -->Professional Removalists &amp; <span>House Clearance</span> in Adelaide<!-- /zq:clearance-enabled --><!-- zq:clearance-disabled -->Removalists Adelaide,<br />planned properly.<!-- /zq:clearance-disabled --></h1>
+        <!-- zq:clearance-enabled -->
+        <p class="zqh-lead">Moving home, relocating your business or clearing a property? Tell us what needs to go and whether it’s moving to a new address or needs to be cleared.</p>
+        <div class="zqh-actions">
+          <a class="zq-v2-button zq-v2-button-primary" href="/get-clearance-quote/?service=full" data-clearance-action>{{PHASE14_CLEARANCE_QUOTE_LABEL}} <svg aria-hidden="true"><use href="#zq-i-arrow" /></svg></a>
+          <a class="zq-v2-button zq-v2-button-outline zqh-moving-cta" href="#quote-form" data-lead-event="quote_cta_click" data-lead-location="homepage">Get a Moving Quote</a>
+          <a class="zqh-home-call" href="tel:+61433819989" data-lead-event="phone_click" data-lead-location="homepage"><svg aria-hidden="true"><use href="#zq-i-phone" /></svg>Call 0433 819 989</a>
+        </div>
+        <!-- /zq:clearance-enabled -->
+        <!-- zq:clearance-disabled --><p class="zqh-lead">Your Adelaide removalists for home, furniture, office and interstate moves. Tell our moving company what needs moving and where, so we can plan the crew and access.</p>
         <div class="zqh-actions">
           <a class="zq-v2-button zq-v2-button-primary" href="#quote-form" data-lead-event="quote_cta_click" data-lead-location="homepage">Get a Free Quote <svg aria-hidden="true"><use href="#zq-i-arrow" /></svg></a>
           <a class="zq-v2-button zq-v2-button-outline" href="tel:+61433819989" data-lead-event="phone_click" data-lead-location="homepage"><svg aria-hidden="true"><use href="#zq-i-phone" /></svg>Call 0433 819 989</a>
           <a class="zq-v2-button zq-v2-button-outline" href="/removalists-adelaide/">Explore Adelaide moving services</a>
-        </div>
-        <div class="zqh-review-highlight">
+        </div><!-- /zq:clearance-disabled -->
+        {{PHASE14_CLEARANCE_REVIEW_NOTICE}}<div class="zqh-review-highlight">
           <a class="google-review-badge google-review-badge-compact" href="{{google.profileUrl}}" target="_blank" rel="noopener noreferrer">
             <span class="zqh-review-eyebrow">Customer reviews on Google</span>
             <span class="google-review-stars" role="img" aria-label="5 out of 5 stars"><span aria-hidden="true">&#9733;</span><span aria-hidden="true">&#9733;</span><span aria-hidden="true">&#9733;</span><span aria-hidden="true">&#9733;</span><span aria-hidden="true">&#9733;</span></span>
@@ -44,8 +53,112 @@
           </a>
           <label class="zqh-review-motion"><input type="checkbox" id="review-motion-pause" /> Pause animation</label>
         </div>
-        <p class="zqh-hero-proof"><svg aria-hidden="true"><use href="#zq-i-check" /></svg><span><strong>Adelaide-based team</strong> · Small-truck moves from {{rates.smallTruck}}</span></p>
+        <!-- zq:clearance-disabled --><p class="zqh-hero-proof"><svg aria-hidden="true"><use href="#zq-i-check" /></svg><span><strong>Adelaide-based team</strong> · Small-truck moves from {{rates.smallTruck}}</span></p><!-- /zq:clearance-disabled -->
       </div>
+
+      <!-- zq:clearance-enabled -->
+      <figure class="zqh-clearance-hero-visual">
+        <img src="/media/house-clearance-home-960w.webp" srcset="/media/house-clearance-home-480w.webp 480w, /media/house-clearance-home-960w.webp 960w" sizes="(max-width: 740px) 92vw, (max-width: 1000px) 76vw, (max-width: 1480px) 42vw, 610px" width="960" height="640" alt="Armchair and boxes in a living room prepared for clearance" fetchpriority="high" decoding="async" />
+        <figcaption>Illustrative scene, not a photograph of a ZQ job.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="zqh-section zqh-division-section" aria-labelledby="home-division-title">
+    <div class="container">
+      <div class="zqh-division-heading">
+        <div><p class="zqh-eyebrow">One Adelaide team, two services</p><h2 id="home-division-title">Are you clearing or moving?</h2></div>
+        <p>Choose the service that fits your job. Our team quotes clearance and moving separately.</p>
+      </div>
+      <div class="zqh-division-grid">
+        <article class="zqh-division-card zqh-division-clearance">
+          <span class="zqh-icon"><svg aria-hidden="true"><use href="#zq-i-home" /></svg></span>
+          <div>
+            <h3>House &amp; property clearance</h3>
+            <p>Clear selected rooms or an entire property. Tell us what should stay, what needs removing and when you need access.</p>
+            <a href="/property-clearance-adelaide/" class="zqh-division-link" data-clearance-action>Explore house clearance <span aria-hidden="true">→</span></a>
+          </div>
+        </article>
+        <article class="zqh-division-card">
+          <span class="zqh-icon"><svg aria-hidden="true"><use href="#zq-i-truck" /></svg></span>
+          <div>
+            <h3>Removals &amp; relocations</h3>
+            <p>Move what you’re keeping to a new home, office or interstate destination. Start with the pickup and delivery details.</p>
+            <a href="/removalists-adelaide/" class="zqh-division-link">Explore Adelaide removals <span aria-hidden="true">→</span></a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="zqh-section zqh-clearance-feature clearance-launch" id="property-clearance" aria-labelledby="clearance-launch-title">
+    <div class="container">
+      <div class="zqh-clearance-heading">
+        <div>
+          <p class="zqh-eyebrow">ZQ House Clearance</p>
+          <h2 id="clearance-launch-title">Need a property cleared?</h2>
+          <p class="zqh-lead">Preparing for sale, managing a deceased estate or helping someone downsize? We assess the belongings, access and timing, then agree what stays and what goes before quoting.</p>
+          <div class="zqh-actions">
+            <a class="zq-v2-button zq-v2-button-primary" href="/get-clearance-quote/?service=full" data-clearance-action>{{PHASE14_CLEARANCE_QUOTE_LABEL}}</a>
+            <a class="zqh-division-link" href="/house-clearance-prices-adelaide/" data-clearance-action>See how clearance is priced <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+        <ol class="zqh-clearance-steps" aria-label="How clearance works">
+          <li><strong>Describe the job</strong><span>Share the suburb, rooms or items, access and any deadline.</span></li>
+          <li><strong>Agree what goes</strong><span>Tell us what to keep and who can approve removal.</span></li>
+          <li><strong>Review your quote</strong><span>Check the scope, disposal arrangements and any exclusions before booking.</span></li>
+        </ol>
+      </div>
+      <ul class="zqh-clearance-categories" aria-label="House clearance services">
+        <li><article>
+          <span class="zqh-icon"><svg aria-hidden="true"><use href="#zq-i-home" /></svg></span>
+          <h3>Full &amp; partial house clearance</h3>
+          <p>Clear a whole property or only nominated rooms. Mark fixtures and belongings to leave in place.</p>
+          <a class="zqh-division-link" href="/property-clearance-adelaide/" data-clearance-action>Plan a house clearance <span aria-hidden="true">→</span></a>
+        </article></li>
+        <li><article>
+          <span class="zqh-icon"><svg aria-hidden="true"><use href="#zq-i-calendar" /></svg></span>
+          <h3>Deceased estate clearance</h3>
+          <p>Give families and authorised representatives time to identify keepsakes, documents and items not yet agreed.</p>
+          <a class="zqh-division-link" href="/deceased-estate-clearance-adelaide/" data-clearance-action>Plan an estate clearance <span aria-hidden="true">→</span></a>
+        </article></li>
+        <li><article>
+          <span class="zqh-icon"><svg aria-hidden="true"><use href="#zq-i-couch" /></svg></span>
+          <h3>Furniture &amp; household contents</h3>
+          <p>List unwanted bulky pieces and where they sit. Stairs, lifts and dismantling may change the scope.</p>
+          <a class="zqh-division-link" href="/furniture-disposal-adelaide/" data-clearance-action>Explore furniture disposal <span aria-hidden="true">→</span></a>
+        </article></li>
+        <li><article>
+          <span class="zqh-icon"><svg aria-hidden="true"><use href="#zq-i-storage" /></svg></span>
+          <h3>Garage &amp; shed clearance</h3>
+          <p>Identify shelving, tools and stored items to keep. Flag unknown containers or hazardous materials without moving them.</p>
+          <a class="zqh-division-link" href="/garage-clearance-adelaide/" data-clearance-action>Explore garage clearance <span aria-hidden="true">→</span></a>
+        </article></li>
+        <li><article>
+          <span class="zqh-icon"><svg aria-hidden="true"><use href="#zq-i-building" /></svg></span>
+          <h3>Rental property clearance</h3>
+          <p>Scope unwanted contents around a handover date. Confirm who can instruct the work and which fixtures must stay.</p>
+          <a class="zqh-division-link" href="/rental-property-clearance-adelaide/" data-clearance-action>Plan a rental clearance <span aria-hidden="true">→</span></a>
+        </article></li>
+        <li><article>
+          <span class="zqh-icon"><svg aria-hidden="true"><use href="#zq-i-box" /></svg></span>
+          <h3>Downsizing clearance</h3>
+          <p>Start with what fits in the next home, then list what to assess separately for clearance.</p>
+          <a class="zqh-division-link" href="/downsizing-services-adelaide/" data-clearance-action>Explore downsizing support <span aria-hidden="true">→</span></a>
+        </article></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="zqh-hero zqh-moving-estimator" aria-labelledby="hero-estimator-title">
+    <div class="container zqh-hero-grid">
+      <div class="zqh-estimator-intro">
+        <p class="zqh-eyebrow">The removals division</p>
+        <h2>Moving what you’re keeping?</h2>
+        <p class="zqh-lead">Start a move brief to compare local truck and crew options. For an interstate or office move, choose the matching scope.</p>
+        <p class="zqh-estimator-note">Planning a clearance instead? <a href="/property-clearance-adelaide/" data-clearance-action>See how a clearance is assessed</a> before requesting a separate quote.</p>
+      </div>
+  <!-- /zq:clearance-enabled -->
 
       <div class="zq-hero-estimator zqh-estimate-card" id="hero-estimator">
         <div class="zqh-estimate-head">
@@ -513,7 +626,7 @@
       <div class="zqh-faq-intro">
         <p class="zqh-eyebrow">Frequently asked questions</p>
         <h2 id="faq-title">Useful answers before you book.</h2>
-        <p class="zqh-lead">Have a move-specific question? Call the team, ask the AI receptionist or include it in your quote request.</p>
+        <p class="zqh-lead"><!-- zq:clearance-enabled -->Not sure whether to request a move or a clearance? Call the team to discuss what needs to happen with the items.<!-- /zq:clearance-enabled --><!-- zq:clearance-disabled -->Have a move-specific question? Call the team, ask the AI receptionist or include it in your quote request.<!-- /zq:clearance-disabled --></p>
         <div class="zqh-actions">
           <a class="zq-v2-button zq-v2-button-dark" href="tel:+61433819989"><svg aria-hidden="true"><use href="#zq-i-phone" /></svg>Call 0433 819 989</a>
           <button type="button" onclick="window.toggleZqChat?.(true)" class="zq-v2-button zq-v2-button-outline"><svg aria-hidden="true"><use href="#zq-i-sparkle" /></svg>Ask AI Receptionist</button>
@@ -521,6 +634,10 @@
       </div>
 
       <div class="zqh-faq-list faq-section">
+        <!-- zq:clearance-enabled -->
+        <details><summary>Can I clear just part of a property?</summary><div><p>Yes. Tell us which rooms or items to clear and which belongings must stay. See what to include in a <a href="/property-clearance-adelaide/#partial-clearance" data-clearance-action>partial clearance brief</a>.</p></div></details>
+        <details><summary>Do moving rates apply to clearance?</summary><div><p>No. The clearance quote considers the contents, crew, vehicle, access and disposal arrangements. See <a href="/house-clearance-prices-adelaide/" data-clearance-action>what affects house clearance costs</a>.</p></div></details>
+        <!-- /zq:clearance-enabled -->
         <details itemscope itemtype="https://schema.org/Question"><summary itemprop="name">How much do removalists cost in Adelaide?</summary><div itemprop="acceptedAnswer" itemscope itemtype="https://schema.org/Answer"><p itemprop="text">Cost depends on the move scope, access, distance, timing and items involved. Share those details so ZQ Removals can prepare a quote for your move.</p></div></details>
         <details itemscope itemtype="https://schema.org/Question"><summary itemprop="name">How early should I book?</summary><div itemprop="acceptedAnswer" itemscope itemtype="https://schema.org/Answer"><p itemprop="text">Book as early as you can once your date is known. Scheduling depends on crew, vehicle and route availability, so confirm your preferred date through the quote process.</p></div></details>
         <details itemscope itemtype="https://schema.org/Question"><summary itemprop="name">Do you offer packing services?</summary><div itemprop="acceptedAnswer" itemscope itemtype="https://schema.org/Answer"><p itemprop="text">Yes. Tell us which rooms or items need packing or unpacking so the work, materials and timing can be included in the move scope.</p></div></details>
@@ -538,10 +655,17 @@
     <div class="container zqh-quote-grid">
       <div class="zqh-quote-copy">
         <p class="zqh-eyebrow">Ready when the details are</p>
-        <h2 id="final-cta-title">Planning a move in Adelaide? Get your free ZQ Removals quote today.</h2>
+        <h2 id="final-cta-title"><!-- zq:clearance-enabled -->Moving or clearing a property? Start with the right quote.<!-- /zq:clearance-enabled --><!-- zq:clearance-disabled -->Planning a move in Adelaide? Get your free ZQ Removals quote today.<!-- /zq:clearance-disabled --></h2>
         <p class="zqh-lead">Tell ZQ Removals where you are going and what the move involves. We will respond after reviewing your move details.</p>
         <a class="zqh-phone" href="tel:+61433819989" aria-label="Call ZQ Removals on 0433 819 989"><svg aria-hidden="true"><use href="#zq-i-phone" /></svg>0433 819 989</a>
         <p class="zqh-note">{{business.hours}} {{business.availability}} Response follows move-scope review. Local Adelaide moves &middot; Interstate relocations &middot; Packing support.</p>
+        <!-- zq:clearance-enabled -->
+        <div class="zqh-quote-clearance">
+          <h3>Clearing a property instead?</h3>
+          <p>Use the separate clearance enquiry to share the property, items, access and timing. The moving form is for items going to a new address.</p>
+          <a class="zq-v2-button zq-v2-button-primary" href="/get-clearance-quote/?service=full" data-clearance-action>{{PHASE14_CLEARANCE_QUOTE_LABEL}}</a>
+        </div>
+        <!-- /zq:clearance-enabled -->
       </div>
 
       <div class="zqh-quote-panel">

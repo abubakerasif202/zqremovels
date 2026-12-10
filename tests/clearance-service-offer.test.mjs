@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { clearanceReleasePages, renderClearanceHome } from '../site-src/data/clearance-pages.mjs';
+import { clearanceReleasePages } from '../site-src/data/clearance-pages.mjs';
 
 // Owner-confirmed (Dec 2026): ZQ donates usable items at no extra cost and offers
 // property cleaning and storage. ZQ does not buy or sell belongings.
@@ -10,8 +10,8 @@ const text = (entry) => (entry.contentHtml || '').replace(/<[^>]+>/g, ' ');
 
 test('hub presents donation, cleaning and storage as part of the clearance offer', () => {
   const hub = page('property-clearance-adelaide');
-  assert.match(hub.description, /donated/i);
-  assert.match(hub.description, /cleaning and storage/i);
+  assert.match(hub.description, /house clearance in Adelaide/i);
+  assert.match(hub.description, /assessed quote/i);
   assert.ok(hub.description.length <= 160, 'meta description too long');
   const body = text(hub);
   assert.match(body, /Clear, donate, clean and store/);
@@ -39,8 +39,4 @@ test('copy makes no price, tip-fee or named-charity claims for the new services'
     assert.doesNotMatch(body, /\$\s*\d/);
     assert.doesNotMatch(body, /tip fees? (?:included|free)|bond[- ]back guarantee|Vinnies|Salvos|Salvation Army/i);
   }
-});
-
-test('homepage clearance band mentions donation and optional cleaning and storage', () => {
-  assert.match(renderClearanceHome('live'), /usable items donated and optional cleaning and storage/);
 });

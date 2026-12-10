@@ -12,7 +12,7 @@ const axe = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 const overflow = () => document.documentElement.scrollWidth > window.innerWidth;
 
 async function openClearanceNavigation(page: Page) {
-  if ((page.viewportSize()?.width ?? 0) < 1101) {
+  if ((page.viewportSize()?.width ?? 0) <= 1100) {
     await page.locator('.mobile-menu-trigger').click();
   } else {
     await page.locator('.desktop-nav .clearance-nav summary').click();
@@ -247,17 +247,27 @@ test('native validation prevents an incomplete clearance submission', async ({ p
   expect(requests).toEqual([]);
 });
 
-test('home preview adds clearance navigation and four cards while keeping the moving offer', async ({ page }, info) => {
+test('home makes house clearance visible early and keeps the moving quote separate', async ({ page }, info) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/removalists/i);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Professional Removalists & House Clearance in Adelaide');
+  const hero = page.locator('.zqh-dual-hero');
+  await expect(hero.getByText('Clearance preview — online enquiries are not sent.')).toBeVisible();
+  await expect(hero.getByRole('link', { name: 'Preview the clearance enquiry' })).toHaveAttribute('href', '/get-clearance-quote/?service=full');
+  await expect(hero.getByRole('link', { name: 'Get a Moving Quote' })).toHaveAttribute('href', '#quote-form');
+  const earlySections = page.locator('main > section');
+  await expect(earlySections.nth(2)).toHaveAttribute('id', 'property-clearance');
+  if ((page.viewportSize()?.width ?? 0) <= 1100) {
+    const shortcuts = page.getByRole('navigation', { name: 'House clearance shortcuts' });
+    await expect(shortcuts.getByRole('link', { name: 'House Clearance', exact: true })).toBeVisible();
+    await expect(shortcuts.locator('a[href="/get-clearance-quote/"]')).toBeVisible();
+  }
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex,nofollow');
   const section = page.locator('#property-clearance');
-  await expect(section.getByRole('heading', { level: 2 })).toHaveText(/Complete Property Clearance in Adelaide/);
-  await expect(section.getByText(/written fixed-price quotation/)).toBeVisible();
+  await expect(section.getByRole('heading', { level: 2 })).toHaveText(/Need a property cleared\?/);
   await expect(section.getByText(/hourly-rate quotation/)).toHaveCount(0);
   await expect(section.locator('a[data-lead-event]')).toHaveCount(0);
-  await expect(section.getByRole('heading', { level: 3 })).toHaveCount(4);
-  await expect(section.getByRole('link', { name: 'Preview the clearance enquiry' })).toHaveAttribute('href', '/get-clearance-quote/');
+  await expect(section.getByRole('heading', { level: 3 })).toHaveCount(6);
+  await expect(section.getByRole('link', { name: 'Preview the clearance enquiry' })).toHaveAttribute('href', '/get-clearance-quote/?service=full');
   const nav = await openClearanceNavigation(page);
   await expect(nav.getByRole('link')).toHaveCount(12);
   await expect(nav.locator('a[href="/property-clearance-adelaide/"]')).toHaveCount(1);
@@ -266,6 +276,7 @@ test('home preview adds clearance navigation and four cards while keeping the mo
     await expect(nav.locator(`a[href="/${slug}/"]`)).toBeVisible();
   }
   await expect(nav.getByRole('link', { name: 'Partial Property Clearances' })).toHaveAttribute('href', '/property-clearance-adelaide/#partial-clearance');
+  expect((await clearanceAccessibility(page)).filter(({ rule }) => rule === 'color-contrast')).toEqual([]);
   // Measure both the header on this viewport and the clearance section.
   expect(await page.evaluate(overflow)).toBe(false);
   if (process.env.ZQ_CLEARANCE_SCREENSHOTS && ['chromium-375', 'chromium-desktop'].includes(info.project.name)) {

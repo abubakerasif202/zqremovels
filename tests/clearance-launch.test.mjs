@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { clearanceBuildMode, approvedClearanceRelease } from '../lib/clearance/activation.server.mjs';
-import { clearanceReleasePages, clearanceNavigation, renderClearanceHome, renderClearanceShell } from '../site-src/data/clearance-pages.mjs';
+import { clearanceReleasePages, clearanceNavigation, renderClearanceShell } from '../site-src/data/clearance-pages.mjs';
 import { clearanceLinkTargets } from './helpers/clearance-routes.mjs';
 
 const evidence = { serviceScope: true, publicRelease: true, indexableRoutes: true, durableAdmission: true, customerMail: true, staffMail: true };
@@ -67,9 +67,6 @@ test('every published clearance page is indexable only when indexing is on, and 
   }
   assert.ok(pages.find(page => page.output === 'property-clearance-adelaide/index.html').jsonLd.map(JSON.parse).some(block => block['@type'] === 'Service'));
   for (const [, href] of clearanceNavigation) assert.ok(routes.has(href.split('#')[0]), href);
-  assert.match(renderClearanceHome('local-review'), /clearance-launch-title/);
-  assert.equal(renderClearanceHome('off'), '');
-  assert.doesNotMatch(renderClearanceHome('live'), /<h1\b|data-lead-event/);
 });
 
 test('the four approved services have distinct metadata and exactly one Service and BreadcrumbList', () => {

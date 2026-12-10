@@ -2,7 +2,7 @@
 import { businessIdentity, businessOpeningHours, googleReviews } from '../../site-src/data/business.mjs';
 import { renderAgencyCreditHtml } from '../../site-src/data/agency-credit.mjs';
 
-const { clearance = false, clearanceContact } = Astro.props;
+const { clearance = false, clearanceReview = false, clearanceContact } = Astro.props;
 const currentYear = new Date().getFullYear();
 const agencyCreditHtml = renderAgencyCreditHtml();
 ---
@@ -36,13 +36,12 @@ const agencyCreditHtml = renderAgencyCreditHtml();
     </div>
 
     <details class="footer-navigation">
-      <summary>Services, areas and moving guides</summary>
-      <div class="footer-link-groups">
+      <summary>{clearance ? 'Removals, house clearance, areas and guides' : 'Services, areas and moving guides'}</summary>
+      <div class:list={['footer-link-groups', { 'footer-link-groups-clearance': clearance }]}>
         <div class="footer-panel">
           <h2 class="footer-title footer-title-styled">Services</h2>
           <ul class="footer-link-list">
             <li><a href="/house-removals-adelaide/">Home move services</a></li>
-            {clearance && <li><a href="/property-clearance-adelaide/">House clearance</a></li>}
             <li><a href="/furniture-removalists-adelaide/">Furniture handling support</a></li>
             <li><a href="/office-removals-adelaide/">Office relocation planning</a></li>
             <li><a href="/apartment-removalists-adelaide/">Apartment access planning</a></li>
@@ -93,6 +92,18 @@ const agencyCreditHtml = renderAgencyCreditHtml();
             <li><a href="/contact-us/#quote-form">Start Move Brief</a></li>
           </ul>
         </div>
+
+        {clearance && <div class="footer-panel footer-clearance-panel">
+          <h2 class="footer-title footer-title-styled">House Clearance Services</h2>
+          <ul class="footer-link-list">
+            <li><a href="/property-clearance-adelaide/">House clearance</a></li>
+            <li><a href="/deceased-estate-clearance-adelaide/">Deceased estate clearance</a></li>
+            <li><a href="/furniture-disposal-adelaide/">Furniture disposal</a></li>
+            <li><a href="/garage-clearance-adelaide/">Garage and shed clearance</a></li>
+            <li><a href="/house-clearance-prices-adelaide/">Clearance pricing guide</a></li>
+            <li><a href="/get-clearance-quote/">{clearanceReview ? 'Preview the clearance enquiry' : 'Request a clearance quote'}</a></li>
+          </ul>
+        </div>}
 
         <div class="footer-panel" data-social-section hidden>
           <h2 class="footer-title footer-title-styled">Social</h2>

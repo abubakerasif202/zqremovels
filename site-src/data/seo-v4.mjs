@@ -7695,10 +7695,21 @@ function renderSuburbReviewProof(slug) {
   });
 }
 
+const suburbClearanceContext = {
+  'adelaide-cbd': 'If unwanted furniture will not go to the next address, tell our <a href="/furniture-disposal-adelaide/">furniture disposal service</a> about the booking window, lift size and the route to the loading bay.',
+  'andrews-farm': 'For an Andrews Farm property handover, separate items for the move from any garage or shed contents to clear. See what to list for a <a href="/garage-clearance-adelaide/">garage and shed clearance assessment</a>.',
+  'glenelg': 'For a Glenelg flat that needs clearing before handover, give the <a href="/rental-property-clearance-adelaide/">rental clearance team</a> the lift booking, inspection date and a list of any fittings that must stay.',
+  'salisbury': 'If you are clearing a Salisbury home as part of a downsizing move, list the pieces going to the new home separately from those that may be cleared. See the <a href="/downsizing-services-adelaide/">downsizing planning checklist</a>.',
+};
+
 function renderSuburbMoveBrief(slug) {
   const brief = suburbMoveBriefs[slug];
   const moveBrief = brief ? renderTextSection({ module: 'suburb-move-brief', ...brief }) : '';
-  return `${moveBrief}${renderSuburbReviewProof(slug)}`;
+  const clearanceCopy = suburbClearanceContext[slug];
+  const clearanceNote = clearanceCopy ? `<!-- zq:clearance-enabled -->
+<section class="section"><div class="container"><h2>Clearing belongings that are not moving?</h2><p>${clearanceCopy}</p></div></section>
+<!-- /zq:clearance-enabled -->` : '';
+  return `${moveBrief}${clearanceNote}${renderSuburbReviewProof(slug)}`;
 }
 
 // Curated nearby pages for the priority suburbs that use the shared suburb template. Pairs are adjacent suburbs or
@@ -7880,7 +7891,7 @@ const priorityCommercialProfiles = {
         `ZQ Removals publishes its rates so the first two are easy to check: ${movingRates.smallTruck} for the small truck, ${movingRates.twoMenAndTruck} for 2 men and a truck, and ${movingRates.threeMenAndTruck} for 3 men and a truck. Ask any other removalist how a part-increment is counted, whether travel is charged and whether a rate includes GST, because those terms change the total as much as the headline rate does.`,
         'If you are working to a budget, the quickest saving is less time on site: boxes packed and labelled, furniture dismantled in advance and a short, clear carry from the truck to the door. The affordable moving guide linked below explains those preparation steps.',
       ] },
-      { type: 'html', module: 'pricing-budget-guide', eyebrow: 'Budget moves', heading: 'Compare the right rates for your move', intro: 'Each package has a set rate, so a budget move saves money by taking less time.', html: '<p>Our <a href="/cheap-removalists-adelaide/">guide to planning a budget move</a> covers the preparation that shortens a job, what a low quote can leave out, and how to describe a smaller load when you enquire.</p><p>For a household move, start with <a href="/house-removals-adelaide/">home moving options</a>. For business premises, request a <a href="/office-removals-adelaide/">written office moving quote</a>. If the move needs to happen today, <a href="/same-day-removalists-adelaide/">call to check availability</a> before making plans.</p>' },
+      { type: 'html', module: 'pricing-budget-guide', eyebrow: 'Budget moves', heading: 'Compare the right rates for your move', intro: 'Each package has a set rate, so a budget move saves money by taking less time.', html: '<p>Our <a href="/cheap-removalists-adelaide/">guide to planning a budget move</a> covers the preparation that shortens a job, what a low quote can leave out, and how to describe a smaller load when you enquire.</p><p>For a household move, start with <a href="/house-removals-adelaide/">home moving options</a>. For business premises, request a <a href="/office-removals-adelaide/">written office moving quote</a>. If the move needs to happen today, <a href="/same-day-removalists-adelaide/">call to check availability</a> before making plans.</p><!-- zq:clearance-enabled --><p>These rates apply to moves. If items are staying behind, <a href="/house-clearance-prices-adelaide/">see how clearance quotes are calculated</a> separately for contents, access, labour and disposal.</p><!-- /zq:clearance-enabled -->' },
       { type: 'html', module: 'pricing-suburb-links', eyebrow: 'Local move pages', heading: 'Access notes for popular inner-city suburbs', intro: 'Time on site depends on access, so these suburb pages list what to check at each address before you request a quote.', html: '<div class="inline-link-group" style="justify-content: flex-start;"><a href="/removalists-hyde-park/">Hyde Park removalists</a><a href="/removalists-unley-park/">Unley Park home moves</a><a href="/removalists-malvern/">Malvern removalists</a><a href="/removalists-medindie/">Medindie house moves</a><a href="/removalists-toorak-gardens/">Toorak Gardens moving help</a><a href="/removalists-kensington-gardens/">Kensington Gardens family moves</a></div>' },
       { type: 'text', module: 'move-planning', eyebrow: 'What changes the total', heading: 'What changes the time on site', intro: 'The rate is fixed. The time on site is the variable.', paragraphs: [
         'These are time-based rates, not a fixed total for every move. Volume, stairs, lifts, parking, carry distance and packing change the time, and a prepared inventory with clear access shortens the job.',
