@@ -4,6 +4,7 @@
  */
 
 const { requestWeb3Forms } = require("../lib/server/web3forms.js");
+const { isReviewPreview } = require("../lib/server/review-preview.js");
 
 const { createReceiptStore, UUID } = require("../lib/server/quote-receipts.js");
 
@@ -469,6 +470,9 @@ async function triggerServerTelemetryLog() {
 module.exports = async function handler(req, res) {
   if (req.method !== "POST") {
     return sendJson(res, 405, { success: false, message: "Method not allowed" });
+  }
+  if (isReviewPreview(process.env)) {
+    return sendJson(res, 403, { success: false, message: "Preview enquiries are not sent." });
   }
 
   try {

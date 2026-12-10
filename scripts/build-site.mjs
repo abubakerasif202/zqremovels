@@ -1,4 +1,5 @@
 import { web3formsEndpoint, web3formsFields } from '../site-src/data/web3forms.mjs';
+import { isReviewPreview } from '../lib/server/review-preview.js';
 import { clearanceBuildMode, clearanceReadiness } from '../lib/clearance/activation.server.mjs';
 import { clearanceProviderSettings } from '../lib/clearance/provider.server.mjs';
 import { clearanceGalleryFiles, clearancePreviewPages, clearanceReleasePages, renderClearanceShell } from '../site-src/data/clearance-pages.mjs';
@@ -57,6 +58,7 @@ const astroLocalReview = invokedScript === astroExecutable &&
 const clearanceMode = clearanceBuildMode(process.env, { localReview: explicitLocalReview || astroLocalReview });
 export const showClearanceNavigation = clearanceMode !== 'off';
 export const clearanceReview = ['local-review', 'hosted-review'].includes(clearanceMode);
+const hostedReviewSafety = isReviewPreview(process.env);
 if (explicitLocalReview && clearanceMode !== 'local-review') {
   throw new Error('The local clearance review command is not available in Vercel builds.');
 }
@@ -113,7 +115,7 @@ const clearancePages = clearanceMode === 'live'
 const generatedPages = getGeneratedPages();
 export const pages = mergePagesByOutput(staticPages, [...generatedPages, ...clearancePages])
   .filter((page) => !isVerifiedRedirectSource(page))
-  .map(page => clearanceReview ? { ...page, robots: 'noindex,nofollow' } : page);
+  .map(page => clearanceReview || hostedReviewSafety ? { ...page, robots: 'noindex,nofollow' } : page);
 const buildEnv = { ...process.env };
 
 // SEO route consolidation: rewrite any in-page link that still points at a URL
@@ -4449,8 +4451,9 @@ export function transformContent(content, page) {
 
   next = injectSeoV5GuideToc(next, page);
   next = injectSeoV5GuideFaq(next, page);
-  next = injectLeadMachineHiddenFields(next);
-  next = injectQuotePackageChoices(next);
+  next = hostedReviewSafety
+    ? renderNonSubmittingMovingQuotes(injectQuotePackageChoices(next))
+    : injectQuotePackageChoices(injectLeadMachineHiddenFields(next));
 
   const skipSupplemental = page.generatedKind === 'suburb';
   const proofSection = skipSupplemental ? '' : renderLocalProofSection(page);
@@ -4651,6 +4654,14 @@ function injectSeoV5GuideFaq(content, page) {
   return content.includes('</main>')
     ? content.replace('</main>', `${faq}\n</main>`)
     : `${content}\n${faq}`;
+}
+
+function renderNonSubmittingMovingQuotes(content) {
+  return content.replace(/<form\b([^>]*\s(?:data-quote-form="quote"|id="quote-form")[^>]*)>([\s\S]*?)<\/form>/gi,
+    (_form, attributes, fields) => {
+      const displayAttributes = [...attributes.matchAll(/\s(?:id|class)="[^"]*"/gi)].join('');
+      return `<div${displayAttributes}><p>Moving quote preview — online enquiries are not sent.</p><fieldset disabled><legend>Moving quote form preview</legend>${fields}</fieldset></div>`;
+    });
 }
 
 function injectLeadMachineHiddenFields(content) {
