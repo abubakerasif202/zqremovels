@@ -251,6 +251,17 @@ test('home makes house clearance visible early and keeps the moving quote separa
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Professional Removalists & House Clearance in Adelaide');
   const hero = page.locator('.zqh-dual-hero');
+  // The clearance headline is mobile LCP; load its font without competing hero preloads.
+  const fontPreload = page.locator('head link[rel="preload"][as="font"][href="/fonts/inter-latin.woff2"]');
+  await expect(fontPreload).toHaveCount(1);
+  await expect(fontPreload).not.toHaveAttribute('media');
+  await expect(page.locator('head link[rel="preload"][as="image"][href^="/media/premium-template-hero"]')).toHaveCount(0);
+  const heroImage = hero.locator('img[src="/media/house-clearance-home-960w.webp"]');
+  await expect(heroImage).toHaveAttribute('srcset', '/media/house-clearance-home-480w.webp 480w, /media/house-clearance-home-960w.webp 960w');
+  await expect(heroImage).toHaveAttribute('sizes', /^\(max-width: 740px\) 92vw,/);
+  await expect(heroImage).toHaveAttribute('width', '960');
+  await expect(heroImage).toHaveAttribute('height', '640');
+  await expect(heroImage).not.toHaveAttribute('fetchpriority', 'high');
   await expect(hero.getByText('Clearance preview — online enquiries are not sent.')).toBeVisible();
   await expect(hero.getByRole('link', { name: 'Preview the clearance enquiry' })).toHaveAttribute('href', '/get-clearance-quote/?service=full');
   await expect(hero.getByRole('link', { name: 'Get a Moving Quote' })).toHaveAttribute('href', '#quote-form');

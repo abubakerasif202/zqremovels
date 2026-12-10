@@ -3013,8 +3013,8 @@ export function renderHead(page, content) {
 
   if (page.layout !== 'redirect') {
     if (page.layout !== 'clearance') tags.push('<link rel="dns-prefetch" href="https://www.googletagmanager.com" />');
-    // On phones the homepage stylesheet and hero benefit from fetching ahead of Inter.
-    const interPreloadMedia = page.output === 'index.html' ? ' media="(min-width: 761px)"' : '';
+    // The clearance hero headline is mobile LCP and uses Inter. Keep the legacy image-first priority on the default homepage.
+    const interPreloadMedia = page.output === 'index.html' && !showClearanceNavigation ? ' media="(min-width: 761px)"' : '';
     tags.push(`<link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin${interPreloadMedia} />`);
     // Fraunces (headings) is intentionally not preloaded on any page. It competes with the blocking stylesheet and
     // Inter for bandwidth, delaying first paint and LCP; font-display: swap keeps headings visible meanwhile.
