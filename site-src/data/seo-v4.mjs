@@ -6289,6 +6289,7 @@ const prioritySuburbProfiles = {
         paragraphs: [
           'John Harvey began selling town allotments in 1848 and named the town after Salisbury in Wiltshire. The railway station dates from 1857, on the main northern line to Gawler, and since 1985 the site has been a bus and rail interchange. John Street is the main thoroughfare. Around Salisbury are Salisbury North, Salisbury Park, Salisbury Plain, Salisbury Downs, Salisbury South, Paralowie, Brahma Lodge and Elizabeth South.',
           'To scope a Salisbury move, the crew needs the home type at both addresses, the bedroom count and a list of the awkward pieces: a corner lounge, a dining suite, a fridge or anything else that needs two people and a trolley.',
+          'If your Salisbury move includes a storage stop, share the facility’s access window, gate clearance and distance from the loading bay to the unit. List shelving or garage items separately so they are included in the quote.',
         ],
       },
       {

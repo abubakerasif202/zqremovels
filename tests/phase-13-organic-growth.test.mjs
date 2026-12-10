@@ -9,6 +9,7 @@ const pages = [
   ['removalists-adelaide-prices', /Compare the right rates for your move/],
   ['removalists-adelaide-prices', /Compare small- and large-truck packages below/],
   ['removalists-adelaide-hills', /photograph the steepest part/],
+  ['removalists-salisbury', /distance from the loading bay to the unit/],
   ['removalists-adelaide', /Adelaide Moving Services &amp; Suburb Guide/],
 ];
 for (const [slug, expected] of pages) {
