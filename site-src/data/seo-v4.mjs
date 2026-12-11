@@ -7816,18 +7816,18 @@ const rateTableHtml = `${rateTableStyle}<div class="table-wrap" tabindex="0" rol
   <table class="rate-table">
     <caption>Published truck and crew rates</caption>
     <thead>
-      <tr><th scope="col">Truck and crew</th><th scope="col">Per 30 minutes</th><th scope="col">Hourly equivalent</th></tr>
+      <tr><th scope="col">Truck and crew</th><th scope="col">Per 30 minutes</th><th scope="col">Hourly equivalent</th><th scope="col">Minimum charge</th></tr>
     </thead>
     <tbody>
 ${[
   ['small', 'Small truck<br>Crew confirmed with your quote'],
   ['large2', 'Large truck: 2 men and a truck'],
   ['large3', 'Large truck: 3 men and a truck'],
-].map(([key, label]) => `      <tr><th scope="row">${label}</th><td>${incEx(ratePackages[key].halfHour)}</td><td>${incEx(ratePackages[key].hourly)}</td></tr>`).join('\n')}
+].map(([key, label]) => `      <tr><th scope="row">${label}</th><td>${incEx(ratePackages[key].halfHour)}</td><td>${incEx(ratePackages[key].hourly)}</td><td>${incEx(ratePackages[key].minimum)}</td></tr>`).join('\n')}
     </tbody>
   </table>
 </div>
-<p class="field-note" style="margin-top: 1rem;">The published package rates exclude GST, so each rate is shown with GST included first. The hourly equivalent is the 30-minute rate doubled. ${movingRates.travelCharge}</p>`;
+<p class="field-note" style="margin-top: 1rem;">The published package rates exclude GST, so each rate is shown with GST included first. The hourly equivalent is the 30-minute rate doubled. The minimum charge is the ${movingRates.policyCompact} ${movingRates.minimumTotalCopy} It applies to hourly moving bookings only. ${movingRates.travelCharge}</p>`;
 
 const estimateFor = (key, requestedHours) => calculateMovingEstimate({
   requestedHours,

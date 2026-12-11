@@ -57,6 +57,4 @@ if (form instanceof HTMLFormElement) {
     confirmation.hidden = false;
     confirmation.focus();
   });
-
-  form.hidden = false;
 }

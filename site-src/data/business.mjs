@@ -124,7 +124,10 @@ const PACKAGE_LABELS = Object.freeze({
 // For each package: halfHour, hourly and callOut as { ex, gst, inc } cents.
 export const ratePackages = Object.freeze(Object.fromEntries(Object.entries(RATE_EX_GST_CENTS).map(([key, exCents]) => {
   const hourly = priceLines(exCents * 2);
-  return [key, Object.freeze({ key, ...PACKAGE_LABELS[key], halfHour: priceLines(exCents), hourly, callOut: priceLines(exCents * CALL_OUT_HALF_HOURS) })];
+  // minimum: the 3-hour minimum plus the 1-hour call-out fee, i.e. four hours at the hourly rate. Same formula as
+  // calculateMovingEstimate().minimum; hourly moving bookings only, never individually assessed or clearance work.
+  const minimum = priceLines(exCents * (minimumBookingHours * 2 + CALL_OUT_HALF_HOURS));
+  return [key, Object.freeze({ key, ...PACKAGE_LABELS[key], halfHour: priceLines(exCents), hourly, callOut: priceLines(exCents * CALL_OUT_HALF_HOURS), minimum })];
 })));
 
 const { small, large2, large3 } = ratePackages;

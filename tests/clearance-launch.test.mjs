@@ -110,7 +110,7 @@ test('every published clearance page is indexable only when indexing is on, and 
 test('the four approved services have distinct metadata and exactly one Service and BreadcrumbList', () => {
   const pages = clearanceReleasePages(true);
   const routes = [
-    ['rubbish-removal-adelaide', /rubbish removal adelaide/i],
+    ['rubbish-removal-adelaide', /rubbish and junk removal adelaide/i],
     ['rental-property-clearance-adelaide', /rental property clearance adelaide/i],
     ['commercial-clearance-adelaide', /commercial clearance adelaide/i],
     ['pre-sale-property-clearance-adelaide', /presale property clearance adelaide/i],
