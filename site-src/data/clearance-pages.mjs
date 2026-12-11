@@ -368,7 +368,7 @@ export function renderClearanceShell(content, page) {
     .map(({ name, value }) => `<input type="hidden" name="${name}" value="${escape(value)}">`).join('');
   const published = page.clearanceLive && walkthrough
     ? content.replace(/\s*<p data-clearance-preview>[^<]*<\/p>/, '')
-      .replace('<form data-clearance-enquiry method="post" hidden>', `<form data-clearance-enquiry method="post" action="${web3formsEndpoint}" hidden>${fields}<input type="checkbox" name="botcheck" hidden tabindex="-1" autocomplete="off">`)
+      .replace('<form data-clearance-enquiry method="post">', `<form data-clearance-enquiry method="post" action="${web3formsEndpoint}">${fields}<input type="checkbox" name="botcheck" hidden tabindex="-1" autocomplete="off">`)
       .replaceAll(' disabled data-clearance-private', '')
       .replace(' data-clearance-submit disabled hidden', ' data-clearance-submit')
     : content;

@@ -176,6 +176,36 @@ async function openMockIntake(page: Page, service = 'estate') {
   await page.getByRole('checkbox', { name: /I agree that ZQ/ }).check();
 }
 
+test('the enquiry form is laid out before its script runs, so nothing below it shifts', async ({ page }) => {
+  await page.addInitScript(() => {
+    const shifts: number[] = [];
+    (window as unknown as { zqShifts: number[] }).zqShifts = shifts;
+    new PerformanceObserver(list => {
+      for (const entry of list.getEntries() as unknown as { value: number; hadRecentInput: boolean }[]) {
+        if (!entry.hadRecentInput) shifts.push(entry.value);
+      }
+    }).observe({ type: 'layout-shift', buffered: true });
+  });
+  let release!: () => void;
+  const gate = new Promise<void>(resolve => { release = resolve; });
+  await page.route('**/clearance-quote.mjs', async route => {
+    await gate;
+    await route.continue();
+  });
+  await page.goto('/get-clearance-quote/', { waitUntil: 'commit' });
+  const form = page.locator('[data-clearance-enquiry]');
+  // The script is held back, so this proves the form does not depend on it.
+  await expect(form).toBeVisible();
+  const footer = page.locator('footer.footer-shell');
+  const footerTop = await footer.evaluate(element => element.getBoundingClientRect().top + window.scrollY);
+  release();
+  await page.waitForLoadState('load');
+  await page.waitForTimeout(500);
+  expect(await footer.evaluate(element => element.getBoundingClientRect().top + window.scrollY)).toBe(footerTop);
+  const total = await page.evaluate(() => (window as unknown as { zqShifts: number[] }).zqShifts.reduce((sum, value) => sum + value, 0));
+  expect(total).toBeLessThan(0.01);
+});
+
 test('clearance links select the requested service and invalid parameters fall back to a blank choice', async ({ page }) => {
   for (const [slug, service] of [
     ['property-clearance-adelaide', 'full'],
