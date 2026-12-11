@@ -41,3 +41,33 @@ Abort after any nonzero command. The SQL tests roll back their fixtures. The
 concurrency test intentionally commits isolated synthetic rows; discard the
 disposable rehearsal database after completion. Never run on an existing app
 database.
+
+## Local application adapter (not a hosted migration)
+
+Before use, create a **fresh, disposable PostgreSQL cluster** listening only on
+`127.0.0.1:55417` as shown above. Apply `001-booking-allocation.sql` and
+`002-clearance-outbox.sql`, then apply `LOCAL_CLEARANCE_FIXTURE.sql` once to that
+database. The fixture enforces its exact name pattern, server address and port.
+Never apply it to hosted Supabase or an existing project database.
+
+Set `ZQ_CLEARANCE_LOCAL_DB` explicitly to the synthetic fixture name. The
+adapter otherwise stays off; it does not read PostgreSQL URLs, Supabase keys or
+ambient PG variables. It starts `psql` with fixed loopback host, port and roles,
+feeds validated UUIDs and hex-encoded payload via stdin, and returns no
+PostgreSQL diagnostics or payload in errors. The intake and worker roles have
+execute-only access to respective fixture wrappers; no browser or app role can
+query raw enquiries. Check receipts by UUID for existence only.
+
+The mock worker claims one lease, then records a synthetic receipt and finishes
+the lease atomically using the stable outbox row identifier. There is no real
+delivery client. This mock does not establish exactly-once external delivery;
+a real provider must support durable idempotency and ambiguous outcome handling.
+
+Run `node db/clearance-postgres-adapter.test.mjs` against a fresh empty fixture
+before browser tests or use a separate database: the adapter rehearsal commits
+synthetic enquiries and receipts. Stop the disposable cluster after validation
+and do not retain its data as a release artifact.
+
+For a one-shot worker rehearsal, run `node db/drain-local-clearance-outbox.mjs`.
+It processes up to 25 eligible fixture events and reports counts only; run it
+again after the configured retry backoff. It is not a hosted cron or provider.

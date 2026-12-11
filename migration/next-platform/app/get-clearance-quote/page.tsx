@@ -1,4 +1,8 @@
+import { randomUUID } from 'node:crypto';
 import type { Metadata } from 'next';
+import { createLocalClearanceDatabase } from '../../lib/clearance-postgres-local.mjs';
+import { ClearanceForm } from './clearance-form';
+import { intakeMessage } from './intake-messages';
 import Link from 'next/link';
 import clearance from '../../../../lib/clearance/services.cjs';
 import styles from './quote.module.css';
@@ -11,30 +15,36 @@ export const metadata: Metadata = {
 };
 
 export default async function ClearanceQuote({ searchParams }: {
-  searchParams: Promise<{ service?: string | string[] }>;
+  searchParams: Promise<{ service?: string | string[]; result?: string | string[]; submissionId?: string | string[] }>;
 }) {
-  const { service } = await searchParams;
+  const { service, result, submissionId } = await searchParams;
+  const database = createLocalClearanceDatabase();
+  const enabled = Boolean(database);
+  const reference = typeof submissionId === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(submissionId) ? submissionId : undefined;
+  const retry = result === 'pending' || result === 'invalid' || result === 'limited';
+  let notice = typeof result === 'string' ? 'No delivery has been confirmed.' : undefined;
+  if (retry || result === 'conflict' || result === 'unavailable') notice = intakeMessage(result);
+  if ((result === 'accepted' || result === 'duplicate') && database && reference) {
+    try {
+      if (await database.hasAccepted(reference)) notice = intakeMessage('accepted');
+    } catch {
+      notice = intakeMessage('unavailable');
+    }
+  }
   const selected = typeof service === 'string' && Object.hasOwn(clearance.clearanceServices, service) ? service : '';
 
-  return (
+  const fields = (
     <>
-      <p className="eyebrow">ZQ Property Clearance</p>
-      <h1>Request a clearance assessment</h1>
-      <p>Tell us what needs clearing and when. We confirm the scope with you before providing a written fixed-price quotation.</p>
-      <section className="estimator" aria-labelledby="clearance-brief-title">
-        <h2 id="clearance-brief-title">Your clearance brief</h2>
-        <p id="preview-note">Preview only. Contact and property details are disabled and cannot be sent. Please do not enter personal details.</p>
-        {/* Intentionally no form or action: the local slice must never submit. */}
         <fieldset className={styles.fields} aria-describedby="preview-note">
           <legend>Property and timing</legend>
           <label>Clearance type
-            <select name="service" defaultValue={selected}>
+            <select name="service" required={enabled} defaultValue={selected}>
               <option value="">Choose a clearance type</option>
               {Object.entries(clearance.clearanceServices).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
             </select>
           </label>
           <label>Approximate property size
-            <select name="propertySize" defaultValue="">
+            <select name="propertySize" required={enabled} defaultValue="">
               <option value="">Choose an approximate size</option>
               <option value="item-or-room">A few items or one room</option>
               <option value="studio">Studio</option>
@@ -46,18 +56,33 @@ export default async function ClearanceQuote({ searchParams }: {
               <option value="unsure">Not sure yet</option>
             </select>
           </label>
-          <label>Property suburb <input name="suburb" disabled /></label>
-          <label>Required completion date (optional) <input type="date" name="requiredDate" disabled /></label>
-          <label>Brief description <textarea name="notes" rows={4} aria-describedby="clearance-brief-help" disabled /></label>
+          <label>Property suburb <input name="suburb" disabled={!enabled} required={enabled} maxLength={80} /></label>
+          <label>Required completion date (optional) <input type="date" name="requiredDate" disabled={!enabled} /></label>
+          <label>Brief description <textarea name="notes" rows={4} aria-describedby="clearance-brief-help" disabled={!enabled} required={enabled} maxLength={800} /></label>
           <p id="clearance-brief-help">Include what goes, what stays and any access issues. Leave out keys, documents and details about other people.</p>
         </fieldset>
-        <fieldset className={styles.fields} disabled>
+        <fieldset className={styles.fields} disabled={!enabled}>
           <legend>Contact details</legend>
-          <label>Full name <input name="name" /></label>
-          <label>Phone number <input type="tel" name="phone" /></label>
-          <label>Email address <input type="email" name="email" /></label>
-          <label className={styles.consent}><input type="checkbox" name="consent" /> I agree that ZQ may use these details to respond to this enquiry.</label>
+          <label>Full name <input name="name" required={enabled} maxLength={120} /></label>
+          <label>Phone number <input type="tel" name="phone" required={enabled} maxLength={30} /></label>
+          <label>Email address <input type="email" name="email" required={enabled} maxLength={254} /></label>
+          <label className={styles.consent}><input type="checkbox" name="consent" value="yes" required={enabled} /> I agree that ZQ may use these details to respond to this enquiry.</label>
         </fieldset>
+    </>
+  );
+  return (
+    <>
+      <p className="eyebrow">ZQ Property Clearance</p>
+      <h1>Request a clearance assessment</h1>
+      <p>Tell us what needs clearing and when. We confirm the scope with you before providing a written fixed-price quotation.</p>
+      <section className="estimator" aria-labelledby="clearance-brief-title">
+        <h2 id="clearance-brief-title">Your clearance brief</h2>
+        <p id="preview-note">{enabled
+          ? 'Internal rehearsal only. Use fictional contact and property details, with a reserved email such as name@example.test. No real notifications are sent.'
+          : 'Preview only. Contact and property details are disabled and cannot be sent. Please do not enter personal details.'}</p>
+        {enabled ? (
+          <ClearanceForm submissionId={(retry && reference) || randomUUID()} initialMessage={notice}>{fields}</ClearanceForm>
+        ) : fields}
       </section>
       <p><Link href="/property-clearance-adelaide/" prefetch={false}>Back to house clearance</Link></p>
     </>
