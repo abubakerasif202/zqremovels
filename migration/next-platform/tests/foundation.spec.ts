@@ -24,7 +24,7 @@ test('local-only routes and native price estimator work with scripts disabled', 
   expect(home?.headers()['x-robots-tag']).toBe('noindex, nofollow');
   expect(home?.headers()['content-security-policy']).toContain("form-action 'self'");
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Professional Removalists & House Clearance in Adelaide');
-  await expect(page.getByRole('link', { name: 'House clearance quote pathway' })).toHaveAttribute('href', '#clearance');
+  await expect(page.getByRole('link', { name: 'Preview a house clearance quote' })).toHaveAttribute('href', '/get-clearance-quote/');
   await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://zqremovalsadelaide.com.au/');
   await page.getByRole('link', { name: 'View moving prices and estimate' }).click();
 

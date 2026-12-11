@@ -26,7 +26,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           </Link>
           <nav aria-label="Main navigation">
             <Link href="/#moving" prefetch={false}>Moving</Link>
-            <Link href="/#clearance" prefetch={false}>House clearance</Link>
+            <Link href="/property-clearance-adelaide/" prefetch={false}>House clearance</Link>
             <Link href="/removalists-adelaide-prices/" prefetch={false}>Moving prices</Link>
           </nav>
         </header>

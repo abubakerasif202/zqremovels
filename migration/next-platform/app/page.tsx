@@ -19,7 +19,7 @@ export default function HomePage() {
           <p>Plan what needs to move to the new address and what needs to be cleared from the old one.</p>
           <div className="actions">
             <a className="button" href="#moving">Moving quote pathway</a>
-            <a className="button secondary" href="#clearance">House clearance quote pathway</a>
+            <Link className="button secondary" href="/get-clearance-quote/" prefetch={false}>Preview a house clearance quote</Link>
           </div>
         </div>
         <Image src={hero} alt="" unoptimized loading="eager" className="hero-image" />
@@ -35,7 +35,7 @@ export default function HomePage() {
           <p className="eyebrow">02 / House clearance</p>
           <h2>Scope a property clearance</h2>
           <p>List what stays, what needs removing and any access or handover constraints. Clearance work is individually quoted and does not use hourly moving packages.</p>
-          <p>Clearance enquiry submission is disabled in this local candidate.</p>
+          <Link href="/property-clearance-adelaide/" prefetch={false}>Explore house clearance</Link>
         </section>
       </div>
     </>
