@@ -3,6 +3,8 @@ import type { Metadata } from 'next';
 import { createLocalClearanceDatabase } from '../../lib/clearance-postgres-local.mjs';
 import { ClearanceForm } from './clearance-form';
 import { intakeMessage } from './intake-messages';
+import { ClearanceProviderForm } from './provider-form';
+import { publicQuoteConfig } from '../../lib/public-quote-config.mjs';
 import Link from 'next/link';
 import clearance from '../../../../lib/clearance/services.cjs';
 import styles from './quote.module.css';
@@ -15,11 +17,13 @@ export const metadata: Metadata = {
 };
 
 export default async function ClearanceQuote({ searchParams }: {
-  searchParams: Promise<{ service?: string | string[]; result?: string | string[]; submissionId?: string | string[] }>;
+  searchParams: Promise<{ service?: string | string[]; intent?: string | string[]; result?: string | string[]; submissionId?: string | string[] }>;
 }) {
-  const { service, result, submissionId } = await searchParams;
+  const { service, intent, result, submissionId } = await searchParams;
+  const provider = publicQuoteConfig('clearance');
   const database = createLocalClearanceDatabase();
-  const enabled = Boolean(database);
+  const enabled = Boolean(provider || database);
+  const partner = Boolean(provider && intent === 'partner');
   const reference = typeof submissionId === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(submissionId) ? submissionId : undefined;
   const retry = result === 'pending' || result === 'invalid' || result === 'limited';
   let notice = typeof result === 'string' ? 'No delivery has been confirmed.' : undefined;
@@ -37,6 +41,19 @@ export default async function ClearanceQuote({ searchParams }: {
     <>
         <fieldset className={styles.fields} aria-describedby="preview-note">
           <legend>Property and timing</legend>
+          {partner && <label>Referrer role
+            <select name="partnerRole" required defaultValue="">
+              <option value="">Choose a role</option>
+              <option value="agent">Real estate agent</option>
+              <option value="estate-solicitor">Estate solicitor</option>
+              <option value="executor">Executor</option>
+              <option value="property-manager">Property manager</option>
+              <option value="retirement-village">Retirement village</option>
+              <option value="aged-care">Aged care provider</option>
+              <option value="organiser">Professional organiser</option>
+              <option value="auction-house">Auction house</option>
+            </select>
+          </label>}
           <label>Clearance type
             <select name="service" required={enabled} defaultValue={selected}>
               <option value="">Choose a clearance type</option>
@@ -56,17 +73,19 @@ export default async function ClearanceQuote({ searchParams }: {
               <option value="unsure">Not sure yet</option>
             </select>
           </label>
-          <label>Property suburb <input name="suburb" disabled={!enabled} required={enabled} maxLength={80} /></label>
+          <label>Property suburb <input name="suburb" autoComplete="address-level2" disabled={!enabled} required={enabled} maxLength={80} /></label>
           <label>Required completion date (optional) <input type="date" name="requiredDate" disabled={!enabled} /></label>
           <label>Brief description <textarea name="notes" rows={4} aria-describedby="clearance-brief-help" disabled={!enabled} required={enabled} maxLength={800} /></label>
           <p id="clearance-brief-help">Include what goes, what stays and any access issues. Leave out keys, documents and details about other people.</p>
         </fieldset>
         <fieldset className={styles.fields} disabled={!enabled}>
           <legend>Contact details</legend>
-          <label>Full name <input name="name" required={enabled} maxLength={120} /></label>
-          <label>Phone number <input type="tel" name="phone" required={enabled} maxLength={30} /></label>
-          <label>Email address <input type="email" name="email" required={enabled} maxLength={254} /></label>
+          {partner && <p>Use your own contact details and confirm you are authorised to refer the property.</p>}
+          <label>Full name <input name="name" autoComplete="name" required={enabled} maxLength={120} /></label>
+          <label>Phone number <input type="tel" name="phone" autoComplete="tel" required={enabled} maxLength={30} /></label>
+          <label>Email address <input type="email" name="email" autoComplete="email" required={enabled} maxLength={254} /></label>
           <label className={styles.consent}><input type="checkbox" name="consent" value="yes" required={enabled} /> I agree that ZQ may use these details to respond to this enquiry.</label>
+          {provider && <Link href="/privacy-policy/" prefetch={false}>Read the privacy policy</Link>}
         </fieldset>
     </>
   );
@@ -77,10 +96,11 @@ export default async function ClearanceQuote({ searchParams }: {
       <p>Tell us what needs clearing and when. We confirm the scope with you before providing a written fixed-price quotation.</p>
       <section className="estimator" aria-labelledby="clearance-brief-title">
         <h2 id="clearance-brief-title">Your clearance brief</h2>
-        <p id="preview-note">{enabled
+        <p id="preview-note">{provider
+          ? 'You do not need a full inventory. Tell us what needs clearing, what must stay and any access or timing requirements.' : enabled
           ? 'Internal rehearsal only. Use fictional contact and property details, with a reserved email such as name@example.test. No real notifications are sent.'
           : 'Preview only. Contact and property details are disabled and cannot be sent. Please do not enter personal details.'}</p>
-        {enabled ? (
+        {provider ? <ClearanceProviderForm {...provider}>{fields}</ClearanceProviderForm> : database ? (
           <ClearanceForm submissionId={(retry && reference) || randomUUID()} initialMessage={notice}>{fields}</ClearanceForm>
         ) : fields}
       </section>

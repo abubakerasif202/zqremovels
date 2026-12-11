@@ -55,11 +55,18 @@ export function publicMetadata(route: string): Metadata {
   const page = publicSeoByRoute.get(route);
   if (!page) throw new Error('Missing public metadata: ' + route);
   const { openGraph, twitter } = page;
+  const directives = new Set(page.intendedRobots.toLowerCase().split(',').map((directive) => directive.trim()));
   return {
     title: { absolute: page.title },
     description: page.description,
     alternates: { canonical: page.canonical },
-    robots: { index: false, follow: false },
+    robots: process.env.ZQ_RENDER_INTENDED_INDEXING === '1'
+      ? {
+        index: directives.has('index') && !directives.has('noindex'),
+        follow: directives.has('follow') && !directives.has('nofollow'),
+        ...(directives.has('max-image-preview:large') ? { 'max-image-preview': 'large' } : {}),
+      }
+      : { index: false, follow: false },
     openGraph: {
       url: page.canonical,
       title: openGraph.title || page.title,

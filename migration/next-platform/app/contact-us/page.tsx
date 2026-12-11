@@ -6,6 +6,7 @@ import { publicMetadata, publicPagesByRoute } from '../../lib/public-pages';
 import { estimateLocalMove } from '../../lib/moving-estimate';
 import { movingInventorySelection } from '../../lib/moving-quote-transfer';
 import { createLocalMovingDatabase } from '../../lib/moving-postgres-local.mjs';
+import { publicQuoteConfig } from '../../lib/public-quote-config.mjs';
 import { isMoveScope, movingMessage } from './form-contract';
 import { MovingForm } from './moving-form';
 import styles from '../[...segments]/specialist.module.css';
@@ -45,11 +46,13 @@ export default async function ContactPage({ searchParams }: {
     }
   }
 
-  const quote = database ? <MovingForm
+  const provider = !database ? publicQuoteConfig('moving') : null;
+  const quote = database || provider ? <MovingForm
     submissionId={(retry && reference) || randomUUID()}
     values={{ scope, packageKey: itemPackage, minutes, inventory }}
     initialMessage={initialMessage}
     receiptConfirmed={receiptConfirmed}
+    provider={provider && provider.fields ? { action: provider.action, fields: provider.fields } : undefined}
   /> : <section id="quote-form" className="estimator" aria-labelledby="moving-preview">
     <h2 id="moving-preview">Moving quote preview</h2>
     <p>Moving enquiries are disabled in this local review. No information is sent.</p>

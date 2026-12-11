@@ -48,7 +48,7 @@ function headingText(value: string) {
 type ProjectedSeo = { route: string; title: string; description: string; h1: string };
 const customHeadingPaths = new Set(['/', '/removalists-adelaide-prices/', '/property-clearance-adelaide/']);
 
-async function verifyRoute(request: APIRequestContext, path: string, expected?: ProjectedSeo): Promise<RouteResult> {
+async function verifyRoute(request: APIRequestContext, path: string, expected?: ProjectedSeo, expectIndexable = false): Promise<RouteResult> {
   const result: RouteResult = { path, problems: [] };
   try {
     const response = await request.get(path, { maxRedirects: 0, timeout: 10_000 });
@@ -60,7 +60,7 @@ async function verifyRoute(request: APIRequestContext, path: string, expected?: 
         return result;
       }
       if (!/^text\/html(?:;|$)/i.test(headers['content-type'] ?? '')) result.problems.push('expected HTML content type');
-      if (!noindexDirective.test(headers['x-robots-tag'] ?? '')) result.problems.push('missing noindex HTTP directive');
+      if (noindexDirective.test(headers['x-robots-tag'] ?? '') === expectIndexable) result.problems.push('incorrect X-Robots-Tag indexability');
 
       const html = await response.text();
       const inboxes = [...html.matchAll(/mailto:([a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,})/gi)].map(([, email]) => email.toLowerCase());
@@ -76,7 +76,9 @@ async function verifyRoute(request: APIRequestContext, path: string, expected?: 
       const descriptions = metas.filter((attrs) => attrs.get('name')?.toLowerCase() === 'description');
       if (descriptions.length !== 1 || !descriptions[0].get('content')?.trim()) result.problems.push('expected one nonempty description');
       const robots = metas.filter((attrs) => attrs.get('name')?.toLowerCase() === 'robots');
-      if (robots.length !== 1 || !noindexDirective.test(robots[0].get('content') ?? '')) result.problems.push('expected one noindex robots meta tag');
+      const expectedDirective = expectIndexable ? indexDirective : noindexDirective;
+      if (robots.length !== 1 || !expectedDirective.test(robots[0].get('content') ?? '')
+        || (expectIndexable && noindexDirective.test(robots[0].get('content') ?? ''))) result.problems.push('incorrect robots meta tag');
       const titles = [...head.matchAll(/<title\b[^>]*>([\s\S]*?)<\/title\s*>/gi)];
       if (titles.length !== 1 || !titles[0][1].trim()) result.problems.push('expected one nonempty title');
 
@@ -105,16 +107,16 @@ async function verifyRoute(request: APIRequestContext, path: string, expected?: 
   }
 }
 
-async function verifyRouteSet(request: APIRequestContext, paths: readonly string[], seo?: ReadonlyMap<string, ProjectedSeo>) {
+async function verifyRouteSet(request: APIRequestContext, paths: readonly string[], seo?: ReadonlyMap<string, ProjectedSeo>, expectIndexable = false) {
   const results: RouteResult[] = [];
   for (let start = 0; start < paths.length; start += 6) {
-    results.push(...await Promise.all(paths.slice(start, start + 6).map((path) => verifyRoute(request, path, seo?.get(path)))));
+    results.push(...await Promise.all(paths.slice(start, start + 6).map((path) => verifyRoute(request, path, seo?.get(path), expectIndexable))));
   }
   return results;
 }
 
-async function checkRouteSet(request: APIRequestContext, paths: readonly string[], name: string, seo?: ReadonlyMap<string, ProjectedSeo>) {
-  const results = await verifyRouteSet(request, paths, seo);
+async function checkRouteSet(request: APIRequestContext, paths: readonly string[], name: string, seo?: ReadonlyMap<string, ProjectedSeo>, expectIndexable = false) {
+  const results = await verifyRouteSet(request, paths, seo, expectIndexable);
   const failures = results.filter(({ problems }) => problems.length);
   await test.info().attach(name, {
     body: JSON.stringify({ checked: results.length, passed: results.length - failures.length, results }, null, 2),
@@ -131,7 +133,7 @@ function assertLoopback(baseURL: string | undefined) {
   expect(url.hostname).toBe('127.0.0.1');
 }
 
-test('serves all 89 verified live canonical paths with local noindex', async ({ request, baseURL }) => {
+test('serves all 89 verified live canonical paths with the selected indexing policy', async ({ request, baseURL }) => {
   assertLoopback(baseURL);
   expect(canonicalPaths).toHaveLength(89);
   expect(new Set(canonicalPaths).size).toBe(89);
@@ -140,13 +142,36 @@ test('serves all 89 verified live canonical paths with local noindex', async ({ 
   const seo = new Map(source.map((entry) => [entry.route, entry]));
   expect(source).toHaveLength(seo.size);
   expect(canonicalPaths.filter((path) => !seo.has(path))).toEqual([]);
-  await checkRouteSet(request, canonicalPaths, 'live-canonical-path-parity', seo);
+  await checkRouteSet(request, canonicalPaths, 'live-canonical-path-parity', seo, test.info().config.metadata.localIndexingFixture === true);
 });
 
 test('serves legal, consultation, and enquiry utilities as local noindex pages', async ({ request, baseURL }) => {
   assertLoopback(baseURL);
   expect(utilityPaths.every((path) => !canonicalPaths.includes(path))).toBe(true);
   await checkRouteSet(request, utilityPaths, 'local-utility-path-parity');
+});
+
+test('keeps operational pages closed and serves the selected robots.txt policy', async ({ request, baseURL }) => {
+  assertLoopback(baseURL);
+  const fixture = test.info().config.metadata.localIndexingFixture === true;
+  const robots = await request.get('/robots.txt');
+  expect(robots.status()).toBe(200);
+  const robotsText = await robots.text();
+  if (fixture) {
+    expect(robotsText).toMatch(/^Allow: \/$/m);
+    expect(robotsText).not.toMatch(/^Disallow: \/$/m);
+    expect(robotsText).toContain('Sitemap: ' + apex + '/sitemap.xml');
+  } else {
+    expect(robotsText).toMatch(/^Disallow: \/$/m);
+    expect(robots.headers()['x-robots-tag']).toMatch(noindexDirective);
+  }
+  for (const path of ['/book/', '/__zq_missing_render_probe__/']) {
+    const missing = await request.get(path, { maxRedirects: 0 });
+    expect(missing.status(), path).toBe(404);
+    const html = await missing.text();
+    expect(tagsOf(html, 'meta').some((attrs) => attrs.get('name') === 'robots'
+      && noindexDirective.test(attrs.get('content') ?? '')), path).toBe(true);
+  }
 });
 
 

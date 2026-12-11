@@ -1,13 +1,20 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { NextConfig } from 'next';
+import { PHASE_PRODUCTION_BUILD, PHASE_PRODUCTION_SERVER } from 'next/constants';
 import { localCompleteRedirects, localLegacySitemapRewrites } from './lib/legacy-route-contract.mjs';
+import { resolveIndexingMode } from './lib/indexing-mode.mjs';
 
-if (process.env.VERCEL) throw new Error('The Phase 16 foundation is local-only and not a deployment candidate.');
+const indexingFixture = resolveIndexingMode(process.env) === 'local-indexing-fixture';
 
 const workspaceRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
 const config: NextConfig = {
+  ...(indexingFixture ? {
+    distDir: '.next-indexing-fixture',
+    typescript: { tsconfigPath: 'tsconfig.indexing-local.json' },
+  } : {}),
+  env: { ZQ_RENDER_INTENDED_INDEXING: indexingFixture ? '1' : '0' },
   trailingSlash: true,
   // Legacy aliases must run before canonical slash normalisation.
   skipTrailingSlashRedirect: true,
@@ -36,7 +43,7 @@ const config: NextConfig = {
     return [{
       source: '/:path*',
       headers: [
-        { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
+        ...(indexingFixture ? [] : [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }]),
         { key: 'X-Content-Type-Options', value: 'nosniff' },
         { key: 'Referrer-Policy', value: 'no-referrer' },
         { key: 'X-Frame-Options', value: 'DENY' },
@@ -52,7 +59,16 @@ const config: NextConfig = {
           ].join('; '),
         },
       ],
-    }, {
+    }, ...(indexingFixture ? [
+      {
+        source: '/:utility(privacy-policy|terms-and-conditions|book-consultation|thank-you|get-clearance-quote)/',
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex, follow' }],
+      },
+      ...['api', 'admin', 'customer', 'portal', 'book', 'booking'].map((segment) => ({
+        source: '/' + segment + '/:path*',
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
+      })),
+    ] : []), {
       source: '/:quote(get-clearance-quote|contact-us|book)/',
       // Native same-origin POST needs its real Origin; still send no cross-origin referrer.
       headers: [{ key: 'Referrer-Policy', value: 'same-origin' }],
@@ -60,4 +76,14 @@ const config: NextConfig = {
   },
 };
 
-export default config;
+export default function configure(phase: string): NextConfig {
+  if (indexingFixture && phase !== PHASE_PRODUCTION_BUILD) {
+    const expected = ['start', '--hostname', '127.0.0.1', '--port', '4620'];
+    const argv = process.argv.slice(2);
+    if (phase !== PHASE_PRODUCTION_SERVER || argv.length !== expected.length
+      || argv.some((arg, index) => arg !== expected[index])) {
+      throw new Error('Run the indexing fixture only with its dedicated loopback test server.');
+    }
+  }
+  return config;
+}
