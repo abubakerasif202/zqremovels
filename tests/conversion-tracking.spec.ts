@@ -400,6 +400,55 @@ test('phone and email clicks are sent to GA4 once each, and only with analytics 
   expect(await gaEvents()).toEqual([{ name: 'phone_click', sendTo: measurementId }, { name: 'email_click', sendTo: measurementId }]);
 });
 
+// The live GTM container forwards only the Ads conversion, so the accepted lead reaches GA4 through gtag.
+test('an accepted quote sends one generate_lead event to GA4, and none without analytics consent', async ({ page }) => {
+  await page.addInitScript(() => {
+    const layer = window.dataLayer as any;
+    const push = layer.push;
+    layer.push = (...items: any[]) => {
+      for (const item of items) {
+        if (item?.[0] === 'event' && item?.[1] === 'generate_lead') {
+          const sent = JSON.parse(sessionStorage.getItem('qa_ga4') || '[]');
+          sent.push({ ...item[2] });
+          sessionStorage.setItem('qa_ga4', JSON.stringify(sent));
+        }
+      }
+      return push(...items);
+    };
+  });
+  const ga4Leads = () => page.evaluate(() => JSON.parse(sessionStorage.getItem('qa_ga4') || '[]'));
+  const withGtag = () => page.evaluate(() => {
+    const win = window as any;
+    win.__analyticsConfig.gaMeasurementId ||= 'G-FIXTURE0000';
+    win.gtag ||= function () { win.dataLayer.push(arguments); };
+  });
+  await mockWeb3Forms(page, { body: JSON.stringify({ success: true }) });
+
+  await page.goto('/contact-us/');
+  await page.getByRole('button', { name: 'Set preferences' }).click();
+  await page.locator('[data-consent-advertising]').check();
+  await page.getByRole('button', { name: 'Save preferences' }).click();
+  await withGtag();
+  await fillForm(page);
+  await page.waitForURL('**/thank-you/');
+  expect(await ga4Leads()).toEqual([]);
+  expect((await events(page)).filter((item: any) => item.event === 'zq_quote_submitted')).toHaveLength(1);
+
+  await page.goto('/contact-us/');
+  await page.getByRole('button', { name: 'Privacy choices' }).click();
+  await page.locator('[data-consent-analytics]').check();
+  await page.getByRole('button', { name: 'Save preferences' }).click();
+  await withGtag();
+  await fillForm(page);
+  await page.waitForURL('**/thank-you/');
+  await page.reload();
+  const leads = await ga4Leads();
+  expect(leads).toHaveLength(1);
+  expect(leads[0]).toMatchObject({ lead_type: 'removal_quote', form_name: 'quote_form', send_to: 'G-FIXTURE0000' });
+  expect(leads[0].lead_id).toMatch(UUID_V4);
+  expect(JSON.stringify(leads)).not.toMatch(/qa@example|0400000000|QA fixture/);
+});
+
 for (const path of ['/contact-us/', '/']) {
   test(`gbraid and wbraid reach the enquiry as their own fields from ${path}`, async ({ page }) => {
     let payload: Record<string, unknown> | undefined;
