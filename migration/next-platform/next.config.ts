@@ -1,6 +1,7 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { NextConfig } from 'next';
+import { localLegacyRedirects } from './lib/legacy-redirects.mjs';
 
 if (process.env.VERCEL) throw new Error('The Phase 16 foundation is local-only and not a deployment candidate.');
 
@@ -12,9 +13,7 @@ const config: NextConfig = {
   skipTrailingSlashRedirect: true,
   async redirects() {
     return [
-      ...['/house-clearance-adelaide', '/house-clearance-adelaide/index.html'].map((source) => ({
-        source, destination: '/property-clearance-adelaide/', statusCode: 301,
-      })),
+      ...localLegacyRedirects(),
       // Keep the normal Next rules after the business-specific aliases.
       {
         source: '/:file((?!\\.well-known(?:/.*)?)(?:[^/]+/)*[^/]+\\.\\w+)/',
