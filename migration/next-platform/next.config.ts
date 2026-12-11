@@ -53,7 +53,7 @@ const config: NextConfig = {
         },
       ],
     }, {
-      source: '/:quote(get-clearance-quote|contact-us)/',
+      source: '/:quote(get-clearance-quote|contact-us|book)/',
       // Native same-origin POST needs its real Origin; still send no cross-origin referrer.
       headers: [{ key: 'Referrer-Policy', value: 'same-origin' }],
     }];
