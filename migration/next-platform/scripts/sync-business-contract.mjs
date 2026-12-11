@@ -8,6 +8,9 @@ const contract = {
   listingName: businessIdentity.listingName,
   siteUrl: businessIdentity.siteUrl,
   movingPolicy: movingRates.policyFull,
+  phone: { display: businessIdentity.phone.display, tel: businessIdentity.phone.tel },
+  mapsUrl: businessIdentity.mapsUrl,
+  email: businessIdentity.email,
   packages: {
     small: { ...publishedAmounts(ratePackages.small), label: smallName, crew: smallCrew },
     large2: { ...publishedAmounts(ratePackages.large2), label: `Large truck, ${ratePackages.large2.crew}` },

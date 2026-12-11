@@ -18,16 +18,34 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body>
         <a className="skip" href="#main">Skip to content</a>
         <aside className="preview" aria-label="Environment status">
-          Local development • No enquiries, bookings, payments or analytics
+          Local development • No live enquiries, bookings, payments or analytics
         </aside>
         <header className="frame site-header">
           <Link href="/" prefetch={false} className="brand">
             <Image src={logo} width={48} height={48} alt="" unoptimized />
             {businessIdentity.listingName}
           </Link>
-          <SiteNavigation />
+          <div className="desktop-navigation"><SiteNavigation /></div>
+          <details className="mobile-navigation">
+            <summary>Menu</summary>
+            <SiteNavigation native />
+          </details>
         </header>
         <main id="main" className="frame" tabIndex={-1}>{children}</main>
+        <footer className="frame site-footer">
+          <section>
+            <strong>{businessIdentity.listingName}</strong>
+            <p>Adelaide removals and assessed property clearance.</p>
+            <a href={'tel:' + businessIdentity.phone.tel}>Call {businessIdentity.phone.display}</a>
+            <p><a href={'mailto:' + businessIdentity.email}>{businessIdentity.email}</a></p>
+          </section>
+          <nav aria-label="Footer navigation">
+            <Link href="/contact-us/" prefetch={false}>Contact</Link>
+            <Link href="/property-clearance-adelaide/" prefetch={false}>House clearance</Link>
+            <Link href="/privacy-policy/" prefetch={false}>Privacy policy</Link>
+            <Link href="/terms-and-conditions/" prefetch={false}>Terms and conditions</Link>
+          </nav>
+        </footer>
       </body>
     </html>
   );

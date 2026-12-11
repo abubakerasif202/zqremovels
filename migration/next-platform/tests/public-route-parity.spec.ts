@@ -63,6 +63,8 @@ async function verifyRoute(request: APIRequestContext, path: string, expected?: 
       if (!noindexDirective.test(headers['x-robots-tag'] ?? '')) result.problems.push('missing noindex HTTP directive');
 
       const html = await response.text();
+      const inboxes = [...html.matchAll(/mailto:([a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,})/gi)].map(([, email]) => email.toLowerCase());
+      if (inboxes.some((email) => email !== 'admin@zqremovalsadelaide.com.au')) result.problems.push('unexpected contact inbox');
       const head = /<head\b[^>]*>([\s\S]*?)<\/head\s*>/i.exec(html)?.[1] ?? '';
       const canonicals = tagsOf(head, 'link')
         .filter((attrs) => attrs.get('rel')?.split(/\s+/).includes('canonical'))

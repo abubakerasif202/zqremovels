@@ -24,7 +24,7 @@ test('local-only routes and native price estimator work with scripts disabled', 
   expect(home?.headers()['x-robots-tag']).toBe('noindex, nofollow');
   expect(home?.headers()['content-security-policy']).toContain("form-action 'self'");
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Professional Removalists & House Clearance in Adelaide');
-  await expect(page.getByRole('link', { name: 'Preview a house clearance quote' })).toHaveAttribute('href', '/get-clearance-quote/');
+  await expect(page.getByRole('link', { name: 'Get a House Clearance Quote' })).toHaveAttribute('href', '/get-clearance-quote/');
   await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://zqremovalsadelaide.com.au/');
   await page.getByRole('link', { name: 'View moving prices and estimate' }).click();
 
@@ -64,4 +64,18 @@ test('navigation and pricing are usable across the requested viewport widths', a
       await expect(page).toHaveURL(/#main$/);
     }
   }
+});
+
+test('the flagship keeps separate enquiries and transfers a native moving estimate', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await expect(page.getByRole('link', { name: 'Get a Moving Quote' })).toHaveAttribute('href', '/contact-us/#quote-form');
+  await expect(page.getByRole('link', { name: 'Get a House Clearance Quote' })).toHaveAttribute('href', '/get-clearance-quote/');
+  await expect(page.getByRole('heading', { name: 'Clear a room, a garage or a whole property' })).toBeVisible();
+  const estimator = page.getByRole('form', { name: 'Estimate moving cost' });
+  await estimator.getByLabel('Moving package').selectOption('large2');
+  await estimator.getByLabel('Estimated moving time (minutes)').fill('60');
+  await estimator.getByRole('button', { name: 'Calculate estimate' }).click();
+  await expect(page).toHaveURL(/removalists-adelaide-prices\/?\?package=large2&minutes=60#estimate$/);
+  await expect(page.getByRole('heading', { name: '$660 including GST' })).toBeVisible();
 });

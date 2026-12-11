@@ -55,3 +55,13 @@ dd { margin: 0; font-weight: 700; }
 @media (min-width: 900px) {
   .nav-group ul { position: absolute; z-index: 2; min-width: 13rem; }
 }
+
+.desktop-navigation { display:none; }
+.mobile-navigation summary { cursor:pointer; min-height:44px; align-content:center; font-weight:700; }
+.mobile-navigation[open] { width:100%; }
+.site-footer { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:start; gap:1rem 2rem; padding-block:1.4rem; border-block-start:1px solid var(--border-subtle); }
+.site-footer p { margin:.3rem 0; }
+@media(min-width:1100px) {
+  .desktop-navigation { display:block; }
+  .mobile-navigation { display:none; }
+}

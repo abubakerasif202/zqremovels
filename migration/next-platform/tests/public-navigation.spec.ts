@@ -14,6 +14,12 @@ test('public navigation groups work with native keyboard and no scripts', async 
   for (const width of [320, 768, 1440]) {
     await page.setViewportSize({ width, height: 860 });
     await page.goto('/');
+    if (width < 1100) {
+      const mobile = page.locator('.mobile-navigation > summary');
+      await expect(mobile).toBeVisible();
+      await mobile.focus();
+      await page.keyboard.press('Enter');
+    }
     const menu = page.getByRole('navigation', { name: 'Main navigation' });
     const group = menu.locator('details').filter({ hasText: 'Moving services' });
     const toggle = group.locator('summary');

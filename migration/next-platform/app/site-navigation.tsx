@@ -15,28 +15,34 @@ const areas = [
   ['/removalists-southern-adelaide/', 'Southern Adelaide'],
 ] as const;
 
-function LinkGroup({ label, entries }: { label: string; entries: readonly (readonly [string, string])[] }) {
+function NavLink({ href, children, native }: { href: string; children: React.ReactNode; native: boolean }) {
+  return native ? <a href={href}>{children}</a> : <Link href={href} prefetch={false}>{children}</Link>;
+}
+
+function LinkGroup({ label, entries, native }: {
+  label: string; entries: readonly (readonly [string, string])[]; native: boolean;
+}) {
   return (
     <details className="nav-group">
       <summary>{label}</summary>
       <ul>
         {entries.map(([href, text]) => (
-          <li key={href}><Link href={href} prefetch={false}>{text}</Link></li>
+          <li key={href}><NavLink href={href} native={native}>{text}</NavLink></li>
         ))}
       </ul>
     </details>
   );
 }
 
-export function SiteNavigation() {
+export function SiteNavigation({ native = false }: { native?: boolean }) {
   return (
     <nav aria-label="Main navigation" className="site-navigation">
-      <LinkGroup label="Moving services" entries={moving} />
-      <Link href="/property-clearance-adelaide/" prefetch={false}>House clearance</Link>
-      <Link href="/removalists-adelaide-prices/" prefetch={false}>Pricing</Link>
-      <LinkGroup label="Service areas" entries={areas} />
-      <Link href="/adelaide-moving-guides/" prefetch={false}>Moving guides</Link>
-      <Link href="/contact-us/" prefetch={false}>Contact</Link>
+      <LinkGroup label="Moving services" entries={moving} native={native} />
+      <NavLink href="/property-clearance-adelaide/" native={native}>House clearance</NavLink>
+      <NavLink href="/removalists-adelaide-prices/" native={native}>Pricing</NavLink>
+      <LinkGroup label="Service areas" entries={areas} native={native} />
+      <NavLink href="/adelaide-moving-guides/" native={native}>Moving guides</NavLink>
+      <NavLink href="/contact-us/" native={native}>Contact</NavLink>
     </nav>
   );
 }

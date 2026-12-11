@@ -71,3 +71,8 @@ and do not retain its data as a release artifact.
 For a one-shot worker rehearsal, run `node db/drain-local-clearance-outbox.mjs`.
 It processes up to 25 eligible fixture events and reports counts only; run it
 again after the configured retry backoff. It is not a hosted cron or provider.
+
+The approved ZQ public contact and future staff notification inbox is
+`admin@zqremovalsadelaide.com.au`. Neither fixture sends to that inbox.
+Reserved `.test` addresses are synthetic submitter inputs only, not alternative
+ZQ contact or staff delivery addresses.
