@@ -1,13 +1,10 @@
-import type { Metadata } from 'next';
+import { publicMetadata } from '../../lib/public-pages';
+import { PublicJsonLd } from '../../lib/public-json-ld';
 import contract from '../../.generated/business-contract.json';
 import { callOutHours, formatMoney } from '../../../../site-src/data/pricing-math.mjs';
 import { estimateLocalMove, maxEstimateMinutes, packages } from '../../lib/moving-estimate';
 
-export const metadata: Metadata = {
-  title: 'Adelaide moving prices and estimate',
-  description: 'Compare GST-inclusive moving rates, minimum package charges and the one-hour call-out fee.',
-  alternates: { canonical: '/removalists-adelaide-prices/' },
-};
+export const metadata = publicMetadata('/removalists-adelaide-prices/');
 
 export default async function PricesPage({ searchParams }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
@@ -21,6 +18,7 @@ export default async function PricesPage({ searchParams }: {
 
   return (
     <>
+      <PublicJsonLd route="/removalists-adelaide-prices/" />
       <p className="eyebrow">Hourly moving packages</p>
       <h1>Adelaide moving prices</h1>
       <p>{contract.movingPolicy}</p>

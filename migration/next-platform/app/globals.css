@@ -43,3 +43,15 @@ dd { margin: 0; font-weight: 700; }
   .hero { grid-template-columns: 1.2fr 1fr; }
   .pathways { grid-template-columns: 1fr 1fr; }
 }
+
+.site-navigation { gap: .25rem 1rem; min-width: 0; }
+.nav-group { position: relative; }
+.nav-group summary { cursor: pointer; min-height: 44px; align-content: center; font-weight: 700; }
+.nav-group ul { list-style: none; padding: .35rem .75rem; margin: 0; border: 1px solid var(--border-subtle); border-radius: var(--radius-control); background: var(--surface-elevated); }
+@media (max-width: 899px) {
+  .site-navigation { width: 100%; }
+  .site-navigation .nav-group[open] { flex-basis: 100%; }
+}
+@media (min-width: 900px) {
+  .nav-group ul { position: absolute; z-index: 2; min-width: 13rem; }
+}

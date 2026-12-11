@@ -2,7 +2,7 @@
 
 This independent package is not the repository's deploy target. The root build, Vercel configuration and production provider code remain untouched. The candidate refuses Vercel execution, binds its standard scripts to loopback and sends blanket noindex headers. Do not publish it as a preview: a future authorised preview requires access protection as well as noindex.
 
-First run `npm.cmd ci` at the repository root: the candidate source projection uses the root-lockfile-pinned HTML parser. Then run from this directory with Node 22.23.5:
+From the repository root, use Node 22.23.5 and run `npm.cmd ci`, then `node scripts/build-site.mjs` in the default provider-disabled environment. Do not load a production environment or use Vercel flags for this fixture. The candidate projects the resulting local Astro content with the root-lockfile-pinned HTML parser; it does not read private evidence or scrape production during build. Then run from this directory:
 
 ```powershell
 $env:PATH="C:\Users\abuba\AppData\Local\nvm\v22.23.5;$env:PATH"

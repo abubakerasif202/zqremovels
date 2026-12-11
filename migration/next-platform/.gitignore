@@ -5,3 +5,4 @@ test-results/
 *.tsbuildinfo
 .env*
 .generated/
+public/_zq-content/

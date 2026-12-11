@@ -3,6 +3,7 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import businessIdentity from '../.generated/business-contract.json';
 import logo from '../../../brand-logo-96.webp';
+import { SiteNavigation } from './site-navigation';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -24,11 +25,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             <Image src={logo} width={48} height={48} alt="" unoptimized />
             {businessIdentity.listingName}
           </Link>
-          <nav aria-label="Main navigation">
-            <Link href="/#moving" prefetch={false}>Moving</Link>
-            <Link href="/property-clearance-adelaide/" prefetch={false}>House clearance</Link>
-            <Link href="/removalists-adelaide-prices/" prefetch={false}>Moving prices</Link>
-          </nav>
+          <SiteNavigation />
         </header>
         <main id="main" className="frame" tabIndex={-1}>{children}</main>
       </body>

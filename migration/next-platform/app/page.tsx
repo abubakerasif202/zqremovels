@@ -1,17 +1,15 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import type { Metadata } from 'next';
+import { publicMetadata } from '../lib/public-pages';
+import { PublicJsonLd } from '../lib/public-json-ld';
 import hero from '../../../media/responsive/home-local-hero-branded-480w.webp';
 
-export const metadata: Metadata = {
-  title: 'Professional Removalists & House Clearance in Adelaide',
-  description: 'Plan an Adelaide move or property clearance. Explore the moving rate table and get an indicative moving estimate.',
-  alternates: { canonical: '/' },
-};
+export const metadata = publicMetadata('/');
 
 export default function HomePage() {
   return (
     <>
+      <PublicJsonLd route="/" />
       <section className="hero">
         <div>
           <p className="eyebrow">Adelaide, South Australia</p>

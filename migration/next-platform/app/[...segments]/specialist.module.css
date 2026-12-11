@@ -19,3 +19,19 @@
 
 .guide dt { font-weight: 700; }
 .guide dd { margin: 0 0 1rem; }
+
+.guide img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.guide figure { margin-inline: 0; }
+
+.tableWrap {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.guide table { border-collapse: collapse; width: 100%; }
+.guide :is(th, td) { padding: .5rem; border-block-end: 1px solid currentColor; text-align: start; }

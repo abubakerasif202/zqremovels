@@ -1,16 +1,14 @@
-import type { Metadata } from 'next';
+import { publicMetadata } from '../../lib/public-pages';
+import { PublicJsonLd } from '../../lib/public-json-ld';
 import Link from 'next/link';
 import { specialistClearancePages } from '../../lib/specialist-clearance';
 
-export const metadata: Metadata = {
-  title: 'House Clearance Adelaide',
-  description: 'House clearance in Adelaide for a single room or an entire property. Get an assessed quote for unwanted furniture and household contents.',
-  alternates: { canonical: '/property-clearance-adelaide/' },
-};
+export const metadata = publicMetadata('/property-clearance-adelaide/');
 
 export default function ClearanceHub() {
   return (
     <>
+      <PublicJsonLd route="/property-clearance-adelaide/" />
       <p className="eyebrow">ZQ Property Clearance</p>
       <h1>House Clearance Adelaide</h1>
       <p>Clear a single room or an entire property. Tell us what stays, what goes and when you need the property ready. ZQ assesses the contents, access and disposal before giving you a written fixed-price quote.</p>

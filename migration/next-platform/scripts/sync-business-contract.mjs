@@ -21,3 +21,4 @@ function publishedAmounts({ halfHour, hourly, minimum }) {
 
 mkdirSync(generated, { recursive: true });
 writeFileSync(new URL('./business-contract.json', generated), JSON.stringify(contract, null, 2) + '\n');
+import './sync-public-pages.mjs';
