@@ -1,4 +1,4 @@
-import vercel from '../../../vercel.json' with { type: 'json' };
+import vercel from './legacy-vercel-routes.json' with { type: 'json' };
 import { legacyRedirectProjection, localLegacyRedirects } from './legacy-redirects.mjs';
 
 const apex = 'https://zqremovalsadelaide.com.au';

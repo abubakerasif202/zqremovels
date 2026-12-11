@@ -1,4 +1,4 @@
-import vercelConfig from '../../../vercel.json' with { type: 'json' };
+import vercelConfig from './legacy-vercel-routes.json' with { type: 'json' };
 
 const canonicalOrigin = 'https://zqremovalsadelaide.com.au';
 const literalPath = /^\/(?:[A-Za-z0-9._~-]+\/)*[A-Za-z0-9._~-]+\/?$/;
