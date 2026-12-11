@@ -14,7 +14,11 @@ const config: NextConfig = {
     distDir: '.next-indexing-fixture',
     typescript: { tsconfigPath: 'tsconfig.indexing-local.json' },
   } : {}),
-  env: { ZQ_RENDER_INTENDED_INDEXING: indexingFixture ? '1' : '0' },
+  env: {
+    ZQ_RENDER_INTENDED_INDEXING: indexingFixture ? '1' : '0',
+    // Provider-capable legacy handlers are not bundled into local or Preview output.
+    ZQ_BUNDLE_LEGACY_APIS: '0',
+  },
   trailingSlash: true,
   // Legacy aliases must run before canonical slash normalisation.
   skipTrailingSlashRedirect: true,
