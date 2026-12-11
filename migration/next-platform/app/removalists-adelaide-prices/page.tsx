@@ -2,6 +2,7 @@ import { publicMetadata } from '../../lib/public-pages';
 import { PublicJsonLd } from '../../lib/public-json-ld';
 import contract from '../../.generated/business-contract.json';
 import { callOutHours, formatMoney } from '../../../../site-src/data/pricing-math.mjs';
+import { getMovingQuoteHref, movingInventoryItems, movingInventorySelection } from '../../lib/moving-quote-transfer';
 import { estimateLocalMove, maxEstimateMinutes, packages } from '../../lib/moving-estimate';
 
 export const metadata = publicMetadata('/removalists-adelaide-prices/');
@@ -11,6 +12,7 @@ export default async function PricesPage({ searchParams }: {
 }) {
   const query = await searchParams;
   const { package: selectedPackage, minutes } = query;
+  const selectedInventory = movingInventorySelection(query.inventoryItem);
   const submitted = selectedPackage !== undefined || minutes !== undefined;
   const estimate = estimateLocalMove(selectedPackage, minutes);
   const selected = packages.find(({ key }) => key === selectedPackage)?.key;
@@ -63,9 +65,18 @@ export default async function PricesPage({ searchParams }: {
           <small id="minutes-help">Enter 1–{maxEstimateMinutes} minutes, excluding the call-out.</small>
           <input id="minutes" name="minutes" type="number" inputMode="numeric" required
             min={1} max={maxEstimateMinutes} step={1} defaultValue={enteredMinutes} aria-describedby="minutes-help" />
+          <fieldset>
+            <legend>Common inventory to bring into the quote (optional)</legend>
+            {movingInventoryItems.map(([key, label]) => (
+              <label key={key}>
+                <input type="checkbox" name="inventoryItem" value={key} defaultChecked={selectedInventory.includes(key)}
+                  style={{ width: 'auto', minHeight: 'auto', marginInlineEnd: '0.5rem' }} />{label}
+              </label>
+            ))}
+          </fieldset>
           <button className="button" type="submit">Calculate estimate</button>
         </form>
-        {estimate && (
+        {estimate && selected && (
           <div className="result" aria-label="Moving estimate">
             <h3>{formatMoney(estimate.total.inc)} including GST</h3>
             <dl>
@@ -74,6 +85,7 @@ export default async function PricesPage({ searchParams }: {
               <div><dt>Call-out</dt><dd>{callOutHours} hr · {formatMoney(estimate.callOut.inc)}</dd></div>
               <div><dt>GST included</dt><dd>{formatMoney(estimate.total.gst)}</dd></div>
             </dl>
+            <a className="button" href={getMovingQuoteHref(selected, enteredMinutes, selectedInventory)}>Continue to moving quote</a>
           </div>
         )}
       </section>
