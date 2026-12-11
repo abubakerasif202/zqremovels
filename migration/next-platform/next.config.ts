@@ -1,7 +1,7 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { NextConfig } from 'next';
-import { localLegacyRedirects } from './lib/legacy-redirects.mjs';
+import { localCompleteRedirects, localLegacySitemapRewrites } from './lib/legacy-route-contract.mjs';
 
 if (process.env.VERCEL) throw new Error('The Phase 16 foundation is local-only and not a deployment candidate.');
 
@@ -13,7 +13,7 @@ const config: NextConfig = {
   skipTrailingSlashRedirect: true,
   async redirects() {
     return [
-      ...localLegacyRedirects(),
+      ...localCompleteRedirects(),
       // Keep the normal Next rules after the business-specific aliases.
       {
         source: '/:file((?!\\.well-known(?:/.*)?)(?:[^/]+/)*[^/]+\\.\\w+)/',
@@ -28,6 +28,7 @@ const config: NextConfig = {
       },
     ];
   },
+  async rewrites() { return localLegacySitemapRewrites(); },
   poweredByHeader: false,
   turbopack: { root: workspaceRoot },
   outputFileTracingRoot: workspaceRoot,
