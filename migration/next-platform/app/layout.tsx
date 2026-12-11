@@ -6,6 +6,8 @@ import logo from '../../../brand-logo-96.webp';
 import { SiteNavigation } from './site-navigation';
 import './globals.css';
 
+const production = process.env.ZQ_RENDER_PRODUCTION === '1';
+
 export const metadata: Metadata = {
   metadataBase: new URL(businessIdentity.siteUrl),
   title: { default: businessIdentity.listingName, template: `%s | ${businessIdentity.listingName}` },
@@ -17,9 +19,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="en-AU">
       <body>
         <a className="skip" href="#main">Skip to content</a>
-        <aside className="preview" aria-label="Environment status">
+        {!production && <aside className="preview" aria-label="Environment status">
           Local development • No live enquiries, bookings, payments or analytics
-        </aside>
+        </aside>}
         <header className="frame site-header">
           <Link href="/" prefetch={false} className="brand">
             <Image src={logo} width={48} height={48} alt="" unoptimized />

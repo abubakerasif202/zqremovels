@@ -4,8 +4,25 @@ import type { NextConfig } from 'next';
 import { PHASE_PRODUCTION_BUILD, PHASE_PRODUCTION_SERVER } from 'next/constants';
 import { localCompleteRedirects, localLegacySitemapRewrites } from './lib/legacy-route-contract.mjs';
 import { resolveIndexingMode } from './lib/indexing-mode.mjs';
+import { web3formsEndpoint } from './lib/public-quote-provider.mjs';
 
-const indexingFixture = resolveIndexingMode(process.env) === 'local-indexing-fixture';
+const mode = resolveIndexingMode(process.env);
+const indexingFixture = mode === 'local-indexing-fixture';
+const production = mode === 'hosted-production';
+const indexable = indexingFixture || production;
+
+function contentSecurityPolicy() {
+  // Next client navigation keeps the original document CSP; permit only the production submit endpoint.
+  const provider = production ? ` ${web3formsEndpoint}` : '';
+  return [
+    "default-src 'self'", "base-uri 'self'", "frame-ancestors 'none'", "object-src 'none'",
+    `form-action 'self'${provider}`, `connect-src 'self'${provider}`, "img-src 'self' data:",
+    "style-src 'self' 'unsafe-inline'",
+    process.env.NODE_ENV === 'development'
+      ? "script-src 'self' 'unsafe-inline' 'unsafe-eval'"
+      : "script-src 'self' 'unsafe-inline'",
+  ].join('; ');
+}
 
 const workspaceRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
@@ -15,9 +32,10 @@ const config: NextConfig = {
     typescript: { tsconfigPath: 'tsconfig.indexing-local.json' },
   } : {}),
   env: {
-    ZQ_RENDER_INTENDED_INDEXING: indexingFixture ? '1' : '0',
+    ZQ_RENDER_PRODUCTION: production ? '1' : '0',
+    ZQ_RENDER_INTENDED_INDEXING: indexable ? '1' : '0',
     // Provider-capable legacy handlers are not bundled into local or Preview output.
-    ZQ_BUNDLE_LEGACY_APIS: '0',
+    ZQ_BUNDLE_LEGACY_APIS: production ? '1' : '0',
   },
   trailingSlash: true,
   // Legacy aliases must run before canonical slash normalisation.
@@ -47,23 +65,17 @@ const config: NextConfig = {
     return [{
       source: '/:path*',
       headers: [
-        ...(indexingFixture ? [] : [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }]),
+        ...(indexable ? [] : [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }]),
         { key: 'X-Content-Type-Options', value: 'nosniff' },
         { key: 'Referrer-Policy', value: 'no-referrer' },
         { key: 'X-Frame-Options', value: 'DENY' },
         { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
         {
           key: 'Content-Security-Policy',
-          value: [
-            "default-src 'self'", "base-uri 'self'", "frame-ancestors 'none'", "object-src 'none'",
-            "form-action 'self'", "img-src 'self' data:", "style-src 'self' 'unsafe-inline'",
-            process.env.NODE_ENV === 'development'
-              ? "script-src 'self' 'unsafe-inline' 'unsafe-eval'"
-              : "script-src 'self' 'unsafe-inline'",
-          ].join('; '),
+          value: contentSecurityPolicy(),
         },
       ],
-    }, ...(indexingFixture ? [
+    }, ...(indexable ? [
       {
         source: '/:utility(privacy-policy|terms-and-conditions|book-consultation|thank-you|get-clearance-quote)/',
         headers: [{ key: 'X-Robots-Tag', value: 'noindex, follow' }],
