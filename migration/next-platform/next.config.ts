@@ -8,6 +8,27 @@ const workspaceRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)),
 
 const config: NextConfig = {
   trailingSlash: true,
+  // Legacy aliases must run before canonical slash normalisation.
+  skipTrailingSlashRedirect: true,
+  async redirects() {
+    return [
+      ...['/house-clearance-adelaide', '/house-clearance-adelaide/index.html'].map((source) => ({
+        source, destination: '/property-clearance-adelaide/', statusCode: 301,
+      })),
+      // Keep the normal Next rules after the business-specific aliases.
+      {
+        source: '/:file((?!\\.well-known(?:/.*)?)(?:[^/]+/)*[^/]+\\.\\w+)/',
+        destination: '/:file',
+        permanent: true,
+        missing: [{ type: 'header', key: 'x-nextjs-data' }],
+      },
+      {
+        source: '/:notfile((?!\\.well-known(?:/.*)?)(?:[^/]+/)*[^/\\.]+$)',
+        destination: '/:notfile/',
+        permanent: true,
+      },
+    ];
+  },
   poweredByHeader: false,
   turbopack: { root: workspaceRoot },
   outputFileTracingRoot: workspaceRoot,
