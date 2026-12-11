@@ -1,0 +1,21 @@
+.guide {
+  max-width: 52rem;
+  padding-block: clamp(1.25rem, 4vw, 3.5rem);
+  overflow-wrap: anywhere;
+}
+
+.guide section + section {
+  border-block-start: 1px solid currentColor;
+  margin-block-start: 2rem;
+  padding-block-start: 1rem;
+}
+
+.guide summary {
+  cursor: pointer;
+  min-block-size: 2.75rem;
+  padding-block: 0.5rem;
+  font-weight: 650;
+}
+
+.guide dt { font-weight: 700; }
+.guide dd { margin: 0 0 1rem; }

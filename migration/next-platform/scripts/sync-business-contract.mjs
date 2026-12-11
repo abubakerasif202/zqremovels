@@ -1,3 +1,4 @@
+import './sync-specialist-clearance.mjs';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { businessIdentity, movingRates, ratePackages } from '../../../site-src/data/business.mjs';
 

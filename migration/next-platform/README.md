@@ -2,7 +2,7 @@
 
 This independent package is not the repository's deploy target. The root build, Vercel configuration and production provider code remain untouched. The candidate refuses Vercel execution, binds its standard scripts to loopback and sends blanket noindex headers. Do not publish it as a preview: a future authorised preview requires access protection as well as noindex.
 
-From this directory, with Node 22.23.5:
+First run `npm.cmd ci` at the repository root: the candidate source projection uses the root-lockfile-pinned HTML parser. Then run from this directory with Node 22.23.5:
 
 ```powershell
 $env:PATH="C:\Users\abuba\AppData\Local\nvm\v22.23.5;$env:PATH"
@@ -26,4 +26,4 @@ The browser gate requires compatible Playwright Chromium, Firefox and WebKit bin
 - The existing moving-prices URL hosts a working, no-JavaScript estimator using GET input and server-derived totals. No quotes are issued or stored, and the estimator is not eligible for clearance or individually assessed work.
 - Local tests for parity of rates/minimums, call-out and GST, rounding, invalid request rejection, browser layout and index isolation.
 
-Only the homepage, moving prices and crawl-blocking robots document are included. All unmigrated routes, including enquiry, booking and payment endpoints, are intentionally absent. Canonical tags express the intended production URL, not production readiness. Full metadata and sitemap parity, clearance form behavior, redirects, accessibility audit, performance and provider integrations remain separate migration gates. No dependency or build setting at the deployment root is changed.
+The local route slice includes the homepage, moving prices, the clearance hub, nine clearance specialist and pricing pages, the no-submit clearance quote walkthrough, and crawl-blocking robots directives. All unmigrated routes, including enquiry, booking and payment endpoints, are intentionally absent. Canonical tags express the intended production URL, not production readiness. Full metadata and sitemap parity, clearance form behavior, redirects, accessibility audit, performance and provider integrations remain separate migration gates. No dependency or build setting at the deployment root is changed.

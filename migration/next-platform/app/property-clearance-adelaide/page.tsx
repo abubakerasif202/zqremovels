@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { specialistClearancePages } from '../../lib/specialist-clearance';
 
 export const metadata: Metadata = {
   title: 'House Clearance Adelaide',
@@ -26,6 +27,14 @@ export default function ClearanceHub() {
           <Link href="/removalists-adelaide-prices/" prefetch={false}>How Adelaide moving prices work</Link>
         </section>
       </div>
+      <section className="estimator" aria-labelledby="clearance-services">
+        <h2 id="clearance-services">Specialist clearance services and pricing</h2>
+        <ul>
+          {specialistClearancePages.map(({ slug, label }) => (
+            <li key={slug}><Link href={`/${slug}/`} prefetch={false}>{label}</Link></li>
+          ))}
+        </ul>
+      </section>
       <section className="estimator">
         <h2>Prepare for a house clearance</h2>
         <ol>
