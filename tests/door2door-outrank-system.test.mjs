@@ -58,7 +58,7 @@ function readDist(relativePath) {
 // Approved amounts, derived from business.mjs: each package's 30-minute and hourly rate (the hourly rate is also the
 // call-out) ex and inc GST, plus the prices page's example-duration totals (2-4 hours at the large-truck rates).
 const amountPattern = (centsList) => `\\$(?:${[...new Set(centsList)].map((cents) => formatMoney(cents).slice(1).replace('.', '\\.')).join('|')})(?![\\d.]*\\d)`;
-const approvedAmount = amountPattern(Object.values(ratePackages).flatMap((pack) => [pack.halfHour.ex, pack.halfHour.inc, pack.hourly.ex, pack.hourly.inc]));
+const approvedAmount = amountPattern(Object.values(ratePackages).flatMap((pack) => [pack.halfHour.ex, pack.halfHour.inc, pack.hourly.ex, pack.hourly.inc, pack.minimum.ex, pack.minimum.inc]));
 const exampleTotal = amountPattern(['large2', 'large3'].flatMap((key) => [2, 3, 4].flatMap((hours) => {
   const lines = priceLines(RATE_EX_GST_CENTS[key] * (Math.max(hours, 3) + 1) * 2);
   return [lines.ex, lines.inc];
