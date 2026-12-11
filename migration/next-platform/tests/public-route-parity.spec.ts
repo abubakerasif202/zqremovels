@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test, type APIRequestContext } from '@playwright/test';
+import { DOCUMENT_NODE, ELEMENT_NODE, TEXT_NODE, parse, type DocumentNode } from 'ultrahtml';
 import canonicalPaths from './fixtures/live-canonical-paths.json' with { type: 'json' };
 
 const apex = 'https://zqremovalsadelaide.com.au';
@@ -41,8 +42,19 @@ function decodeHtml(value: string) {
   });
 }
 
-function headingText(value: string) {
-  return decodeHtml(value.replace(/<!--[\s\S]*?-->|<[^>]*>/g, '')).replace(/\s+/g, ' ').trim();
+function textOf(node: DocumentNode | DocumentNode['children'][number]): string {
+  if (node.type === TEXT_NODE) return node.value;
+  if (node.type === DOCUMENT_NODE || node.type === ELEMENT_NODE) return node.children.map(textOf).join('');
+  return '';
+}
+
+function normalizeHeading(value: string) {
+  return value.replace(/\s+/g, ' ').trim();
+}
+
+function headingText(markup: string) {
+  const tree: DocumentNode = parse(markup);
+  return normalizeHeading(decodeHtml(textOf(tree)));
 }
 
 type ProjectedSeo = { route: string; title: string; description: string; h1: string };
@@ -84,7 +96,7 @@ async function verifyRoute(request: APIRequestContext, path: string, expected?: 
 
       const main = /<main\b[^>]*>([\s\S]*?)<\/main\s*>/i.exec(html)?.[1] ?? '';
       const headings = [...main.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1\s*>/gi)];
-      if (headings.length !== 1 || !headings[0][1].replace(/<[^>]*>/g, '').trim()) result.problems.push('expected one nonempty H1 in main');
+      if (headings.length !== 1 || !headingText(headings[0][1])) result.problems.push('expected one nonempty H1 in main');
       if (expected) {
         if (titles.length === 1 && decodeHtml(titles[0][1]).trim() !== expected.title) {
           result.problems.push('title differs from source SEO catalogue');
@@ -92,7 +104,7 @@ async function verifyRoute(request: APIRequestContext, path: string, expected?: 
         if (descriptions.length === 1 && decodeHtml(descriptions[0].get('content') ?? '') !== expected.description) {
           result.problems.push('description differs from source SEO catalogue');
         }
-        if (!customHeadingPaths.has(path) && headings.length === 1 && headingText(headings[0][1]) !== headingText(expected.h1)) {
+        if (!customHeadingPaths.has(path) && headings.length === 1 && headingText(headings[0][1]) !== normalizeHeading(expected.h1)) {
           result.problems.push('H1 differs from source SEO catalogue');
         }
       }

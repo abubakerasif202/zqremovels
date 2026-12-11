@@ -11,6 +11,7 @@
     "node_modules",
     "site-dist",
     "extra-equinox",
-    "net-commander"
+    "net-commander",
+    "migration/next-platform"
   ]
 }
