@@ -147,7 +147,7 @@ const web3forms = 'https://api.web3forms.com/submit';
 
 let fixtureMain: string | undefined;
 
-async function markMockIntake(page: Page) {
+async function markMockIntake(page: Page, provider = web3forms) {
   fixtureMain ??= execFileSync(process.execPath, ['--input-type=module', '-e', `
     import { readFileSync } from 'node:fs';
     import { clearanceReleasePages, renderClearanceShell } from './site-src/data/clearance-pages.mjs';
@@ -155,7 +155,7 @@ async function markMockIntake(page: Page) {
     const quotePage = clearanceReleasePages(true).find(entry => entry.output === 'get-clearance-quote/index.html');
     process.stdout.write(renderClearanceShell(source, quotePage).split('</main>')[0] + '</main>');
   `], { cwd: path.resolve(__dirname, '..'), encoding: 'utf8' });
-  const liveMain = fixtureMain;
+  const liveMain = fixtureMain.replaceAll(web3forms, provider);
   await page.route('**/get-clearance-quote/**', async route => {
     const response = await route.fetch();
     const body = (await response.text()).replace(/<main\b[\s\S]*?<\/main>/, liveMain);
@@ -177,9 +177,15 @@ async function openMockIntake(page: Page, service = 'estate') {
 }
 
 test('the enquiry form is laid out before its script runs, so nothing below it shifts', async ({ page }) => {
+  // Only Chromium implements the layout-shift entry type. Elsewhere the geometry assertions below are the proof,
+  // and a missing observer is never read as zero shift.
   await page.addInitScript(() => {
     const shifts: number[] = [];
-    (window as unknown as { zqShifts: number[] }).zqShifts = shifts;
+    const state = window as unknown as { zqShifts: number[]; zqShiftObserved: boolean };
+    state.zqShifts = shifts;
+    state.zqShiftObserved = false;
+    if (!PerformanceObserver.supportedEntryTypes?.includes('layout-shift')) return;
+    state.zqShiftObserved = true;
     new PerformanceObserver(list => {
       for (const entry of list.getEntries() as unknown as { value: number; hadRecentInput: boolean }[]) {
         if (!entry.hadRecentInput) shifts.push(entry.value);
@@ -190,20 +196,164 @@ test('the enquiry form is laid out before its script runs, so nothing below it s
   const gate = new Promise<void>(resolve => { release = resolve; });
   await page.route('**/clearance-quote.mjs', async route => {
     await gate;
-    await route.continue();
+    await route.continue().catch(() => {});
   });
-  await page.goto('/get-clearance-quote/', { waitUntil: 'commit' });
-  const form = page.locator('[data-clearance-enquiry]');
-  // The script is held back, so this proves the form does not depend on it.
-  await expect(form).toBeVisible();
-  const footer = page.locator('footer.footer-shell');
-  const footerTop = await footer.evaluate(element => element.getBoundingClientRect().top + window.scrollY);
-  release();
-  await page.waitForLoadState('load');
-  await page.waitForTimeout(500);
-  expect(await footer.evaluate(element => element.getBoundingClientRect().top + window.scrollY)).toBe(footerTop);
-  const total = await page.evaluate(() => (window as unknown as { zqShifts: number[] }).zqShifts.reduce((sum, value) => sum + value, 0));
-  expect(total).toBeLessThan(0.01);
+  try {
+    await page.goto('/get-clearance-quote/', { waitUntil: 'commit' });
+    const form = page.locator('[data-clearance-enquiry]');
+    // The script is held back, so this proves the form does not depend on it.
+    await expect(form).toBeVisible();
+    const footer = page.locator('footer.footer-shell');
+    const top = (locator: typeof footer) => locator.evaluate(element => Math.round(element.getBoundingClientRect().top + window.scrollY));
+    const before = { form: await top(form), footer: await top(footer), height: await form.evaluate(element => element.getBoundingClientRect().height) };
+    expect(before.height).toBeGreaterThan(300);
+    release();
+    await page.waitForLoadState('load');
+    await page.waitForTimeout(500);
+    expect({ form: await top(form), footer: await top(footer) }).toEqual({ form: before.form, footer: before.footer });
+    const { total, observed } = await page.evaluate(() => {
+      const state = window as unknown as { zqShifts: number[]; zqShiftObserved: boolean };
+      return { total: state.zqShifts.reduce((sum, value) => sum + value, 0), observed: state.zqShiftObserved };
+    });
+    if (observed) expect(total).toBeLessThan(0.01);
+  } finally {
+    release();
+    await page.unroute('**/clearance-quote.mjs').catch(() => {});
+  }
+});
+
+const mockProvider = 'http://127.0.0.1:' + (process.env.PLAYWRIGHT_PORT ?? '3117') + '/__mock-provider';
+
+// Backstop: the fixture rewrites the form target to the local mock, so nothing should ever reach the real provider.
+// If it does, the request is aborted here (never sent) and the test fails.
+async function blockRealProvider(page: Page): Promise<string[]> {
+  const escaped: string[] = [];
+  await page.route(/^https:\/\/([^/]+\.)?web3forms\.com\//, route => {
+    escaped.push(route.request().method() + ' ' + route.request().url());
+    return route.abort();
+  });
+  return escaped;
+}
+
+test.describe('the visible enquiry form before its script runs', () => {
+  // Native and scripted submissions go to a same-origin mock, never to the real provider.
+  const submissions: { method: string; body: string }[] = [];
+  let escaped: string[] = [];
+
+  test.afterEach(() => {
+    expect(escaped, 'no request may reach the real provider').toEqual([]);
+  });
+
+  test.beforeEach(async ({ page }) => {
+    submissions.length = 0;
+    escaped = await blockRealProvider(page);
+    await markMockIntake(page, mockProvider);
+    await page.route(mockProvider, async route => {
+      const request = route.request();
+      submissions.push({ method: request.method(), body: request.postData() ?? '' });
+      await route.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><title>mock provider</title>' });
+    });
+  });
+
+  async function fillNative(page: Page) {
+    await page.getByRole('combobox', { name: 'Clearance type' }).selectOption('estate');
+    await page.getByRole('combobox', { name: 'Approximate property size' }).selectOption('2-bedrooms');
+    await page.getByRole('textbox', { name: 'Property suburb' }).fill('Adelaide');
+    await page.getByRole('textbox', { name: 'Brief description' }).fill('Mocked provider test only.');
+    await page.getByRole('textbox', { name: 'Full name' }).fill('Fixture Customer');
+    await page.getByRole('textbox', { name: 'Phone number' }).fill('0400000000');
+    await page.getByRole('textbox', { name: 'Email address' }).fill('fixture@example.test');
+  }
+
+  test('consent and native validation still apply before the script loads', async ({ page }) => {
+    let release!: () => void;
+    const gate = new Promise<void>(resolve => { release = resolve; });
+    await page.route('**/clearance-quote.mjs', async route => { await gate; await route.continue().catch(() => {}); });
+    try {
+      await page.goto('/get-clearance-quote/', { waitUntil: 'commit' });
+      await expect(page.locator('[data-clearance-enquiry]')).toBeVisible();
+      await fillNative(page);
+      const consent = page.getByRole('checkbox', { name: /I agree that ZQ/ });
+      expect(await consent.evaluate((box: HTMLInputElement) => box.required)).toBe(true);
+      await page.locator('[data-clearance-submit]').click();
+      expect(await page.locator('[data-clearance-enquiry]').evaluate((form: HTMLFormElement) => form.checkValidity())).toBe(false);
+      await page.waitForTimeout(300);
+      expect(submissions).toHaveLength(0);
+    } finally {
+      release();
+      await page.unroute('**/clearance-quote.mjs').catch(() => {});
+    }
+  });
+
+  test('a failed script load leaves one native submission path and no accepted-enquiry tracking', async ({ page }) => {
+    await page.route('**/clearance-quote.mjs', route => route.abort());
+    await page.goto('/get-clearance-quote/');
+    await expect(page.locator('[data-clearance-enquiry]')).toBeVisible();
+    await fillNative(page);
+    await page.getByRole('checkbox', { name: /I agree that ZQ/ }).check();
+    await Promise.all([
+      page.waitForRequest(mockProvider),
+      page.locator('[data-clearance-submit]').click(),
+    ]);
+    // WebKit reports the request before the route handler has run, so wait for the handler.
+    await expect.poll(() => submissions.length).toBe(1);
+    expect(submissions[0].method).toBe('POST');
+    // The approved fallback keeps the provider redirect. Accepted-enquiry tracking cannot fire: the clearance
+    // script has no tracking code (guarded in tests/clearance-quote-layout.test.mjs).
+    expect(submissions[0].body).toContain('redirect');
+  });
+
+  test('a delayed script does not duplicate a submission', async ({ page }) => {
+    let release!: () => void;
+    const gate = new Promise<void>(resolve => { release = resolve; });
+    await page.route('**/clearance-quote.mjs', async route => { await gate; await route.continue().catch(() => {}); });
+    try {
+      await page.goto('/get-clearance-quote/', { waitUntil: 'commit' });
+      await expect(page.locator('[data-clearance-enquiry]')).toBeVisible();
+      release();
+      await page.waitForLoadState('load');
+      await fillNative(page);
+      await page.getByRole('checkbox', { name: /I agree that ZQ/ }).check();
+      await page.route(mockProvider, async route => {
+        submissions.push({ method: route.request().method(), body: route.request().postData() ?? '' });
+        await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true }) });
+      });
+      await page.locator('[data-clearance-enquiry]').evaluate((form: HTMLFormElement) => { form.requestSubmit(); form.requestSubmit(); });
+      await expect(page.locator('[data-clearance-confirmation]')).toBeVisible();
+      expect(submissions.filter(entry => entry.body.includes('Fixture Customer'))).toHaveLength(1);
+    } finally {
+      release();
+      await page.unroute('**/clearance-quote.mjs').catch(() => {});
+    }
+  });
+});
+
+test.describe('without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('the visible form posts once through the approved provider fallback', async ({ page }) => {
+    const posts: string[] = [];
+    const escaped = await blockRealProvider(page);
+    await markMockIntake(page, mockProvider);
+    await page.route(mockProvider, async route => {
+      posts.push(route.request().method());
+      await route.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><title>mock provider</title>' });
+    });
+    await page.goto('/get-clearance-quote/');
+    await expect(page.locator('[data-clearance-enquiry]')).toBeVisible();
+    await page.getByRole('combobox', { name: 'Clearance type' }).selectOption('estate');
+    await page.getByRole('combobox', { name: 'Approximate property size' }).selectOption('2-bedrooms');
+    await page.getByRole('textbox', { name: 'Property suburb' }).fill('Adelaide');
+    await page.getByRole('textbox', { name: 'Brief description' }).fill('Mocked provider test only.');
+    await page.getByRole('textbox', { name: 'Full name' }).fill('Fixture Customer');
+    await page.getByRole('textbox', { name: 'Phone number' }).fill('0400000000');
+    await page.getByRole('textbox', { name: 'Email address' }).fill('fixture@example.test');
+    await page.getByRole('checkbox', { name: /I agree that ZQ/ }).check();
+    await Promise.all([page.waitForRequest(mockProvider), page.locator('[data-clearance-submit]').click()]);
+    await expect.poll(() => posts.length).toBe(1);
+    expect(posts).toEqual(['POST']);
+    expect(escaped, 'no request may reach the real provider').toEqual([]);
+  });
 });
 
 test('clearance links select the requested service and invalid parameters fall back to a blank choice', async ({ page }) => {
