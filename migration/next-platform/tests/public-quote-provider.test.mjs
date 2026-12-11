@@ -6,16 +6,19 @@ import { mockQuoteEndpoint, nativeQuoteFields, postPublicQuote, web3formsEndpoin
 const exampleKey = 'aaaaaaaa-2222-4333-8444-cccccccccccc';
 
 test('public quote configuration is opt-in and cannot submit real data from preview or local', () => {
-  const activation = { ZQ_PUBLIC_QUOTES: '1', ZQ_MOVING_WEB3FORMS_PUBLIC_KEY: exampleKey };
+  const activation = { ZQ_PUBLIC_QUOTES: '1', ZQ_WEB3FORMS_PUBLIC_KEY: exampleKey };
   assert.equal(publicQuoteConfig('moving', activation), null);
   assert.equal(publicQuoteConfig('moving', { ...activation, VERCEL: '1', VERCEL_ENV: 'preview' }), null);
   const production = { ...activation, VERCEL: '1', VERCEL_ENV: 'production' };
-  assert.equal(publicQuoteConfig('clearance', production), null);
-  assert.equal(publicQuoteConfig('moving', production), null);
-  assert.equal(publicQuoteConfig('moving', { ...production, ZQ_CLEARANCE_WEB3FORMS_PUBLIC_KEY: exampleKey.toUpperCase() }), null);
-  const distinct = { ...production, ZQ_CLEARANCE_WEB3FORMS_PUBLIC_KEY: 'bbbbbbbb-2222-4333-8444-cccccccccccc' };
-  assert.equal(publicQuoteConfig('moving', distinct)?.action, web3formsEndpoint);
-  assert.equal(publicQuoteConfig('clearance', distinct)?.action, web3formsEndpoint);
+  const moving = publicQuoteConfig('moving', production);
+  const clearance = publicQuoteConfig('clearance', production);
+  assert.equal(moving?.action, web3formsEndpoint);
+  assert.equal(clearance?.action, web3formsEndpoint);
+  assert.equal(moving?.fields.access_key, clearance?.fields.access_key);
+  assert.notEqual(moving?.fields.subject, clearance?.fields.subject);
+  assert.equal(publicQuoteConfig('moving', { ...production, ZQ_WEB3FORMS_PUBLIC_KEY: undefined }), null);
+  assert.equal(publicQuoteConfig('clearance', { ...production, VERCEL_TARGET_ENV: 'staging' }), null);
+  assert.equal(publicQuoteConfig('invalid', production), null);
   const mock = publicQuoteConfig('moving', { ...activation, ZQ_PUBLIC_QUOTE_MOCK: '1' });
   assert.equal(mock?.action, mockQuoteEndpoint);
   assert.equal(mock?.fields.redirect, '/thank-you/');
@@ -25,7 +28,7 @@ test('public quote configuration is opt-in and cannot submit real data from prev
 
 test('native fields match the existing recipient-provider contract without mixing subjects', () => {
   assert.deepEqual(nativeQuoteFields('moving', exampleKey), {
-    access_key: exampleKey, subject: 'Quote request - ZQ Removals',
+    access_key: exampleKey, enquiry_type: 'moving', subject: 'Quote request - ZQ Removals',
     from_name: 'ZQ Removals Website', redirect: 'https://zqremovalsadelaide.com.au/thank-you/',
   });
   assert.notEqual(nativeQuoteFields('moving', exampleKey)?.subject, nativeQuoteFields('clearance', exampleKey)?.subject);

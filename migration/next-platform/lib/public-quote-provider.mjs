@@ -15,6 +15,7 @@ export function nativeQuoteFields(service, accessKey, mock = false) {
   }
   return Object.freeze({
     access_key: accessKey,
+    enquiry_type: service,
     subject: subjects[service],
     from_name: 'ZQ Removals Website',
     redirect: mock ? '/thank-you/' : redirect,

@@ -21,8 +21,10 @@ export async function POST(request: Request): Promise<Response> {
     return new Response(null, { status: 400, headers: options });
   }
   const email = form.get('email');
-  if (form.get('access_key') !== moving.fields.access_key || form.get('redirect') !== '/thank-you/' ||
-      (form.get('subject') !== moving.fields.subject && form.get('subject') !== clearance.fields.subject) ||
+  const category = form.get('enquiry_type');
+  const expected = category === 'moving' ? moving.fields : category === 'clearance' ? clearance.fields : null;
+  if (!expected || form.get('access_key') !== expected.access_key || form.get('redirect') !== '/thank-you/' ||
+      form.get('subject') !== expected.subject ||
       form.get('consent') !== 'yes' || typeof email !== 'string' || !/^[^\s@]+@[^\s@]+\.test$/i.test(email)) {
     return new Response(null, { status: 400, headers: options });
   }

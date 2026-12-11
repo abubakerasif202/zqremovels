@@ -37,6 +37,26 @@ test.describe('Release A clearance provider contract', () => {
   test.describe('without JavaScript', () => {
     test.use({ javaScriptEnabled: false });
 
+    test('switches service in the same quote entry without JavaScript', async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 820 });
+      await page.goto('/contact-us/#quote-form');
+      const service = page.getByRole('navigation', { name: 'Choose an enquiry service' });
+      await expect(service.locator('[aria-current=true]')).toHaveText('Moving');
+      await expect(page.locator('form[method=post]')).toHaveCount(1);
+      await expect(page.getByLabel('Clearance type')).toHaveCount(0);
+      await service.getByRole('link', { name: 'House clearance', exact: true }).click();
+      await expect(page).toHaveURL(/\/contact-us\/\?quote=clearance#quote-form$/);
+      await expect(service.locator('[aria-current=true]')).toHaveText('House clearance');
+      await expect(page.locator('form[method=post]')).toHaveCount(1);
+      await expect(page.locator('form input[name=enquiry_type]')).toHaveValue('clearance');
+      await expect(page.getByLabel('Clearance type')).toBeVisible();
+      await expect(page.getByLabel('Pickup suburb')).toHaveCount(0);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+      await service.getByRole('link', { name: 'Moving', exact: true }).click();
+      await expect(page.getByLabel('Pickup suburb')).toBeVisible();
+      await expect(page.getByLabel('Clearance type')).toHaveCount(0);
+    });
+
     test('posts the native clearance fields and provider confirmation redirect', async ({ page }) => {
       await fillClearance(page);
       const posted = page.waitForResponse(response => new URL(response.url()).pathname === submitPath && response.request().method() === 'POST');

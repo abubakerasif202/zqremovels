@@ -9,6 +9,8 @@ import { createLocalMovingDatabase } from '../../lib/moving-postgres-local.mjs';
 import { publicQuoteConfig } from '../../lib/public-quote-config.mjs';
 import { isMoveScope, movingMessage } from './form-contract';
 import { MovingForm } from './moving-form';
+import { QuoteServiceSelector } from '../quote-service-selector';
+import { ClearanceQuotePanel } from '../get-clearance-quote/clearance-quote-panel';
 import styles from '../[...segments]/specialist.module.css';
 
 const route = '/contact-us/';
@@ -21,7 +23,8 @@ export default async function ContactPage({ searchParams }: {
   const page = publicPagesByRoute.get(route);
   if (!page) throw new Error('The tracked contact-page projection is missing.');
   const query = await searchParams;
-  const database = createLocalMovingDatabase();
+  const selected = query.quote === 'clearance' ? 'clearance' : 'moving';
+  const database = selected === 'moving' ? createLocalMovingDatabase() : null;
   const scope = isMoveScope(query.scope) ? query.scope : 'local';
   const itemPackage = typeof query.package === 'string'
     && (scope === 'local' || query.package !== 'small')
@@ -46,7 +49,7 @@ export default async function ContactPage({ searchParams }: {
     }
   }
 
-  const provider = !database ? publicQuoteConfig('moving') : null;
+  const provider = selected === 'moving' && !database ? publicQuoteConfig('moving') : null;
   const quote = database || provider ? <MovingForm
     submissionId={(retry && reference) || randomUUID()}
     values={{ scope, packageKey: itemPackage, minutes, inventory }}
@@ -62,7 +65,10 @@ export default async function ContactPage({ searchParams }: {
   return <>
     <PublicJsonLd route={route} />
     <article className={styles.guide}>
-      <PublicContent nodes={page.nodes} tableClassName={styles.tableWrap} slots={{ 'quote-form': quote }} />
+      <PublicContent nodes={page.nodes} tableClassName={styles.tableWrap} slots={{ 'quote-form': <>
+        <QuoteServiceSelector selected={selected} />
+        {selected === 'clearance' ? <ClearanceQuotePanel query={query} /> : quote}
+      </> }} />
     </article>
   </>;
 }
