@@ -287,15 +287,9 @@ test('the crew dropdown text is readable against its background', async ({ page 
   await expect(page.locator('#heroCrew')).toHaveCSS('appearance', 'none');
 });
 
-test('office and interstate enquiries never show or submit the small-truck rate', async ({ page }) => {
-  let payload: Record<string, unknown> | undefined;
-  await page.route('https://api.web3forms.com/submit', async route => {
-    payload = route.request().postDataJSON();
-    await route.fulfill({ json: { success: false, message: 'Fixture rejected' } });
-  });
+test('office estimator excludes small-truck rates and local scope restores eligibility', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Reject optional' }).click();
-  const form = page.locator('#quote-form');
   const small = page.getByRole('radio', { name: /Small truck/i });
   await small.click();
   await page.locator('#scope-office').click();
@@ -305,10 +299,28 @@ test('office and interstate enquiries never show or submit the small-truck rate'
   await expect(page.locator('#heroEstPrice')).not.toContainText('$71.50');
   await page.locator('#scope-local').click();
   await expect(small).toBeEnabled();
-  await small.click();
+});
+
+test('eligible local small-truck rate transfers to the quote', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Reject optional' }).click();
+  await page.locator('#scope-office').click();
+  await page.locator('#scope-local').click();
+  await page.getByRole('radio', { name: /Small truck/i }).click();
   await page.locator('.hero-transfer-btn').click();
-  await expect(form.locator('[name="published_rate"]')).toHaveValue(/\$71\.50/);
-  for (const scope of ['Interstate move', 'Office move']) {
+  await expect(page.locator('#quote-form [name="published_rate"]')).toHaveValue(/\$71\.50/);
+});
+
+for (const scope of ['Interstate move', 'Office move']) {
+  test(`${scope} enquiry never submits the small-truck rate`, async ({ page }) => {
+    let payload: Record<string, unknown> | undefined;
+    await page.route('https://api.web3forms.com/submit', async route => {
+      payload = route.request().postDataJSON();
+      await route.fulfill({ json: { success: false, message: 'Fixture rejected' } });
+    });
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Reject optional' }).click();
+    const form = page.locator('#quote-form');
     await form.locator('[name="move_scope"]').selectOption('House move');
     await form.locator('[name="crew_package"]').selectOption({ index: 1 });
     await form.locator('[name="move_scope"]').selectOption(scope);
@@ -318,13 +330,12 @@ test('office and interstate enquiries never show or submit the small-truck rate'
     await form.locator('[name="phone"]').fill('0400000000');
     for (const name of ['pickup_suburb', 'dropoff_suburb']) await form.locator(`[name="${name}"]`).fill('Norwood');
     await form.locator('[name="move_size"]').selectOption({ index: 1 });
-    payload = undefined;
     await form.locator('button[type="submit"]').click();
     await expect.poll(() => payload?.move_scope).toBe(scope);
     const sent = payload as unknown as Record<string, unknown>;
     expect(`${sent.crew_package} ${sent.published_rate} ${sent.truck_preference}`).not.toMatch(/small|71\.50/i);
-  }
-});
+  });
+}
 
 test('the contact form disables the small-truck choice for office and interstate moves', async ({ page }) => {
   await page.goto('/contact-us/');
