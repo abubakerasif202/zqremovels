@@ -1,9 +1,12 @@
-import { copyFileSync, existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { resolve, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ELEMENT_NODE, TEXT_NODE, parse } from 'ultrahtml';
 import { clearanceReleasePages } from '../../../site-src/data/clearance-pages.mjs';
 
+import { stagePublicAsset } from './stage-public-asset.mjs';
+
+const candidateRoot = fileURLToPath(new URL('../', import.meta.url));
 const apex = 'https://zqremovalsadelaide.com.au';
 const dist = fileURLToPath(new URL('../../../site-dist/', import.meta.url));
 const assetRoot = fileURLToPath(new URL('../public/_zq-content/', import.meta.url));
@@ -57,8 +60,7 @@ function image(path, route) {
   if (local === '..' || local.startsWith('..' + sep) || resolve(distReal, local) !== origin) throw new Error('Asset resolved outside source output.');
   if (!copied.has(url.pathname)) {
     const out = resolve(assetRoot, '.' + url.pathname);
-    mkdirSync(resolve(out, '..'), { recursive: true });
-    copyFileSync(origin, out);
+    stagePublicAsset(candidateRoot, out, origin);
     copied.add(url.pathname);
   }
   return '/_zq-content' + url.pathname;
