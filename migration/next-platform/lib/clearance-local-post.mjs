@@ -1,4 +1,4 @@
-import legacyClearance from '../../../api/clearance-enquiry.js';
+import clearanceIntake from '../../../lib/clearance/intake-handler.cjs';
 
 const origin = 'http://127.0.0.1:4616';
 // NextRequest normalises the server-side URL hostname, not the wire Host/Origin.
@@ -115,7 +115,7 @@ export function createClearanceLocalPost(getAdapter) {
     let syntheticRejected = false;
     // Surface the synthetic guard as validation (not a durable ambiguous write).
     // Only the existing formatter sees normalized lead content.
-    const handler = legacyClearance.createHandler({
+    const handler = clearanceIntake.createHandler({
       origin,
       requireCompact: true,
       admit: (validated, { deadlineAtMs }) => {
