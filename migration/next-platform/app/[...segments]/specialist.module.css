@@ -35,3 +35,8 @@
 
 .guide table { border-collapse: collapse; width: 100%; }
 .guide :is(th, td) { padding: .5rem; border-block-end: 1px solid currentColor; text-align: start; }
+
+.guide > h1 { margin-block-end: 1rem; }
+.guide section + section { border-block-start-color: var(--border-accent); }
+.guide summary { border-block-end: 1px solid var(--border-subtle); }
+.guide img { border-radius: var(--radius-panel); }

@@ -20,3 +20,6 @@
   font-weight: 700;
   border-color: currentColor;
 }
+
+.selector a:hover { background: var(--surface-elevated); }
+.selector [aria-current] { color: var(--bg-1); background: var(--accent-1); border-color: var(--accent-1); }

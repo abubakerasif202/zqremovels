@@ -23,3 +23,6 @@
 
 /* Contain the native select's long selected text in narrow WebKit layouts. */
 .fields label:has(select) { overflow: clip; overflow-clip-margin: 8px; }
+
+.fields { border-radius: var(--radius-control); border-block-start-color: var(--border-accent); }
+.fields textarea { padding: .6rem; }

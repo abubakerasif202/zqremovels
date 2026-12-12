@@ -27,3 +27,14 @@
 .estimate { border-inline-start: 3px solid currentColor; padding-inline-start: 0.75rem; }
 .estimate dd { margin-inline-start: 0; }
 @media (min-width: 960px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.form { border-block-start-color: var(--border-accent); }
+.form fieldset { border-radius: var(--radius-control); }
+.form textarea {
+  padding: .6rem;
+  border-color: var(--text-muted);
+  border-radius: var(--radius-control);
+  background: var(--surface-primary);
+  color: var(--text-primary);
+}
+.estimate { border-inline-start-color: var(--accent-2); }

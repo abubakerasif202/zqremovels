@@ -65,3 +65,42 @@ dd { margin: 0; font-weight: 700; }
   .desktop-navigation { display:block; }
   .mobile-navigation { display:none; }
 }
+
+/* Shared presentation roles, using the original ZQ palette. */
+.button { text-align: center; }
+.button:not(.secondary):hover { background: var(--accent-2); }
+.secondary:hover { background: var(--surface-highlight); }
+:where(input, select, textarea) { accent-color: var(--accent-1); }
+
+.site-header { padding-block: clamp(.8rem, 2vw, 1.35rem); border-block-end-color: var(--border-accent); }
+.brand { letter-spacing: -.01em; }
+.site-navigation a,
+.site-footer nav a { color: var(--text-primary); text-decoration: none; }
+.site-navigation a:hover,
+.site-footer nav a:hover { color: var(--accent-1); text-decoration: underline; }
+.nav-group summary:hover { color: var(--accent-1); }
+.nav-group ul { border-color: var(--border-accent); box-shadow: var(--shadow-panel); }
+.mobile-navigation > summary { padding-inline: .65rem; color: var(--accent-1); }
+.mobile-navigation[open] > summary { width: fit-content; }
+.site-footer { padding-block: clamp(1.5rem, 4vw, 2.75rem); border-block-start-color: var(--border-accent); }
+.site-footer section { min-width: 0; overflow-wrap: anywhere; }
+.site-footer strong { font-family: var(--font-display); font-size: 1.2rem; }
+
+main > .eyebrow:first-of-type { margin-block-end: .85rem; }
+main > .eyebrow + h1 + p { color: var(--text-secondary); font-size: 1.1rem; }
+.pathways { margin-block-start: clamp(1.75rem, 4vw, 3rem); }
+.pathways section { border-block-start-color: var(--border-accent); }
+.scroll-table { margin-block-start: 1.5rem; border: 1px solid var(--border-accent); border-radius: var(--radius-panel); }
+.scroll-table caption { padding: .8rem; color: var(--accent-1); }
+.scroll-table thead { background: var(--surface-highlight); }
+.scroll-table :is(th, td) { padding: .75rem; }
+.scroll-table tbody tr:last-child > * { border-block-end: 0; }
+.scroll-table tbody td:last-child { color: var(--accent-1); font-weight: 700; }
+
+.estimator { border-block-start-color: var(--border-accent); }
+.estimator fieldset { min-width: 0; margin-block-end: .65rem; border: 1px solid var(--border-subtle); border-radius: var(--radius-control); }
+.result .button { margin-block-start: 1rem; }
+.pathways > .estimator { max-width: none; margin: 0; }
+.estimator fieldset { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 0 1rem; padding: .5rem .75rem; }
+.estimator fieldset label { display: flex; align-items: center; gap: .5rem; min-height: 44px; }
+.estimator fieldset input { width: auto; min-height: 0; margin: 0; }
