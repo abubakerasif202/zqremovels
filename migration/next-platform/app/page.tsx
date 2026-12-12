@@ -4,8 +4,9 @@ import contract from '../.generated/business-contract.json';
 import { formatMoney } from '../../../site-src/data/pricing-math.mjs';
 import { maxEstimateMinutes, packages } from '../lib/moving-estimate';
 import { publicMetadata } from '../lib/public-pages';
+import { specialistClearancePages } from '../lib/specialist-clearance';
 import { PublicJsonLd } from '../lib/public-json-ld';
-import hero from '../../../media/responsive/home-local-hero-branded-480w.webp';
+import hero from '../../../media/home-local-hero-branded.webp';
 import clearance from '../../../media/house-clearance-home-960w.webp';
 import styles from './home.module.css';
 
@@ -16,13 +17,8 @@ const movingServices = [
   ['Apartment removals', '/apartment-removalists-adelaide/', 'Prepare for stairs, lifts and parking before moving day.'],
   ['Office removals', '/office-removals-adelaide/', 'Organise equipment, building access and the order of your office move.'],
   ['Interstate removals', '/interstate-removals-adelaide/', 'Share the route, dates and inventory so the move can be scoped.'],
-] as const;
-
-const specialistClearances = [
-  ['Deceased estate clearance', '/deceased-estate-clearance-adelaide/'],
-  ['Furniture disposal', '/furniture-disposal-adelaide/'],
-  ['Rental property clearance', '/rental-property-clearance-adelaide/'],
-  ['Downsizing', '/downsizing-services-adelaide/'],
+  ['Furniture removals', '/furniture-removalists-adelaide/', 'List the large, fragile or awkward pieces and the access at both ends.'],
+  ['Packing services', '/packing-services-adelaide/', 'Say what needs packing before moving day so it can be quoted.'],
 ] as const;
 
 export default function HomePage() {
@@ -46,11 +42,11 @@ export default function HomePage() {
           </div>
         </div>
         <div className={styles.visual}>
-          <Image src={hero} alt="ZQ Removals’ branded Adelaide moving vehicle" unoptimized loading="eager" />
+          <Image src={hero} alt="ZQ Removals’ branded Adelaide moving vehicle" unoptimized loading="eager" fetchPriority="high" />
         </div>
       </section>
 
-      <section id="moving" className={styles.section} aria-labelledby="moving-title">
+      <section id="moving" className={`${styles.section} ${styles.light}`} aria-labelledby="moving-title">
         <p className="eyebrow">01 / Removals</p>
         <h2 id="moving-title">Plan the move that fits your property</h2>
         <div className={styles.services}>
@@ -70,13 +66,13 @@ export default function HomePage() {
           <h2 id="clearance-title">Clear a room, a garage or a whole property</h2>
           <p>Tell us what stays, what needs removing and when the property must be ready. Clearance work is individually assessed and quoted, not billed using hourly moving packages.</p>
           <ul className={styles.links}>
-            {specialistClearances.map(([label, href]) => <li key={href}><Link href={href} prefetch={false}>{label}</Link></li>)}
+            {specialistClearancePages.map(({ slug, label }) => <li key={slug}><Link href={`/${slug}/`} prefetch={false}>{label}</Link></li>)}
           </ul>
           <Link className="button" href="/property-clearance-adelaide/" prefetch={false}>Explore house clearance</Link>
         </div>
       </section>
 
-      <section className={styles.section} aria-labelledby="pricing-title">
+      <section className={`${styles.section} ${styles.light}`} aria-labelledby="pricing-title">
         <p className="eyebrow">03 / Moving prices</p>
         <h2 id="pricing-title">Know the minimum before you estimate</h2>
         <p>{contract.movingPolicy}</p>

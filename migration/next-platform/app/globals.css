@@ -104,3 +104,21 @@ main > .eyebrow + h1 + p { color: var(--text-secondary); font-size: 1.1rem; }
 .estimator fieldset { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 0 1rem; padding: .5rem .75rem; }
 .estimator fieldset label { display: flex; align-items: center; gap: .5rem; min-height: 44px; }
 .estimator fieldset input { width: auto; min-height: 0; margin: 0; }
+
+/* Shared finish for inner pages. */
+main > h1::after, main > article > h1::after { content: ''; display: block; width: 4rem; height: 4px; margin-block-start: .9rem; background: var(--accent-2); }
+.pathways section, .estimator { border-block-start: 4px solid var(--accent-2); }
+.scroll-table { background: var(--fg-1); color: var(--bg-2); color-scheme: light; }
+.scroll-table caption { color: var(--bg-2); }
+.scroll-table thead { background: var(--surface-1); color: var(--fg-1); }
+.scroll-table thead span { color: var(--fg-2); }
+.scroll-table tbody span { color: var(--surface-2); }
+.scroll-table tbody td:last-child { color: var(--bg-2); }
+.scroll-table :is(th, td) { border-block-end-color: rgba(10, 20, 16, .18); }
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .button { transition: translate .2s ease, background-color .2s ease; }
+  .button:hover { translate: 0 -2px; }
+  .pathways section { transition: translate .25s ease, box-shadow .25s ease; }
+  .pathways section:hover { translate: 0 -.3rem; box-shadow: var(--shadow-panel); }
+}

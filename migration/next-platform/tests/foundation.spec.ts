@@ -79,3 +79,15 @@ test('the flagship keeps separate enquiries and transfers a native moving estima
   await expect(page).toHaveURL(/removalists-adelaide-prices\/?\?package=large2&minutes=60#estimate$/);
   await expect(page.getByRole('heading', { name: '$660 including GST' })).toBeVisible();
 });
+
+test('the flagship links every moving and clearance service', async ({ page }) => {
+  await page.goto('/');
+  const hrefs = [
+    'house-removals-adelaide', 'apartment-removalists-adelaide', 'office-removals-adelaide', 'interstate-removals-adelaide',
+    'furniture-removalists-adelaide', 'packing-services-adelaide',
+    'deceased-estate-clearance-adelaide', 'downsizing-services-adelaide', 'furniture-disposal-adelaide',
+    'garage-clearance-adelaide', 'rental-property-clearance-adelaide', 'commercial-clearance-adelaide',
+    'rubbish-removal-adelaide', 'pre-sale-property-clearance-adelaide', 'house-clearance-prices-adelaide',
+  ];
+  for (const slug of hrefs) await expect(page.locator(`main a[href="/${slug}/"]`).first()).toBeVisible();
+});
