@@ -10,6 +10,7 @@
   "exclude": [
     "node_modules",
     "site-dist",
+    "migration/next-platform",
     "extra-equinox",
     "net-commander",
     "migration/next-platform"
