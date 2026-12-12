@@ -178,3 +178,60 @@
 @keyframes rise { from { transform: translateY(1.25rem); } }
 @keyframes settle { from { transform: scale(1.08); } }
 @keyframes reveal { from { opacity: 0; transform: translateY(2.5rem); } }
+
+/* The truck and ticker are decoration; the hero butts straight onto the ticker. */
+.ticker, .road {
+  /* clip, not hidden: a scroll container would capture the scroll-driven timeline. */
+  overflow: clip;
+  box-shadow: 0 0 0 100vmax var(--ticker-fill, var(--surface-primary));
+  clip-path: inset(0 -100vmax);
+  background: var(--ticker-fill, var(--surface-primary));
+  white-space: nowrap;
+}
+.ticker { --ticker-fill: var(--accent-2); padding-block: .7rem; color: var(--bg-2); }
+.ticker p { max-width: none; width: max-content; margin: 0; font: 700 1.15rem/1.4 var(--font-display); }
+.road { position: relative; height: 120px; view-timeline-name: --road; }
+.road::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 14px;
+  height: 4px;
+  background: repeating-linear-gradient(90deg, var(--accent-2) 0 2rem, transparent 2rem 3.5rem);
+}
+.truck { position: absolute; z-index: 1; bottom: 14px; left: calc(50% - 110px); }
+.truckBox { fill: var(--surface-2); stroke: var(--accent-1); stroke-width: 3; }
+.truckName { fill: var(--accent-1); font: 800 38px var(--font-display); }
+.truckCab { fill: var(--accent-1); }
+.truckGlass { fill: var(--bg-2); }
+.wheel circle { fill: var(--bg-1); stroke: var(--fg-1); stroke-width: 4; }
+.wheel path { stroke: var(--accent-2); stroke-width: 3; fill: none; }
+.speed { stroke: var(--accent-2); stroke-width: 4; stroke-linecap: round; fill: none; }
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  /* Finite on load so nothing moves for longer than five seconds without the visitor. */
+  .truck { animation: arrive 2.6s cubic-bezier(.22, .8, .3, 1) both; }
+  .wheel { transform-box: fill-box; transform-origin: center; animation: roll .65s linear 4; }
+  .ticker p { animation: slide 4.5s cubic-bezier(.22, .8, .3, 1) both; }
+  .visual:hover img { scale: 1.06; }
+  .visual img { transition: scale .6s ease; }
+  .conversion :global(.button):first-child { animation: beckon 1.4s ease-in-out .5s 3; }
+
+  /* Where supported, scrolling drives the movement instead. */
+  @supports (animation-timeline: view()) {
+    .truck { animation: drive linear both; animation-timeline: --road; animation-range: cover 0% cover 100%; }
+    .wheel { animation: roll linear both; animation-iteration-count: 6; animation-timeline: --road; }
+    .ticker p { animation: slide linear both; animation-timeline: view(); animation-range: cover; }
+    .rates article { animation-name: deal; }
+    .services article:nth-child(even) { animation-name: tipRight; }
+    .services article:nth-child(odd) { animation-name: tipLeft; }
+    .conversion :global(.button):first-child { animation: beckon linear both; animation-timeline: view(); animation-range: entry 40% cover 55%; }
+  }
+}
+@keyframes arrive { from { transform: translateX(-60vw); } }
+@keyframes drive { from { transform: translateX(-55vw); } to { transform: translateX(55vw); } }
+@keyframes roll { to { rotate: 360deg; } }
+@keyframes slide { from { transform: translateX(8%); } to { transform: translateX(-28%); } }
+@keyframes beckon { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.09) rotate(-1deg); } }
+@keyframes tipLeft { from { opacity: 0; transform: translateY(3rem) rotate(-6deg); } }
+@keyframes tipRight { from { opacity: 0; transform: translateY(3rem) rotate(6deg); } }
+@keyframes deal { from { opacity: 0; transform: translateY(4rem) scale(.82) rotate(-4deg); } }

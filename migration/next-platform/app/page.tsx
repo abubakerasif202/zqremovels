@@ -8,6 +8,7 @@ import { specialistClearancePages } from '../lib/specialist-clearance';
 import { PublicJsonLd } from '../lib/public-json-ld';
 import hero from '../../../media/home-local-hero-branded.webp';
 import clearance from '../../../media/house-clearance-home-960w.webp';
+import { MovingTruck, ServiceTicker } from './home-motion';
 import styles from './home.module.css';
 
 export const metadata = publicMetadata('/');
@@ -45,6 +46,8 @@ export default function HomePage() {
           <Image src={hero} alt="ZQ Removals’ branded Adelaide moving vehicle" unoptimized loading="eager" fetchPriority="high" />
         </div>
       </section>
+
+      <ServiceTicker words={movingServices.map(([label]) => label)} />
 
       <section id="moving" className={`${styles.section} ${styles.light}`} aria-labelledby="moving-title">
         <p className="eyebrow">01 / Removals</p>
@@ -115,6 +118,8 @@ export default function HomePage() {
         <details><summary>Is a moving estimate a confirmed quote?</summary><p>No. Use it for planning; the written quote confirms the scope and applicable charges.</p></details>
         <details><summary>Can I use the moving calculator for clearance?</summary><p>No. Clearance needs its own assessment of the contents, access and disposal.</p></details>
       </section>
+
+      <MovingTruck />
 
       <section className={styles.conversion} aria-labelledby="ready-title">
         <h2 id="ready-title">Tell us what your property needs</h2>

@@ -91,3 +91,21 @@ test('the flagship links every moving and clearance service', async ({ page }) =
   ];
   for (const slug of hrefs) await expect(page.locator(`main a[href="/${slug}/"]`).first()).toBeVisible();
 });
+
+test('scrolling drives the decorative truck, and reduced motion parks it', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Scroll-driven timelines are verified in Chromium; others play the load animation.');
+  await page.setViewportSize({ width: 1280, height: 720 });
+  const truckLeftAt = async (fromTop: number) => {
+    await page.locator('svg[class*="truck"]').evaluate((truck, offset) => {
+      const road = truck.parentElement!;
+      scrollTo({ top: road.getBoundingClientRect().top + scrollY - offset, behavior: 'instant' });
+    }, fromTop);
+    await page.waitForTimeout(100);
+    return (await page.locator('svg[class*="truck"]').boundingBox())!.x;
+  };
+  await page.goto('/');
+  expect(await truckLeftAt(150) - await truckLeftAt(550)).toBeGreaterThan(100);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  expect(await truckLeftAt(150)).toBeCloseTo(await truckLeftAt(550), 0);
+});
