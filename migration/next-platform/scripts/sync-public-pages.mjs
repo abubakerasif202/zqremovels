@@ -158,7 +158,12 @@ const pages = [...routes].sort().flatMap((route) => {
   if (!title || !description || h1.length !== 1) throw new Error('Missing title, description or singular H1: ' + route);
   const openGraph = (name) => clearanceMetadata?.[name] || meta(head, 'property', 'og:' + name);
   const twitter = (name) => clearanceMetadata?.[name] || meta(head, 'name', 'twitter:' + name);
+  const bodyClasses = find(root, (node) => node.name === 'body')?.attributes.class?.split(/\s+/) ?? [];
+  const analyticsContext = bodyClasses.includes('page-suburb') ? 'suburb'
+    : bodyClasses.some((name) => ['page-service-local', 'page-service-furniture', 'page-service-operations',
+      'page-service-packing', 'page-guide-article'].includes(name)) ? 'service' : undefined;
   const metadata = {
+    analyticsContext,
     route, canonical, title, description, h1: decode(valueOf(h1[0])).trim(),
     intendedRobots: meta(head, 'name', 'robots'),
     jsonLd: jsonLd(head),

@@ -2,11 +2,20 @@ import Image from 'next/image';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import businessIdentity from '../.generated/business-contract.json';
+import publicSeo from '../.generated/public-seo.json';
 import logo from '../../../brand-logo-96.webp';
 import { SiteNavigation } from './site-navigation';
+import { ProductionConsent } from './production-consent';
+import { specialistClearancePages } from '../lib/specialist-clearance';
 import './globals.css';
 
 const production = process.env.ZQ_RENDER_PRODUCTION === '1';
+const gaId = process.env.VITE_GA_MEASUREMENT_ID || process.env.GA_MEASUREMENT_ID || '';
+const trackingConfig = { gtmId: 'GTM-WJGKPXFL', gaMeasurementId: /^G-[A-Z0-9]+$/.test(gaId) ? gaId : undefined };
+const analyticsContexts = Object.fromEntries(publicSeo.flatMap(({ route, analyticsContext }) =>
+  analyticsContext ? [[route, analyticsContext]] : []));
+const clearancePaths = ['/get-clearance-quote/', '/property-clearance-adelaide/',
+  ...specialistClearancePages.map(({ canonical }) => new URL(canonical, businessIdentity.siteUrl).pathname)];
 
 export const metadata: Metadata = {
   metadataBase: new URL(businessIdentity.siteUrl),
@@ -48,6 +57,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             <Link href="/terms-and-conditions/" prefetch={false}>Terms and conditions</Link>
           </nav>
         </footer>
+        {production && <ProductionConsent config={trackingConfig} clearancePaths={clearancePaths} contexts={analyticsContexts} />}
       </body>
     </html>
   );

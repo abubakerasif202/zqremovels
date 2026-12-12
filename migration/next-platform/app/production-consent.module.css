@@ -1,0 +1,30 @@
+.banner {
+  position: fixed;
+  z-index: 20;
+  inset: auto 1rem 1rem;
+  max-width: 38rem;
+  max-height: 80dvh;
+  overflow: auto;
+  margin: auto;
+  padding: 1.25rem;
+  color: #142033;
+  background: #fff;
+  border: 1px solid #d7dce6;
+  border-radius: .75rem;
+  box-shadow: 0 .35rem 1.5rem #14203340;
+}
+.banner p { margin: 0 0 .75rem; }
+.banner a { color: inherit; text-decoration: underline; }
+.options, .actions { display: flex; flex-wrap: wrap; gap: .5rem .75rem; }
+.options { margin-bottom: .75rem; }
+.banner button, .manage {
+  min-height: 44px;
+  padding: .4rem .8rem;
+  color: #142033;
+  background: #fff;
+  border: 1px solid #526174;
+  border-radius: .35rem;
+  cursor: pointer;
+}
+.manage { display: block; margin: 0 auto 1rem; }
+.banner [hidden], .manage[hidden], .banner[hidden] { display: none; }

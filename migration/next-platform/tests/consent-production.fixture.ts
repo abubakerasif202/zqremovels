@@ -1,0 +1,54 @@
+import { expect, test } from '@playwright/test';
+
+const apex = 'https://zqremovalsadelaide.com.au';
+const loopback = 'http://127.0.0.1:4621';
+
+test('production consent gates optional tags, honors changes, and leaves clearance untracked', async ({ page, context }) => {
+  const tags: string[] = [];
+  // No request is ever continued to the network. Use a local build and
+  // synthetic Google responses, even though the browser sees canonical URLs.
+  await context.route('**/*', async (route) => {
+    const request = route.request();
+    const url = new URL(request.url());
+    if (request.method() === 'GET' && url.origin === apex) {
+      const response = await route.fetch({ url: loopback + url.pathname + url.search, maxRedirects: 0 });
+      return route.fulfill({ response });
+    }
+    if (request.method() === 'GET' && url.origin === 'https://www.googletagmanager.com') {
+      tags.push(url.pathname);
+      return route.fulfill({ status: 200, contentType: 'text/javascript', body: '// test stub' });
+    }
+    return route.abort();
+  });
+  await page.goto('/');
+  const banner = page.getByRole('region', { name: 'Privacy preferences' });
+  const manage = page.getByRole('button', { name: 'Privacy choices' });
+  const dataLayerConsent = () => page.evaluate(() => {
+    const layer = (window as Window & { dataLayer?: [string, string, Record<string, string>][] }).dataLayer ?? [];
+    const state = layer.filter((entry) => entry[0] === 'consent' && (entry[1] === 'default' || entry[1] === 'update'));
+    const latest = state.at(-1);
+    return latest ? { googleRecord: Object.prototype.toString.call(latest), ...latest[2] } : null;
+  });
+  await expect(banner).toBeVisible();
+  expect(tags).toEqual([]);
+  expect(await dataLayerConsent()).toMatchObject({
+    googleRecord: '[object Arguments]', analytics_storage: 'denied', ad_storage: 'denied',
+    ad_user_data: 'denied', ad_personalization: 'denied',
+  });
+  await banner.getByRole('button', { name: 'Reject optional' }).click();
+  await expect(banner).toBeHidden();
+  await page.reload();
+  await expect(manage).toBeVisible();
+  expect(tags).toEqual([]);
+  await manage.click();
+  await banner.getByLabel('Analytics').check();
+  await banner.getByRole('button', { name: 'Save preferences' }).click();
+  await expect.poll(() => tags.filter((tag) => tag === '/gtm.js').length).toBe(1);
+  expect(await dataLayerConsent()).toMatchObject({ analytics_storage: 'granted', ad_storage: 'denied' });
+  await page.getByRole('link', { name: 'Get a House Clearance Quote', exact: true }).click();
+  await expect(page).toHaveURL(/\/get-clearance-quote\/$/);
+  await expect(banner).toBeHidden();
+  await expect(manage).toBeHidden();
+  expect(await dataLayerConsent()).toBeNull();
+  expect(tags.filter((tag) => tag === '/gtm.js')).toHaveLength(1);
+});

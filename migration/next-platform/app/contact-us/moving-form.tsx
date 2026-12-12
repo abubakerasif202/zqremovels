@@ -1,12 +1,12 @@
 'use client';
 
-import { useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { callOutHours, formatMoney } from '../../../../site-src/data/pricing-math.mjs';
 import { estimateLocalMove, maxEstimateMinutes, packages } from '../../lib/moving-estimate';
 import { movingInventoryItems } from '../../lib/moving-quote-transfer';
 import { postPublicQuote } from '../../lib/public-quote-provider.mjs';
-import { captureAttribution, conversionHoldRequired, trackFormSuccess } from '../../../../analytics.mjs';
+import { captureAttribution, conversionHoldRequired, trackFormSuccess, trackQuoteDiagnostic } from '../../../../analytics.mjs';
 import styles from './moving-form.module.css';
 
 import { isMoveScope, movingMessage, scopes, type MoveScope } from './form-contract';
@@ -50,6 +50,19 @@ export function MovingForm({ submissionId, values, initialMessage, receiptConfir
   provider?: { action: string; fields: Readonly<Record<string, string>> };
 }) {
   const router = useRouter();
+  const formRef = useRef<HTMLFormElement>(null);
+
+  useEffect(() => {
+    const form = formRef.current;
+    if (!provider || !form || !('IntersectionObserver' in window)) return;
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      trackQuoteDiagnostic('zq_quote_form_view');
+      observer.disconnect();
+    });
+    observer.observe(form);
+    return () => observer.disconnect();
+  }, [provider]);
   const [scope, setScope] = useState(values.scope);
   const [packageKey, setPackage] = useState(values.packageKey);
   const [minutes, setMinutes] = useState(values.minutes);
@@ -78,6 +91,7 @@ export function MovingForm({ submissionId, values, initialMessage, receiptConfir
       setMessage('Sending your quote request…');
       const result = await postPublicQuote(data, { action: provider.action });
       if (result !== 'accepted') {
+        trackQuoteDiagnostic('zq_quote_submission_error', 'web3forms_rejected_or_unavailable');
         if (Date.now() >= confirmedUntil.current) setMessage(result === 'rejected'
           ? 'The quote service rejected this request. Check your details and try again, or call ZQ Removals.'
           : 'We could not confirm receipt. If this continues, call ZQ Removals so we can check the request.');
@@ -123,7 +137,7 @@ export function MovingForm({ submissionId, values, initialMessage, receiptConfir
   }
 
   return (
-    <form id="quote-form" className={styles.form} data-enhanced="false" ref={markEnhanced} method="post" action={provider?.action ?? '/api/moving-enquiry/'} onSubmit={submit}>
+    <form id="quote-form" className={styles.form} data-enhanced="false" ref={(form) => { formRef.current = form; markEnhanced(form); }} method="post" action={provider?.action ?? '/api/moving-enquiry/'} onSubmit={submit}>
       <p className="eyebrow">Moving quote</p>
       <h2>Build your moving brief</h2>
       {provider ? <p>Tell us about your move. This request does not reserve a date or confirm a booking.</p>

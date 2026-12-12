@@ -14,13 +14,15 @@ const indexable = indexingFixture || production;
 function contentSecurityPolicy() {
   // Next client navigation keeps the original document CSP; permit only the production submit endpoint.
   const provider = production ? ` ${web3formsEndpoint}` : '';
+  const googleScripts = production ? ' https://www.googletagmanager.com https://www.google-analytics.com https://www.googleadservices.com' : '';
+  const googleConnect = production ? googleScripts + ' https://analytics.google.com https://region1.google-analytics.com https://stats.g.doubleclick.net https://pagead2.googlesyndication.com https://ad.doubleclick.net https://www.google.com' : '';
   return [
     "default-src 'self'", "base-uri 'self'", "frame-ancestors 'none'", "object-src 'none'",
-    `form-action 'self'${provider}`, `connect-src 'self'${provider}`, "img-src 'self' data:",
+    `form-action 'self'${provider}`, `connect-src 'self'${provider}${googleConnect}`, `img-src 'self' data:${googleConnect}`,
     "style-src 'self' 'unsafe-inline'",
     process.env.NODE_ENV === 'development'
       ? "script-src 'self' 'unsafe-inline' 'unsafe-eval'"
-      : "script-src 'self' 'unsafe-inline'",
+      : `script-src 'self' 'unsafe-inline'${googleScripts}`,
   ].join('; ');
 }
 
