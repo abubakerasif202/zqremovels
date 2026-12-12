@@ -10,3 +10,10 @@ test('moving quote stays closed by default and calculator transfers only allowli
   await expect(page.locator('#quote-form')).toContainText('Moving enquiries are disabled');
   await expect(page.locator('form[action="/api/moving-enquiry/"]')).toHaveCount(0);
 });
+
+test('quote follow-up does not imply receipt in the local preview', async ({ page }) => {
+  await page.goto('/thank-you/');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Moving quote preview');
+  await expect(page.locator('main')).toContainText('Local preview only: no enquiry has been received or sent.');
+  await expect(page.locator('meta[name=robots]')).toHaveAttribute('content', /\bnoindex\b/);
+});

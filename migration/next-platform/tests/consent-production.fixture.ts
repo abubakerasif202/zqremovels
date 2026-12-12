@@ -51,4 +51,19 @@ test('production consent gates optional tags, honors changes, and leaves clearan
   await expect(manage).toBeHidden();
   expect(await dataLayerConsent()).toBeNull();
   expect(tags.filter((tag) => tag === '/gtm.js')).toHaveLength(1);
+
+  await test.step('a direct visit to quote follow-up is not proof of submission', async () => {
+    await page.goto('/thank-you/');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Quote request follow-up');
+    await expect(page.locator('main')).toContainText('If you successfully submitted a quote request');
+    await expect(page.locator('main')).not.toContainText('Local preview only');
+    await expect(page.locator('meta[name=robots]')).toHaveAttribute('content', /\bnoindex\b/);
+    await expect(page.locator('meta[name=description]')).toHaveAttribute('content', /after submitting a quote request/);
+    await expect(manage).toBeVisible();
+    const conversionEvents = await page.evaluate(() => {
+      const layer = (window as Window & { dataLayer?: { event?: string }[] }).dataLayer ?? [];
+      return layer.filter((entry) => entry?.event === 'zq_quote_submitted');
+    });
+    expect(conversionEvents).toEqual([]);
+  });
 });
