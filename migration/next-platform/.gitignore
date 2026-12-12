@@ -1,0 +1,10 @@
+.next/
+.next-indexing-fixture/
+next-env.d.ts
+playwright-report/
+test-results/
+*.tsbuildinfo
+.env*
+.generated/
+public/_zq-content/
+public/media/

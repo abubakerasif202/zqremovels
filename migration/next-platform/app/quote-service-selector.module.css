@@ -1,0 +1,25 @@
+.selector {
+  margin-block: 1.5rem;
+}
+.selector ul {
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  list-style-type: none;
+}
+.selector :is(a, span) {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  padding: .4rem .75rem;
+  border: 1px solid var(--text-muted);
+  border-radius: var(--radius-control);
+}
+.selector [aria-current] {
+  font-weight: 700;
+  border-color: currentColor;
+}
+
+.selector a:hover { background: var(--surface-elevated); }
+.selector [aria-current] { color: var(--bg-1); background: var(--accent-1); border-color: var(--accent-1); }

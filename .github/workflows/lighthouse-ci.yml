@@ -27,6 +27,14 @@ jobs:
       - name: Check TypeScript
         run: npx tsc --noEmit
 
+      - name: Install Next.js migration dependencies
+        run: npm ci
+        working-directory: migration/next-platform
+
+      - name: Check Next.js migration TypeScript
+        run: npm run typecheck
+        working-directory: migration/next-platform
+
       - name: Run regression tests
         run: npm test
 

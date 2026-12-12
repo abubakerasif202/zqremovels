@@ -1,0 +1,237 @@
+/* Homepage bands run edge to edge through a clipped box-shadow, so no wrapper markup or overflow. */
+.hero, .section, .clearance, .conversion {
+  --band: var(--surface-primary);
+  min-width: 0;
+  padding-block: clamp(2.75rem, 6vw, 5rem);
+  background: var(--band);
+  box-shadow: 0 0 0 100vmax var(--band);
+  clip-path: inset(0 -100vmax);
+}
+.hero, .clearance { display: grid; gap: clamp(1.5rem, 4vw, 3.5rem); align-items: center; }
+
+/* Cream bands: re-point the shared roles so text, links and controls stay readable. */
+.light {
+  --band: var(--fg-1);
+  --surface-primary: var(--fg-1);
+  --text-primary: var(--bg-2);
+  --text-secondary: var(--surface-2);
+  --text-muted: var(--surface-2);
+  --accent-1: var(--surface-2);
+  --border-subtle: rgba(10, 20, 16, 0.2);
+  --border-accent: var(--accent-3);
+  --focus-ring: var(--surface-2);
+  color: var(--bg-2);
+  color-scheme: light;
+}
+.light :global(.button) { background: var(--surface-1); border-color: var(--surface-1); color: var(--fg-1); }
+.light :global(.button):hover { background: var(--surface-2); }
+
+.hero {
+  --band: var(--surface-1);
+  margin-block-start: calc(-1 * clamp(1.75rem, 5vw, 4.5rem));
+}
+.intro { min-width: 0; }
+.hero h1 { max-width: none; font-size: clamp(2.1rem, 4.2vw, 3.6rem); }
+.hero h1 span { color: var(--accent-1); }
+.intro > p:not(:global(.eyebrow)):not(.preview) {
+  max-width: 48ch;
+  margin-block: 1.1rem 1.6rem;
+  color: var(--text-secondary);
+  font-size: clamp(1rem, 1.25vw, 1.15rem);
+}
+.preview { color: var(--text-muted); font-size: .88rem; }
+.trust {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .25rem 1.5rem;
+  margin-block-start: 1.75rem;
+  padding-block-start: .75rem;
+  border-block-start: 1px solid var(--border-accent);
+  font-size: .9rem;
+  font-weight: 700;
+}
+.trust a { display: inline-flex; align-items: center; min-height: 44px; }
+.visual {
+  min-width: 0;
+  margin: 0 .75rem .75rem 0;
+  border-radius: var(--radius-panel);
+  box-shadow: .75rem .75rem 0 var(--accent-2);
+}
+.visual img, .clearance > img { display: block; width: 100%; height: auto; border-radius: var(--radius-panel); }
+
+.section :global(.eyebrow)::before, .clearance :global(.eyebrow)::before {
+  content: '';
+  display: inline-block;
+  width: 2rem;
+  height: 2px;
+  margin-inline-end: .6rem;
+  vertical-align: middle;
+  background: var(--accent-2);
+}
+
+.services, .rates {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 1.25rem;
+  margin-block-start: 1.5rem;
+}
+.services article {
+  padding: 1.25rem;
+  border: 1px solid var(--border-subtle);
+  border-block-start: 4px solid var(--accent-2);
+  border-radius: var(--radius-control);
+}
+.services h3 { margin: 0 0 .5rem; font-family: var(--font-display); font-size: 1.3rem; }
+.services p { margin: 0; color: var(--text-secondary); }
+
+.rates article {
+  padding: clamp(1.25rem, 2.5vw, 2rem);
+  border-radius: var(--radius-panel);
+  border-block-start: 4px solid var(--accent-2);
+  background: var(--surface-1);
+  color: var(--fg-1);
+  box-shadow: var(--shadow-panel);
+}
+.rates h3 { margin: 0 0 .5rem; }
+.rates p { margin: 0; color: var(--fg-2); }
+.rates strong {
+  display: block;
+  margin-block: .5rem .25rem;
+  color: var(--accent-2);
+  font: 700 clamp(2.2rem, 4vw, 3.25rem)/1 var(--font-display);
+  font-variant-numeric: tabular-nums;
+}
+
+.estimate {
+  margin-block-start: 1.5rem;
+  padding: clamp(1rem, 2.25vw, 1.55rem);
+  border: 1px solid var(--border-accent);
+  border-radius: var(--radius-panel);
+}
+.estimate form { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; }
+.estimate label { display: grid; flex: 1 1 14rem; min-width: 0; max-width: 100%; gap: .25rem; }
+.estimate input, .estimate select { width: 100%; margin: 0; }
+.estimate p { margin-block-end: 0; }
+
+.clearance { --band: var(--surface-1); }
+.links { display: grid; gap: 0 1rem; padding: 0; list-style: none; }
+.links li { border-block-start: 1px solid var(--border-accent); }
+.links a { display: inline-flex; min-height: 44px; align-items: center; }
+
+.section details { border-block-end: 1px solid var(--border-subtle); }
+.section summary { min-height: 44px; padding-block: .7rem; cursor: pointer; font-weight: 700; }
+
+.section:not(.light) + .section:not(.light) { padding-block-start: 0; }
+
+.conversion {
+  --band: var(--accent-1);
+  --focus-ring: var(--bg-2);
+  margin-block-end: calc(-1 * clamp(1.75rem, 5vw, 4.5rem));
+  color: var(--bg-2);
+  text-align: center;
+}
+.conversion h2 { margin-block-end: 1.5rem; }
+.conversion :global(.actions) { justify-content: center; }
+.conversion :global(.button) { background: var(--surface-1); border-color: var(--surface-1); color: var(--fg-1); }
+.conversion :global(.button.secondary) { background: transparent; color: var(--bg-2); border-color: var(--bg-2); }
+.conversion :global(.button):hover { background: var(--surface-2); color: var(--fg-1); }
+
+@media (max-width: 767px) {
+  .intro :global(.actions), .conversion :global(.actions) { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .intro :global(.button), .conversion :global(.button) { width: 100%; }
+}
+@media (min-width: 768px) {
+  .hero { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); }
+  .clearance { grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); }
+}
+@media (min-width: 1100px) {
+  .links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Motion: transform and opacity only, and only for people who have not asked for less. */
+.visual { overflow: hidden; }
+@media screen and (prefers-reduced-motion: no-preference) {
+  .intro > * { animation: rise .7s cubic-bezier(.16, 1, .3, 1) both; }
+  .intro > :nth-child(2) { animation-delay: 60ms; }
+  .intro > :nth-child(3) { animation-delay: 140ms; }
+  .intro > :nth-child(4) { animation-delay: 220ms; }
+  .intro > :nth-child(n + 5) { animation-delay: 300ms; }
+  .visual img { animation: settle 1.4s cubic-bezier(.16, 1, .3, 1) both; }
+
+  .services article, .rates article { transition: translate .25s ease, box-shadow .25s ease; }
+  .services article:hover, .rates article:hover { translate: 0 -.4rem; box-shadow: var(--shadow-panel); }
+
+  @supports (animation-timeline: view()) {
+    .section > h2, .services article, .rates article, .estimate,
+    .clearance > *, .conversion > * {
+      animation-name: reveal;
+      animation-duration: auto;
+      animation-timing-function: ease-out;
+      animation-fill-mode: both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+  }
+}
+/* Transform only, so the headline is painted immediately. */
+@keyframes rise { from { transform: translateY(1.25rem); } }
+@keyframes settle { from { transform: scale(1.08); } }
+@keyframes reveal { from { opacity: 0; transform: translateY(2.5rem); } }
+
+/* The truck and ticker are decoration; the hero butts straight onto the ticker. */
+.ticker, .road {
+  /* clip, not hidden: a scroll container would capture the scroll-driven timeline. */
+  overflow: clip;
+  box-shadow: 0 0 0 100vmax var(--ticker-fill, var(--surface-primary));
+  clip-path: inset(0 -100vmax);
+  background: var(--ticker-fill, var(--surface-primary));
+  white-space: nowrap;
+}
+.ticker { --ticker-fill: var(--accent-2); padding-block: .7rem; color: var(--bg-2); }
+.ticker p { max-width: none; width: max-content; margin: 0; font: 700 1.15rem/1.4 var(--font-display); }
+.road { position: relative; height: 120px; view-timeline-name: --road; }
+.road::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 14px;
+  height: 4px;
+  background: repeating-linear-gradient(90deg, var(--accent-2) 0 2rem, transparent 2rem 3.5rem);
+}
+.truck { position: absolute; z-index: 1; bottom: 14px; left: calc(50% - 110px); }
+.truckBox { fill: var(--surface-2); stroke: var(--accent-1); stroke-width: 3; }
+.truckName { fill: var(--accent-1); font: 800 38px var(--font-display); }
+.truckCab { fill: var(--accent-1); }
+.truckGlass { fill: var(--bg-2); }
+.wheel circle { fill: var(--bg-1); stroke: var(--fg-1); stroke-width: 4; }
+.wheel path { stroke: var(--accent-2); stroke-width: 3; fill: none; }
+.speed { stroke: var(--accent-2); stroke-width: 4; stroke-linecap: round; fill: none; }
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  /* Finite on load so nothing moves for longer than five seconds without the visitor. */
+  .truck { animation: arrive 2.6s cubic-bezier(.22, .8, .3, 1) both; }
+  .wheel { transform-box: fill-box; transform-origin: center; animation: roll .65s linear 4; }
+  .ticker p { animation: slide 4.5s cubic-bezier(.22, .8, .3, 1) both; }
+  .visual:hover img { scale: 1.06; }
+  .visual img { transition: scale .6s ease; }
+  .conversion :global(.button):first-child { animation: beckon 1.4s ease-in-out .5s 3; }
+
+  /* Where supported, scrolling drives the movement instead. */
+  @supports (animation-timeline: view()) {
+    .truck { animation: drive linear both; animation-timeline: --road; animation-range: cover 0% cover 100%; }
+    .wheel { animation: roll linear both; animation-iteration-count: 6; animation-timeline: --road; }
+    .ticker p { animation: slide linear both; animation-timeline: view(); animation-range: cover; }
+    .rates article { animation-name: deal; }
+    .services article:nth-child(even) { animation-name: tipRight; }
+    .services article:nth-child(odd) { animation-name: tipLeft; }
+    .conversion :global(.button):first-child { animation: beckon linear both; animation-timeline: view(); animation-range: entry 40% cover 55%; }
+  }
+}
+@keyframes arrive { from { transform: translateX(-60vw); } }
+@keyframes drive { from { transform: translateX(-55vw); } to { transform: translateX(55vw); } }
+@keyframes roll { to { rotate: 360deg; } }
+@keyframes slide { from { transform: translateX(8%); } to { transform: translateX(-28%); } }
+@keyframes beckon { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.09) rotate(-1deg); } }
+@keyframes tipLeft { from { opacity: 0; transform: translateY(3rem) rotate(-6deg); } }
+@keyframes tipRight { from { opacity: 0; transform: translateY(3rem) rotate(6deg); } }
+@keyframes deal { from { opacity: 0; transform: translateY(4rem) scale(.82) rotate(-4deg); } }

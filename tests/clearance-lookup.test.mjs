@@ -28,12 +28,12 @@ function setup(options = {}) {
     operators, log: entry => logs.push(entry),
     lookup: async value => { asked.push(value); return value === reference ? record : null; }, ...options,
   });
-  const call = async ({ method = 'POST', token, body = { reference }, type = 'application/json', authorization } = {}) => {
+  const call = async ({ method = 'POST', token, body = { reference }, type = 'application/json', authorization, readBody } = {}) => {
     const res = { headers: {}, status(code) { this.code = code; }, setHeader(key, value) { this.headers[key] = value; }, end(text) { this.body = JSON.parse(text); } };
     const headers = { 'content-type': type };
     if (token) headers.authorization = 'Bearer ' + token;
     if (authorization) headers.authorization = authorization;
-    await handler({ method, headers, body }, res);
+    await handler({ method, headers, body }, res, readBody);
     return res;
   };
   return { call, logs, asked };
@@ -93,6 +93,22 @@ test('only a JSON POST naming one valid reference reaches the store', async () =
   assert.deepEqual(asked, []);
   const unknown = await call({ token: QASIM, body: { reference: '11111111-1111-4111-8111-111111111111' } });
   assert.deepEqual([unknown.code, unknown.body], [404, { status: 'not-found' }]);
+});
+
+test('a lazy body reader runs only after authorization and preserves malformed JSON responses', async () => {
+  const { call, asked } = setup();
+  let reads = 0;
+  const readBody = async () => { reads += 1; return '{'; };
+  assert.deepEqual((await call({ readBody })).body, { status: 'unauthorized' });
+  assert.equal((await call({ token: QASIM, method: 'GET', readBody })).code, 405);
+  assert.equal((await call({ token: QASIM, type: 'text/plain', readBody })).code, 415);
+  assert.equal(reads, 0);
+  const malformed = await call({ token: QASIM, readBody });
+  assert.deepEqual([malformed.code, malformed.body], [400, { status: 'invalid' }]);
+  const failed = await call({ token: QASIM, readBody: async () => { throw new Error('bounded reader refused'); } });
+  assert.deepEqual([failed.code, failed.body], [400, { status: 'invalid' }]);
+  assert.equal(reads, 1);
+  assert.deepEqual(asked, []);
 });
 
 test('store failures and an unbound endpoint reveal no detail', async () => {

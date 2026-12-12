@@ -47,7 +47,7 @@ function readReference(body) {
  */
 function createHandler({ operators, lookup, log = entry => console.log(JSON.stringify(entry)) } = {}) {
   const allowed = parseOperators(operators);
-  return async (req, res) => {
+  return async (req, res, readBody = () => req.body) => {
     const respond = (code, status, fields = {}) => {
       res.status(code);
       res.setHeader('Content-Type', 'application/json; charset=utf-8');
@@ -68,8 +68,8 @@ function createHandler({ operators, lookup, log = entry => console.log(JSON.stri
     }
     if (!/^application\/json(?:\s*;|$)/i.test(req.headers?.['content-type'] || '')) return respond(415, 'unsupported-media');
     let body;
-    // Vercel's lazy body getter throws on malformed JSON.
-    try { body = req.body; } catch { return respond(400, 'invalid'); }
+    // Read only after verifying the operator, method and content type.
+    try { body = await readBody(); } catch { return respond(400, 'invalid'); }
     const reference = readReference(body);
     if (!reference) return respond(400, 'invalid');
     const record = outcome => log({
@@ -117,12 +117,14 @@ async function productionHandler() {
 }
 
 let configuredHandler;
-module.exports = Object.assign(async (req, res) => {
+async function handleWithBodyReader(req, res, readBody) {
   if (process.env.VERCEL !== '1' || process.env.VERCEL_ENV !== 'production') return disabled(req, res);
   // A failed start answers valid operators with "unavailable", and is retried next time.
   configuredHandler ??= productionHandler().catch(() => {
     configuredHandler = undefined;
     return createHandler({ operators: process.env.ZQ_CLEARANCE_OPERATORS });
   });
-  return (await configuredHandler)(req, res);
-}, { createHandler });
+  return (await configuredHandler)(req, res, readBody);
+}
+
+module.exports = Object.assign((req, res) => handleWithBodyReader(req, res), { createHandler, handleWithBodyReader });

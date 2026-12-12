@@ -1,0 +1,124 @@
+@import '../../../opendesign/design-systems/zq-removals/tokens/colors_and_type.css';
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--surface-primary); color: var(--text-primary); font: 1rem/1.55 var(--font-body); }
+a { color: var(--accent-1); text-underline-offset: .2em; }
+:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 4px; }
+.skip { position: absolute; inset: 0 auto auto 1rem; transform: translateY(-150%); background: var(--surface-primary); padding: .75rem; }
+.skip:focus { transform: translateY(0); }
+.preview { text-align: center; background: var(--accent-1); color: var(--bg-1); font-size: .875rem; font-weight: 700; padding: .35rem 1rem; }
+.frame { margin-inline: auto; width: min(100% - 2rem, 74rem); }
+.site-header, .brand, nav, .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; }
+.site-header { justify-content: space-between; padding-block: 1rem; border-block-end: 1px solid var(--border-subtle); }
+.brand { gap: .55rem; font-weight: 800; text-decoration: none; color: var(--text-primary); }
+nav a { display: inline-flex; align-items: center; min-height: 44px; }
+main { padding-block: clamp(1.75rem, 5vw, 4.5rem); }
+.hero, .pathways { display: grid; gap: clamp(1rem, 4vw, 4rem); align-items: center; }
+.hero-image { display: block; width: 100%; height: auto; border-radius: var(--radius-panel); }
+.eyebrow { color: var(--accent-1); font-weight: 700; letter-spacing: .1em; font-size: .81rem; text-transform: uppercase; margin: 0 0 .65rem; }
+h1, h2 { font-family: var(--font-display); text-wrap: balance; line-height: 1.07; }
+h1 { font-size: clamp(2rem, 6vw, 4.5rem); margin: 0; max-width: 18ch; }
+h2 { font-size: clamp(1.65rem, 4vw, 2.6rem); margin-block: 0 .6rem; }
+p { max-width: 68ch; }
+.button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; background: var(--accent-1); color: var(--bg-1); padding: .6rem 1rem; border: 1px solid var(--accent-1); border-radius: var(--radius-control); font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; }
+.secondary { color: var(--accent-1); background: transparent; }
+.pathways { margin-block-start: clamp(2rem, 7vw, 6rem); align-items: stretch; }
+.pathways section, .estimator { padding: clamp(1rem, 3vw, 2rem); border: 1px solid var(--border-subtle); border-radius: var(--radius-panel); background: var(--surface-elevated); }
+.scroll-table { max-width: 100%; overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; text-align: left; }
+caption { text-align: left; padding: .6rem; font-weight: 700; }
+th, td { border-block-end: 1px solid var(--border-subtle); padding: .65rem .5rem; min-width: 7rem; }
+table span { display: block; color: var(--text-secondary); font-size: .85rem; }
+.estimator { margin-block-start: 2rem; max-width: 46rem; }
+form { display: grid; align-items: start; justify-items: start; gap: .35rem; }
+form label { font-weight: 700; }
+input, select { width: min(100%, 27rem); min-height: 44px; margin-block: 0 .65rem; font: inherit; padding-inline: .6rem; border: 1px solid var(--text-muted); border-radius: var(--radius-control); background: var(--surface-primary); color: var(--text-primary); }
+.error { color: var(--danger); }
+.result { margin-block-start: 1rem; padding-block-start: .6rem; border-block-start: 1px solid var(--border-accent); }
+.result h3 { margin-block: 0; color: var(--accent-1); font-size: 1.3rem; }
+dl { margin-block-end: 0; }
+dl div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .3rem 1rem; }
+dd { margin: 0; font-weight: 700; }
+@media (min-width: 768px) {
+  .hero { grid-template-columns: 1.2fr 1fr; }
+  .pathways { grid-template-columns: 1fr 1fr; }
+}
+
+.site-navigation { gap: .25rem 1rem; min-width: 0; }
+.nav-group { position: relative; }
+.nav-group summary { cursor: pointer; min-height: 44px; align-content: center; font-weight: 700; }
+.nav-group ul { list-style: none; padding: .35rem .75rem; margin: 0; border: 1px solid var(--border-subtle); border-radius: var(--radius-control); background: var(--surface-elevated); }
+@media (max-width: 899px) {
+  .site-navigation { width: 100%; }
+  .site-navigation .nav-group[open] { flex-basis: 100%; }
+}
+@media (min-width: 900px) {
+  .nav-group ul { position: absolute; z-index: 2; min-width: 13rem; }
+}
+
+.desktop-navigation { display:none; }
+.mobile-navigation summary { cursor:pointer; min-height:44px; align-content:center; font-weight:700; }
+.mobile-navigation[open] { width:100%; }
+.site-footer { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:start; gap:1rem 2rem; padding-block:1.4rem; border-block-start:1px solid var(--border-subtle); }
+.site-footer p { margin:.3rem 0; }
+@media(min-width:1100px) {
+  .desktop-navigation { display:block; }
+  .mobile-navigation { display:none; }
+}
+
+/* Shared presentation roles, using the original ZQ palette. */
+.button { text-align: center; }
+.button:not(.secondary):hover { background: var(--accent-2); }
+.secondary:hover { background: var(--surface-highlight); }
+:where(input, select, textarea) { accent-color: var(--accent-1); }
+
+.site-header { padding-block: clamp(.8rem, 2vw, 1.35rem); border-block-end-color: var(--border-accent); }
+.brand { letter-spacing: -.01em; }
+.site-navigation a,
+.site-footer nav a { color: var(--text-primary); text-decoration: none; }
+.site-navigation a:hover,
+.site-footer nav a:hover { color: var(--accent-1); text-decoration: underline; }
+.nav-group summary:hover { color: var(--accent-1); }
+.nav-group ul { border-color: var(--border-accent); box-shadow: var(--shadow-panel); }
+.mobile-navigation > summary { padding-inline: .65rem; color: var(--accent-1); }
+.mobile-navigation[open] > summary { width: fit-content; }
+.site-footer { padding-block: clamp(1.5rem, 4vw, 2.75rem); border-block-start-color: var(--border-accent); }
+.site-footer section { min-width: 0; overflow-wrap: anywhere; }
+.site-footer strong { font-family: var(--font-display); font-size: 1.2rem; }
+
+main > .eyebrow:first-of-type { margin-block-end: .85rem; }
+main > .eyebrow + h1 + p { color: var(--text-secondary); font-size: 1.1rem; }
+.pathways { margin-block-start: clamp(1.75rem, 4vw, 3rem); }
+.pathways section { border-block-start-color: var(--border-accent); }
+.scroll-table { margin-block-start: 1.5rem; border: 1px solid var(--border-accent); border-radius: var(--radius-panel); }
+.scroll-table caption { padding: .8rem; color: var(--accent-1); }
+.scroll-table thead { background: var(--surface-highlight); }
+.scroll-table :is(th, td) { padding: .75rem; }
+.scroll-table tbody tr:last-child > * { border-block-end: 0; }
+.scroll-table tbody td:last-child { color: var(--accent-1); font-weight: 700; }
+
+.estimator { border-block-start-color: var(--border-accent); }
+.estimator fieldset { min-width: 0; margin-block-end: .65rem; border: 1px solid var(--border-subtle); border-radius: var(--radius-control); }
+.result .button { margin-block-start: 1rem; }
+.pathways > .estimator { max-width: none; margin: 0; }
+.estimator fieldset { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 0 1rem; padding: .5rem .75rem; }
+.estimator fieldset label { display: flex; align-items: center; gap: .5rem; min-height: 44px; }
+.estimator fieldset input { width: auto; min-height: 0; margin: 0; }
+
+/* Shared finish for inner pages. */
+main > h1::after, main > article > h1::after { content: ''; display: block; width: 4rem; height: 4px; margin-block-start: .9rem; background: var(--accent-2); }
+.pathways section, .estimator { border-block-start: 4px solid var(--accent-2); }
+.scroll-table { background: var(--fg-1); color: var(--bg-2); color-scheme: light; }
+.scroll-table caption { color: var(--bg-2); }
+.scroll-table thead { background: var(--surface-1); color: var(--fg-1); }
+.scroll-table thead span { color: var(--fg-2); }
+.scroll-table tbody span { color: var(--surface-2); }
+.scroll-table tbody td:last-child { color: var(--bg-2); }
+.scroll-table :is(th, td) { border-block-end-color: rgba(10, 20, 16, .18); }
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .button { transition: translate .2s ease, background-color .2s ease; }
+  .button:hover { translate: 0 -2px; }
+  .pathways section { transition: translate .25s ease, box-shadow .25s ease; }
+  .pathways section:hover { translate: 0 -.3rem; box-shadow: var(--shadow-panel); }
+}
