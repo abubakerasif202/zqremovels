@@ -49,7 +49,7 @@ function renderSpecialist(node: ClearanceNode, key: number): ReactNode {
     ...(node.id ? { id: node.id } : {}),
     ...(node.href ? { href: node.href } : {}),
     ...(node.quote ? { className: 'button' } : {}),
-  }, node.children.map(renderSpecialist));
+  }, node.quote && process.env.ZQ_RENDER_PRODUCTION !== '1' ? 'Preview a clearance enquiry' : node.children.map(renderSpecialist));
 }
 
 export default async function PublicRoute({ params }: Route) {

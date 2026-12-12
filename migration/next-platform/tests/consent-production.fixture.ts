@@ -21,6 +21,7 @@ test('production consent gates optional tags, honors changes, and leaves clearan
     return route.abort();
   });
   await page.goto('/');
+  await expect(page.getByText('Local preview. No real enquiries, payments or bookings.', { exact: true })).toHaveCount(0);
   const banner = page.getByRole('region', { name: 'Privacy preferences' });
   const manage = page.getByRole('button', { name: 'Privacy choices' });
   const dataLayerConsent = () => page.evaluate(() => {
@@ -66,4 +67,18 @@ test('production consent gates optional tags, honors changes, and leaves clearan
     });
     expect(conversionEvents).toEqual([]);
   });
+});
+
+test('production clearance pages offer real quote actions, never preview wording', async ({ page, context }) => {
+  await context.route('**/*', async (route) => {
+    const url = new URL(route.request().url());
+    if (route.request().method() !== 'GET' || url.origin !== apex) return route.abort();
+    const response = await route.fetch({ url: loopback + url.pathname + url.search, maxRedirects: 0 });
+    return route.fulfill({ response });
+  });
+  for (const path of ['/property-clearance-adelaide/', '/deceased-estate-clearance-adelaide/', '/rental-property-clearance-adelaide/']) {
+    await page.goto(path);
+    await expect(page.locator('main a[href^="/get-clearance-quote/"]').first()).toBeVisible();
+    await expect(page.locator('main')).not.toContainText(/preview (a|an|your|the)\b/i);
+  }
 });

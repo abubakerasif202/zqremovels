@@ -26,7 +26,7 @@ function project(node) {
     ...(id ? { id } : {}),
     ...(href ? { href } : {}),
     ...(isQuote ? { quote: true } : {}),
-    children: isQuote ? ['Preview a clearance enquiry'] : children,
+    children,
   }];
 }
 

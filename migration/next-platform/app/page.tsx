@@ -38,7 +38,7 @@ export default function HomePage() {
             <Link className="button" href="/contact-us/#quote-form" prefetch={false}>Get a Moving Quote</Link>
             <Link className="button secondary" href="/get-clearance-quote/" prefetch={false}>Get a House Clearance Quote</Link>
           </div>
-          <p className={styles.preview}>Local preview. No real enquiries, payments or bookings.</p>
+          {process.env.ZQ_RENDER_PRODUCTION !== '1' && <p className={styles.preview}>Local preview. No real enquiries, payments or bookings.</p>}
           <div className={styles.trust}>
             <span>Adelaide-based team</span>
             <a href={contract.mapsUrl}>Read ZQ reviews on Google</a>
