@@ -376,6 +376,7 @@ const performanceStylesheetNames = {
   contact: 'premium-contact.min.css',
   general: 'premium-site.min.css',
 };
+const quoteStylesheetOutputs = new Set(['contact-us/index.html', 'adelaide-removalists-facebook-offer/index.html']);
 const purgeSafelist = {
   standard: [
     'has-error',
@@ -387,7 +388,7 @@ const purgeSafelist = {
     'is-visible',
     'reveal-on-scroll',
   ],
-  deep: [/^has-/, /^is-/, /^quote-form-/, /^sticky-mobile-cta$/],
+  deep: [/^has-/, /^is-/, /^sticky-mobile-cta$/],
 };
 const SUBURB_PAGE_WORD_MIN = 600;
 const SUBURB_PAGE_WORD_MAX = 900;
@@ -2819,6 +2820,7 @@ export async function runLegacyGenerator() {
       readFile(path.join(projectRoot, file), 'utf8')))).join('\n');
     const assetVersion = createHash('sha256')
       .update(premiumSiteCss)
+      .update(JSON.stringify([...quoteStylesheetOutputs]))
       .update(siteScript)
       // site.js bundles pricing-math.mjs and the injected rates, so a rate change must change the asset version too.
       .update(await readFile(path.join(projectRoot, 'site-src', 'data', 'pricing-math.mjs'), 'utf8'))
@@ -3028,7 +3030,7 @@ export function renderHead(page, content) {
         tags.push('<link rel="preload" as="image" href="/media/premium-template-hero.webp" type="image/webp" fetchpriority="high" media="(min-width: 761px)" />');
       }
       tags.push(`<link rel="stylesheet" href="/${performanceStylesheetNames.home}" />`);
-    } else if (page.output === 'contact-us/index.html') {
+    } else if (quoteStylesheetOutputs.has(page.output)) {
       tags.push(`<link rel="stylesheet" href="/${performanceStylesheetNames.contact}" />`);
     } else {
       tags.push(`<link rel="stylesheet" href="/${performanceStylesheetNames.general}" />`);
@@ -3966,7 +3968,7 @@ function minifyCss(css) {
   }
 }
 
-async function purgeStylesheet(css, htmlDocuments, siteScript) {
+async function purgeStylesheet(css, htmlDocuments, siteScript, safelist) {
   const content = [
     ...htmlDocuments.map((raw) => ({ raw, extension: 'html' })),
     // Page-context classes are static body attributes, not JS-created state. Keeping every
@@ -3977,7 +3979,7 @@ async function purgeStylesheet(css, htmlDocuments, siteScript) {
   const [result] = await new PurgeCSS().purge({
     content,
     css: [{ raw: css }],
-    safelist: purgeSafelist,
+    safelist,
     fontFace: false,
     keyframes: false,
     variables: false,
@@ -3988,19 +3990,22 @@ async function purgeStylesheet(css, htmlDocuments, siteScript) {
 
 async function writePerformanceStylesheets(css, siteScript, renderedHtmlByOutput) {
   const homeHtml = renderedHtmlByOutput.get('index.html');
-  const contactHtml = renderedHtmlByOutput.get('contact-us/index.html');
+  // Scope the two complete forms together. Keeping the offer in the general
+  // bundle made every service page download the form controls and states.
+  const quoteHtml = [...quoteStylesheetOutputs].map(output => renderedHtmlByOutput.get(output));
   const generalHtml = [...renderedHtmlByOutput.entries()]
-    .filter(([output]) => output !== 'index.html' && output !== 'contact-us/index.html')
+    .filter(([output]) => output !== 'index.html' && !quoteStylesheetOutputs.has(output))
     .map(([, html]) => html);
 
-  if (!homeHtml || !contactHtml || generalHtml.length === 0) {
-    throw new Error('Cannot create route-scoped CSS without generated home, contact, and general pages.');
+  if (!homeHtml || quoteHtml.some(html => !html) || generalHtml.length === 0) {
+    throw new Error('Cannot create route-scoped CSS without generated home, quote, and general pages.');
   }
 
+  const quoteSafelist = { ...purgeSafelist, deep: [...purgeSafelist.deep, /^quote-form-/] };
   const [homeCss, contactCss, generalCss] = await Promise.all([
-    purgeStylesheet(css, [homeHtml], siteScript),
-    purgeStylesheet(css, [contactHtml], siteScript),
-    purgeStylesheet(css, generalHtml, siteScript),
+    purgeStylesheet(css, [homeHtml], siteScript, quoteSafelist),
+    purgeStylesheet(css, quoteHtml, siteScript, quoteSafelist),
+    purgeStylesheet(css, generalHtml, siteScript, purgeSafelist),
   ]);
 
   const bundles = [
