@@ -54,10 +54,8 @@ test('quote forms retain crew choices without duplicating homepage truck selecti
     }
   }
 
-  // Route consolidation folded the price-farm pages (and their duplicate quote
-  // forms) into /removalists-adelaide-prices/. The core conversion surfaces
-  // (homepage, contact, campaign landing) still carry the validated form.
-  assert.ok(formCount >= 3, `expected at least three generated quote forms, found ${formCount}`);
+  // One moving enquiry form (contact) plus the campaign landing page; the homepage hands off to the contact form.
+  assert.ok(formCount >= 2, `expected at least two generated quote forms, found ${formCount}`);
 });
 
 test('generated business schema and public footer use the approved email', () => {

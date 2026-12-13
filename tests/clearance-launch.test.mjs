@@ -27,7 +27,12 @@ for (const reviewEnvironment of [
     // Match the generator's Astro import path without writing build output.
     process.argv.push('astro-test');
     const { pages, transformContent } = await import('./scripts/build-site.mjs');
-    for (const output of ['index.html', 'contact-us/index.html', 'removalists-andrews-farm/index.html']) {
+    {
+      const home = pages.find(entry => entry.output === 'index.html');
+      const html = transformContent(readFileSync('./site-src/content/index.html', 'utf8'), home);
+      assert.doesNotMatch(html, /data-quote-form|api\\\\.web3forms\\\\.com|name="access_key"/i);
+    }
+    for (const output of ['contact-us/index.html', 'removalists-andrews-farm/index.html']) {
       const page = pages.find(entry => entry.output === output);
       assert.equal(page.robots, 'noindex,nofollow');
       const html = transformContent(readFileSync('./site-src/content/' + output, 'utf8'), page);

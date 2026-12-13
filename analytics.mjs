@@ -218,7 +218,7 @@ export function trackQuoteClick(location = "") {
 }
 
 export function trackQuoteDiagnostic(eventName, reason = "") {
-  if (!["zq_quote_form_view", "zq_quote_form_start", "zq_quote_validation_error", "zq_quote_submission_error"].includes(eventName)) return;
+  if (!["zq_quote_form_view", "zq_quote_form_start", "zq_quote_validation_error", "zq_quote_submission_error", "zq_quote_estimate_transfer", "zq_quote_inventory_attached"].includes(eventName)) return;
   sendGtmEvent(eventName, { form_name: "quote_form", ...(reason ? { reason } : {}) });
 }
 

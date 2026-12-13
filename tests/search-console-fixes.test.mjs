@@ -994,7 +994,7 @@ test('conversion prompts keep mobile call, above-fold quote access, and qualifie
 
   assert.match(template, /sticky-mobile-cta/);
   assert.match(template, /href="tel:\+61433819989"[^>]*>Call 0433 819 989<\/a>/);
-  assert.match(hero, /href="#quote-form"[^>]*>Get a Free Quote/i);
+  assert.match(hero, /href="\/contact-us\/#quote-form"[^>]*>Get a Free Quote/i);
   assert.match(hero, /href="tel:\+61433819989"/);
   assert.match(homepage, /Urgent requests are reviewed against crew, vehicle and route availability/i);
 });
@@ -1007,7 +1007,7 @@ test('homepage targets Adelaide removalists and keeps above-fold conversion cont
   assert.match(homepage, /<meta name="description" content="Adelaide removalists rated 5\.0 from \d+ Google reviews\. Small truck from \$71\.50 per 30 min inc GST\. 3-hour minimum \+ 1-hour call-out fee\."/i);
   assert.match(hero, /<h1\b[^>]*>\s*Removalists Adelaide\b[\s\S]*?<\/h1>/);
   assert.match(hero, /Your Adelaide removalists for home, furniture, office and interstate moves/i);
-  assert.match(hero, /href="#quote-form"[^>]*>Get a Free Quote/i);
+  assert.match(hero, /href="\/contact-us\/#quote-form"[^>]*>Get a Free Quote/i);
   assert.match(hero, /href="tel:\+61433819989"/);
   assert.match(hero, new RegExp(String.raw`${googleReviews.rating.toFixed(1)}[\s\S]*from (?:<span>)?${googleReviews.reviewCount}[\s\S]*Google reviews`, 'i'));
   // WCAG 2.5.3: the review link's accessible name comes from its visible text, so no aria-label overrides it.
@@ -1044,11 +1044,13 @@ test('homepage conversion audit requirements stay visible, accessible, and schem
   ]) {
     assert.match(main, new RegExp(`>${heading.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}<\/h2>`, 'i'));
   }
+  // Enquiry fields live on the one moving form.
+  const enquiry = readDist(path.join('contact-us', 'index.html'));
   for (const field of ['name', 'phone', 'email', 'move_date', 'pickup_suburb', 'dropoff_suburb', 'move_scope', 'move_size', 'message']) {
-    assert.match(main, new RegExp(`name="${field}"`, 'i'));
+    assert.match(enquiry, new RegExp(`name="${field}"`, 'i'));
   }
-  for (const size of ['Studio or one bedroom', 'Two bedrooms', 'Three bedrooms', 'Four or more bedrooms', 'Office or commercial']) {
-    assert.match(main, new RegExp(size, 'i'));
+  for (const size of ['Studio / 1 Bedroom', '2 Bedrooms', '3 Bedrooms', '4\\+ Bedrooms', 'Commercial Suite', 'Not sure']) {
+    assert.match(enquiry, new RegExp(size, 'i'));
   }
   assert.match(main, /href="https:\/\/share\.google\/afUxDQxO7PBWGSsxP"[^>]*target="_blank"[^>]*rel="noopener noreferrer"/i);
   for (const reviewText of [

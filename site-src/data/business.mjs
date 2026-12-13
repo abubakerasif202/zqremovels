@@ -169,6 +169,9 @@ const publishedRates = {
   smallTruckHourlyInc: money(small.hourly.inc),
   twoMenAndTruckHourlyInc: money(large2.hourly.inc),
   // Structured-data priceRange: GST-inclusive amounts.
+  smallTruckMinimumInc: money(small.minimum.inc),
+  twoMenAndTruckMinimumInc: money(large2.minimum.inc),
+  threeMenAndTruckMinimumInc: money(large3.minimum.inc),
   priceRange: `${money(small.halfHour.inc)}-${money(large3.halfHour.inc)} per 30 minutes inc GST. ${policyCompact}`,
   policyFull,
   policyCompact,

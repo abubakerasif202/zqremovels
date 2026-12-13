@@ -5254,9 +5254,9 @@ function ratesSummaryFor(page) {
 // Option labels and submitted values carry both the GST-inclusive and the ex-GST rate (they reach the business by email).
 function renderQuotePackageOption(key, title, crew, rateKey) {
   return `    <label class="quote-package-option">
-      <input name="crew_package" required type="radio" value="${escapeAttribute(quotePackageValue(key))}" />
+      <input name="crew_package" required type="radio" data-package="${key}" value="${escapeAttribute(quotePackageValue(key))}" />
       <span class="quote-package-identity"><strong>${title}</strong><small>${crew}</small></span>
-      <span class="quote-package-rate"><strong>${movingRates[rateKey + 'Inc']}</strong><small>/ 30 min inc GST</small><small>${movingRates[rateKey + 'Ex']} ex GST</small></span>
+      <span class="quote-package-rate"><strong>${movingRates[rateKey + 'Inc']}</strong><small>/ 30 min inc GST</small><small>${movingRates[rateKey + 'Ex']} ex GST</small><small>Minimum ${movingRates[rateKey + 'MinimumInc']} inc GST</small></span>
     </label>`;
 }
 
@@ -5269,6 +5269,10 @@ function injectQuotePackageChoices(content) {
 ${renderQuotePackageOption('small', 'Small truck', 'Crew confirmed with your quote', 'smallTruck')}
 ${renderQuotePackageOption('large2', 'Large truck', '2 movers', 'twoMenAndTruck')}
 ${renderQuotePackageOption('large3', 'Large truck', '3 movers', 'threeMenAndTruck')}
+    <label class="quote-package-option">
+      <input name="crew_package" required type="radio" data-package="recommend" value="Please recommend a truck" />
+      <span class="quote-package-identity"><strong>Recommend a truck for my move</strong><small>Not sure about truck or crew size? We will suggest one.</small></span>
+    </label>
   </div>
   <small class="field-error" data-error-for="crew_package"></small>
 </fieldset>`;
@@ -5384,9 +5388,11 @@ function renderServiceMoneyUpgrade(page) {
         ['/removalists-modbury/', 'Modbury family moves'],
       ],
       faqs: [
-        ['What details make a house removals quote accurate?', 'Both addresses, property type, bedrooms, garage items, heavier furniture, stairs, parking, access limits, and whether packing support is needed.'],
+        ['What should I include in a house removals Adelaide quote request?', 'Include the pickup suburb, drop-off suburb, preferred date, property type, move size and bedrooms, garage items, any fragile, bulky or heavy furniture, stairs, parking and access limits, and whether packing support is needed.'],
+        ['Do you handle apartment, townhouse, and family-home moves?', 'Yes. We handle apartment moves, townhouse relocations, and larger family-home jobs across Adelaide, with planning adjusted for access and inventory size.'],
+        ['How far ahead should I book a house move in Adelaide?', 'Two to three weeks ahead is usually a good target, especially around month-end or when your move involves apartment bookings, storage, or additional packing support.'],
         ['Do house moves cost more when there are stairs?', 'They can. Stairs, long carries, and tight internal turns affect labour time and should be included in the quote request.'],
-        ['Can packing be added to a house move?', 'Yes. Packing can be scoped as fragile-item help, room-by-room packing, or a broader preparation service.'],
+        ['Can packing be added to a house move?', 'Yes. Packing can be scoped as fragile-item help, room-by-room packing, or a broader preparation service, and furniture-specific handling can be added for heavier pieces or a tighter move-day schedule.'],
         ['Should I book a weekday or weekend house move?', 'Weekdays can be easier to schedule, while weekends and month-end dates usually need earlier booking.'],
         ['Can you move garage and outdoor items?', 'Yes. Garage shelving, outdoor furniture, tools, and whitegoods should be listed so load order and truck space are planned.'],
         ['Do apartment-style house moves need lift details?', 'Yes. If the property has lift, stair, or shared-entry access, include those notes before the quote is reviewed.'],

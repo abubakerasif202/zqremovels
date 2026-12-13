@@ -1,5 +1,6 @@
 import { setupFooterNavigation, setupHeaderDetails } from "./site-navigation.mjs";
 import { calculateMovingEstimate, calculatorEstimate, callOutHours, formatMoney, incExPhrase, minimumBookingHours, priceLines } from "./site-src/data/pricing-math.mjs";
+import { clearDraft, contactSizeIndex, contactValues, packageReview, readDraft, recommendPackage, reviewToken, writeDraft } from "./site-src/data/move-draft.mjs";
 
 // Ex-GST cents per 30 minutes, injected at build time from site-src/data/business.mjs (see scripts/build-site.mjs).
 const RATE_EX_GST_CENTS = __ZQ_RATE_EX_GST_CENTS__;
@@ -57,7 +58,7 @@ function runWhenIdle(callback, timeout = 2500) {
   );
 }
 
-function attributionStorageAllowed() {
+function trackingStorageConsent() {
   const win = typeof window === "undefined" ? null : window;
   let ads = "denied", analytics = "denied";
   for (const entry of win?.dataLayer || []) {
@@ -65,7 +66,12 @@ function attributionStorageAllowed() {
     if (entry[2]?.ad_storage) ads = entry[2].ad_storage;
     if (entry[2]?.analytics_storage) analytics = entry[2].analytics_storage;
   }
-  return ads === "granted" && analytics === "granted";
+  return { ads: ads === "granted", analytics: analytics === "granted" };
+}
+
+function attributionStorageAllowed() {
+  const { ads, analytics } = trackingStorageConsent();
+  return ads && analytics;
 }
 
 function getStoredAttribution() {
@@ -522,6 +528,7 @@ function setupQuoteForms() {
     let confirmedUntil = 0;
     form.addEventListener("submit", async (event) => {
       // The browser dispatches submit only after its native required/type validation passes.
+      if (event.defaultPrevented) return;
       event.preventDefault();
       if (Date.now() < confirmedUntil) return;
       setQuoteFormFeedback(form, "Sending your quote request…");
@@ -583,6 +590,14 @@ function setupQuoteForms() {
         // A provider-confirmed submission must still reach its confirmation page if analytics is blocked.
       }
 
+      // The enquiry was accepted; the next one must not inherit this move.
+      try {
+        const storage = window.sessionStorage;
+        clearDraft(storage);
+        storage.removeItem(CALCULATOR_STORAGE_KEY);
+      } catch {
+        // Storage restrictions must not interrupt the confirmation redirect.
+      }
       window.location.assign("/thank-you/");
     });
   });
@@ -952,201 +967,398 @@ function setupAssessedScopeGuard() {
   });
 }
 
+const PACKAGE_DISPLAY = {
+  small: { truck: "Small truck", crew: "Crew confirmed with quote" },
+  large2: { truck: "Large truck", crew: "2 movers" },
+  large3: { truck: "Large truck", crew: "3 movers" },
+};
+
+const TRANSFER_EVENTS_KEY = "zq-transfer-events-v1";
+const TRANSFER_EVENT_NAMES = ["zq_quote_estimate_transfer", "zq_quote_inventory_attached"];
+const CALCULATOR_STORAGE_KEY = "zq-calculator-v2";
+
+function readTransferEvents() {
+  try {
+    const events = JSON.parse(sessionStorage.getItem(TRANSFER_EVENTS_KEY) || "[]");
+    return Array.isArray(events) ? events.filter((name) => TRANSFER_EVENT_NAMES.includes(name)).slice(-20) : [];
+  } catch {
+    return [];
+  }
+}
+
+function queueTransferEvent(name) {
+  const { ads, analytics } = trackingStorageConsent();
+  try {
+    if (!ads && !analytics) sessionStorage.removeItem(TRANSFER_EVENTS_KEY);
+    else sessionStorage.setItem(TRANSFER_EVENTS_KEY, JSON.stringify([...readTransferEvents(), name].slice(-20)));
+  } catch {
+    // Optional analytics must not interrupt the quote handoff.
+  }
+}
+
 function setupHeroEstimator() {
   const form = document.querySelector(".zq-hero-estimator");
   if (!form) return;
 
-  const scopeTabs = form.querySelectorAll(".hero-scope-tab");
+  const storage = window.sessionStorage;
+  const scopeInputs = form.querySelectorAll('[name="hero_scope"]');
   const sizeBtns = form.querySelectorAll(".hero-size-btn");
   const pickupInput = document.getElementById("heroPickup");
   const dropoffInput = document.getElementById("heroDropoff");
   const priceDisplay = document.getElementById("heroEstPrice");
   const subDisplay = document.getElementById("heroEstSub");
   const labelDisplay = document.getElementById("heroEstLabel");
-
-  let currentScope = "local";
-  let currentSizeIndex = 1;
-  let selectedPackage = "large2";
-  let manualTruck = false;
-  let preferredLargePackage = "large2";
+  const errorDisplay = document.getElementById("heroEstError");
   const truckInputs = document.querySelectorAll('#truck-selection [name="hero_truck"]');
   const crewSelect = document.getElementById("heroCrew");
-  const quotePackage = document.getElementById("quoteTruckPackage");
-  const quoteForm = quotePackage?.form;
-  const PACKAGES = {
-    small: { truck: "Small truck", crew: "Confirmed with quote", rate: packageRateText("small") },
-    large2: { truck: "Large truck", crew: "2 movers", rate: packageRateText("large2") },
-    large3: { truck: "Large truck", crew: "3 movers", rate: packageRateText("large3") },
-  };
 
-  const SIZES = [
-    { label: "Two bedrooms", recommended: "small" },
-    { label: "Three bedrooms", recommended: "large2" },
-    { label: "Four or more bedrooms", recommended: "large3" },
-    { label: "Furniture or selected items", recommended: "small" },
-  ];
+  const render = () => {
+    const draft = readDraft(storage);
+    const assessed = draft.scope === "interstate" || draft.scope === "office";
+    const selected = draft.package === "recommend" ? "" : draft.package;
+    const suggested = recommendPackage({ volume: draft.inventory?.volume, sizeIndex: draft.sizeIndex, scope: draft.scope });
+    const shown = selected || suggested;
 
-  const syncQuotePackage = () => {
-    if (!quoteForm) return;
-    const key = quotePackage.selectedOptions[0]?.dataset.package;
-    const pack = PACKAGES[key];
-    const scope = quoteForm.elements.move_scope.value;
-    const publishedRate = scope === "Interstate move" ? "Route-specific quote required"
-      : /office|commercial|packing/i.test(scope) ? "Written quote required"
-      : pack?.rate || "Quote required";
-    ensureHiddenField(quoteForm, "truck_preference", pack?.truck || "Please recommend");
-    ensureHiddenField(quoteForm, "crew_request", pack?.crew || "Please recommend");
-    ensureHiddenField(quoteForm, "published_rate", publishedRate);
-  };
-
-  const updateEstimates = () => {
-    if (!priceDisplay) return;
-    const assessedScope = currentScope !== "local";
-    truckInputs.forEach((input) => { if (input.value === "small") input.disabled = assessedScope; });
-    if (assessedScope && selectedPackage === "small") selectedPackage = preferredLargePackage;
-    const pack = PACKAGES[selectedPackage];
-    const interstate = currentScope === "interstate";
-    if (labelDisplay) labelDisplay.textContent = assessedScope ? "Selected truck preference" : "Selected truck rate";
-    if (interstate) {
-      priceDisplay.textContent = "Route-specific quote required";
-    } else if (assessedScope) {
-      priceDisplay.textContent = "Written quote required";
-    } else {
-      // The GST-inclusive rate leads at full size; the ex-GST rate is smaller and labelled.
-      const lines = priceLines(RATE_EX_GST_CENTS[selectedPackage]);
-      priceDisplay.innerHTML = `${formatMoney(lines.inc)} / 30 min inc GST <small>(${formatMoney(lines.ex)} ex GST)</small>`;
+    scopeInputs.forEach((input) => {
+      input.checked = input.value === draft.scope;
+      input.closest("label").classList.toggle("is-active", input.checked);
+    });
+    sizeBtns.forEach((button, index) => {
+      const active = index === draft.sizeIndex;
+      button.classList.toggle("is-active", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
+    if (pickupInput && pickupInput !== document.activeElement) pickupInput.value = draft.pickup;
+    if (dropoffInput && dropoffInput !== document.activeElement) dropoffInput.value = draft.dropoff;
+    truckInputs.forEach((input) => {
+      input.disabled = assessed && input.value === "small";
+      input.checked = Boolean(selected) && input.value === (selected === "small" ? "small" : "large");
+    });
+    if (crewSelect) {
+      crewSelect.closest("label").hidden = selected === "small";
+      crewSelect.value = selected === "large2" || selected === "large3" ? selected : "";
     }
+
+    if (labelDisplay) labelDisplay.textContent = !selected && suggested ? "Suggested truck rate" : "Selected truck rate";
+    if (draft.scope === "interstate") priceDisplay.textContent = "Route-specific quote required";
+    else if (assessed) priceDisplay.textContent = "Written quote required";
+    else if (shown) {
+      // The GST-inclusive rate leads at full size; the ex-GST rate is smaller and labelled.
+      const lines = priceLines(RATE_EX_GST_CENTS[shown]);
+      priceDisplay.innerHTML = `${formatMoney(lines.inc)} / 30 min inc GST <small>(${formatMoney(lines.ex)} ex GST)</small>`;
+    } else priceDisplay.textContent = "Choose a truck to see its rate";
+
     const minimumDisplay = document.getElementById("heroEstMinimum");
     if (minimumDisplay) {
-      const estimate = assessedScope ? null : calculateMovingEstimate({
+      const estimate = assessed || !shown ? null : calculateMovingEstimate({
         requestedHours: minimumBookingHours,
-        ratePerHalfHour: RATE_EX_GST_CENTS[selectedPackage],
+        ratePerHalfHour: RATE_EX_GST_CENTS[shown],
       });
       minimumDisplay.hidden = !estimate;
-      minimumDisplay.textContent = estimate
-        ? `Minimum total charge: ${formatMoney(estimate.minimum.inc)} inc GST`
-        : "";
+      minimumDisplay.textContent = estimate ? `Minimum total charge: ${formatMoney(estimate.minimum.inc)} inc GST` : "";
     }
-    if (subDisplay) subDisplay.textContent = `${pack.truck} · ${pack.crew}. ${interstate ? "Route and load reviewed before confirmation." : "Duration and final quote confirmed after review."}`;
-    truckInputs.forEach(input => { input.checked = input.value === (selectedPackage === "small" ? "small" : "large"); });
-    if (crewSelect) {
-      crewSelect.closest("label").hidden = selectedPackage === "small";
-      if (selectedPackage !== "small") crewSelect.value = selectedPackage;
+    if (subDisplay) {
+      const pack = PACKAGE_DISPLAY[shown];
+      const prefix = pack ? `${pack.truck} · ${pack.crew}. ` : "";
+      subDisplay.textContent = `${prefix}${draft.scope === "interstate" ? "Route and load reviewed before confirmation." : "Duration and final quote confirmed after review."}`;
     }
     const recommendation = document.getElementById("heroTruckRecommendation");
-    if (recommendation) recommendation.textContent = `${PACKAGES[SIZES[currentSizeIndex].recommended].truck} recommended. You can choose either truck.`;
+    if (recommendation) {
+      const pack = PACKAGE_DISPLAY[suggested];
+      recommendation.textContent = pack
+        ? `${pack.truck}, ${pack.crew.toLowerCase()} suggested. You choose the truck.`
+        : "Pick a move size for a suggestion. You choose the truck.";
+    }
   };
 
-  truckInputs.forEach(input => input.addEventListener("change", () => {
-    selectedPackage = input.value === "small" ? "small" : preferredLargePackage;
-    manualTruck = true;
-    updateEstimates();
+  const save = (patch) => {
+    writeDraft(storage, patch);
+    if (errorDisplay) errorDisplay.textContent = "";
+    render();
+  };
+
+  const choosePackage = (key) => save({ package: key });
+  truckInputs.forEach((input) => input.addEventListener("change", () => {
+    const crew = crewSelect?.value;
+    choosePackage(input.value === "small" ? "small" : crew || "large2");
   }));
-  truckInputs.forEach(input => input.addEventListener("click", () => { manualTruck = true; }));
-  crewSelect?.addEventListener("change", () => {
-    selectedPackage = crewSelect.value;
-    preferredLargePackage = selectedPackage;
-    manualTruck = true;
-    updateEstimates();
-  });
-  quotePackage?.addEventListener("change", () => {
-    const key = quotePackage.selectedOptions[0]?.dataset.package;
-    if (PACKAGES[key]) {
-      selectedPackage = key;
-      if (key !== "small") preferredLargePackage = key;
-      manualTruck = true;
-      updateEstimates();
-    }
-    syncQuotePackage();
-  });
-  quoteForm?.elements.move_scope.addEventListener("change", syncQuotePackage);
-  quoteForm?.addEventListener("submit", syncQuotePackage, true);
+  crewSelect?.addEventListener("change", () => choosePackage(crewSelect.value));
+  scopeInputs.forEach((input) => input.addEventListener("change", () => {
+    const scope = input.value;
+    const current = readDraft(storage).package;
+    // Assessed moves cannot keep the small truck, so the customer chooses again.
+    save({ scope, ...(scope !== "local" && current === "small" ? { package: "" } : {}) });
+    const places = {
+      local: ["e.g. Norwood", "e.g. Henley Beach"],
+      interstate: ["e.g. Adelaide, SA", "e.g. Melbourne VIC"],
+      office: ["e.g. Adelaide CBD (building and level)", "e.g. Technology Park"],
+    }[scope];
+    if (pickupInput && dropoffInput) [pickupInput.placeholder, dropoffInput.placeholder] = places;
+  }));
+  pickupInput?.addEventListener("input", () => save({ pickup: pickupInput.value }));
+  dropoffInput?.addEventListener("input", () => save({ dropoff: dropoffInput.value }));
 
-  window.setHeroScope = (scope, btn) => {
-    currentScope = scope;
-    scopeTabs.forEach((tab) => {
-      tab.classList.remove("is-active");
-      tab.setAttribute("aria-selected", "false");
-    });
-    const activeTab = btn || document.getElementById(`scope-${scope}`) || Array.from(scopeTabs).find((t) => t.textContent.toLowerCase().includes(scope));
-    if (activeTab) {
-      activeTab.classList.add("is-active");
-      activeTab.setAttribute("aria-selected", "true");
-    }
-
-    if (pickupInput && dropoffInput) {
-      if (scope === "local") {
-        pickupInput.placeholder = "e.g. Glenelg, SA";
-        dropoffInput.placeholder = "e.g. Stirling or Norwood";
-      } else if (scope === "interstate") {
-        pickupInput.placeholder = "e.g. Adelaide, SA";
-        dropoffInput.placeholder = "e.g. Melbourne VIC or Sydney NSW";
-      } else {
-        pickupInput.placeholder = "e.g. Adelaide CBD (Building & Level)";
-        dropoffInput.placeholder = "e.g. Norwood or Technology Park";
-      }
-    }
-    updateEstimates();
-  };
-
-  window.setHeroSize = (size, btn) => {
-    currentSizeIndex = typeof size === "number" ? size : Number.parseInt(size, 10) || 0;
-    if (!SIZES[currentSizeIndex]) currentSizeIndex = 1;
-    if (!manualTruck) selectedPackage = SIZES[currentSizeIndex].recommended;
-    sizeBtns.forEach((b) => b.classList.remove("is-active"));
-    const activeBtn = btn || sizeBtns[currentSizeIndex];
-    if (activeBtn) activeBtn.classList.add("is-active");
-    sizeBtns.forEach(b => b.setAttribute("aria-pressed", String(b === activeBtn)));
-    updateEstimates();
-  };
+  window.setHeroSize = (size) => save({ sizeIndex: Number(size) });
 
   window.transferHeroToQuote = () => {
-    const targetForm = document.getElementById("quote-form") || document.querySelector('[data-quote-form="quote"]');
-    if (!targetForm) return;
-
-    const pickupVal = pickupInput?.value?.trim() || "";
-    const dropoffVal = dropoffInput?.value?.trim() || "";
-
-    if (pickupVal) {
-      const pickupField = targetForm.querySelector('input[name="pickup_suburb"]');
-      if (pickupField) pickupField.value = pickupVal;
+    const draft = writeDraft(storage, { pickup: pickupInput?.value.trim() || "", dropoff: dropoffInput?.value.trim() || "" });
+    const missing = [
+      [!draft.scope, "move scope", scopeInputs[0]],
+      [!draft.pickup, "pickup suburb", pickupInput],
+      [!draft.dropoff, "drop-off destination", dropoffInput],
+    ].filter(([isMissing]) => isMissing);
+    if (missing.length) {
+      if (errorDisplay) errorDisplay.textContent = `Confirm your ${missing.map(([, name]) => name).join(", ")} first.`;
+      missing[0][2]?.focus();
+      return;
     }
-    if (dropoffVal) {
-      const dropoffField = targetForm.querySelector('input[name="dropoff_suburb"]');
-      if (dropoffField) dropoffField.value = dropoffVal;
-    }
+    queueTransferEvent("zq_quote_estimate_transfer");
+    window.location.assign("/contact-us/#quote-form");
+  };
 
-    const scopeSelect = targetForm.querySelector('select[name="move_scope"]');
-    if (scopeSelect) {
-      if (currentScope === "interstate") {
-        scopeSelect.value = "Interstate move";
-      } else if (currentScope === "office") {
-        scopeSelect.value = "Office move";
-      } else {
-        scopeSelect.value = "House move";
+  // Choices made before this script ran belong to the customer; keep them where nothing is saved yet.
+  const saved = readDraft(storage);
+  const truck = Array.from(truckInputs).find((input) => input.checked)?.value;
+  const early = {
+    scope: form.querySelector('[name="hero_scope"]:checked')?.value,
+    package: truck === "small" ? "small" : truck ? crewSelect?.value || "large2" : "",
+    pickup: pickupInput?.value.trim(),
+    dropoff: dropoffInput?.value.trim(),
+  };
+  const unsaved = Object.entries(early).filter(([key, value]) => value && !saved[key]);
+  if (unsaved.length) writeDraft(storage, Object.fromEntries(unsaved));
+
+  window.addEventListener("pageshow", render);
+  render();
+}
+
+const INVENTORY_BLOCK = /\[Attached Inventory:[^\]]*\](?:\nSelected items:[^\n]*)?/s;
+const LOCAL_CONTACT_SCOPES = ["house-removal", "apartment-removal", "furniture-removal"];
+
+// The enquiry side of the shared draft: applies the customer's earlier choices to empty fields only.
+function setupQuoteDraft() {
+  const form = document.querySelector('form[data-quote-form="quote"]');
+  const packageGroup = form?.querySelector(".quote-package-group");
+  if (!packageGroup) return;
+
+  const storage = window.sessionStorage;
+  const field = (name) => form.querySelector(`[name="${name}"]:not([type="radio"])`);
+  const radios = Array.from(packageGroup.querySelectorAll('input[name="crew_package"]'));
+  const selectedKey = () => radios.find((radio) => radio.checked)?.dataset.package || "";
+  const scopeSelect = field("move_scope");
+  const message = field("message");
+  let reviewRequired = false;
+  let reviewBlockedSubmit = false;
+
+  const review = document.createElement("div");
+  review.className = "quote-review";
+  review.setAttribute("role", "status");
+  review.hidden = true;
+  packageGroup.appendChild(review);
+
+  const banner = document.createElement("div");
+  banner.className = "quote-inventory";
+  banner.id = "attachedInventoryBanner";
+  banner.hidden = true;
+  banner.innerHTML = '<span id="attachedInventoryText"></span> <button type="button" class="attached-inventory-remove" aria-label="Remove attached inventory list">Remove</button>';
+  packageGroup.before(banner);
+
+  const progress = document.createElement("div");
+  progress.className = "quote-progress";
+  progress.innerHTML = '<progress max="1" value="0" aria-label="Required details completed"></progress> <span></span>';
+  form.querySelector(".quote-form-intro")?.after(progress);
+
+  const recommended = () => {
+    const draft = readDraft(storage);
+    const scope = scopeSelect?.value || "";
+    return recommendPackage({
+      volume: draft.inventory?.volume,
+      sizeIndex: contactSizeIndex(field("move_size")?.value, draft.sizeIndex),
+      scope: scope === "interstate-removal" ? "interstate" : scope === "office-relocation" ? "office" : "",
+    });
+  };
+
+  const syncConditional = () => {
+    const scope = scopeSelect?.value;
+    const optional = {
+      "furniture-removal": ["property_type", "move_size"],
+      "packing-service": ["dropoff_suburb", "dropoff_access"],
+    }[scope] || [];
+    for (const name of ["property_type", "move_size", "dropoff_suburb", "dropoff_access"]) {
+      const control = field(name);
+      if (!control) continue;
+      control.required = !optional.includes(name);
+      const label = control.closest("label")?.querySelector("span");
+      if (label) {
+        label.dataset.label ||= label.textContent;
+        label.textContent = control.required ? label.dataset.label : `${label.dataset.label} (optional)`;
       }
-      targetForm.dispatchEvent(new Event("zq:move-scope-set"));
-    }
-
-    const sizeSelect = targetForm.querySelector('select[name="move_size"]');
-    if (sizeSelect) {
-      const s = SIZES[currentSizeIndex] || SIZES[1];
-      sizeSelect.value = s.label;
-    }
-
-    if (quotePackage) {
-      quotePackage.value = Array.from(quotePackage.options).find(option => option.dataset.package === selectedPackage)?.value || "";
-      quotePackage.dispatchEvent(new Event("change", { bubbles: true }));
-    }
-    targetForm.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "start" });
-    const nameInput = targetForm.querySelector('input[name="name"]');
-    if (nameInput) {
-      setTimeout(() => nameInput.focus(), 400);
     }
   };
 
-  updateEstimates();
-  sizeBtns.forEach((button, index) => button.setAttribute("aria-pressed", String(index === currentSizeIndex)));
+  const syncProgress = () => {
+    const required = new Map();
+    for (const control of form.elements) {
+      if (!control.required || control.disabled || !control.name) continue;
+      const done = control.type === "radio" ? selectedKey() !== "" : control.value.trim() !== "";
+      required.set(control.name, done);
+    }
+    const done = Array.from(required.values()).filter(Boolean).length;
+    const bar = progress.querySelector("progress");
+    bar.max = required.size || 1;
+    bar.value = done;
+    progress.querySelector("span").textContent = done === required.size
+      ? reviewRequired ? "Confirm your truck and crew selection." : "All required details added. Ready to send."
+      : `${done} of ${required.size} required details added`;
+  };
+
+  const sync = () => {
+    const draft = readDraft(storage);
+    const inventory = draft.inventory;
+    const selected = selectedKey();
+    const suggestion = recommended();
+    const outcome = packageReview({ selected, recommended: suggestion, reviewed: draft.reviewed });
+    reviewRequired = outcome.conflict && draft.reviewed !== reviewToken(selected, suggestion);
+    if (!reviewRequired && reviewBlockedSubmit) {
+      setQuoteFormFeedback(form, "");
+      reviewBlockedSubmit = false;
+    }
+    const radio = radios.find((candidate) => candidate.checked);
+    const pack = PACKAGE_DISPLAY[selected];
+    const scope = scopeSelect?.value || "";
+
+    ensureHiddenField(form, "truck_preference", pack?.truck || "Please recommend");
+    ensureHiddenField(form, "crew_request", pack?.crew || "Please recommend");
+    ensureHiddenField(form, "published_rate", scope === "interstate-removal" ? "Route-specific quote required"
+      : /office|packing/.test(scope) ? "Written quote required"
+      : pack ? radio.value : "Quote required");
+    ensureHiddenField(form, "recommended_package", PACKAGE_DISPLAY[suggestion]
+      ? `${PACKAGE_DISPLAY[suggestion].truck}, ${PACKAGE_DISPLAY[suggestion].crew}`
+      : "None");
+    ensureHiddenField(form, "package_review", outcome.status || "Not applicable");
+    ensureHiddenField(form, "attached_inventory", inventory ? `${inventory.volume.toFixed(1)} m³ (${inventory.truck})` : "");
+
+    if (message) {
+      const rest = message.value.replace(INVENTORY_BLOCK, "").trim();
+      let block = "";
+      if (inventory) {
+        // The local estimate travels only with a confirmed local move and a package it was calculated for.
+        const local = LOCAL_CONTACT_SCOPES.includes(scope) && (!pack || selected === inventory.estimatePackage);
+        const estimate = local && inventory.estimate ? ` | ${inventory.estimate}` : "";
+        block = `[Attached Inventory: ${inventory.volume.toFixed(1)} m³ | ${inventory.truck}${estimate} | Access: ${inventory.access} | Packing: ${inventory.packing}]\nSelected items: ${inventory.list}`;
+      }
+      const next = block && rest ? `${block}\n\n${rest}` : block || rest;
+      if (next !== message.value.trim()) message.value = next;
+    }
+
+    banner.hidden = !inventory;
+    banner.querySelector("span").textContent = inventory ? `Attached calculator load: ${inventory.volume.toFixed(1)} m³` : "";
+
+    review.hidden = !outcome.conflict;
+    const key = `${selected}:${suggestion}:${outcome.status}`;
+    if (outcome.conflict && review.dataset.key !== key) {
+      const suggested = PACKAGE_DISPLAY[suggestion];
+      review.dataset.key = key;
+      review.innerHTML = `<p><strong>Check your package.</strong> Your move details suggest a ${suggested.truck.toLowerCase()} (${suggested.crew.toLowerCase()}). You selected a ${pack.truck.toLowerCase()} (${pack.crew.toLowerCase()}). This is a suggestion only, not a guarantee of truck capacity.</p>
+        ${draft.reviewed === reviewToken(selected, suggestion)
+          ? "<p>Keeping your selection. We will confirm it with your quote.</p>"
+          : '<button type="button" data-review="accept">Use the suggestion</button> <button type="button" data-review="keep">Keep my selection</button>'}`;
+    }
+    syncProgress();
+  };
+
+  const apply = () => {
+    const draft = readDraft(storage);
+    const mapped = contactValues(draft);
+    const values = {
+      pickup_suburb: draft.pickup,
+      dropoff_suburb: draft.dropoff,
+      move_scope: mapped.move_scope,
+      move_size: mapped.move_size || draft.inventory?.moveSize || "",
+    };
+    for (const [name, value] of Object.entries(values)) {
+      const control = field(name);
+      if (control && value && !control.value) control.value = value;
+    }
+    const chosen = radios.find((radio) => radio.dataset.package === draft.package);
+    if (chosen && !selectedKey()) chosen.checked = true;
+    form.dispatchEvent(new Event("zq:move-scope-set"));
+    syncConditional();
+    sync();
+  };
+
+  form.addEventListener("input", (event) => {
+    const name = event.target.name;
+    if (name === "pickup_suburb") writeDraft(storage, { pickup: event.target.value });
+    if (name === "dropoff_suburb") writeDraft(storage, { dropoff: event.target.value });
+    syncProgress();
+  });
+  form.addEventListener("change", (event) => {
+    if (event.target.name === "crew_package") writeDraft(storage, { package: selectedKey() });
+    if (event.target.name === "move_scope") {
+      const value = event.target.value;
+      const scope = value === "interstate-removal" ? "interstate" : value === "office-relocation" ? "office" : LOCAL_CONTACT_SCOPES.includes(value) ? "local" : "";
+      writeDraft(storage, { scope, ...(selectedKey() ? {} : { package: "" }) });
+      syncConditional();
+    }
+    sync();
+  });
+  review.addEventListener("click", (event) => {
+    const action = event.target.closest("[data-review]")?.dataset.review;
+    if (!action) return;
+    const suggestion = recommended();
+    if (action === "accept") {
+      const radio = radios.find((candidate) => candidate.dataset.package === suggestion);
+      if (radio && !radio.disabled) {
+        radio.checked = true;
+        writeDraft(storage, { package: suggestion });
+      }
+    } else {
+      writeDraft(storage, { reviewed: reviewToken(selectedKey(), suggestion) });
+    }
+    sync();
+    radios.find((radio) => radio.checked)?.focus();
+  });
+  banner.querySelector("button").addEventListener("click", () => {
+    writeDraft(storage, { inventory: null });
+    sync();
+  });
+  form.addEventListener("submit", (event) => {
+    sync();
+    if (!reviewRequired) return;
+    event.preventDefault();
+    reviewBlockedSubmit = true;
+    setQuoteFormFeedback(form, "Confirm your truck and crew selection before sending your request.", "error");
+    review.querySelector("button")?.focus();
+  }, true);
+  window.addEventListener("pageshow", apply);
+  apply();
+
+  const flushTransferAnalytics = () => {
+    if (!readTransferEvents().length) return;
+    withAnalytics((analytics) => {
+      const events = readTransferEvents();
+      if (!events.length) return;
+      sessionStorage.removeItem(TRANSFER_EVENTS_KEY);
+      events.forEach((name) => analytics.trackQuoteDiagnostic(name));
+    });
+  };
+  flushTransferAnalytics();
+  window.addEventListener("pageshow", flushTransferAnalytics);
+
+  // Arriving at the anchor puts the keyboard at the start of the form without moving the page again.
+  // The form itself takes focus: its first control is a radio, which an arrow key would select.
+  const focusFirst = () => {
+    if (location.hash !== "#quote-form") return;
+    const active = document.activeElement;
+    if (active === form || (active && active !== document.body && active !== document.documentElement && !active.matches("a"))) return;
+    form.focus({ preventScroll: true });
+  };
+  window.addEventListener("hashchange", focusFirst);
+  // The browser resets focus when it jumps to the anchor, so wait until the page has loaded.
+  const focusAfterLoad = () => window.setTimeout(focusFirst);
+  if (document.readyState === "complete") focusAfterLoad();
+  else window.addEventListener("load", focusAfterLoad, { once: true });
 }
 
 const CALC_CATEGORIES = [
@@ -1254,31 +1466,15 @@ function setupInventoryCalculator() {
   const presetButtons = Array.from(calcRoot.querySelectorAll("[data-calc-preset]"));
   const accessSelect = document.getElementById("calcAccess");
   const packingSelect = document.getElementById("calcPacking");
-  const quoteTarget = document.getElementById("quote-form") || document.querySelector('[data-quote-form="quote"]');
-  const quoteScope = quoteTarget?.querySelector('[name="move_scope"]');
-  const quotePackage = quoteTarget?.querySelector('select[name="crew_package"]');
-  const quoteMessage = quoteTarget?.querySelector('textarea[name="message"]');
   let displayedEstimate = null;
-  let attachedQuotePricing = null;
-  const quoteCanIncludeLocalEstimate = (packageKey) => {
-    const preference = quotePackage?.selectedOptions[0]?.dataset.package;
-    const scope = quoteScope?.value || "";
-    return (!scope || /^(?:House move|Apartment move|Furniture or selected items)$/.test(scope)) &&
-      (!preference || preference === packageKey);
-  };
-  const reconcileAttachedQuotePricing = () => {
-    if (attachedQuotePricing && !quoteCanIncludeLocalEstimate(attachedQuotePricing.packageKey)) {
-      if (quoteMessage) quoteMessage.value = quoteMessage.value.replace(attachedQuotePricing.text, "");
-      attachedQuotePricing = null;
-    }
-  };
-  quoteScope?.addEventListener("change", reconcileAttachedQuotePricing);
-  quotePackage?.addEventListener("change", reconcileAttachedQuotePricing);
-  quoteTarget?.addEventListener("zq:move-scope-set", reconcileAttachedQuotePricing);
-  quoteTarget?.addEventListener("submit", reconcileAttachedQuotePricing, true);
-  const storageKey = "zq-calculator-v1";
-  let activePreset = "3bed";
-  calcQuantities = { ...CALC_PRESETS[activePreset] };
+  let customerChanged = false;
+  const storageKey = CALCULATOR_STORAGE_KEY;
+  let activePreset = null;
+  calcQuantities = {};
+  try {
+    // The previous key saved the illustrative 3 bed preset as if the customer had chosen it.
+    sessionStorage.removeItem("zq-calculator-v1");
+  } catch {}
 
   try {
     const saved = JSON.parse(sessionStorage.getItem(storageKey) || "null");
@@ -1287,6 +1483,7 @@ function setupInventoryCalculator() {
         Object.hasOwn(CALC_ITEMS, id) && Number.isSafeInteger(qty) && qty > 0
       ));
       activePreset = Object.hasOwn(CALC_PRESETS, saved.preset) ? saved.preset : null;
+      customerChanged = true;
       for (const [select, value] of [[accessSelect, saved.access], [packingSelect, saved.packing]]) {
         if (select && Array.from(select.options).some((option) => option.value === value)) select.value = value;
       }
@@ -1344,6 +1541,7 @@ function setupInventoryCalculator() {
   window.adjustItem = (itemId, delta) => {
     calcQuantities[itemId] = Math.max(0, (calcQuantities[itemId] || 0) + delta);
     activePreset = null;
+    customerChanged = true;
     renderPresetState();
     const qtySpan = document.getElementById(`qty-${itemId}`);
     if (qtySpan) qtySpan.textContent = calcQuantities[itemId];
@@ -1353,6 +1551,7 @@ function setupInventoryCalculator() {
   window.applyPreset = (presetKey) => {
     if (!Object.hasOwn(CALC_PRESETS, presetKey)) return;
     activePreset = presetKey;
+    customerChanged = true;
     calcQuantities = { ...CALC_PRESETS[presetKey] };
     if (presetKey === "clear") {
       if (accessSelect) accessSelect.selectedIndex = 0;
@@ -1371,7 +1570,7 @@ function setupInventoryCalculator() {
     // The shared hourly estimate applies the moving minimum and one call-out before GST.
     const accessVal = accessSelect?.value || "easy";
     try {
-      sessionStorage.setItem(storageKey, JSON.stringify({
+      if (customerChanged) sessionStorage.setItem(storageKey, JSON.stringify({
         quantities: calcQuantities, preset: activePreset, access: accessVal, packing: packingSelect?.value,
       }));
     } catch {
@@ -1430,95 +1629,42 @@ function setupInventoryCalculator() {
     const gstNode = document.getElementById("calcGstAmount");
     if (gstNode) gstNode.textContent = estimate ? amountRange("gst") : "—";
 
+    const minimumNode = document.getElementById("calcMinimumCharge");
+    if (minimumNode) minimumNode.textContent = estimate ? `${formatMoney(estimate.minimum.inc)} inc GST` : "—";
+
     const totalCostNode = document.getElementById("calcTotalCostRange");
     if (totalCostNode) totalCostNode.innerHTML = estimate ? `${amountRange("inc")} <small>inc GST</small>` : "—";
   };
 
   window.sendCalculatorToForm = () => {
-    const targetForm = quoteTarget;
-    if (!targetForm) return;
-
     const totalItems = Object.values(calcQuantities).reduce((acc, qty) => acc + qty, 0);
-    if (totalItems === 0) {
-      targetForm.scrollIntoView({ block: "start" });
-      return;
-    }
+    if (totalItems === 0) return;
 
-    const activeList = Object.entries(calcQuantities)
+    const list = Object.entries(calcQuantities)
       .filter(([_, q]) => q > 0)
       .map(([id, q]) => `${CALC_ITEMS[id]?.name || id}: ${q}`)
       .join(", ");
-
-    const accessSelect = document.getElementById("calcAccess");
-    const accessLabel = accessSelect?.options[accessSelect.selectedIndex]?.text || "Standard";
-
-    const packingSelect = document.getElementById("calcPacking");
-    const packingLabel = packingSelect?.options[packingSelect.selectedIndex]?.text || "Self-Packed";
-
-    const truckName = document.getElementById("calcTruckName")?.textContent || "Truck";
+    const optionText = (select, fallback) => select?.options[select.selectedIndex]?.text || fallback;
     const readLine = (id) => document.getElementById(id)?.textContent?.replace(/\s+/g, " ").trim() || "";
-    const pricing = displayedEstimate && quoteCanIncludeLocalEstimate(displayedEstimate.packageKey)
-      ? ` | Local estimate (not a quote): ${readLine("calcEstHours")} moving, ${readLine("calcBillableHours")} billable moving time · Hourly rate ${readLine("calcHourlyRate")} · Call-out ${readLine("calcCallOut")} · Ex GST ${readLine("calcSubtotalExGst")} · GST ${readLine("calcGstAmount")} · Total ${readLine("calcTotalCostRange")}`
+    const truck = document.getElementById("calcTruckName")?.textContent || "Truck";
+    const estimate = displayedEstimate
+      ? `Local estimate (not a quote): ${readLine("calcEstHours")} moving, ${readLine("calcBillableHours")} billable moving time · Hourly rate ${readLine("calcHourlyRate")} · Call-out ${readLine("calcCallOut")} · Ex GST ${readLine("calcSubtotalExGst")} · GST ${readLine("calcGstAmount")} · Total ${readLine("calcTotalCostRange")}`
       : "";
-    attachedQuotePricing = pricing ? { packageKey: displayedEstimate.packageKey, text: pricing } : null;
-    const inventorySummary = `[Attached Inventory: ${calcCurrentTotalM3.toFixed(1)} m³ | ${truckName}${pricing} | Access: ${accessLabel} | Packing: ${packingLabel}]\nSelected items: ${activeList}`;
 
-    const messageField = targetForm.querySelector('textarea[name="message"]');
-    if (messageField) {
-      const existing = messageField.value.trim();
-      const cleaned = existing.replace(/\[Attached Inventory:[^\]]*\](?:\nSelected items:[^\n]*)?/s, "").trim();
-      messageField.value = cleaned ? `${inventorySummary}\n\n${cleaned}` : inventorySummary;
-    }
-
-    let hiddenInput = targetForm.querySelector('input[name="attached_inventory"]');
-    if (!hiddenInput) {
-      hiddenInput = document.createElement("input");
-      hiddenInput.type = "hidden";
-      hiddenInput.name = "attached_inventory";
-      targetForm.appendChild(hiddenInput);
-    }
-    hiddenInput.value = `${calcCurrentTotalM3.toFixed(1)} m³ (${truckName})`;
-
-    const sizeSelect = targetForm.querySelector('select[name="move_size"]');
-    if (sizeSelect) {
-      if (activePreset === "3bed") {
-        sizeSelect.value = "Three bedrooms";
-      } else if (activePreset === "4bed") {
-        sizeSelect.value = "Four or more bedrooms";
-      } else if (calcCurrentTotalM3 <= 15) {
-        sizeSelect.value = "Two bedrooms";
-      } else if (calcCurrentTotalM3 <= 28) {
-        sizeSelect.value = "Three bedrooms";
-      } else {
-        sizeSelect.value = "Four or more bedrooms";
-      }
-    }
-
-    const banner = document.getElementById("attachedInventoryBanner");
-    const bannerText = document.getElementById("attachedInventoryText");
-    if (banner && bannerText) {
-      bannerText.textContent = `Attached Calculator Load: ${calcCurrentTotalM3.toFixed(1)} m³ (${truckName.split('+')[0].trim()})`;
-      banner.classList.remove("hidden");
-    }
-
-    targetForm.scrollIntoView({ block: "start" });
-    targetForm.querySelector('input[name="name"]')?.focus({ preventScroll: true });
-  };
-
-  window.clearAttachedInventory = () => {
-    attachedQuotePricing = null;
-    const banner = document.getElementById("attachedInventoryBanner");
-    if (banner) banner.classList.add("hidden");
-
-    const targetForm = document.getElementById("quote-form") || document.querySelector('[data-quote-form="quote"]');
-    if (targetForm) {
-      const messageField = targetForm.querySelector('textarea[name="message"]');
-      if (messageField) {
-        messageField.value = messageField.value.replace(/\[Attached Inventory:[^\]]*\](?:\nSelected items:[^\n]*)?/s, "").trim();
-      }
-      const hiddenInput = targetForm.querySelector('input[name="attached_inventory"]');
-      if (hiddenInput) hiddenInput.value = "";
-    }
+    writeDraft(window.sessionStorage, {
+      inventory: {
+        volume: Number(calcCurrentTotalM3.toFixed(1)),
+        truck,
+        list,
+        access: optionText(accessSelect, "Standard"),
+        packing: optionText(packingSelect, "Self-Packed"),
+        estimate,
+        estimatePackage: displayedEstimate?.packageKey || "",
+        moveSize: { "2bed": "2-bedroom", "3bed": "3-bedroom", "4bed": "4-plus-bedroom" }[activePreset] || "",
+      },
+    });
+    queueTransferEvent("zq_quote_inventory_attached");
+    window.location.assign("/contact-us/#quote-form");
   };
 
   calcRoot.addEventListener("click", (event) => {
@@ -1593,17 +1739,8 @@ function setupSuburbsExplorer() {
   };
 
   window.prefillSuburb = (suburbName) => {
-    const heroPickup = document.getElementById("heroPickup");
-    if (heroPickup) heroPickup.value = suburbName;
-
-    const targetForm = document.getElementById("quote-form") || document.querySelector('[data-quote-form="quote"]');
-    if (targetForm) {
-      const pickupField = targetForm.querySelector('input[name="pickup_suburb"]');
-      if (pickupField) pickupField.value = suburbName;
-      targetForm.scrollIntoView({ block: "start" });
-      const nameInput = targetForm.querySelector('input[name="name"]');
-      if (nameInput) setTimeout(() => nameInput.focus(), 400);
-    }
+    writeDraft(window.sessionStorage, { pickup: suburbName });
+    window.location.assign("/contact-us/#quote-form");
   };
 
   window.filterSuburbs("all");
@@ -1737,22 +1874,8 @@ function setupInterstateMatrix() {
   };
 
   window.bookInterstateRoute = (destName) => {
-    const targetForm = document.getElementById("quote-form") || document.querySelector('[data-quote-form="quote"]');
-    if (!targetForm) return;
-
-    const pickupField = targetForm.querySelector('input[name="pickup_suburb"]');
-    if (pickupField) pickupField.value = "Adelaide SA";
-
-    const dropoffField = targetForm.querySelector('input[name="dropoff_suburb"]');
-    if (dropoffField) dropoffField.value = destName;
-
-    const scopeSelect = targetForm.querySelector('select[name="move_scope"]');
-    if (scopeSelect) scopeSelect.value = "Interstate move";
-    targetForm.dispatchEvent(new Event("zq:move-scope-set"));
-
-    targetForm.scrollIntoView({ block: "start" });
-    const nameInput = targetForm.querySelector('input[name="name"]');
-    if (nameInput) setTimeout(() => nameInput.focus(), 400);
+    writeDraft(window.sessionStorage, { scope: "interstate", pickup: "Adelaide SA", dropoff: destName });
+    window.location.assign("/contact-us/#quote-form");
   };
 
   window.selectInterstateRoute("mel");
@@ -1788,15 +1911,18 @@ function runWhenIdleFast(callback, timeout = 1200) {
   }
 }
 
+// Enquiry controls start at once: idle time can come after the customer has already chosen something.
+setupHeroEstimator();
+setupAssessedScopeGuard();
+setupQuoteDraft();
+setupInventoryCalculator();
+setupSuburbsExplorer();
+setupInterstateMatrix();
+
 runWhenIdleFast(() => {
   setupRevealAnimations();
   setupInteractiveSpotlights();
   setupAnimatedCounters();
   setupServiceAreaLocator();
   setupFooterSocialLinks();
-  setupHeroEstimator();
-  setupAssessedScopeGuard();
-  setupInventoryCalculator();
-  setupSuburbsExplorer();
-  setupInterstateMatrix();
 });

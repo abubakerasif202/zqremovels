@@ -15,8 +15,9 @@ test('truck cards are a dedicated section after the concise hero', () => {
 });
 test('relocated controls retain one native selection and existing manual-choice guard', () => {
   assert.match(script, /document\.querySelectorAll\('#truck-selection \[name="hero_truck"\]'\)/);
-  assert.match(script, /if \(!manualTruck\) selectedPackage = SIZES\[currentSizeIndex\]\.recommended/);
-  assert.match(script, /ensureHiddenField\(quoteForm, "truck_preference"/);
+  // A property size only ever produces a suggestion; it never writes the customer's package.
+  assert.match(script, /window\.setHeroSize = \(size\) => save\(\{ sizeIndex: Number\(size\) \}\);/);
+  assert.match(script, /ensureHiddenField\(form, "truck_preference"/);
 });
 
 test('truck artwork shares a mobile-sized diptych without loading the master', () => {

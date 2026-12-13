@@ -281,14 +281,15 @@ test('quote forms submit readable package values with both the GST-inclusive and
         ...[...form.matchAll(/name="crew_package"[^>]*value="([^"]+)"/g)].map((m) => decodeEntities(m[1])),
         ...[...form.matchAll(/<option data-package="[^"]+">([^<]+)<\/option>/g)].map((m) => decodeEntities(m[1])),
       ];
-      assert.equal(submitted.length, 3, `${rel(file)} should offer three packages`);
-      for (const value of submitted) {
+      assert.equal(submitted.filter((value) => value !== 'Please recommend a truck').length, 3, `${rel(file)} should offer three priced packages`);
+      const priced = submitted.filter((value) => value !== 'Please recommend a truck');
+      for (const value of priced) {
         assert.match(value, /inc GST \(\$[\d.]+ ex GST\)/, `${rel(file)}: ${value}`);
         assert.deepEqual(passageProblems(value), [], `${rel(file)}: ${value}`);
       }
     }
   }
-  assert.ok(forms >= 3, `expected at least three quote forms, found ${forms}`);
+  assert.ok(forms >= 2, `expected at least two quote forms, found ${forms}`);
 });
 
 test('the homepage calculator shows ex-GST subtotal, GST and total, and no longer claims GST is included', () => {
