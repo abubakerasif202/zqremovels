@@ -294,7 +294,7 @@ test('reject optional keeps all tag loaders blocked and stores the choice', asyn
 });
 
 test('CMP late-choice hook captures grants and clears revoked attribution',async({page})=>{
-  await page.goto('/?gclid=fixture-click&gbraid=fixture-gbraid&wbraid=fixture-wbraid&utm_campaign=fixture');
+  await page.goto('/contact-us/?gclid=fixture-click&gbraid=fixture-gbraid&wbraid=fixture-wbraid&utm_campaign=fixture');
   expect(await page.evaluate(()=>sessionStorage.getItem('zq_attribution_v7'))).toBeNull();
   await page.getByRole('button', { name: 'Accept all' }).click();
   const attribution=await page.evaluate(()=>JSON.parse(sessionStorage.getItem('zq_attribution_v7')||'{}'));
@@ -409,6 +409,11 @@ for (const path of ['/contact-us/', '/']) {
     });
     await page.goto(`${path}?gbraid=fixture-gbraid&wbraid=fixture-wbraid`);
     await acceptAll(page);
+    // The homepage has no form of its own: the click ids must survive the hand-off to the contact page.
+    if (path === '/') {
+      await page.locator('.zqh-hero a[href="/contact-us/#quote-form"]').first().click();
+      await page.waitForURL('**/contact-us/#quote-form');
+    }
     await fillForm(page);
     await expect.poll(() => payload?.gbraid).toBe('fixture-gbraid');
     expect(payload?.wbraid).toBe('fixture-wbraid');

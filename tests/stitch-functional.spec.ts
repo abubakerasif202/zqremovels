@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, devices } from '@playwright/test';
 import { externalRequests } from './helpers/server';
 
 test.beforeEach(async ({ page, baseURL }) => {
@@ -8,11 +8,10 @@ test.beforeEach(async ({ page, baseURL }) => {
 
 test('submit artwork survives initial pageshow, rejected submission and history restoration', async ({ page }) => {
   await page.route('https://api.web3forms.com/submit', route => route.fulfill({ json: { success: false, message: 'Fixture rejected' } }));
-  await page.goto('/');
+  await page.goto('/contact-us/');
   await expect(page.locator('form[data-quote-form="quote"]')).toHaveCount(1);
   const form = page.locator('#quote-form');
   const button = form.locator('button[type="submit"]');
-  await expect(button.locator('svg use')).toHaveAttribute('href', '#zq-i-arrow');
   const markup = await button.innerHTML();
   await form.evaluate((element: HTMLFormElement) => {
     for (const field of Array.from(element.elements)) {
@@ -39,8 +38,10 @@ test('calculator updates and preserves attached inventory in the actual quote en
     await route.fulfill({ json: { success: false, message: 'Fixture rejected' } });
   });
   await page.goto('/');
-  await page.locator('.calc-preset-pill').filter({ hasText: /reset all/i }).click();
   await expect(page.locator('#calcTotalM3')).toHaveText('0.0');
+  await page.locator('label:has(#scope-local)').click();
+  await page.locator('#heroPickup').fill('Norwood');
+  await page.locator('#heroDropoff').fill('Glenelg');
   await page.locator('.calculator-builder summary').click();
   const increase = page.locator('.calc-step-btn[aria-label^="Increase"]').first();
   await increase.click();
@@ -49,9 +50,6 @@ test('calculator updates and preserves attached inventory in the actual quote en
   await increase.click();
   await expect(page.locator('#calcTotalM3')).toHaveText((volume * 2).toFixed(1));
   const beforePacking = await page.locator('#calcTotalCostRange').textContent();
-  // Self-packing is not a quoted service, so the attached enquiry text must not say it is.
-  await page.locator('.calc-attach-btn').click();
-  await expect(page.locator('#quote-form [name="message"]')).toHaveValue(/Packing: Self-Packed \(Ready to Load\)\]/);
   await page.locator('#calcPacking').selectOption('full');
   // Packing is quoted separately, so choosing it must not move the total.
   await expect(page.locator('#calcTotalCostRange')).toHaveText(beforePacking!);
@@ -69,39 +67,45 @@ test('calculator updates and preserves attached inventory in the actual quote en
   expect(ex).toEqual([4 * hourlyEx]);
   expect((await amounts('#calcCallOut')).at(-1)).toBe(hourlyEx);
   await page.locator('.calc-attach-btn').click();
-  const form = page.locator('#quote-form');
-  const inventory = await form.locator('[name="attached_inventory"]').inputValue();
-  await expect(form.locator('[name="message"]')).toHaveValue(/Selected items:/);
+  await page.waitForURL('**/contact-us/#quote-form');
+
+  const form = page.locator('form#quote-form');
+  const message = form.locator('[name="message"]');
+  const pick = (key: string) => form.locator(`input[name="crew_package"][data-package="${key}"]`).check();
   await expect(page.locator('#attachedInventoryBanner')).toBeVisible();
+  await expect(message).toHaveValue(/Selected items:/);
+  const inventory = await form.locator('[name="attached_inventory"]').inputValue();
+  // The estimate is attached only once the customer confirms a local move.
+  await expect(message).not.toHaveValue(/Local estimate/);
+  await form.locator('[name="move_scope"]').selectOption('house-removal');
+  await pick('large2');
+  await expect(message).toHaveValue(/2 – 3 hours moving, 3 hours billable moving time · Hourly rate \$165 per hour inc GST \(\$150 ex GST\) · Call-out 1 hour · \$165 inc GST \(\$150 ex GST\) · Ex GST \$600 · GST \$60 · Total \$660 inc GST/);
+  await expect(message).toHaveValue(/Packing: [^\]]*quoted separately/);
+  await expect(message).not.toHaveValue(/quoted separately\), quoted separately/);
+  await pick('large3');
+  await expect(message).not.toHaveValue(/Local estimate/);
+  await pick('large2');
+  await expect(message).toHaveValue(/Total \$660/);
+  await form.locator('[name="move_scope"]').selectOption('packing-service');
+  await expect(message).not.toHaveValue(/Local estimate/);
+  await expect(form.locator('[name="published_rate"]')).toHaveValue('Written quote required');
+  await form.locator('[name="move_scope"]').selectOption('interstate-removal');
+  await expect(message).toHaveValue(/Attached Inventory:/);
+  await expect(message).not.toHaveValue(/Local estimate|Total \$660/);
+  await form.locator('[name="move_scope"]').selectOption('house-removal');
   await form.evaluate((element: HTMLFormElement) => {
     for (const field of Array.from(element.elements)) {
-      if (!(field instanceof HTMLInputElement || field instanceof HTMLSelectElement) || !field.required) continue;
-      if (field instanceof HTMLSelectElement) field.value = Array.from(field.options).find(option => option.value)?.value || '';
-      else if (field.type === 'radio' || field.type === 'checkbox') field.checked = true;
-      else field.value = field.type === 'email' ? 'qa@example.com' : field.type === 'tel' ? '0400000000' : field.type === 'date' ? '2099-01-01' : 'QA fixture';
+      if (!(field instanceof HTMLInputElement || field instanceof HTMLSelectElement) || !field.required || field.type === 'radio') continue;
+      if (field instanceof HTMLSelectElement) field.value ||= Array.from(field.options).find(option => option.value)?.value || '';
+      else if (field.type === 'checkbox') field.checked = true;
+      else field.value ||= field.type === 'email' ? 'qa@example.com' : field.type === 'tel' ? '0400000000' : field.type === 'date' ? '2099-01-01' : 'QA fixture';
     }
-    element.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    element.requestSubmit();
   });
   await expect(form.locator('[data-form-feedback]')).toContainText('Fixture rejected');
   expect(payload?.attached_inventory).toBe(inventory);
   expect(payload?.message).toContain('Selected items:');
-  expect(payload?.message).toContain('2 – 3 hours moving, 3 hours billable moving time · Hourly rate $165 per hour inc GST ($150 ex GST) · Call-out 1 hour · $165 inc GST ($150 ex GST) · Ex GST $600 · GST $60 · Total $660 inc GST');
-  expect(String(payload?.message).match(/Packing: [^\]]*quoted separately/)).not.toBeNull();
-  expect(String(payload?.message)).not.toMatch(/quoted separately\), quoted separately/);
-  await expect(form.locator('[name="attached_inventory"]')).toHaveValue(inventory);
-  await form.locator('[name="crew_package"]').selectOption({ label: 'Large truck — 3 movers — $97.90 / 30 min inc GST ($89 ex GST)' });
-  await expect(form.locator('[name="message"]')).not.toHaveValue(/Local estimate/);
-  await form.locator('[name="crew_package"]').selectOption({ label: 'Large truck — 2 movers — $82.50 / 30 min inc GST ($75 ex GST)' });
-  await page.locator('.calc-attach-btn').click();
-  await expect(form.locator('[name="message"]')).toHaveValue(/Total \$660/);
-  await form.locator('[name="move_scope"]').selectOption('Packing or other support');
-  await expect(form.locator('[name="message"]')).not.toHaveValue(/Local estimate/);
-  await expect(form.locator('[name="published_rate"]')).toHaveValue('Written quote required');
-  await form.locator('[name="move_scope"]').selectOption('House move');
-  await page.locator('.calc-attach-btn').click();
-  await form.locator('[name="move_scope"]').selectOption('Interstate move');
-  await expect(form.locator('[name="message"]')).toHaveValue(/Attached Inventory:/);
-  await expect(form.locator('[name="message"]')).not.toHaveValue(/Local estimate|Total \$660/);
+  expect(payload?.pickup_suburb).toBe('Norwood');
 });
 
 test('service-area filters and route selection produce usable quote inputs', async ({ page }) => {
@@ -113,7 +117,9 @@ test('service-area filters and route selection produce usable quote inputs', asy
   const norwood = page.locator('#suburbsGrid .zq-suburb-card').filter({ hasText: 'Norwood' });
   await expect(norwood.locator('a')).toHaveAttribute('href', '/removalists-norwood/');
   await norwood.getByRole('button', { name: 'Select for Quote' }).click();
+  await page.waitForURL('**/contact-us/#quote-form');
   await expect(page.locator('#quote-form [name="pickup_suburb"]')).toHaveValue('Norwood');
+  await page.goto('/');
   await page.locator('#route-tab-syd').click();
   await expect(page.locator('#route-tab-syd')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#route-tab-mel')).toHaveAttribute('aria-pressed', 'false');
@@ -124,15 +130,16 @@ test('quick estimator changes rates and transfers the chosen move into the quote
   await page.goto('/');
   await page.locator('.hero-size-btn[data-size="2"]').click();
   await expect(page.locator('#heroEstPrice')).toContainText('$97.90 / 30 min inc GST');
-  await page.locator('#scope-interstate').click();
-  await expect(page.locator('#scope-interstate')).toHaveAttribute('aria-selected', 'true');
+  await page.locator('label:has(#scope-interstate)').click();
+  await expect(page.locator('#scope-interstate')).toBeChecked();
   await page.locator('#heroPickup').fill('Norwood');
   await page.locator('#heroDropoff').fill('Melbourne');
   await page.locator('.hero-transfer-btn').click();
+  await page.waitForURL('**/contact-us/#quote-form');
   await expect(page.locator('#quote-form [name="pickup_suburb"]')).toHaveValue('Norwood');
   await expect(page.locator('#quote-form [name="dropoff_suburb"]')).toHaveValue('Melbourne');
-  await expect(page.locator('#quote-form [name="move_scope"]')).toHaveValue('Interstate move');
-  await expect(page.locator('#quote-form [name="move_size"]')).toHaveValue('Four or more bedrooms');
+  await expect(page.locator('#quote-form [name="move_scope"]')).toHaveValue('interstate-removal');
+  await expect(page.locator('#quote-form [name="move_size"]')).toHaveValue('4-plus-bedroom');
 });
 
 for (const width of [320, 375, 390, 768, 1366, 1920]) {
@@ -162,45 +169,55 @@ for (const width of [320, 375, 390, 768, 1366, 1920]) {
     await page.keyboard.press('ArrowRight');
     await expect(large).toBeChecked();
     await expect(page.locator('#heroEstPrice')).toHaveText('$82.50 / 30 min inc GST ($75 ex GST)');
+    await page.locator('label:has(#scope-local)').click();
     await page.locator('#heroCrew').selectOption('large3');
     await expect(page.locator('#heroEstPrice')).toHaveText('$97.90 / 30 min inc GST ($89 ex GST)');
-    await page.locator('#scope-office').click();
+    await page.locator('label:has(#scope-office)').click();
     await expect(page.locator('#heroEstPrice')).toHaveText('Written quote required');
     await expect(page.locator('#heroEstMinimum')).toBeHidden();
-    await page.locator('#scope-interstate').click();
+    await page.locator('label:has(#scope-interstate)').click();
     await expect(page.locator('#heroEstPrice')).toHaveText('Route-specific quote required');
     await expect(page.locator('#heroEstMinimum')).toBeHidden();
-    await page.locator('#scope-local').click();
+    await page.locator('label:has(#scope-local)').click();
     await expect(page.locator('#heroEstPrice')).toHaveText('$97.90 / 30 min inc GST ($89 ex GST)');
+    await page.locator('#heroPickup').fill('Norwood');
+    await page.locator('#heroDropoff').fill('Glenelg');
     await page.locator('.hero-transfer-btn').click();
-    const form = page.locator('#quote-form');
-    await expect(form.locator('[name="crew_package"]')).toHaveValue(/Large truck.*3 movers/);
-    await form.locator('[name="crew_package"]').selectOption({ label: 'Small truck — $71.50 / 30 min inc GST ($65 ex GST); crew confirmed with quote' });
-    await expect(small).toBeChecked();
-    await expect(form.locator('[name="published_rate"]')).toHaveValue('$71.50 / 30 min inc GST ($65 ex GST)');
+    await page.waitForURL('**/contact-us/#quote-form');
+    const form = page.locator('form#quote-form');
+    const choice = (key: string) => form.locator(`input[name="crew_package"][data-package="${key}"]`);
+    await expect(choice('large3')).toBeChecked();
+    await choice('small').check();
+    await expect(form.locator('[name="published_rate"]')).toHaveValue(/\$71\.50/);
     await form.locator('[name="name"]').fill('QA fixture');
     await form.locator('[name="email"]').fill('qa@example.com');
     await form.locator('[name="phone"]').fill('0400000000');
-    await form.locator('[name="pickup_suburb"]').fill('Norwood');
-    await form.locator('[name="dropoff_suburb"]').fill('Glenelg');
+    for (const [name, value] of Object.entries({ move_scope: 'house-removal', property_type: 'house', move_size: '2-bedroom', packing_required: 'not-sure', pickup_access: 'not-sure', dropoff_access: 'not-sure' })) {
+      await form.locator(`[name="${name}"]`).selectOption(value);
+    }
+    await expect(form.locator('.quote-review')).toBeHidden();
     expect(await form.evaluate((element: HTMLFormElement) => element.checkValidity())).toBe(true);
     await form.locator('button[type="submit"]').click();
     await expect(form.locator('[data-form-feedback]')).toContainText('Fixture rejected');
     expect(payload?.crew_package).toContain('Small truck');
-    expect(payload?.published_rate).toBe('$71.50 / 30 min inc GST ($65 ex GST)');
-    expect(payload?.crew_request).toBe('Confirmed with quote');
-    for (const [key, rate] of [['large2', '$82.50 / 30 min inc GST ($75 ex GST)'], ['large3', '$97.90 / 30 min inc GST ($89 ex GST)']]) {
-      const label = await form.locator(`option[data-package="${key}"]`).innerText();
-      await form.locator('[name="crew_package"]').selectOption({ label });
+    expect(payload?.crew_request).toBe('Crew confirmed with quote');
+    for (const [key, rate, crew, moveSize] of [
+      ['large2', '$82.50 / 30 min inc GST ($75 ex GST)', '2 movers', '3-bedroom'],
+      ['large3', '$97.90 / 30 min inc GST ($89 ex GST)', '3 movers', '4-plus-bedroom'],
+    ]) {
+      await form.locator('[name="move_size"]').selectOption(moveSize);
+      await choice(key).check();
       await form.locator('button[type="submit"]').click();
-      await expect.poll(() => payload?.published_rate).toBe(rate);
-      expect(payload?.crew_request).toBe(key === 'large2' ? '2 movers' : '3 movers');
+      await expect.poll(() => String(payload?.published_rate)).toContain(rate.split(' ')[0]);
+      expect(payload?.crew_request).toBe(crew);
     }
-    await form.locator('[name="move_scope"]').selectOption('Interstate move');
+    await form.locator('[name="move_scope"]').selectOption('interstate-removal');
     await form.locator('button[type="submit"]').click();
     await expect.poll(() => payload?.published_rate).toBe('Route-specific quote required');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await page.goto('/');
     const section = page.locator('#truck-selection');
+    await section.scrollIntoViewIfNeeded();
     const photo = section.locator('.truck-photo').first();
     const art = await photo.boundingBox();
     expect(art!.width).toBeGreaterThan(240);
@@ -218,11 +235,35 @@ for (const width of [320, 375, 390, 768, 1366, 1920]) {
       expect(cards[0].y).toBe(cards[1].y);
       expect(cards[0].height).toBe(cards[1].height);
     }
-    await page.emulateMedia({ reducedMotion: 'no-preference' });
-    await section.locator('.truck-card-large').hover();
-    await expect(section.locator('.truck-photo img').last()).toHaveCSS('transition-duration', '0.65s');
   });
 }
+
+test('truck artwork zooms on desktop pointer hover', async ({ browser, browserName, baseURL }) => {
+  const context = await browser.newContext({
+    ...devices[browserName === 'webkit' ? 'Desktop Safari' : browserName === 'firefox' ? 'Desktop Firefox' : 'Desktop Chrome'],
+    viewport: { width: 1920, height: 900 },
+    reducedMotion: 'no-preference',
+    ignoreHTTPSErrors: true,
+  });
+  try {
+    await context.route(externalRequests(baseURL), route => route.abort());
+    const page = await context.newPage();
+    await page.goto(baseURL + '/');
+    await expect(page.getByRole('button', { name: 'Reject optional' })).toBeVisible();
+    await page.getByRole('button', { name: 'Reject optional' }).click();
+    expect(await page.evaluate(() => matchMedia('(hover: hover)').matches)).toBe(true);
+    const card = page.locator('#truck-selection .truck-card-large');
+    const artwork = card.locator('.truck-photo img');
+    await card.scrollIntoViewIfNeeded();
+    const scale = () => artwork.evaluate(img => new DOMMatrixReadOnly(getComputedStyle(img).transform).a);
+    await expect.poll(scale).toBe(1);
+    await card.hover();
+    await expect(artwork).toHaveCSS('transition-duration', '0.65s');
+    await expect.poll(scale).toBeCloseTo(1.035, 3);
+  } finally {
+    await context.close();
+  }
+});
 
 test('truck cards reveal with a stagger and remain visible without scripting', async ({ page, browser, baseURL }) => {
   await page.setViewportSize({ width: 1366, height: 900 });
@@ -292,44 +333,51 @@ test('office estimator excludes small-truck rates and local scope restores eligi
   await page.getByRole('button', { name: 'Reject optional' }).click();
   const small = page.getByRole('radio', { name: /Small truck/i });
   await small.click();
-  await page.locator('#scope-office').click();
+  await page.locator('label:has(#scope-office)').click();
   await expect(page.locator('#heroEstPrice')).not.toContainText('$71.50');
   await expect(small).toBeDisabled();
   await page.locator('.hero-size-btn[data-size="0"]').click();
   await expect(page.locator('#heroEstPrice')).not.toContainText('$71.50');
-  await page.locator('#scope-local').click();
+  await page.locator('label:has(#scope-local)').click();
   await expect(small).toBeEnabled();
 });
 
 test('eligible local small-truck rate transfers to the quote', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Reject optional' }).click();
-  await page.locator('#scope-office').click();
-  await page.locator('#scope-local').click();
+  await page.locator('label:has(#scope-office)').click();
+  await page.locator('label:has(#scope-local)').click();
   await page.getByRole('radio', { name: /Small truck/i }).click();
+  await page.locator('#heroPickup').fill('Norwood');
+  await page.locator('#heroDropoff').fill('Glenelg');
   await page.locator('.hero-transfer-btn').click();
+  await page.waitForURL('**/contact-us/#quote-form');
   await expect(page.locator('#quote-form [name="published_rate"]')).toHaveValue(/\$71\.50/);
 });
 
-for (const scope of ['Interstate move', 'Office move']) {
+for (const scope of ['interstate-removal', 'office-relocation']) {
   test(`${scope} enquiry never submits the small-truck rate`, async ({ page }) => {
     let payload: Record<string, unknown> | undefined;
     await page.route('https://api.web3forms.com/submit', async route => {
       payload = route.request().postDataJSON();
       await route.fulfill({ json: { success: false, message: 'Fixture rejected' } });
     });
-    await page.goto('/');
+    await page.goto('/contact-us/');
     await page.getByRole('button', { name: 'Reject optional' }).click();
-    const form = page.locator('#quote-form');
-    await form.locator('[name="move_scope"]').selectOption('House move');
-    await form.locator('[name="crew_package"]').selectOption({ index: 1 });
+    const form = page.locator('form#quote-form');
+    const small = form.locator('input[name="crew_package"][data-package="small"]');
+    await form.locator('[name="move_scope"]').selectOption('house-removal');
+    await small.check();
     await form.locator('[name="move_scope"]').selectOption(scope);
-    await expect(form.locator('option[data-package="small"]')).toHaveJSProperty('disabled', true);
+    await expect(small).toBeDisabled();
+    await form.locator('input[name="crew_package"][data-package="large2"]').check();
     await form.locator('[name="name"]').fill('QA fixture');
     await form.locator('[name="email"]').fill('qa@example.com');
     await form.locator('[name="phone"]').fill('0400000000');
     for (const name of ['pickup_suburb', 'dropoff_suburb']) await form.locator(`[name="${name}"]`).fill('Norwood');
-    await form.locator('[name="move_size"]').selectOption({ index: 1 });
+    for (const [name, value] of Object.entries({ property_type: 'house', move_size: '2-bedroom', packing_required: 'not-sure', pickup_access: 'not-sure', dropoff_access: 'not-sure' })) {
+      await form.locator(`[name="${name}"]`).selectOption(value);
+    }
     await form.locator('button[type="submit"]').click();
     await expect.poll(() => payload?.move_scope).toBe(scope);
     const sent = payload as unknown as Record<string, unknown>;

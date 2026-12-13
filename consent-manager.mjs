@@ -89,6 +89,9 @@ function initConsentManager() {
   const manage = document.querySelector("[data-consent-manage]");
   let choice = readChoice();
   let reopenedFromFooter = false;
+  const quoteFragment = () => window.location.hash === "#quote-form"
+    ? document.querySelector('form#quote-form[data-quote-form="quote"][tabindex="-1"]')
+    : null;
 
   const applyChoice = (next, persist = true) => {
     choice = { version: 1, analytics: Boolean(next.analytics), advertising: Boolean(next.advertising), updatedAt: Date.now() };
@@ -111,7 +114,7 @@ function initConsentManager() {
     if (reopenedFromFooter) {
       manage.focus({ preventScroll: true });
     } else {
-      document.querySelector(".skip-link, a.brand")?.focus({ preventScroll: true });
+      (quoteFragment() || document.querySelector(".skip-link, a.brand"))?.focus({ preventScroll: true });
     }
     reopenedFromFooter = false;
   };
@@ -145,7 +148,8 @@ function initConsentManager() {
     window.__zqConsentChoice = null;
     banner.hidden = false;
     manage.hidden = true;
-    banner.querySelector("[data-consent-accept]").focus({ preventScroll: true });
+    // Keep the non-modal notice available without stealing an explicit quote deep link.
+    if (!quoteFragment()) banner.querySelector("[data-consent-accept]").focus({ preventScroll: true });
   }
 }
 

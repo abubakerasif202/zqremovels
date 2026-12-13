@@ -123,7 +123,7 @@ test('inventory presets, GST, access, reset and quote transfer use the calculate
   await page.goto('/');
   await page.getByRole('button', { name: 'Reject optional' }).click();
   const volume = page.locator('#calcTotalM3');
-  await expect(volume).toHaveText('31.4');
+  await expect(volume).toHaveText('0.0');
   const presets = page.locator('[data-calc-preset]:not([data-calc-preset=clear])');
   const totals = [];
   for (const preset of await presets.all()) {
@@ -148,8 +148,11 @@ test('inventory presets, GST, access, reset and quote transfer use the calculate
   await page.locator('#calcAccess').selectOption('stairs');
   expect((await amounts('#calcTotalCostRange'))[0]).toBeGreaterThan(totalBeforeAccess[0]);
   await page.locator('.calc-attach-btn').click();
+  await page.waitForURL('**/contact-us/#quote-form');
   await expect(page.locator('#quote-form textarea[name=message]')).toHaveValue(/Attached Inventory: 31\.4 m³/);
-  await expect(page.locator('#quote-form select[name=move_size]')).toHaveValue('Three bedrooms');
+  await expect(page.locator('#quote-form select[name=move_size]')).toHaveValue('3-bedroom');
+  await page.goBack();
+  await page.locator('.calculator-builder').evaluate((details: HTMLDetailsElement) => { details.open = true; });
   const previous = Number(await volume.textContent());
   await page.getByRole('button', { name: /^Increase / }).first().click();
   expect(Number(await volume.textContent())).toBeGreaterThan(previous);

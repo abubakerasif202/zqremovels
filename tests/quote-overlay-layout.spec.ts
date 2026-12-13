@@ -50,6 +50,6 @@ test('first-visit privacy notice leaves home call and quote controls unobstructe
   const heroActions = page.locator('.zqh-hero .zqh-actions');
   await expectClearOfUtilities(heroActions.getByRole('link', { name: 'Get a Free Quote' }), { scroll: true });
   await expectClearOfUtilities(heroActions.getByRole('link', { name: 'Call 0433 819 989' }), { scroll: true });
-  await expectClearOfUtilities(page.locator('#quote-form button[type="submit"]'), { scroll: true });
+  await expectClearOfUtilities(page.locator('#quote-form a[href="/contact-us/#quote-form"]'), { scroll: true });
   await expect(banner).toBeVisible();
 });

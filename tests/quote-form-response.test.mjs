@@ -6,10 +6,8 @@ import { web3formsEndpoint, web3formsFields } from '../site-src/data/web3forms.m
 const client = readFileSync('site.js', 'utf8');
 const generator = readFileSync('scripts/build-site.mjs', 'utf8');
 const quoteSourceFiles = [
-  'site-src/content/index.html',
   'site-src/content/contact-us/index.html',
   'site-src/content/removalists-adelaide-quote/index.html',
-  'site-src/content/removalists-southern-adelaide/index.html',
   'site-src/content/adelaide-removalists-facebook-offer/index.html',
 ];
 

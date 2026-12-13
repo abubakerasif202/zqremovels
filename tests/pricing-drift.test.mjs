@@ -117,5 +117,5 @@ test('every quote form offers all three approved packages without preselecting o
       assert.doesNotMatch(form, /name="crew_package"[^>]*checked/i, name(file));
     }
   }
-  assert.ok(forms >= 3, `expected at least three quote forms, found ${forms}`);
+  assert.ok(forms >= 2, `expected at least two quote forms, found ${forms}`);
 });

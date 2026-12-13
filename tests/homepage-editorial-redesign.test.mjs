@@ -35,16 +35,15 @@ test('Premium template homepage contract is generator-native and complete', asyn
     assert.match(h1, /(?:Removalists Adelaide\b|Professional Removalists &amp; <span>House Clearance<\/span> in Adelaide)/i);
     assert.equal((html.match(/data-service-card/g) || []).length, 6);
     assert.equal((html.match(/itemtype="https:\/\/schema\.org\/Question"/g) || []).length, 8);
-    assert.equal((html.match(/data-quote-form="quote"/g) || []).length, 1);
+    // The homepage hands moving customers to the one enquiry form on the contact page.
+    assert.equal((html.match(/data-quote-form="quote"/g) || []).length, 0);
+    assert.match(html, /href="\/contact-us\/#quote-form"/);
 
     for (const route of serviceRoutes) {
       assert.match(html, new RegExp(`href="${route.replace(/\//g, '\\/')}"`));
     }
     for (const question of requiredFaqs) {
       assert.match(html, new RegExp(question.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
-    }
-    for (const field of ['name', 'phone', 'email', 'pickup_suburb', 'dropoff_suburb', 'move_date', 'move_scope', 'move_size', 'message']) {
-      assert.match(html, new RegExp(`name="${field}"`));
     }
 
     assert.match(html, /href="tel:\+61433819989"/);

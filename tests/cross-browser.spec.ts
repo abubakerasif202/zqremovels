@@ -19,7 +19,7 @@ test.beforeEach(async ({ page, baseURL }) => {
 });
 
 const rejectOptional = async (page: Page) => page.getByRole('button', { name: 'Reject optional' }).click();
-const clickScope = (page: Page, selector: string) => page.locator(selector).click();
+const clickScope = (page: Page, selector: string) => page.locator(`label:has(${selector})`).click();
 
 // These controls are not tested through moving animations. The dedicated test
 // below separately verifies that the site's reduced-motion handling is effective.
@@ -65,14 +65,19 @@ test('hero tabs, truck and crew choices show the published package prices', asyn
   const price = page.locator('#heroEstPrice');
   const small = page.locator('input[name="hero_truck"][value="small"]');
   const large = page.locator('input[name="hero_truck"][value="large"]');
-  await expect(page.locator('#scope-local')).toHaveAttribute('aria-selected', 'true');
+  // Nothing is assumed about the move until the customer chooses.
+  await expect(page.locator('[name="hero_scope"]:checked')).toHaveCount(0);
+  await expect(page.locator('[name="hero_truck"]:checked')).toHaveCount(0);
+  await clickScope(page, '#scope-local');
+  await large.check();
   await expect(large).toBeChecked();
+  await page.locator('#heroCrew').selectOption('large2');
   await expect(price).toContainText(inc('large2'));
   await page.locator('#heroCrew').selectOption('large3');
   await expect(price).toContainText(inc('large3'));
   await expect(price).toContainText('inc GST');
   await clickScope(page, '#scope-office');
-  await expect(page.locator('#scope-office')).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('#scope-office')).toBeChecked();
   await clickScope(page, '#scope-local');
   await page.locator('#heroCrew').selectOption('large2');
   await expect(price).toContainText(inc('large2'));
@@ -80,7 +85,7 @@ test('hero tabs, truck and crew choices show the published package prices', asyn
   await expect(price).toContainText(inc('small'));
   await expect(page.locator('#heroCrew')).toBeHidden();
   await clickScope(page, '#scope-interstate');
-  await expect(page.locator('#scope-interstate')).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('#scope-interstate')).toBeChecked();
   await expect(price).toHaveText('Route-specific quote required');
 });
 
@@ -175,7 +180,7 @@ test('reduced motion removes running animations and transitions from key element
 });
 
 test('keyboard tab order reaches the quote form submit button', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/contact-us/');
   await rejectOptional(page);
   const form = page.locator('#quote-form');
   await form.scrollIntoViewIfNeeded();
@@ -214,16 +219,18 @@ for (const scheme of ['light', 'dark'] as const) {
 test('the quote form submits to the mocked endpoint only and shows the mocked rejection', async ({ page }) => {
   const requests: string[] = [];
   page.on('request', request => { if (/web3forms/.test(request.url())) requests.push(request.url()); });
-  await page.goto('/');
+  await page.goto('/contact-us/');
   await rejectOptional(page);
   const form = page.locator('#quote-form');
+  await form.locator('input[data-package="recommend"]').check();
   await form.locator('[name="name"]').fill('QA fixture');
   await form.locator('[name="email"]').fill('qa@example.com');
   await form.locator('[name="phone"]').fill('0400000000');
   await form.locator('[name="pickup_suburb"]').fill('Norwood');
   await form.locator('[name="dropoff_suburb"]').fill('Glenelg');
-  await form.locator('[name="move_scope"]').selectOption({ index: 1 });
-  await form.locator('[name="move_size"]').selectOption({ index: 1 });
+  for (const name of ['move_scope', 'property_type', 'move_size', 'packing_required', 'pickup_access', 'dropoff_access']) {
+    await form.locator(`[name="${name}"]`).selectOption({ index: 1 });
+  }
   await form.locator('button[type="submit"]').click();
   await expect(form.locator('[data-form-feedback]')).toContainText('Fixture rejected');
   expect(requests).toEqual(['https://api.web3forms.com/submit']);

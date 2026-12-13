@@ -18,11 +18,6 @@ test('Redesign integration: homepage markup contains all required interactive se
   assert.match(source, /id="heroEstSub"/);
   assert.match(source, /transferHeroToQuote/);
 
-  // Attached Inventory Banner
-  assert.match(source, /id="attachedInventoryBanner"/);
-  assert.match(source, /id="attachedInventoryText"/);
-  assert.match(source, /clearAttachedInventory/);
-
   // Cubic Metre Calculator
   assert.match(source, /id="calculator"/);
   assert.match(source, /id="calcCategoryTabs"/);
@@ -62,7 +57,6 @@ test('Redesign integration: site.js exports all interactive functions and struct
   assert.match(siteJs, /function setupInterstateMatrix\(\)/);
 
   // Verify window hooks
-  assert.match(siteJs, /window\.setHeroScope\s*=/);
   assert.match(siteJs, /window\.setHeroSize\s*=/);
   assert.match(siteJs, /window\.transferHeroToQuote\s*=/);
   assert.match(siteJs, /window\.switchCalcCategory\s*=/);
@@ -71,7 +65,7 @@ test('Redesign integration: site.js exports all interactive functions and struct
   assert.match(siteJs, /window\.recalculateVolume\s*=/);
   assert.match(siteJs, /window\.sendCalculatorToForm\s*=/);
   assert.match(siteJs, /classList\.contains\("calc-attach-btn"\)\) window\.sendCalculatorToForm\(\)/);
-  assert.match(siteJs, /window\.clearAttachedInventory\s*=/);
+  assert.match(siteJs, /function setupQuoteDraft\(\)/);
   assert.match(siteJs, /window\.filterSuburbs\s*=/);
   assert.match(siteJs, /window\.prefillSuburb\s*=/);
   assert.match(siteJs, /window\.selectInterstateRoute\s*=/);

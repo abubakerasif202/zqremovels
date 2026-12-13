@@ -98,11 +98,11 @@ for (const route of routes) {
       await expect(page.locator('h1')).toHaveCount(1);
       await expect(page.locator('[data-service-card]')).toHaveCount(6);
       await expect(page.locator('.zqh-faq-list details')).toHaveCount(8);
-      await expect(page.locator('#quoteTruckPackage')).toBeVisible();
-      await expect(page.locator('#quoteTruckPackage option')).toHaveCount(4);
-      for (const packageText of await page.locator('label:has(#quoteTruckPackage) > :is(span,small)').all()) {
-        await expectReadableText(packageText);
+      await expect(page.locator('#truck-selection .truck-minimum')).toHaveCount(2);
+      for (const minimum of await page.locator('#truck-selection .truck-minimum').all()) {
+        await expectReadableText(minimum);
       }
+      await expect(page.locator('#quote-form a[href="/contact-us/#quote-form"]')).toBeVisible();
 
       if (viewport && viewport.width <= 1120) {
         const menuTrigger = page.locator('.mobile-menu-trigger');

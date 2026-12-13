@@ -126,7 +126,8 @@ const serviceByRoute = {
 const launchServiceSlugs = new Set(services.filter(([slug]) => Object.hasOwn(serviceByRoute, `/${slug}/`)).map(([slug]) => slug));
 const assessmentHref = pathname => {
   const service = serviceByRoute[pathname];
-  return Object.hasOwn(clearanceServiceData.clearanceServices, service) ? quote + '?service=' + service : quote;
+  // 'full' is the general assessment, so it preselects nothing; only buttons naming a service do.
+  return service !== 'full' && Object.hasOwn(clearanceServiceData.clearanceServices, service) ? quote + '?service=' + service : quote;
 };
 const primaryServices = services.filter(([slug]) => launchServiceSlugs.has(slug));
 const indexableSlugs = new Set([

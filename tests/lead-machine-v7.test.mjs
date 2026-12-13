@@ -72,7 +72,6 @@ test('v7 conversion pages exist with forms, call CTAs, and canonical tags', () =
 
 test('v7 quote forms expose required lead fields and attribution hidden fields', () => {
   const pages = [
-    readDist('index.html'),
     readDist(path.join('contact-us', 'index.html')),
     readDist(path.join('adelaide-removalists-facebook-offer', 'index.html')),
     

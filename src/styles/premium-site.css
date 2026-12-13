@@ -12014,6 +12014,8 @@ body.page-home .zqh .zqh-quote { background: #103149; }
 body.page-home .zqh .zqh-quote-copy :is(h2,.zqh-phone) { color: #f6f8f2; }
 body.page-home .zqh .zqh-quote-copy .zqh-eyebrow { color: #b8f229; }
 body.page-home .zqh .zqh-quote-copy :is(.zqh-lead,.zqh-note) { color: #b7c5ce; }
+body.page-home .zqh .zqh-quote-handoff > p { color: var(--zqh-muted); }
+body.page-home .zqh .zqh-quote-handoff .zqh-form-footer p a { color: var(--link-on-light); text-decoration: underline; }
 body .footer-shell.footer-shell { background: #040d14; }
 body .footer-shell.footer-shell :is(.footer-brand-title,.footer-title,.nap strong) { color: #f6f8f2; font-family: Inter,system-ui,sans-serif; }
 body .footer-shell.footer-shell :is(p,.field-note,.nap,.footer-bottom) { color: #9db0bd; }
@@ -13138,3 +13140,17 @@ body.page-home .zqh .zqh-dual-hero .zqh-review-highlight :is(.zqh-review-eyebrow
 @keyframes zq-deal-even { from { translate: 0 3.5rem; rotate: 4deg; } }
 body .zq-road .zq-truck { width: 220px; height: 100px; max-width: none; }
 body .zq-ticker :is(p, span) { color: #071421; }
+
+/* Phase 17A: move scope radios, shared-draft feedback and truck minimums */
+.zqh fieldset.hero-scope-tabs { margin: 0; border: 0; min-width: 0; }
+.zqh label.hero-scope-tab { display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+.zqh label.hero-scope-tab input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.zqh label.hero-scope-tab:has(input:focus-visible) { outline: 3px solid var(--zqh-heading); outline-offset: 2px; }
+.hero-est-error:empty { display: none; }
+.hero-est-error { font-weight: 700; }
+.truck-minimum { display: block; font-weight: 700; margin-block: 0.25rem; }
+.quote-review, .quote-inventory { grid-column: 1 / -1; margin-block: 0.75rem; padding: 0.75rem; border: 2px solid currentColor; border-radius: 0.5rem; }
+.quote-review button, .quote-inventory button { min-height: 44px; padding: 0.5rem 0.9rem; border: 1px solid currentColor; border-radius: 999px; background: transparent; color: inherit; font: inherit; font-weight: 700; cursor: pointer; }
+.quote-review[hidden], .quote-inventory[hidden] { display: none; }
+.quote-progress { display: grid; gap: 0.25rem; margin-block: 0.5rem 1rem; font-size: 0.9rem; }
+.quote-progress progress { width: 100%; height: 0.5rem; accent-color: currentColor; }

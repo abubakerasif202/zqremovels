@@ -33,14 +33,14 @@
         <!-- zq:clearance-enabled -->
         <p class="zqh-lead">Moving home, relocating your business or clearing a property? Tell us what needs to go and whether it’s moving to a new address or needs to be cleared.</p>
         <div class="zqh-actions">
-          <a class="zq-v2-button zq-v2-button-primary" href="/get-clearance-quote/?service=full" data-clearance-action>{{PHASE14_CLEARANCE_QUOTE_LABEL}} <svg aria-hidden="true"><use href="#zq-i-arrow" /></svg></a>
-          <a class="zq-v2-button zq-v2-button-outline zqh-moving-cta" href="#quote-form" data-lead-event="quote_cta_click" data-lead-location="homepage">Get a Moving Quote</a>
+          <a class="zq-v2-button zq-v2-button-primary" href="/get-clearance-quote/" data-clearance-action>{{PHASE14_CLEARANCE_QUOTE_LABEL}} <svg aria-hidden="true"><use href="#zq-i-arrow" /></svg></a>
+          <a class="zq-v2-button zq-v2-button-outline zqh-moving-cta" href="/contact-us/#quote-form" data-lead-event="quote_cta_click" data-lead-location="homepage">Get a Moving Quote</a>
           <a class="zqh-home-call" href="tel:+61433819989" data-lead-event="phone_click" data-lead-location="homepage"><svg aria-hidden="true"><use href="#zq-i-phone" /></svg>Call 0433 819 989</a>
         </div>
         <!-- /zq:clearance-enabled -->
         <!-- zq:clearance-disabled --><p class="zqh-lead">Your Adelaide removalists for home, furniture, office and interstate moves. Tell our moving company what needs moving and where, so we can plan the crew and access.</p>
         <div class="zqh-actions">
-          <a class="zq-v2-button zq-v2-button-primary" href="#quote-form" data-lead-event="quote_cta_click" data-lead-location="homepage">Get a Free Quote <svg aria-hidden="true"><use href="#zq-i-arrow" /></svg></a>
+          <a class="zq-v2-button zq-v2-button-primary" href="/contact-us/#quote-form" data-lead-event="quote_cta_click" data-lead-location="homepage">Get a Free Quote <svg aria-hidden="true"><use href="#zq-i-arrow" /></svg></a>
           <a class="zq-v2-button zq-v2-button-outline" href="tel:+61433819989" data-lead-event="phone_click" data-lead-location="homepage"><svg aria-hidden="true"><use href="#zq-i-phone" /></svg>Call 0433 819 989</a>
           <a class="zq-v2-button zq-v2-button-outline" href="/removalists-adelaide/">Explore Adelaide moving services</a>
         </div><!-- /zq:clearance-disabled -->
@@ -99,7 +99,7 @@
           <h2 id="clearance-launch-title">Need a property cleared?</h2>
           <p class="zqh-lead">Preparing for sale, managing a deceased estate or helping someone downsize? We assess the belongings, access and timing, then agree what stays and what goes before quoting.</p>
           <div class="zqh-actions">
-            <a class="zq-v2-button zq-v2-button-primary" href="/get-clearance-quote/?service=full" data-clearance-action>{{PHASE14_CLEARANCE_QUOTE_LABEL}}</a>
+            <a class="zq-v2-button zq-v2-button-primary" href="/get-clearance-quote/" data-clearance-action>{{PHASE14_CLEARANCE_QUOTE_LABEL}}</a>
             <a class="zqh-division-link" href="/house-clearance-prices-adelaide/" data-clearance-action>See how clearance is priced <span aria-hidden="true">→</span></a>
           </div>
         </div>
@@ -167,11 +167,12 @@
             <h2 id="hero-estimator-title">Get your moving quote</h2>
             <p class="zqh-lead">Start with your move size and suburbs. Confirm the remaining details in your free enquiry.</p>
           </div>
-          <div class="hero-scope-tabs" role="tablist" aria-label="Move scope selection">
-            <button type="button" role="tab" aria-selected="true" id="scope-local" onclick="window.setHeroScope?.('local')" class="hero-scope-tab is-active">Local Adelaide</button>
-            <button type="button" role="tab" aria-selected="false" id="scope-interstate" onclick="window.setHeroScope?.('interstate')" class="hero-scope-tab">Interstate</button>
-            <button type="button" role="tab" aria-selected="false" id="scope-office" onclick="window.setHeroScope?.('office')" class="hero-scope-tab">Office / B2B</button>
-          </div>
+          <fieldset class="hero-scope-tabs">
+            <legend class="sr-only">Move scope</legend>
+            <label class="hero-scope-tab"><input type="radio" name="hero_scope" id="scope-local" value="local" /> <span>Local Adelaide</span></label>
+            <label class="hero-scope-tab"><input type="radio" name="hero_scope" id="scope-interstate" value="interstate" /> <span>Interstate</span></label>
+            <label class="hero-scope-tab"><input type="radio" name="hero_scope" id="scope-office" value="office" /> <span>Office / B2B</span></label>
+          </fieldset>
         </div>
 
         <div class="hero-size-group">
@@ -181,7 +182,7 @@
               <strong>1–2 Bed Unit</strong>
               <small>Small truck recommended</small>
             </button>
-            <button type="button" onclick="window.setHeroSize?.(1)" data-size="1" class="hero-size-btn is-active">
+            <button type="button" onclick="window.setHeroSize?.(1)" data-size="1" class="hero-size-btn">
               <strong>3 Bed House</strong>
               <small>Large truck recommended</small>
             </button>
@@ -198,26 +199,27 @@
 
         <div class="hero-truck-summary">
           <a href="#truck-selection">Choose your truck <span aria-hidden="true">↗</span></a>
-          <p class="zqh-note" id="heroTruckRecommendation">Large truck recommended. You can choose either truck.</p>
+          <p class="zqh-note" id="heroTruckRecommendation">Pick a move size for a suggestion. You choose the truck.</p>
         </div>
 
         <div class="hero-inputs-grid">
           <label class="hero-field">
             <span>Pickup suburb</span>
-            <input id="heroPickup" type="text" value="Norwood, SA" placeholder="e.g. Glenelg, SA" />
+            <input id="heroPickup" type="text" autocomplete="off" placeholder="e.g. Norwood" />
           </label>
           <label class="hero-field">
             <span>Drop-off destination</span>
-            <input id="heroDropoff" type="text" value="Henley Beach, SA" placeholder="e.g. Stirling or Melbourne" />
+            <input id="heroDropoff" type="text" autocomplete="off" placeholder="e.g. Henley Beach" />
           </label>
         </div>
 
         <div class="hero-est-box" aria-live="polite" aria-atomic="true">
           <div class="hero-est-copy">
             <span class="hero-est-label" id="heroEstLabel">Selected truck rate</span>
-            <div class="hero-est-price" id="heroEstPrice">{{rates.twoMenAndTruckInc}} / 30 min inc GST <small>({{rates.twoMenAndTruckEx}} ex GST)</small></div>
+            <div class="hero-est-price" id="heroEstPrice">Choose a truck to see its rate</div>
             <div class="hero-est-sub" id="heroEstMinimum" hidden></div>
-            <div class="hero-est-sub" id="heroEstSub">Large truck · 2 movers. Duration and final quote confirmed after review.</div>
+            <div class="hero-est-sub" id="heroEstSub">Duration and final quote confirmed after review.</div>
+            <p class="hero-est-sub hero-est-error" id="heroEstError" role="alert"></p>
           </div>
           <button type="button" onclick="window.transferHeroToQuote?.()" class="zq-v2-button zq-v2-button-primary hero-transfer-btn">
             <span>Request this quote</span>
@@ -250,6 +252,7 @@
                 <span class="truck-card-content">
                   <strong class="truck-card-title">Small Truck</strong>
                   <span class="truck-card-crew">Crew confirmed with your quote</span>
+                  <span class="truck-minimum">Minimum charge {{rates.smallTruckMinimumInc}} inc GST</span>
                   <span class="truck-price-panel"><span class="truck-price-main"><b>{{rates.smallTruckInc}}</b> <span>/ 30 MIN INC GST</span></span><span class="truck-hourly">{{rates.smallTruckEx}} ex GST · {{rates.smallTruckHourlyInc}} / HR inc GST</span></span>
                   <span class="hero-truck-description">Perfect for apartments, smaller moves and selected furniture.</span>
                   <span class="truck-card-cta"><strong class="truck-card-choose">Select small truck</strong><strong class="truck-card-selected">Selected</strong><span aria-hidden="true">→</span></span>
@@ -257,7 +260,7 @@
               </span>
             </label>
             <label class="hero-truck-card truck-card-large">
-              <input type="radio" name="hero_truck" value="large" aria-label="Large Truck" checked />
+              <input type="radio" name="hero_truck" value="large" aria-label="Large Truck" />
               <span class="hero-truck-surface">
                 <span class="truck-photo">
                   <img src="/media/truck-selection/approved-artwork-768w.webp" srcset="/media/truck-selection/approved-artwork-768w.webp 768w, /media/truck-selection/approved-artwork-1440w.webp 1440w, /media/truck-selection/approved-artwork-1760w.webp 1760w" sizes="auto, (max-width: 700px) calc(200vw - clamp(80px, 20vw, 312px) - 8px), calc(min(1440px, calc(100vw - clamp(40px, 10vw, 156px))) - 38px)" width="1760" height="880" alt="Illustration of a large ZQ moving truck and movers unloading furniture outside a home" loading="lazy" decoding="async" />
@@ -267,6 +270,7 @@
                 <span class="truck-card-content">
                   <strong class="truck-card-title">Large Truck</strong>
                   <span class="truck-card-crew">2 movers · 3 movers available below</span>
+                  <span class="truck-minimum">Minimum charge {{rates.twoMenAndTruckMinimumInc}} inc GST (3 movers {{rates.threeMenAndTruckMinimumInc}})</span>
                   <span class="truck-price-panel"><span class="truck-price-main"><small>From</small> <b>{{rates.twoMenAndTruckInc}}</b> <span>/ 30 MIN INC GST</span></span><span class="truck-hourly">{{rates.twoMenAndTruckEx}} ex GST · from {{rates.twoMenAndTruckHourlyInc}} / HR inc GST</span></span>
                   <span class="hero-truck-description">Ideal for larger houses, family relocations and heavy furniture.</span>
                   <span class="truck-card-cta"><strong class="truck-card-choose">Select large truck</strong><strong class="truck-card-selected">Selected</strong><span aria-hidden="true">→</span></span>
@@ -275,7 +279,7 @@
             </label>
         </div>
         <div class="truck-selection-footer">
-          <label class="hero-field hero-crew"><span>Large-truck crew</span><select id="heroCrew"><option value="large2">2 movers — {{rates.twoMenAndTruckInc}} inc GST/30 min</option><option value="large3">3 movers — {{rates.threeMenAndTruckInc}} inc GST/30 min</option></select></label>
+          <label class="hero-field hero-crew"><span>Large-truck crew</span><select id="heroCrew"><option value="">Choose a crew</option><option value="large2">2 movers — {{rates.twoMenAndTruckInc}} inc GST/30 min, minimum {{rates.twoMenAndTruckMinimumInc}}</option><option value="large3">3 movers — {{rates.threeMenAndTruckInc}} inc GST/30 min, minimum {{rates.threeMenAndTruckMinimumInc}}</option></select></label>
           <a class="truck-continue" href="#hero-estimator">Continue your move brief <span aria-hidden="true">↑</span></a>
         </div>
       </fieldset>
@@ -356,7 +360,7 @@
         <p class="zqh-eyebrow">Why choose ZQ Removals</p>
         <h2 id="why-zq-title">Capability you can see in the details.</h2>
         <p class="zqh-lead">A good move is more than transport. It is planning access, protecting belongings and keeping you informed from pickup to placement.</p>
-        <a class="zq-v2-button zq-v2-button-primary" href="#quote-form">Get a Free Quote <svg aria-hidden="true"><use href="#zq-i-arrow" /></svg></a>
+        <a class="zq-v2-button zq-v2-button-primary" href="/contact-us/#quote-form">Get a Free Quote <svg aria-hidden="true"><use href="#zq-i-arrow" /></svg></a>
       </div>
       <ul class="zqh-why-cards">
         <li><span class="zqh-icon"><svg aria-hidden="true"><use href="#zq-i-check" /></svg></span><h3>Scope-based quotes</h3><p>Pricing is reviewed against the move information you supply.</p></li>
@@ -379,7 +383,7 @@
       <div class="calc-presets-row" role="region" aria-label="Quick preset options">
         <button type="button" data-calc-preset="studio" class="calc-preset-pill">Studio / 1 bed</button>
         <button type="button" data-calc-preset="2bed" class="calc-preset-pill">2 bed unit</button>
-        <button type="button" data-calc-preset="3bed" class="calc-preset-pill is-active">3 bed house</button>
+        <button type="button" data-calc-preset="3bed" class="calc-preset-pill">3 bed house</button>
         <button type="button" data-calc-preset="4bed" class="calc-preset-pill">4 bed family</button>
         <button type="button" data-calc-preset="clear" class="calc-preset-pill calc-preset-reset">Reset all</button>
       </div>
@@ -450,6 +454,10 @@
               <div class="calc-breakdown-item">
                 <span>Estimated moving time</span>
                 <strong id="calcEstHours">—</strong>
+              </div>
+              <div class="calc-breakdown-item">
+                <span>Minimum booking charge</span>
+                <strong id="calcMinimumCharge">—</strong>
               </div>
               <div class="calc-breakdown-item">
                 <span>Billable moving time (minimum applied)</span>
@@ -593,7 +601,7 @@
           <li><svg aria-hidden="true"><use href="#zq-i-check" /></svg>Tight hallway, doorway and stair measurements</li>
           <li><svg aria-hidden="true"><use href="#zq-i-check" /></svg>Parking limits and building instructions</li>
         </ul>
-        <a class="zq-v2-button zq-v2-button-primary" href="#quote-form">Plan an apartment move <svg aria-hidden="true"><use href="#zq-i-arrow" /></svg></a>
+        <a class="zq-v2-button zq-v2-button-primary" href="/contact-us/#quote-form">Plan an apartment move <svg aria-hidden="true"><use href="#zq-i-arrow" /></svg></a>
       </div>
     </div>
   </section>
@@ -685,42 +693,21 @@
         <div class="zqh-quote-clearance">
           <h3>Clearing a property instead?</h3>
           <p>Use the separate clearance enquiry to share the property, items, access and timing. The moving form is for items going to a new address.</p>
-          <a class="zq-v2-button zq-v2-button-primary" href="/get-clearance-quote/?service=full" data-clearance-action>{{PHASE14_CLEARANCE_QUOTE_LABEL}}</a>
+          <a class="zq-v2-button zq-v2-button-primary" href="/get-clearance-quote/" data-clearance-action>{{PHASE14_CLEARANCE_QUOTE_LABEL}}</a>
         </div>
         <!-- /zq:clearance-enabled -->
       </div>
 
       <div class="zqh-quote-panel">
-        <div id="attachedInventoryBanner" class="attached-inventory-banner hidden" role="region" aria-live="polite">
-          <div class="attached-inventory-info">
-            <svg aria-hidden="true"><use href="#zq-i-cube" /></svg>
-            <span id="attachedInventoryText">Attached Calculator Load: 28.4 m³ (8T Truck)</span>
-          </div>
-          <button type="button" onclick="window.clearAttachedInventory?.()" class="attached-inventory-remove" aria-label="Remove attached inventory list">Remove</button>
-        </div>
-
-        <form id="quote-form" class="zqh-form quote-form-premium" data-quote-form="quote" action="https://api.web3forms.com/submit" method="POST">
+        <div class="zqh-form zqh-quote-handoff" id="quote-form">
           <h3>Tell us about your move</h3>
-          <p class="zqh-form-intro">The essentials now; a clearer quote after review. Urgent requests are reviewed against crew, vehicle and route availability.</p>
-          <div class="zqh-form-grid">
-            <label><span>Name</span><input name="name" autocomplete="name" required type="text" /></label>
-            <label><span>Phone</span><input name="phone" autocomplete="tel" inputmode="tel" required type="tel" /></label>
-            <label><span>Email</span><input name="email" autocomplete="email" required type="email" /></label>
-            <label><span>Moving date</span><input name="move_date" type="date" /></label>
-            <label><span>Moving from</span><input name="pickup_suburb" autocomplete="address-level2" required type="text" /></label>
-            <label><span>Moving to</span><input name="dropoff_suburb" autocomplete="address-level2" required type="text" /></label>
-            <label class="zqh-field-full"><span>Move type</span><select name="move_scope" required><option value="">Select an option</option><option>House move</option><option>Apartment move</option><option>Office move</option><option>Interstate move</option><option>Furniture or selected items</option><option>Packing or other support</option></select></label>
-            <label class="zqh-field-full"><span>Property size</span><select name="move_size" required><option value="">Select an option</option><option>Studio or one bedroom</option><option>Two bedrooms</option><option>Three bedrooms</option><option>Four or more bedrooms</option><option>Office or commercial</option><option>Furniture or selected items</option></select></label>
-            <label class="zqh-field-full"><span>Message</span><textarea name="message" rows="3" placeholder="Access, stairs, heavy items or anything else we should know"></textarea></label>
-            <label class="zqh-field-full"><span>Truck &amp; crew preference</span><select name="crew_package" id="quoteTruckPackage"><option value="">Please recommend a truck</option><option data-package="small">Small truck — {{rates.smallTruckCompact}}; crew confirmed with quote</option><option data-package="large2">Large truck — 2 movers — {{rates.twoMenAndTruckCompact}}</option><option data-package="large3">Large truck — 3 movers — {{rates.threeMenAndTruckCompact}}</option></select><small>Published local rates, not a total quote. Interstate pricing is route-specific.</small></label>
-            <p class="zqh-field-full">{{rates.policyFull}} {{rates.minimumTotalCopy}}</p>
-          </div>
+          <p class="zqh-form-intro">One moving enquiry form. The suburbs, truck choice and inventory you entered here carry across. Urgent requests are reviewed against crew, vehicle and route availability.</p>
+          <p>{{rates.policyFull}} {{rates.minimumTotalCopy}}</p>
           <div class="zqh-form-footer">
-            <button class="zq-v2-button zq-v2-button-primary" type="submit">Request my quote <svg aria-hidden="true"><use href="#zq-i-arrow" /></svg></button>
-            <p>Free enquiry. No booking is made until details are confirmed. Your enquiry details stay private.</p>
+            <a class="zq-v2-button zq-v2-button-primary" href="/contact-us/#quote-form" data-lead-event="quote_cta_click" data-lead-location="homepage">Request my quote <svg aria-hidden="true"><use href="#zq-i-arrow" /></svg></a>
+            <p>Free enquiry. No booking is made until details are confirmed. <a href="/insurance-and-coverage/">Insurance and coverage information</a>.</p>
           </div>
-          <p class="form-feedback" data-form-feedback role="status" aria-live="polite"></p>
-        </form>
+        </div>
       </div>
     </div>
   </section>
