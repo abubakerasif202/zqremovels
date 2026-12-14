@@ -171,3 +171,31 @@ test.describe('without JavaScript', () => {
     await expect(page.locator('#packing-estimator [data-packing-form]')).toBeHidden();
   });
 });
+
+test('planner summaries can be copied, with a fallback when the clipboard is blocked', async ({ page }) => {
+  await page.addInitScript(() => {
+    const copied: string[] = [];
+    Object.assign(window, { zqCopied: copied });
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: async (text: string) => {
+        if (document.documentElement.dataset.blockClipboard) throw new Error('blocked');
+        copied.push(text);
+      } },
+    });
+  });
+  const tool = await open(page, officePath, 'office-planner');
+  await expect(tool.getByRole('button', { name: 'Copy summary' })).toBeVisible();
+  await tool.locator('input[type=text], input:not([type])').first().fill('12 desks');
+  await tool.getByRole('button', { name: 'Copy summary' }).click();
+  await expect(tool.locator('[data-planning-status]')).toHaveText('Summary copied.');
+  const brief = await tool.locator('[data-planning-brief]').inputValue();
+  expect(await page.evaluate(() => (window as unknown as { zqCopied: string[] }).zqCopied)).toEqual([brief]);
+  await page.evaluate(() => { document.documentElement.dataset.blockClipboard = '1'; });
+  await tool.getByRole('button', { name: 'Copy summary' }).click();
+  await expect(tool.locator('[data-planning-status]')).toHaveText('Copying is unavailable. Select the summary and copy it.');
+  await tool.getByRole('button', { name: 'Build summary' }).click();
+  await expect(tool.locator('[data-planning-status]')).toHaveText('Your planning summary is ready to review.');
+  await tool.getByRole('button', { name: 'Reset planner' }).click();
+  await expect(tool.locator('[data-planning-status]')).toHaveText('Planner cleared.');
+});
