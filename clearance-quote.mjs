@@ -1,3 +1,5 @@
+import { consumeBrief, pendingBrief, readBrowserStorage } from './site-src/resources/brief-transfer.mjs';
+
 const form = document.querySelector('[data-clearance-enquiry]');
 
 if (form instanceof HTMLFormElement) {
@@ -16,6 +18,29 @@ if (form instanceof HTMLFormElement) {
     form.querySelector('[data-clearance-referral]').hidden = false;
     form.querySelector('[data-clearance-referral-copy]').hidden = false;
     form.elements.namedItem('partnerRole').disabled = false;
+  }
+
+  const notes = form.elements.namedItem('notes');
+  if (query.get('planner') === 'clearance' && notes instanceof HTMLTextAreaElement) {
+    const storage = readBrowserStorage('sessionStorage');
+    if (pendingBrief(storage, 'clearance')) {
+      const result = notes.disabled
+        ? { status: 'preview' }
+        : consumeBrief(storage, 'clearance', notes.value, notes.maxLength);
+      if (result.status === 'added') notes.value = result.value;
+      const feedback = {
+        added: 'Clearance planner brief added. Review it before sending.',
+        full: 'The planner brief did not fit without removing your notes. Your existing notes were kept.',
+        preview: 'The walkthrough does not accept your planner details. Your summary is still available in the planner.',
+      }[result.status];
+      if (feedback) {
+        const notice = document.createElement('p');
+        notice.className = 'clearance-wide-field';
+        notice.setAttribute('role', 'status');
+        notice.textContent = feedback;
+        notes.closest('label').after(notice);
+      }
+    }
   }
 
   const submit = form.querySelector('[data-clearance-submit]');

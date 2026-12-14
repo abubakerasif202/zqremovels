@@ -1,6 +1,7 @@
 import { setupFooterNavigation, setupHeaderDetails } from "./site-navigation.mjs";
 import { calculateMovingEstimate, calculatorEstimate, callOutHours, formatMoney, incExPhrase, minimumBookingHours, priceLines } from "./site-src/data/pricing-math.mjs";
 import { clearDraft, contactSizeIndex, contactValues, packageReview, readDraft, recommendPackage, reviewToken, writeDraft } from "./site-src/data/move-draft.mjs";
+import { consumeBrief, pendingBrief, readBrowserStorage } from "./site-src/resources/brief-transfer.mjs";
 
 // Ex-GST cents per 30 minutes, injected at build time from site-src/data/business.mjs (see scripts/build-site.mjs).
 const RATE_EX_GST_CENTS = __ZQ_RATE_EX_GST_CENTS__;
@@ -178,13 +179,14 @@ document.documentElement.classList.add("js");
 
 const footerYears = document.querySelectorAll("[data-year]");
 const siteHeader = document.querySelector(".site-header");
-const forms = Array.from(document.querySelectorAll("form"));
+// Planning forms calculate on-device; enquiry state and local preview redirects must ignore them.
+const forms = Array.from(document.querySelectorAll("form")).filter(form => !form.closest(".planning-tool"));
 const quoteForms = Array.from(
   document.querySelectorAll('form[data-quote-form="quote"]'),
 );
 const quoteDateFields = Array.from(
   document.querySelectorAll('input[type="date"][name*="date"]'),
-);
+).filter(field => !field.closest(".planning-tool"));
 const SOCIAL_PROFILES = {
   facebook: "",
   instagram: "",
@@ -1141,12 +1143,14 @@ function setupQuoteDraft() {
   const packageGroup = form?.querySelector(".quote-package-group");
   if (!packageGroup) return;
 
-  const storage = window.sessionStorage;
+  const storage = readBrowserStorage("sessionStorage");
   const field = (name) => form.querySelector(`[name="${name}"]:not([type="radio"])`);
   const radios = Array.from(packageGroup.querySelectorAll('input[name="crew_package"]'));
   const selectedKey = () => radios.find((radio) => radio.checked)?.dataset.package || "";
   const scopeSelect = field("move_scope");
   const message = field("message");
+  const officeTransfer = location.pathname === "/contact-us/" &&
+    new URLSearchParams(location.search).get("planner") === "office";
   let reviewRequired = false;
   let reviewBlockedSubmit = false;
 
@@ -1267,13 +1271,40 @@ function setupQuoteDraft() {
     syncProgress();
   };
 
+  let officeBriefStatus;
+  let officeBriefApplied = false;
+  const applyOfficeBrief = () => {
+    if (!officeTransfer || officeBriefApplied || !message || !scopeSelect || !pendingBrief(storage, "office")) return;
+    const result = scopeSelect.value === "office-relocation"
+      ? consumeBrief(storage, "office", message.value, message.maxLength >= 0 ? message.maxLength : undefined)
+      : { status: "scope" };
+    if (result.status === "none") return;
+    if (result.status === "added") {
+      message.value = result.value;
+      officeBriefApplied = true;
+    }
+    if (!officeBriefStatus) {
+      officeBriefStatus = document.createElement('p');
+      officeBriefStatus.className = 'form-note';
+      officeBriefStatus.setAttribute('role', 'status');
+      message.closest('label')?.after(officeBriefStatus);
+    }
+    officeBriefStatus.textContent = result.status === 'added' ? 'Office planner brief added to Additional Move Details. Review it before sending.'
+      : result.status === 'scope' ? 'Your office planner brief is waiting. Choose Office Relocation to add it to this enquiry.'
+      : 'The office planner brief did not fit without removing your notes. Your existing notes were kept.';
+  };
+
   const apply = () => {
     const draft = readDraft(storage);
     const mapped = contactValues(draft);
+    // An office scope can invalidate an existing truck selection. Leave an
+    // established scope or package untouched until the customer changes it.
+    const canFillOfficeScope = officeTransfer && !draft.scope && !draft.package && !selectedKey() &&
+      pendingBrief(storage, "office");
     const values = {
       pickup_suburb: draft.pickup,
       dropoff_suburb: draft.dropoff,
-      move_scope: mapped.move_scope,
+      move_scope: mapped.move_scope || (canFillOfficeScope ? "office-relocation" : ""),
       move_size: mapped.move_size || draft.inventory?.moveSize || "",
     };
     for (const [name, value] of Object.entries(values)) {
@@ -1285,6 +1316,7 @@ function setupQuoteDraft() {
     form.dispatchEvent(new Event("zq:move-scope-set"));
     syncConditional();
     sync();
+    applyOfficeBrief();
   };
 
   form.addEventListener("input", (event) => {
@@ -1302,6 +1334,7 @@ function setupQuoteDraft() {
       syncConditional();
     }
     sync();
+    if (event.target.name === "move_scope") applyOfficeBrief();
   });
   review.addEventListener("click", (event) => {
     const action = event.target.closest("[data-review]")?.dataset.review;
