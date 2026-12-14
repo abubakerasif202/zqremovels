@@ -3329,10 +3329,10 @@ function renderPageHero({ eyebrow, title, lead, supporting = [], points = [], pr
 </section>`;
 }
 
-function renderSectionHeading(eyebrow, heading, intro = '') {
+function renderSectionHeading(eyebrow, heading, intro = '', headingId = '') {
   return `<div class="section-heading">
   <span class="eyebrow">${escapeHtml(eyebrow)}</span>
-  <h2>${escapeHtml(normalizeGeneratedHeading(heading))}</h2>
+  <h2${headingId ? ` id="${escapeAttribute(headingId)}"` : ''}>${escapeHtml(normalizeGeneratedHeading(heading))}</h2>
   ${intro ? `<p>${escapeHtml(intro)}</p>` : ''}
 </div>`;
 }
@@ -3437,14 +3437,64 @@ function renderTimelineSection({ id = '', module, eyebrow, heading, intro = '', 
 </section>`;
 }
 
-function renderValueCardSection({ id = '', module, eyebrow, heading, intro = '', cards = [], soft = false }) {
-  return `<section${id ? ` id="${escapeAttribute(id)}"` : ''} class="section${soft ? ' section-soft' : ''}" data-generated-module="${escapeAttribute(module)}">
+const movingPlannerMilestones = {
+  '4-weeks-book-and-declutter': { category: 'Booking & access', offset: -28, timing: 'Start by' },
+  '2-3-weeks-pack-and-notify': { category: 'Packing & utilities', offset: -21, timing: 'Start around' },
+  '1-week-finish-and-confirm': { category: 'Packing & access', offset: -7, timing: 'Start by' },
+  'essentials-box': { category: 'Packing', offset: -1, timing: 'Pack by' },
+  'moving-day': { category: 'Moving day', offset: 0, timing: 'On' },
+  'after-the-move': { category: 'Handover', offset: 1, timing: 'From' },
+};
+
+function renderMovingPlannerCard(card) {
+  const key = slugify(card.title);
+  const milestone = movingPlannerMilestones[key];
+  const resource = {
+    '4-weeks-book-and-declutter': '<a href="/adelaide-moving-guides/apartment-moving-tips-adelaide/">Plan lift and loading dock access</a>',
+    '2-3-weeks-pack-and-notify': '<a href="/packing-services-adelaide/#packing-estimator">Estimate your packing materials</a>',
+  }[key];
+  return `<article class="value-card" data-moving-planner-card>
+    ${milestone ? `<span class="eyebrow">${escapeHtml(milestone.category)}</span>` : ''}
+    <h3>${escapeHtml(card.title)}</h3>
+    ${milestone ? `<p data-moving-planner-target data-day-offset="${milestone.offset}" hidden>${escapeHtml(milestone.timing)} <time></time></p>` : ''}
+    <p>${escapeHtml(card.copy)}</p>
+    ${Array.isArray(card.points) && card.points.length > 0 ? `<ul>${card.points.map((point) => toVisibleText(point)).filter(Boolean).map((point) => `<li>${escapeHtml(point)}</li>`).join('')}</ul>` : ''}
+    ${resource ? `<p>${resource}</p>` : ''}
+    <label class="button button-secondary" data-moving-checklist-control hidden><input type="checkbox" value="${escapeAttribute(key)}" aria-label="Mark complete: ${escapeAttribute(card.title)}" /> Mark complete</label>
+    <p data-moving-planner-print-state hidden></p>
+  </article>`;
+}
+
+function renderValueCardSection({ id = '', module, eyebrow, heading, intro = '', cards = [], soft = false, checkable = false }) {
+  return `<section${id ? ` id="${escapeAttribute(id)}"` : ''} class="section${soft ? ' section-soft' : ''}" data-generated-module="${escapeAttribute(module)}"${checkable ? ' data-moving-checklist aria-labelledby="guide-practical-planning-title"' : ''}>
   <div class="container">
-    ${renderSectionHeading(eyebrow, heading, intro)}
+    ${renderSectionHeading(eyebrow, heading, intro, checkable ? 'guide-practical-planning-title' : '')}
+    ${checkable ? `<div data-moving-checklist-summary hidden>
+      <p class="eyebrow" data-moving-planner-print-heading>Adelaide moving preparation plan</p>
+      <div class="moving-planner-dashboard">
+        <div class="moving-planner-date" data-moving-planner-date-controls>
+          <label for="moving-planner-date">Moving date <span>(optional)</span></label>
+          <input id="moving-planner-date" type="date" min="0001-01-29" max="9999-12-30" aria-describedby="moving-planner-date-help" />
+          <p id="moving-planner-date-help" aria-live="polite">Pick a date to see suggested milestones for the tasks below.</p>
+        </div>
+        <div>
+          <p role="status" data-moving-checklist-progress>0 of ${cards.length} steps complete</p>
+          <progress aria-label="Checklist completion" value="0" max="${cards.length}"></progress>
+        </div>
+      </div>
+      <p data-moving-planner-print-date hidden><strong>Moving date:</strong> <time></time></p>
+      <p data-moving-checklist-storage>Your moving date and progress are saved in this browser only. They are not sent with your enquiry.</p>
+      <div class="cta-cluster" data-moving-planner-actions>
+        <button type="button" class="button button-secondary" data-moving-checklist-reset aria-describedby="moving-planner-reset-help">Reset checklist</button>
+        <button type="button" class="button button-secondary" data-moving-planner-print>Print plan</button>
+        <a class="button button-secondary" href="/#calculator">Estimate your truck size</a>
+      </div>
+      <span id="moving-planner-reset-help" hidden>Clears your moving date and completed tasks on this browser.</span>
+    </div>` : ''}
     <div class="value-grid">
       ${cards
         .map(
-          (card) => `<article class="value-card">
+          (card) => checkable ? renderMovingPlannerCard(card) : `<article class="value-card">
         <h3>${escapeHtml(card.title)}</h3>
         <p>${escapeHtml(card.copy)}</p>
         ${Array.isArray(card.points) && card.points.length > 0 ? `<ul>${card.points.map((point) => toVisibleText(point)).filter(Boolean).map((point) => `<li>${escapeHtml(point)}</li>`).join('')}</ul>` : ''}
@@ -3453,8 +3503,176 @@ function renderValueCardSection({ id = '', module, eyebrow, heading, intro = '',
         .join('')}
     </div>
   </div>
+  ${checkable ? movingPlannerEnhancement : ''}
 </section>`;
 }
+
+const movingPlannerEnhancement = `<style>
+  [data-moving-checklist] [data-moving-checklist-summary]:not([hidden]) {
+    margin-block:1.25rem 1.75rem; padding:clamp(.75rem,3vw,1.5rem);
+    background:var(--surface-light,#fff); color:var(--text-on-light,#102b43);
+    border:1px solid var(--border-on-light,#76664f); border-top:3px solid var(--brand-accent,#ff8a3d);
+    border-radius:.75rem;
+  }
+  [data-moving-checklist] .moving-planner-dashboard {
+    display:grid; gap:1rem; padding-block-end:1rem;
+  }
+  @media (min-width:48rem) {
+    [data-moving-checklist] .moving-planner-dashboard { grid-template-columns:1.2fr 1fr; align-items:center }
+  }
+  [data-moving-checklist] .moving-planner-date {
+    display:grid; gap:.4rem; justify-items:start; font-weight:600;
+  }
+  [data-moving-checklist] .moving-planner-date p { margin:0; font-weight:400 }
+  [data-moving-checklist] input[type=date] {
+    box-sizing:border-box; min-height:2.75rem; max-width:100%; padding:.5rem;
+    border:1px solid currentColor; border-radius:.35rem; font:inherit;
+    background:var(--input-bg,#fff); color:var(--input-text,#102b43);
+  }
+  [data-moving-checklist] input[type=checkbox] {
+    inline-size:1.15rem; block-size:1.15rem; flex:none; accent-color:var(--feedback-success-on-light,#176b42);
+  }
+  [data-moving-checklist] :is(input,button,a):focus-visible {
+    outline:2px solid var(--focus-on-light,#175f50); outline-offset:3px;
+  }
+  [data-moving-checklist] progress { width:min(100%,22rem); accent-color:var(--feedback-success-on-light,#176b42) }
+  [data-moving-checklist] [data-moving-planner-card] {
+    border-inline-start:3px solid var(--brand-accent,#ff8a3d);
+  }
+  [data-moving-checklist] [data-moving-planner-card][data-complete] {
+    border-inline-start-color:var(--feedback-success-on-light,#176b42);
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    [data-moving-checklist] [data-moving-planner-card] { transition:border-inline-start-color 180ms ease-out }
+    [data-moving-checklist] progress::-webkit-progress-value { transition:width 180ms ease-out }
+  }
+  [data-moving-checklist] [data-moving-planner-target] { font-weight:700 }
+  [data-moving-checklist] :is([data-moving-planner-print-state],[data-moving-planner-print-date],[data-moving-planner-print-heading]) {
+    display:none;
+  }
+  @media print {
+    body:has([data-moving-checklist]) :is(.site-header,.site-footer,[data-consent-banner],.sticky-mobile-cta) {
+      display:none !important;
+    }
+    main:has(>[data-moving-checklist]) > :not([data-moving-checklist]) { display:none !important }
+    [data-moving-checklist] :is([data-moving-planner-date-controls],[data-moving-planner-actions],
+      [data-moving-checklist-storage],[data-moving-checklist-control],progress) { display:none !important }
+    [data-moving-checklist] :is([data-moving-planner-print-state],[data-moving-planner-print-date],[data-moving-planner-print-heading]):not([hidden]) {
+      display:block;
+    }
+    [data-moving-checklist] .value-grid { display:block }
+    [data-moving-checklist] .value-card { break-inside:avoid; color:#111; background:#fff }
+    [data-moving-checklist] .moving-planner-dashboard { display:block; padding:0 }
+  }
+</style>
+<script>
+(() => {
+  const section = document.currentScript.closest('[data-moving-checklist]');
+  const controls = [...section.querySelectorAll('[data-moving-checklist-control]')];
+  const steps = controls.map(label => label.querySelector('input'));
+  const progress = section.querySelector('[data-moving-checklist-progress]');
+  const progressMeter = section.querySelector('progress');
+  const storageNote = section.querySelector('[data-moving-checklist-storage]');
+  const dateInput = section.querySelector('#moving-planner-date');
+  const dateHelp = section.querySelector('#moving-planner-date-help');
+  const dateSummary = section.querySelector('[data-moving-planner-print-date]');
+  const targets = [...section.querySelectorAll('[data-moving-planner-target]')];
+  const printStates = [...section.querySelectorAll('[data-moving-planner-print-state]')];
+  const checklistKey = 'zq-moving-checklist-v1';
+  const dateKey = 'zq-moving-planner-date-v1';
+  const storageAvailable = { [checklistKey]: true, [dateKey]: true };
+  const defaultNote = storageNote.textContent;
+  const defaultDateHelp = dateHelp.textContent;
+  const dateFormat = new Intl.DateTimeFormat('en-AU', { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' });
+  function storageStatus() {
+    storageNote.textContent = Object.values(storageAvailable).every(Boolean) ? defaultNote : 'Your plan is available on this page, but could not be saved in this browser.';
+  }
+  function parseDate(value) {
+    if (typeof value !== 'string' || value.length !== 10 || value < '0001-01-29' || value >= '9999-12-31') return false;
+    const date = new Date(value + 'T00:00:00Z');
+    return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value ? date : false;
+  }
+  function save(key, value) {
+    try {
+      if (value) localStorage.setItem(key, value);
+      else localStorage.removeItem(key);
+      storageAvailable[key] = true;
+    } catch {
+      storageAvailable[key] = false;
+    }
+  }
+  let saved = [];
+  try {
+    const stored = JSON.parse(localStorage.getItem(checklistKey) || '[]');
+    if (Array.isArray(stored)) saved = stored;
+  } catch {
+    storageAvailable[checklistKey] = false;
+  }
+  try {
+    const storedDate = localStorage.getItem(dateKey);
+    if (parseDate(storedDate)) dateInput.value = storedDate;
+  } catch {
+    storageAvailable[dateKey] = false;
+  }
+  steps.forEach(step => { step.checked = saved.includes(step.value); });
+  function updateProgress() {
+    const completed = steps.filter(step => step.checked).map(step => step.value);
+    progress.textContent = completed.length + ' of ' + steps.length + ' steps complete';
+    progressMeter.value = completed.length;
+    printStates.forEach((state, index) => {
+      const complete = steps[index].checked;
+      state.closest('[data-moving-planner-card]').toggleAttribute('data-complete', complete);
+      state.textContent = complete ? 'Complete' : 'To do';
+      state.hidden = false;
+    });
+    return completed;
+  }
+  function showDate(element, date) {
+    element.hidden = !date;
+    if (!date) return;
+    const time = element.querySelector('time');
+    time.dateTime = date.toISOString().slice(0, 10);
+    time.textContent = dateFormat.format(date);
+  }
+  function updateTimeline() {
+    const date = parseDate(dateInput.value);
+    dateHelp.textContent = date ? 'Suggested milestones are shown with the related tasks below.'
+      : dateInput.value ? 'Choose a valid date to calculate these milestones.' : defaultDateHelp;
+    showDate(dateSummary, date);
+    targets.forEach(target => {
+      const milestone = date && new Date(date.getTime());
+      if (milestone) milestone.setUTCDate(milestone.getUTCDate() + Number(target.dataset.dayOffset));
+      showDate(target, milestone);
+    });
+    return date ? dateInput.value : '';
+  }
+  steps.forEach(step => step.addEventListener('change', () => {
+    const completed = updateProgress();
+    save(checklistKey, completed.length ? JSON.stringify(completed) : '');
+    storageStatus();
+  }));
+  dateInput.addEventListener('input', () => {
+    const date = updateTimeline();
+    save(dateKey, date);
+    storageStatus();
+  });
+  section.querySelector('[data-moving-checklist-reset]').addEventListener('click', () => {
+    steps.forEach(step => { step.checked = false; });
+    dateInput.value = '';
+    updateProgress();
+    updateTimeline();
+    save(checklistKey, '');
+    save(dateKey, '');
+    storageStatus();
+  });
+  section.querySelector('[data-moving-planner-print]').addEventListener('click', () => window.print());
+  updateProgress();
+  updateTimeline();
+  storageStatus();
+  controls.forEach(label => { label.hidden = false; });
+  section.querySelector('[data-moving-checklist-summary]').hidden = false;
+})();
+</script>`;
 
 function renderRouteCardSection({ id = '', module, eyebrow, heading, intro = '', cards = [], soft = false }) {
   let hoverClass = '';
@@ -8272,6 +8490,7 @@ ${renderValueCardSection({
   heading: topicContent ? 'Practical checklist' : `What to check for ${topic}`,
   intro: `Work through these points before moving day.`,
   cards: adviceCards,
+  checkable: slug === 'moving-house-checklist-adelaide',
   soft: true,
 })}
 ${['cost guide', 'accurate moving quotes', 'affordable moving costs removals'].includes(topic) ? renderQuoteModelComparison({ module: 'guide-quote-model-comparison' }) : ''}

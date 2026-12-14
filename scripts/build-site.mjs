@@ -37,9 +37,10 @@ import {
   seoConfig,
   zqServiceSitemapOutputs,
 } from '../site-src/data/seo-v4.mjs';
-import { buildOpeningHoursSpecification, businessOpeningHours, buildPostalAddressSchema, businessIdentity, companyAreaServed, googleReviewCards, googleReviews, movingRates, quotePackageValue, RATE_EX_GST_CENTS, ratesCopyForPath, isIndividuallyAssessedPath } from '../site-src/data/business.mjs';
+import { buildOpeningHoursSpecification, businessOpeningHours, buildPostalAddressSchema, businessIdentity, companyAreaServed, googleReviewCards, googleReviews, movingRates, ratePackages, quotePackageValue, RATE_EX_GST_CENTS, ratesCopyForPath, isIndividuallyAssessedPath } from '../site-src/data/business.mjs';
 import { zqSuburbGeoData } from '../site-src/data/zq-suburbs.mjs';
 import { getGoogleMapsBrowserConfig } from '../site-src/data/maps.mjs';
+import { planningWidgets, plannerLinksFor } from '../site-src/resources/registry.mjs';
 
 const projectRoot = process.cwd();
 const buildQueueKey = Symbol.for('zqremovals.build-site.queue');
@@ -2781,6 +2782,95 @@ const localProofProfiles = {
   },
 };
 
+async function preparePlanningWidgets() {
+  const servedPaths = new Set(pages.filter(page => page.layout !== 'redirect' && page.canonical)
+    .map(page => new URL(page.canonical).pathname));
+  const locations = getLiveSuburbDirectory().flatMap(group =>
+    group.suburbs.map(({ suburb, href }) => ({ label: suburb, href, region: group.label })));
+  for (const [label, href] of [
+    ['Northern Adelaide', '/removalists-northern-adelaide/'],
+    ['Southern Adelaide', '/removalists-southern-adelaide/'],
+    ['Eastern Adelaide', '/removalists-eastern-adelaide/'],
+    ['Western Adelaide', '/removalists-western-adelaide/'],
+    ['Adelaide Hills', '/adelaide-hills-removalists/'],
+  ]) locations.push({ label, href });
+  const config = { ratePackages, locations: locations.filter(({ href }) => servedPaths.has(href)) };
+  const root = path.join(distRoot, 'planning');
+  await mkdir(root, { recursive: true });
+  const css = minifyCss(await readFile(path.join(srcRoot, 'resources', 'planning.css'), 'utf8'));
+  const widgets = new Map();
+  for (const widget of planningWidgets.filter(tool => servedPaths.has(tool.path))) {
+    const entry = await esbuild.build({
+      stdin: {
+        contents: `import { init } from './${widget.module}.mjs'; export { init };`,
+        resolveDir: path.join(srcRoot, 'resources'),
+        sourcefile: `${widget.module}-entry.mjs`,
+      },
+      bundle: true,
+      write: false,
+      format: 'esm',
+      minify: true,
+      target: browserslistToEsbuild(browserslist()),
+    });
+    const content = entry.outputFiles[0].contents;
+    const hash = createHash('sha256').update(content).digest('hex').slice(0, 12);
+    const asset = `${widget.module}-${hash}.mjs`;
+    await writeFile(path.join(root, asset), content);
+    widgets.set(widget.path, { ...widget, asset, content: widget.render(config) });
+  }
+  return { widgets, servedPaths, css };
+}
+
+function addPlanningMarkup(html, page, { widgets, servedPaths, css }) {
+  if (page.layout === 'redirect' || !page.canonical || !html.includes('</main>')) return html;
+  const pathname = new URL(page.canonical).pathname;
+  const outputPath = '/' + getAstroExpectedOutputPath(page.output).replace(/index\.html$/, '');
+  if (pathname !== outputPath) return html;
+  const widget = widgets.get(pathname);
+  const related = plannerLinksFor(pathname, servedPaths);
+  if (!widget && !related) return html;
+  const planner = widget ? `
+<section id="${escapeAttribute(widget.id)}" class="planning-tool" aria-label="${escapeAttribute(widget.label)}">
+  <div class="container">
+    <p class="planning-kicker">ZQ planning tools</p>
+    ${widget.content}
+    <p role="status" data-planning-error hidden>The interactive tool could not load. Reload to try again, or use the planning advice on this page.</p>
+  </div>
+  <script type="module">
+    const section = document.getElementById(${JSON.stringify(widget.id)});
+    let started = false;
+    async function load() {
+      if (started) return;
+      started = true;
+      try {
+        const { init } = await import(${JSON.stringify('/planning/' + widget.asset)});
+        init(section);
+      } catch {
+        section.querySelector('[data-planning-error]').hidden = false;
+      }
+    }
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(entries => {
+        if (entries.some(entry => entry.isIntersecting)) {
+          observer.disconnect();
+          load();
+        }
+      }, { rootMargin: '400px' });
+      observer.observe(section);
+    } else load();
+  </script>
+</section>` : '';
+  const links = related ? `<aside class="container planning-context" aria-label="Plan the next step">
+    <h2>Plan the next step</h2><p>${escapeHtml(related.copy)}</p>
+    <ul>${related.links.map(tool => `<li><a href="${escapeAttribute(tool.path + '#' + tool.id)}">${escapeHtml(tool.label)}</a></li>`).join('')}</ul>
+  </aside>` : '';
+  html = html.replace('</head>', () => `<style>${css}</style></head>`);
+  const fragment = planner + links;
+  // Put the tool before related content without adding requests to the hero.
+  const marker = html.search(/<section\b[^>]*\bid="(?:guide-practical-planning|faq|frequently-asked-questions)"[^>]*>/i);
+  if (marker >= 0) return html.slice(0, marker) + fragment + html.slice(marker);
+  return html.replace('</main>', fragment + '</main>');
+}
 export async function runLegacyGenerator() {
   const previousBuild = globalThis[buildQueueKey] ?? Promise.resolve();
   let releaseQueueTurn;
@@ -2816,7 +2906,8 @@ export async function runLegacyGenerator() {
     // 2. Load the source stylesheet. Route-scoped bundles are emitted after
     // generated HTML is available, so PurgeCSS can use the real page markup.
     const premiumSiteCss = await readFile(path.join(projectRoot, 'premium-site.css'), 'utf8');
-    const siteScript = (await Promise.all(['site.js', 'site-navigation.mjs'].map(file =>
+    const siteScript = (await Promise.all(['site.js', 'site-navigation.mjs', 'site-src/data/move-draft.mjs',
+      'site-src/resources/brief-transfer.mjs'].map(file =>
       readFile(path.join(projectRoot, file), 'utf8')))).join('\n');
     const assetVersion = createHash('sha256')
       .update(premiumSiteCss)
@@ -2841,6 +2932,7 @@ export async function runLegacyGenerator() {
 
     // 5. Post-process built HTML pages
     const renderedHtmlByOutput = new Map();
+    const planning = await preparePlanningWidgets();
     for (const page of pages) {
       const expectedRelative = getAstroExpectedOutputPath(page.output);
       const distOutputPath = path.join(distRoot, expectedRelative);
@@ -2881,7 +2973,7 @@ export async function runLegacyGenerator() {
 
       try {
         const rawHtml = await readFile(actualPath, 'utf8');
-        const normalizedHtml = rewriteConsolidatedHrefs(applyBusinessTokens(normalizeSiteUrl(rawHtml.trim())));
+        const normalizedHtml = rewriteConsolidatedHrefs(applyBusinessTokens(normalizeSiteUrl(addPlanningMarkup(rawHtml.trim(), page, planning))));
         const isClearance = page.layout === 'clearance';
         const trackedHtml = isClearance ? normalizedHtml :
           decorateLeadTracking(applyVerifiedPricingLanguageToVisibleHtml(normalizedHtml), page);
@@ -7196,7 +7288,7 @@ async function copyStaticAssets() {
   const fileAssets = [
     'analytics.mjs',
     'consent-manager.mjs',
-    ...(clearancePages.length ? ['site-navigation.mjs', 'clearance-quote.mjs', 'clearance-plan.svg'] : []),
+    ...(clearancePages.length ? ['site-navigation.mjs', 'clearance-plan.svg'] : []),
     'brand-logo.png',
     'brand-logo-64.webp',
     'brand-logo-256.webp',
@@ -7214,6 +7306,17 @@ async function copyStaticAssets() {
 
   for (const asset of fileAssets) {
     await copyFile(path.join(projectRoot, asset), path.join(distRoot, asset));
+  }
+  if (clearancePages.length) {
+    // Keep the existing asset URL and one request for the enquiry helper.
+    await esbuild.build({
+      entryPoints: [path.join(projectRoot, 'clearance-quote.mjs')],
+      bundle: true,
+      format: 'esm',
+      minify: true,
+      target: browserslistToEsbuild(browserslist()),
+      outfile: path.join(distRoot, 'clearance-quote.mjs'),
+    });
   }
   const galleryFiles = clearancePages.length ? clearanceGalleryFiles() : [];
   if (galleryFiles.length) await mkdir(path.join(distRoot, 'clearance-projects'), { recursive: true });
