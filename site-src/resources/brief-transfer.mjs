@@ -138,6 +138,18 @@ export function initBriefForm(root, build, planner) {
     }
     status.textContent = 'Planner cleared.';
   });
+  // Copies to the visitor's own clipboard only; nothing is sent or stored.
+  form.querySelector('[data-copy-brief]').addEventListener('click', async () => {
+    const brief = getBrief();
+    if (!brief) return;
+    try {
+      await navigator.clipboard.writeText(brief);
+      status.textContent = 'Summary copied.';
+    } catch {
+      summary.select();
+      status.textContent = 'Copying is unavailable. Select the summary and copy it.';
+    }
+  });
   form.querySelector('[data-print-brief]').addEventListener('click', () => {
     const brief = getBrief();
     if (brief && !printSummary(root.querySelector('h2').textContent, brief)) {
@@ -152,6 +164,7 @@ export function formActions(transferLabel = '') {
   return `<div class="planning-actions">
     <button class="button button-primary" type="submit">Build summary</button>
     ${transferLabel ? `<button class="button button-secondary" data-send-brief type="button">${transferLabel}</button>` : ''}
+    <button class="button button-secondary" data-copy-brief type="button">Copy summary</button>
     <button class="button button-secondary" data-print-brief type="button">Print summary</button>
     <button class="button button-secondary" type="reset">Reset planner</button>
   </div>
