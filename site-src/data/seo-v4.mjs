@@ -3588,9 +3588,9 @@ const movingPlannerEnhancement = `<style>
     storageNote.textContent = Object.values(storageAvailable).every(Boolean) ? defaultNote : 'Your plan is available on this page, but could not be saved in this browser.';
   }
   function parseDate(value) {
-    if (typeof value !== 'string' || value.length !== 10 || value < '0001-01-29' || value >= '9999-12-31') return null;
+    if (typeof value !== 'string' || value.length !== 10 || value < '0001-01-29' || value >= '9999-12-31') return false;
     const date = new Date(value + 'T00:00:00Z');
-    return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value ? date : null;
+    return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value ? date : false;
   }
   function save(key, value) {
     try {
@@ -3640,7 +3640,7 @@ const movingPlannerEnhancement = `<style>
       : dateInput.value ? 'Choose a valid date to calculate these milestones.' : defaultDateHelp;
     showDate(dateSummary, date);
     targets.forEach(target => {
-      const milestone = date ? new Date(date.getTime()) : null;
+      const milestone = date && new Date(date.getTime());
       if (milestone) milestone.setUTCDate(milestone.getUTCDate() + Number(target.dataset.dayOffset));
       showDate(target, milestone);
     });

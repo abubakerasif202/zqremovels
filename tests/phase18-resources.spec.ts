@@ -72,6 +72,8 @@ test('budget uses approved minimums and tolerates corrupted or unavailable stora
     await tool.getByRole('button', { name: 'Estimate moving budget' }).click();
     await expect(tool.locator('[data-budget-value=total]')).toHaveText(total);
   }
+  await expect(tool.locator('[data-budget-value=callOut]')).toHaveText('$195.80 incl. GST ($178 ex GST)');
+  expect(await tool.locator('[data-budget-results]').evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
 });
 
 test('area finder filters the grouped canonical directory and clears search', async ({ page }) => {

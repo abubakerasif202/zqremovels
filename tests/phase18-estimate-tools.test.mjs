@@ -38,6 +38,9 @@ test('budget matches the authoritative pricing engine and owner-approved inclusi
 
   const html = renderBudget({ ratePackages });
   for (const rate of Object.values(ratePackages)) assert.ok(html.includes(`data-rate="${rate.halfHour.ex}"`));
+  assert.ok(html.includes('$71.50 per 30 minutes inc GST ($65 ex GST)'));
+  assert.ok(html.includes('$82.50 per 30 minutes inc GST ($75 ex GST)'));
+  assert.ok(html.includes('$97.90 per 30 minutes inc GST ($89 ex GST)'));
   assert.match(html, /data-budget-form hidden/);
   assert.match(html, /not included and are quoted separately/);
 });

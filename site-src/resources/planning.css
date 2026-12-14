@@ -24,7 +24,7 @@ main .planning-tool .container a:not(.button) { color: #163b56; text-decoration:
   background: #fff;
 }
 .planning-tool [data-budget-results] {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .5rem 1rem;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: .5rem 1rem;
   padding: 1rem; border-inline-start: .25rem solid #b3e76a; background: #f4f7f1;
 }
 .planning-tool [data-budget-results] dd { margin: 0; text-align: end; font-variant-numeric: tabular-nums; }

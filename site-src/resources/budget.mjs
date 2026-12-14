@@ -1,4 +1,4 @@
-import { calculateMovingEstimate, callOutHours, formatMoney, minimumBookingHours } from '../data/pricing-math.mjs';
+import { calculateMovingEstimate, callOutHours, formatMoney, incExPhrase, minimumBookingHours } from '../data/pricing-math.mjs';
 import { rememberEstimate } from './estimate-storage.mjs';
 
 const maxPlanningHours = 24;
@@ -17,8 +17,8 @@ export function movingBudget(hours, rateInCents) {
 
 export function render({ ratePackages }) {
   const options = packageKeys.map((key) => {
-    const rate = ratePackages[key].halfHour.ex;
-    return `<option value="${key}" data-rate="${rate}">${packageLabels[key]} (${formatMoney(rate)} / 30 min ex GST)</option>`;
+    const rate = ratePackages[key].halfHour;
+    return `<option value="${key}" data-rate="${rate.ex}">${packageLabels[key]} — ${incExPhrase(rate, 'per 30 minutes')}</option>`;
   }).join('');
   return `<h2>Moving budget planner</h2>
   <p>Compare published hourly local-moving options only. Each estimate includes the ${minimumBookingHours}-hour moving minimum, ${callOutHours}-hour call-out and GST. It does not confirm a booking or apply to clearance or separately assessed jobs.</p>
@@ -32,8 +32,8 @@ export function render({ ratePackages }) {
     <dl data-budget-results hidden>
       <dt>Billed moving hours</dt><dd data-budget-value="billedHours"></dd>
       <dt>Minimum booking cost (incl. GST)</dt><dd data-budget-value="minimum"></dd>
-      <dt>Moving time (excl. GST)</dt><dd data-budget-value="moving"></dd>
-      <dt>Call-out (excl. GST)</dt><dd data-budget-value="callOut"></dd>
+      <dt>Moving time</dt><dd data-budget-value="moving"></dd>
+      <dt>Call-out</dt><dd data-budget-value="callOut"></dd>
       <dt>GST included in estimate</dt><dd data-budget-value="gst"></dd>
       <dt>Estimated total (incl. GST)</dt><dd><strong data-budget-value="total"></strong></dd>
     </dl>
@@ -60,11 +60,12 @@ export function init(root) {
       return;
     }
 
+    const gstPair = ({ inc, ex }) => `${formatMoney(inc)} incl. GST (${formatMoney(ex)} ex GST)`;
     for (const [key, value] of Object.entries({
       billedHours: estimate.billedHours,
       minimum: formatMoney(estimate.minimum.inc),
-      moving: formatMoney(estimate.moving.ex),
-      callOut: formatMoney(estimate.callOut.ex),
+      moving: gstPair(estimate.moving),
+      callOut: gstPair(estimate.callOut),
       gst: formatMoney(estimate.total.gst),
       total: formatMoney(estimate.total.inc),
     })) display[key].textContent = value;
