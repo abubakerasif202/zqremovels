@@ -6110,6 +6110,7 @@ const prioritySuburbProfiles = {
           'Curtis Road is the only road across the railway line in Munno Para, so a move between the east and west sides passes through it. Main North Road runs along the eastern edge of the suburb and Stebonheath Road along the western edge. Funding to remove the Curtis Road level crossing was announced in 2025, so check for roadworks or detours close to your moving date.',
           'In the newer estate streets, check whether the truck can stand in your driveway or on the street outside, and whether parked cars, bins or a narrow frontage will push it further away. Send a photo of the frontage and tell us how far the walk is from that spot to the front door.',
           'For a house with a garage, list what is in it. Tools, a second fridge, bikes and garden furniture all add loading time, and leaving them off the inventory is a common reason a move runs longer than planned.',
+          'For a new build in Munno Para, confirm when the builder will hand over the keys. If the driveway is not ready for a truck, mark the nearest permitted unloading point and measure the carry to the garage as well as the front door.',
         ],
       },
       {
@@ -6203,6 +6204,7 @@ const prioritySuburbProfiles = {
         intro: 'Where the truck stops decides how long every carry takes.',
         paragraphs: [
           'Main North Road connects Elizabeth to the Adelaide city centre, and Philip Highway and Elizabeth Way run through the suburb. Streets near the shopping centre, the station at Mountbatten Square and the civic centre can carry bus stops and time limits, so read the parking signs where the truck would wait and send us a photo of them. If your move falls on a match day at Elizabeth Oval, mention it.',
+          'For a flat near Elizabeth station, check who can open the shared gate at both ends of the loading window. If the gate leads straight to a stairwell, measure the first turn as well as the doorway before moving a long sofa.',
           'In a block of flats or a townhouse complex, the question is where the truck waits while the crew carries: a visitor park, the shared driveway or the kerb. Count the stairs to your door, say whether there is a lift, and let us know if the entry is shared with neighbours.',
           'At a house, the crew wants to know whether the truck can back into the driveway, or whether a carport, a side gate or overhanging branches will keep it on the street. A photo taken from the road answers most of these questions.',
         ],
@@ -6300,6 +6302,7 @@ const prioritySuburbProfiles = {
         intro: 'The distance from the truck to your door matters more than the drive.',
         paragraphs: [
           'John Street, Salisbury Highway, the streets around Parabanks Shopping Centre and the Salisbury Interchange can have clearways, bus stops or time-limited bays. Look at the signs where the truck would stop on your moving day and photograph them; if the nearest legal spot is a short walk away, tell us roughly how far.',
+          'For a pickup near John Street, note the time limit on the bay beside the building. If loading could take longer, ask the building manager about a rear entrance and mark its street name on the pickup instructions.',
           'Townhouse and flat moves in Salisbury usually turn on the shared areas: whether the truck can wait in a visitor bay or the common driveway, how many stairs lead to your door, and whether neighbours use the same path while the crew is carrying.',
           'For a house, tell us whether the truck can reverse up the driveway or will park on the street, and whether a carport, gate or low branches are in the way. A photo of the frontage taken from the road is usually enough.',
         ],
@@ -7863,11 +7866,16 @@ const rateCalloutExamplesHtml = `<div class="table-wrap" tabindex="0" role="regi
     </thead>
     <tbody>
 ${renderCalloutExampleRow({ key: 'large2', crew: 2, requestedHours: minimumBookingHours })}
+${renderCalloutExampleRow({ key: 'large2', crew: 2, requestedHours: 4.5 })}
+${renderCalloutExampleRow({ key: 'large2', crew: 2, requestedHours: 5 })}
 ${renderCalloutExampleRow({ key: 'large3', crew: 3, requestedHours: minimumBookingHours - 0.5 })}
     </tbody>
   </table>
 </div>
-<p class="field-note" style="margin-top: 1rem;">Hypothetical examples, not quotes. They assume the stated moving time and exclude separately quoted work such as packing. GST is added once to the ex-GST subtotal. ${movingRates.policyFull}</p>`;
+<p class="field-note" style="margin-top: 1rem;">Hypothetical examples, not quotes. They assume the stated moving time and exclude separately quoted work such as packing. GST is added once to the ex-GST subtotal. ${movingRates.policyFull}</p>
+<h3>What could a three-bedroom house move cost?</h3>
+<p>Suppose a large truck with two movers takes four and a half hours to load, travel and unload. Compare the 4.5-hour and five-hour rows above to see what an extra half hour of carrying adds. Each includes one hour for call-out. Both examples exclude extras such as packing.</p>
+<p>Bedroom count alone cannot predict the time. Add the contents of the shed and garage to the <a href="/#calculator">furniture volume and truck size calculator</a>, then include the walking distance at each address in your quote request.</p>`;
 
 const priorityCommercialProfiles = {
   'removalists-adelaide-prices': {

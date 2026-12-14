@@ -114,7 +114,7 @@ const FROZEN_SEARCH_PRESENTATION = {
   },
   'office-removals-adelaide': {
     title: 'Office Removalists Adelaide | Commercial Moves | ZQ',
-    description: 'Office removalists Adelaide for office relocations and commercial moves. Plan lift and loading dock access, IT equipment transport and the restart order.',
+    description: 'Office removalists Adelaide: get a written commercial quote for office relocations. Plan lift and loading dock access, IT equipment transport and restart order.',
     h1: 'Office Removalists Adelaide',
   },
   'services/office-removals-adelaide': {

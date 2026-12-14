@@ -81,3 +81,10 @@ test('published rates on commercial pages stay within the verified published rat
     }
   }
 });
+
+test('office inventory example separates relocation from clearance and links to the brief', () => {
+  const html = readPage('office-removals-adelaide');
+  assert.match(html, /downsizing an office with 12 desks/);
+  assert.match(html, /List the other four separately/);
+  assert.match(html, /href="\/contact-us\/#quote-form" data-lead-event="quote_cta_click" data-lead-location="service_page">office moving team/);
+});
