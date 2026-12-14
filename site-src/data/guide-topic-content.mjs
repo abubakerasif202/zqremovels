@@ -13,6 +13,7 @@ export const guideTopicContent = {
     paragraphs: [
       'In a house, the crew can usually park close and carry straight to the truck. In an apartment, every item travels through a shared lobby, a lift or stairwell and a corridor that other residents are also using. That path, more than the size of the apartment, decides how long the move takes.',
       'Most buildings with a strata or building manager expect moves to be booked in advance. Rules often cover which lift can be used, whether lift padding is required, permitted moving hours and where a truck may stand. Ask for those rules in writing early, because they shape the date you can realistically book.',
+      'Put both addresses on one timeline before fixing the truck start. For example, if the crew finishes loading at the 11 am lift cutoff and the delivery dock closes at noon, there is only one hour for travel and unloading. If that will not fit, ask the building managers for another window before confirming. Note who can open each dock and where the truck can legally wait if it arrives early.',
       'Measure the largest pieces against the lift interior and the tightest doorway on the route. A sofa or wardrobe that does not fit the lift may need to be dismantled or carried by stairs, and knowing that before move day avoids an unplanned delay.',
     ],
     cards: [

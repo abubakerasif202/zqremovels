@@ -3329,10 +3329,10 @@ function renderPageHero({ eyebrow, title, lead, supporting = [], points = [], pr
 </section>`;
 }
 
-function renderSectionHeading(eyebrow, heading, intro = '') {
+function renderSectionHeading(eyebrow, heading, intro = '', headingId = '') {
   return `<div class="section-heading">
   <span class="eyebrow">${escapeHtml(eyebrow)}</span>
-  <h2>${escapeHtml(normalizeGeneratedHeading(heading))}</h2>
+  <h2${headingId ? ` id="${escapeAttribute(headingId)}"` : ''}>${escapeHtml(normalizeGeneratedHeading(heading))}</h2>
   ${intro ? `<p>${escapeHtml(intro)}</p>` : ''}
 </div>`;
 }
@@ -3437,10 +3437,15 @@ function renderTimelineSection({ id = '', module, eyebrow, heading, intro = '', 
 </section>`;
 }
 
-function renderValueCardSection({ id = '', module, eyebrow, heading, intro = '', cards = [], soft = false }) {
-  return `<section${id ? ` id="${escapeAttribute(id)}"` : ''} class="section${soft ? ' section-soft' : ''}" data-generated-module="${escapeAttribute(module)}">
+function renderValueCardSection({ id = '', module, eyebrow, heading, intro = '', cards = [], soft = false, checkable = false }) {
+  return `<section${id ? ` id="${escapeAttribute(id)}"` : ''} class="section${soft ? ' section-soft' : ''}" data-generated-module="${escapeAttribute(module)}"${checkable ? ' data-moving-checklist aria-labelledby="guide-practical-planning-title"' : ''}>
   <div class="container">
-    ${renderSectionHeading(eyebrow, heading, intro)}
+    ${renderSectionHeading(eyebrow, heading, intro, checkable ? 'guide-practical-planning-title' : '')}
+    ${checkable ? `<div data-moving-checklist-summary hidden>
+      <p role="status" data-moving-checklist-progress>0 of ${cards.length} steps complete</p>
+      <p data-moving-checklist-storage>Progress is saved in this browser only. It is not sent with your enquiry.</p>
+      <div class="cta-cluster"><button type="button" class="button button-secondary" data-moving-checklist-reset>Reset checklist</button><a class="button button-secondary" href="/#calculator">Estimate your truck size</a></div>
+    </div>` : ''}
     <div class="value-grid">
       ${cards
         .map(
@@ -3448,13 +3453,55 @@ function renderValueCardSection({ id = '', module, eyebrow, heading, intro = '',
         <h3>${escapeHtml(card.title)}</h3>
         <p>${escapeHtml(card.copy)}</p>
         ${Array.isArray(card.points) && card.points.length > 0 ? `<ul>${card.points.map((point) => toVisibleText(point)).filter(Boolean).map((point) => `<li>${escapeHtml(point)}</li>`).join('')}</ul>` : ''}
+        ${checkable ? `<label class="button button-secondary" data-moving-checklist-control hidden><input type="checkbox" value="${escapeAttribute(slugify(card.title))}" aria-label="Mark complete: ${escapeAttribute(card.title)}" /> Mark complete</label>` : ''}
       </article>`,
         )
         .join('')}
     </div>
   </div>
+  ${checkable ? movingChecklistScript : ''}
 </section>`;
 }
+
+const movingChecklistScript = `<script>
+(() => {
+  const section = document.currentScript.closest('[data-moving-checklist]');
+  const controls = [...section.querySelectorAll('[data-moving-checklist-control]')];
+  const steps = controls.map(label => label.querySelector('input'));
+  const progress = section.querySelector('[data-moving-checklist-progress]');
+  const storageNote = section.querySelector('[data-moving-checklist-storage]');
+  const key = 'zq-moving-checklist-v1';
+  const notSaved = () => { storageNote.textContent = 'Progress is available on this page, but could not be saved in this browser.'; };
+  let saved = [];
+  try {
+    const stored = JSON.parse(localStorage.getItem(key) || '[]');
+    if (Array.isArray(stored)) saved = stored;
+  } catch {
+    notSaved();
+  }
+  steps.forEach(step => { step.checked = saved.includes(step.value); });
+  function update(save) {
+    const completed = steps.filter(step => step.checked).map(step => step.value);
+    progress.textContent = completed.length + ' of ' + steps.length + ' steps complete';
+    if (!save) return;
+    try {
+      if (completed.length) localStorage.setItem(key, JSON.stringify(completed));
+      else localStorage.removeItem(key);
+      storageNote.textContent = 'Progress is saved in this browser only. It is not sent with your enquiry.';
+    } catch {
+      notSaved();
+    }
+  }
+  steps.forEach(step => step.addEventListener('change', () => update(true)));
+  section.querySelector('[data-moving-checklist-reset]').addEventListener('click', () => {
+    steps.forEach(step => { step.checked = false; });
+    update(true);
+  });
+  update(false);
+  controls.forEach(label => { label.hidden = false; });
+  section.querySelector('[data-moving-checklist-summary]').hidden = false;
+})();
+</script>`;
 
 function renderRouteCardSection({ id = '', module, eyebrow, heading, intro = '', cards = [], soft = false }) {
   let hoverClass = '';
@@ -8272,6 +8319,7 @@ ${renderValueCardSection({
   heading: topicContent ? 'Practical checklist' : `What to check for ${topic}`,
   intro: `Work through these points before moving day.`,
   cards: adviceCards,
+  checkable: slug === 'moving-house-checklist-adelaide',
   soft: true,
 })}
 ${['cost guide', 'accurate moving quotes', 'affordable moving costs removals'].includes(topic) ? renderQuoteModelComparison({ module: 'guide-quote-model-comparison' }) : ''}
