@@ -7,6 +7,7 @@ const { requestWeb3Forms } = require("../lib/server/web3forms.js");
 const { isReviewPreview } = require("../lib/server/review-preview.js");
 
 const { createReceiptStore, UUID } = require("../lib/server/quote-receipts.js");
+const { forwardQuoteToOperations } = require("../lib/server/operations-booking.js");
 
 const QUOTE_REQUIRED_FIELDS = [
   "pickup_suburb",
@@ -679,6 +680,10 @@ module.exports = async function handler(req, res) {
       try { await receiptStore.accept(receiptClaim); }
       catch { return sendJson(res, 503, { success: false, status: "pending", message: "Your request may have been received. Please call to confirm before sending again." }); }
     }
+    const operationsReceipt = await forwardQuoteToOperations(
+      payload,
+      receiptClaim ? receiptClaim.record.submission_id : undefined,
+    );
     triggerServerTelemetryLog();
 
     if (!wantsJsonResponse(req)) {
@@ -687,6 +692,7 @@ module.exports = async function handler(req, res) {
 
     return sendJson(res, 200, { success: true, message: "Quote submitted",
       ...(receiptClaim ? { submission_status: "accepted", submission_id: receiptClaim.record.submission_id } : {}),
+      ...(operationsReceipt ? { booking_reference: operationsReceipt.reference } : {}),
     });
   } catch (error) {
     if (error.statusCode === 413) {
