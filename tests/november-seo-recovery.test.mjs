@@ -8,8 +8,8 @@ const pages = JSON.parse(read('site-src/pages.json'));
 test('office metadata reflects the commercial brief and CTA is concise', () => {
   const route = pages.find(({ output }) => output === 'office-removals-adelaide/index.html');
   assert.equal(route.canonical, 'https://zqremovalsadelaide.com.au/office-removals-adelaide/');
-  assert.match(route.title, /^Office Removalists Adelaide \| Commercial Moves/);
-  assert.match(route.description, /dock.*IT equipment.*restart/i);
+  assert.match(route.title, /^Office Removalists Adelaide \| Lift & Dock Planning/);
+  assert.match(route.description, /lift bookings.*equipment list/i);
   assert.equal(route.ogDescription, route.description);
   assert.equal(route.twitterDescription, route.description);
   const html = read('site-src/content/office-removals-adelaide/index.html');

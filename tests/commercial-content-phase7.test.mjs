@@ -113,8 +113,8 @@ const FROZEN_SEARCH_PRESENTATION = {
     h1: 'Southern Adelaide removalists for coastal, family, and interstate moves.',
   },
   'office-removals-adelaide': {
-    title: 'Office Removalists Adelaide | Commercial Moves | ZQ',
-    description: 'Office removalists Adelaide: get a written commercial quote for office relocations. Plan lift and loading dock access, IT equipment transport and restart order.',
+    title: 'Office Removalists Adelaide | Lift & Dock Planning | ZQ',
+    description: 'Planning an Adelaide office move? Share your move window, lift bookings and equipment list for a written relocation quote.',
     h1: 'Office Removalists Adelaide',
   },
   'services/office-removals-adelaide': {
@@ -150,14 +150,14 @@ const FROZEN_SEARCH_PRESENTATION = {
 };
 
 function meta(html, attribute, name) {
-  return html.match(new RegExp(`<meta ${attribute}="${name}" content="([^"]*)"`))?.[1];
+  return html.match(new RegExp(`<meta ${attribute}="${name}" content="([^"]*)"`))?.[1]?.replaceAll('&amp;', '&');
 }
 
 test('title-experiment pages retain their titles and H1s and use the approved pricing descriptions', () => {
   for (const [route, expected] of Object.entries(FROZEN_SEARCH_PRESENTATION)) {
     const html = readDist(route);
     const label = `/${route}`;
-    assert.equal(html.match(/<title>([^<]*)<\/title>/)?.[1], expected.title, `${label} title`);
+    assert.equal(html.match(/<title>([^<]*)<\/title>/)?.[1].replaceAll('&amp;', '&'), expected.title, `${label} title`);
     assert.equal(meta(html, 'name', 'description'), expected.description, `${label} description`);
     assert.equal(meta(html, 'property', 'og:title'), expected.title, `${label} og:title`);
     assert.equal(meta(html, 'property', 'og:description'), expected.description, `${label} og:description`);
