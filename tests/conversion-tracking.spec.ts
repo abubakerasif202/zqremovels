@@ -9,6 +9,15 @@ test.beforeEach(async ({ page, baseURL }) => {
   // Analytics and all external delivery are blocked unless a test installs a mock route.
   await page.route(externalRequests(baseURL), route => route.abort());
   await page.addInitScript(() => {
+    const originalFetch = window.fetch;
+    window.fetch = (input, init) => {
+      if (input !== '/api/operations-booking/') return originalFetch(input, init);
+      const copies = JSON.parse(sessionStorage.getItem('qa_copies') || '[]');
+      copies.push({ ...init, body: JSON.parse(String(init?.body)) });
+      sessionStorage.setItem('qa_copies', JSON.stringify(copies));
+      if (sessionStorage.getItem('qa_hang')) return new Promise<Response>(() => {});
+      return Promise.reject(new TypeError('Operations unavailable'));
+    };
     const layer: any[] = [];
     const originalPush = layer.push.bind(layer);
     layer.push = (...items: any[]) => {
@@ -24,6 +33,10 @@ test.beforeEach(async ({ page, baseURL }) => {
     window.dataLayer = layer;
   });
 });
+
+async function operationsCopies(page: import('@playwright/test').Page) {
+  return page.evaluate(() => JSON.parse(sessionStorage.getItem('qa_copies') || '[]'));
+}
 
 async function events(page: any) {
   return page.evaluate(() => JSON.parse(sessionStorage.getItem('qa_events') || '[]'));
@@ -95,6 +108,13 @@ test('only provider-accepted Web3Forms responses emit the accepted conversion co
   const accepted = recorded.find((item: any) => item.event === 'zq_quote_submitted');
   expect(accepted).toMatchObject({ form_name: 'quote_form', submission_status: 'accepted' });
   expect(accepted.submission_id).toMatch(UUID_V4);
+  const copies = await operationsCopies(page);
+  expect(copies).toHaveLength(1);
+  expect(copies[0]).toMatchObject({
+    method: 'POST', keepalive: true, referrerPolicy: 'origin',
+    body: { submission_id: accepted.submission_id, source_page: '/contact-us/', email: 'qa@example.com' },
+  });
+  expect(JSON.stringify(copies)).not.toMatch(/access_key|gclid|utm_|qa-gclid|subject|redirect_url/);
   expect(recorded.filter((item: any) => item.event === 'generate_lead')).toHaveLength(1);
   expect(JSON.stringify(recorded)).not.toMatch(/qa@example|0400000000|QA fixture/);
 });
@@ -113,6 +133,7 @@ test('native required-field validation prevents any Web3Forms request', async ({
 
 for (const scenario of [
   { name: 'provider rejection', status: 200, body: { success: false, message: 'Request rejected' } },
+  { name: 'HTTP 500 with misleading receipt', status: 500, body: { success: true } },
   { name: 'HTTP failure', status: 503, body: { success: false, message: 'Unavailable' } },
   { name: 'missing success receipt', status: 200, body: { message: 'Unknown result' } },
   { name: 'truthy non-boolean success', status: 200, body: { success: 'true' } },
@@ -123,6 +144,7 @@ for (const scenario of [
     await acceptAll(page);
     await fillForm(page);
     await expect(page.locator('[data-form-feedback]').first()).toContainText(/rejected|unavailable|could not send|did not (?:accept|confirm)/i);
+    expect(await operationsCopies(page)).toEqual([]);
     expect(new URL(page.url()).pathname).toBe('/contact-us/');
     expect(await events(page)).toEqual([]);
   });
@@ -146,14 +168,17 @@ test('malformed Web3Forms responses and network failures do not count as convers
   await expect(page).toHaveURL('/contact-us/');
   await expect(page.locator('form[data-quote-form="quote"] button[type="submit"]').first()).toBeEnabled();
   expect(await events(page)).toEqual([]);
+  expect(await operationsCopies(page)).toEqual([]);
 });
 
-test('a successful provider response still redirects when optional tracking consent is denied', async ({ page }) => {
+test('a hung Operations copy cannot delay confirmation with optional consent denied', async ({ page }) => {
   await mockWeb3Forms(page, { body: JSON.stringify({ success: true }) });
   await page.goto('/contact-us/');
   await page.getByRole('button', { name: 'Reject optional' }).click();
+  await page.evaluate(() => sessionStorage.setItem('qa_hang', '1'));
   await fillForm(page);
   await page.waitForURL('**/thank-you/');
+  expect(await operationsCopies(page)).toHaveLength(1);
   expect(await events(page)).toEqual([]);
 });
 
