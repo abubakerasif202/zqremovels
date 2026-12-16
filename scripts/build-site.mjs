@@ -1888,6 +1888,10 @@ const seoSupportProfiles = {
       },
     ],
     supportLinks: [
+      { url: '/removalists-woodcroft/', label: 'Woodcroft storage moves' },
+      { url: '/removalists-burnside/', label: 'Furniture moves in Burnside' },
+      { url: '/removalists-gawler/', label: 'Gawler furniture access' },
+      { url: '/removalists-munno-para/', label: 'Moving furniture to Munno Para' },
       { url: '/packing-services-adelaide/', label: 'Add packing support for fragile furniture' },
       { url: '/adelaide-moving-guides/', label: 'Browse the full guide hub' },
     ],
@@ -1952,6 +1956,9 @@ const seoSupportProfiles = {
       },
     ],
     supportLinks: [
+      { url: '/removalists-andrews-farm/', label: 'Packing for a move to Andrews Farm' },
+      { url: '/removalists-woodcroft/', label: 'Family moves in Woodcroft' },
+      { url: '/removalists-mount-barker/', label: 'Mount Barker move preparation' },
       { url: '/removalists-adelaide/', label: 'Return to the Adelaide removals hub' },
       { url: '/adelaide-moving-guides/', label: 'Open the full guide hub' },
     ],
@@ -1984,6 +1991,8 @@ const seoSupportProfiles = {
       },
     ],
     supportLinks: [
+      { url: '/removalists-woodcroft/', label: 'Preparing to leave Woodcroft' },
+      { url: '/removalists-mount-barker/', label: 'Planning a Mount Barker departure' },
       { url: '/adelaide-to-melbourne-removalists/', label: 'See Adelaide to Melbourne removalists' },
       { url: '/adelaide-to-sydney-removalists/', label: 'See Adelaide to Sydney removalists' },
       { url: '/adelaide-moving-guides/', label: 'Browse every planning guide' },

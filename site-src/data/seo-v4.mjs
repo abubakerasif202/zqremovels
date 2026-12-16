@@ -6184,6 +6184,9 @@ const prioritySuburbProfiles = {
         ],
       },
     ],
+    routeLinks: [
+      { href: '/removalists-munno-para/', label: 'Check access for a Munno Para move' },
+    ],
     nearby: [
       { title: 'Removalists Modbury', copy: 'Modbury is also in the City of Tea Tree Gully, with houses, townhouses and the Tea Tree Plaza area to plan around.', href: '/removalists-modbury/', cta: 'View Modbury removalists' },
       { title: 'Removalists Tea Tree Gully', copy: 'The suburb of Tea Tree Gully, in the same council area, has heritage buildings on Perseverance Road and Haines Road.', href: '/removalists-tea-tree-gully/', cta: 'View Tea Tree Gully removalists' },
@@ -6476,6 +6479,9 @@ const prioritySuburbProfiles = {
         ],
       },
     ],
+    routeLinks: [
+      { href: '/removalists-gawler/', label: 'Moving farther north to Gawler' },
+    ],
     nearby: [
       { title: 'Removalists Salisbury', copy: 'Salisbury, the seat of the City of Salisbury, covers house, townhouse and unit moves.', href: '/removalists-salisbury/', cta: 'View Salisbury removalists' },
       { title: 'Removalists Munno Para', copy: 'Munno Para, on the Gawler line in the City of Playford, is mostly separate houses.', href: '/removalists-munno-para/', cta: 'View Munno Para removalists' },
@@ -6577,6 +6583,11 @@ const prioritySuburbProfiles = {
           `Registered ABN ${businessIdentity.abn.formatted} (ZQ Removals Adelaide). Ask about cover, or check your unit group's moving rules, before you confirm the booking.`,
         ],
       },
+    ],
+    routeLinks: [
+      { href: '/removalists-munno-para/', label: 'Plan a Munno Para move' },
+      { href: '/removalists-andrews-farm/', label: 'Andrews Farm house moves' },
+      { href: '/removalists-gawler/', label: 'Plan a Gawler move' },
     ],
     nearby: [
       { title: 'Removalists Mawson Lakes', copy: 'Mawson Lakes combines houses, townhouses and apartments around a recreation lake.', href: '/removalists-mawson-lakes/', cta: 'View Mawson Lakes removalists' },
@@ -7032,6 +7043,9 @@ const prioritySuburbProfiles = {
         ],
       },
     ],
+    routeLinks: [
+      { href: '/removalists-burnside/', label: 'Moving east to Burnside' },
+    ],
     nearby: [
       { title: 'Removalists Stepney', copy: 'Stepney adjoins St Peters and is also in the City of Norwood Payneham & St Peters.', href: '/removalists-stepney/', cta: 'View Stepney removalists' },
       { title: 'Removalists Walkerville', copy: 'Walkerville adjoins St Peters and is the main suburb of the Town of Walkerville.', href: '/removalists-walkerville/', cta: 'View Walkerville removalists' },
@@ -7190,6 +7204,9 @@ const prioritySuburbProfiles = {
         ],
       },
     ],
+    routeLinks: [
+      { href: '/removalists-mount-barker/', label: 'Plan a Mount Barker move' },
+    ],
     nearby: [
       { title: 'Removalists Toorak Gardens', copy: 'Toorak Gardens is one of the suburbs around Linden Park, with its own page for careful furniture handling.', href: '/removalists-toorak-gardens/', cta: 'View Toorak Gardens removalists' },
       { title: 'Removalists Burnside', copy: 'Burnside has its own page for eastern-suburbs house moves.', href: '/removalists-burnside/', cta: 'View Burnside removalists' },
@@ -7287,6 +7304,9 @@ const prioritySuburbProfiles = {
           'The registered ABN for ZQ Removals Adelaide is 97 954 095 119. Ask what cover applies, and send your building\'s move-in or move-out rules with your enquiry.',
         ],
       },
+    ],
+    routeLinks: [
+      { href: '/removalists-andrews-farm/', label: 'Plan an Andrews Farm move' },
     ],
     nearby: [
       { title: 'Removalists Salisbury', copy: 'Salisbury has its own page for northern-suburbs moves from houses, townhouses and units.', href: '/removalists-salisbury/', cta: 'View Salisbury removalists' },
@@ -7644,6 +7664,9 @@ const prioritySuburbProfiles = {
           'If the truck needs to stand on the footpath or in a restricted zone, check with the City of Unley whether a permit applies before the moving date. For a move to another state, start planning earlier and ask about interstate removals when you request a quote.',
         ],
       },
+    ],
+    routeLinks: [
+      { href: '/removalists-burnside/', label: 'Plan a Burnside move' },
     ],
     nearby: [
       { title: 'Removalists Unley Park', copy: 'Moving between Hyde Park and Unley Park? Include the access details for both addresses.', href: '/removalists-unley-park/', cta: 'View Unley Park removalists' },
@@ -8022,7 +8045,7 @@ function renderPrioritySuburb({ slug, suburb, image }) {
 ${renderPageHero({ eyebrow: 'Local Adelaide moves', title: profile.h1, lead: profile.lead, supporting: [], points: profile.points, primaryCta: { href: '/contact-us/?move_scope=house-removal&property_type=house#quote-form', label: 'Request a moving quote' }, secondaryCta: { href: 'tel:+61433819989', label: 'Call 0433 819 989' }, image, breadcrumbs: [{ href: '/', label: 'Home' }, { href: '/removalists-adelaide/', label: 'Adelaide removals' }, { label: suburb }], pageType: 'suburb' })}
 ${profile.sections.map((section) => renderTextSection(section)).join('\n')}
 ${renderSuburbMoveBrief(slug)}
-${renderTextSection({ module: 'pricing', eyebrow: 'Published local rates', heading: `What does ${withArticle(suburb)} move cost?`, intro: `Small truck ${movingRates.smallTruck}, crew confirmed with your quote. 2 men and a truck ${movingRates.twoMenAndTruck}. 3 men and a truck ${movingRates.threeMenAndTruck}.`, paragraphs: [movingRates.travelCharge + ' Total cost depends on moving time, the volume of items, access, travel and packing requirements. See the Adelaide removalist prices page for the full rate breakdown, then confirm the applicable charges with ZQ Removals before booking.'] })}
+${renderTextSection({ module: 'pricing', links: profile.routeLinks, eyebrow: 'Published local rates', heading: `What does ${withArticle(suburb)} move cost?`, intro: `Small truck ${movingRates.smallTruck}, crew confirmed with your quote. 2 men and a truck ${movingRates.twoMenAndTruck}. 3 men and a truck ${movingRates.threeMenAndTruck}.`, paragraphs: [movingRates.travelCharge + ' Total cost depends on moving time, the volume of items, access, travel and packing requirements. See the Adelaide removalist prices page for the full rate breakdown, then confirm the applicable charges with ZQ Removals before booking.'] })}
 ${renderRouteCardSection({ module: 'related-services', eyebrow: 'Plan your move', heading: 'Nearby suburbs and related moving services', intro: 'Choose the page that matches your move.', cards: [...profile.nearby.map((card) => ({ eyebrow: 'Nearby suburb', ...card })), { eyebrow: 'Moving service', title: 'Furniture moving', copy: 'Discuss large items, dimensions and access before booking.', href: '/furniture-removalists-adelaide/', cta: 'Furniture moving advice' }, { eyebrow: 'Rates', title: 'Rates and charges', copy: 'Check the published crew rates and what affects total moving time.', href: '/removalists-adelaide-prices/', cta: 'View moving rates' }] })}
 ${renderPriorityPlanningFaq(slug)}${renderQuoteStrip({ eyebrow: 'Talk to ZQ Removals', heading: `Request your ${suburb} moving quote`, copy: 'Send your addresses, date, inventory and access notes, or call to discuss the move.', primaryCta:{href:'/contact-us/?move_scope=house-removal&property_type=house#quote-form',label:'Request a quote'},secondaryCta:{href:'tel:+61433819989',label:'Call 0433 819 989'},pageType:'suburb' })}
 </main>`;
