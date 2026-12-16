@@ -135,6 +135,9 @@ test("public copy gates, validates, limits and forwards a stable unverified requ
     } }, res);
     return res.statusCode;
   }
+  assert.equal(await request(), 204);
+  assert.equal(send.mock.callCount(), 0);
+  process.env.ZQ_WEBSITE_COPY_ENABLED = "1";
   delete process.env.ZQ_OPERATIONS_BOOKING_URL;
   assert.equal(await request(), 204);
   Object.assign(process.env, { ZQ_OPERATIONS_BOOKING_URL: endpoint, VERCEL: "1", VERCEL_ENV: "preview", ZQ_CLEARANCE_MODE: "preview" });

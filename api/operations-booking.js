@@ -30,6 +30,8 @@ module.exports = async function operationsBooking(req, res) {
     res.statusCode = status;
     res.end();
   };
+  // The existing quote bridge already has a production URL. Public copies require separate opt-in.
+  if (process.env.ZQ_WEBSITE_COPY_ENABLED !== "1") return finish(204);
   if (!process.env.ZQ_OPERATIONS_BOOKING_URL?.trim() || isReviewPreview(process.env)) return finish(204);
   if (req.method !== "POST") return finish(405);
   const headers = req.headers;
