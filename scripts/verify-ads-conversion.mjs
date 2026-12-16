@@ -84,6 +84,7 @@ async function run(label, { api = "ok", consent = true, action = "submit", landi
   await context.route("**/*", async (route) => {
     const request = route.request();
     const url = request.url();
+    if (new URL(url).pathname === "/api/operations-booking/") return route.fulfill({ status: 204 });
     if (url === "https://api.web3forms.com/submit" && request.method() === "POST") {
       quotePosts += 1;
       if (api === "abort") return route.abort();

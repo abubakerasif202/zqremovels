@@ -509,6 +509,30 @@ function setupFooterSocialLinks() {
   section.hidden = false;
 }
 
+async function copyAcceptedQuote(payload, submissionId) {
+  const copy = {
+    submission_id: submissionId,
+    source_page: window.location.pathname,
+    move_details: payload.message,
+  };
+  for (const field of [
+    "name", "email", "phone", "pickup_suburb", "dropoff_suburb", "move_date",
+    "move_scope", "crew_package", "property_type", "move_size", "pickup_access",
+    "dropoff_access", "packing_required", "attached_inventory", "inventory_special_items", "access_notes",
+  ]) {
+    if (typeof payload[field] === "string" && payload[field]) copy[field] = payload[field];
+  }
+  await fetch("/api/operations-booking/", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    keepalive: true,
+    redirect: "error",
+    referrerPolicy: "origin",
+    credentials: "omit",
+    body: JSON.stringify(copy),
+  });
+}
+
 function setupQuoteForms() {
   if (quoteForms.length === 0) {
     return;
@@ -580,6 +604,9 @@ function setupQuoteForms() {
 
       confirmedUntil = Date.now() + CONFIRMED_SUBMIT_WINDOW_MS;
       const submissionId = window.crypto.randomUUID();
+      void copyAcceptedQuote(payload, submissionId).catch(() => {
+        // Web3Forms already accepted the enquiry. Never retry it or delay navigation.
+      });
       const sourceForm = form.getAttribute("data-form-name") || form.id || "quote_form";
       try {
         const analytics = await loadAnalyticsModule();
