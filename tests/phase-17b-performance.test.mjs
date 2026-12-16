@@ -18,5 +18,9 @@ test('the two full quote forms share their controls without loading them on the 
     assert.ok(!general.includes('.quote-form-premium ' + field), field);
   }
   assert.match(general, /\.quote-form-shell\b/, 'Southern Adelaide still needs its quote panel');
-  assert.match(read('removalists-adelaide/index.html'), /href="\/premium-site\.min\.css\?v=[a-f0-9]{12}"/);
+  const hub = read('premium-adelaide-hub.min.css');
+  for (const field of ['input', 'select', 'textarea']) {
+    assert.ok(!hub.includes('.quote-form-premium ' + field), field);
+  }
+  assert.match(read('removalists-adelaide/index.html'), /href="\/premium-adelaide-hub\.min\.css\?v=[a-f0-9]{12}"/);
 });

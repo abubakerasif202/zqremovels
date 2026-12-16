@@ -376,7 +376,9 @@ const performanceStylesheetNames = {
   home: 'premium-home.min.css',
   contact: 'premium-contact.min.css',
   general: 'premium-site.min.css',
+  adelaideHub: 'premium-adelaide-hub.min.css',
 };
+const adelaideHubStylesheetOutput = 'removalists-adelaide/index.html';
 const quoteStylesheetOutputs = new Set(['contact-us/index.html', 'adelaide-removalists-facebook-offer/index.html']);
 const purgeSafelist = {
   standard: [
@@ -3120,7 +3122,10 @@ export function renderHead(page, content) {
     if (page.layout !== 'clearance') tags.push('<link rel="dns-prefetch" href="https://www.googletagmanager.com" />');
     // The clearance hero headline is mobile LCP and uses Inter. Keep the legacy image-first priority on the default homepage.
     const interPreloadMedia = page.output === 'index.html' && !showClearanceNavigation ? ' media="(min-width: 761px)"' : '';
-    tags.push(`<link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin${interPreloadMedia} />`);
+    // Let the blocking CSS take precedence on the measured text-LCP routes without removing the font preload.
+    const interPriority = page.output === 'contact-us/index.html' || page.output === adelaideHubStylesheetOutput
+      ? ' fetchpriority="low"' : '';
+    tags.push(`<link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin${interPreloadMedia}${interPriority} />`);
     // Fraunces (headings) is intentionally not preloaded on any page. It competes with the blocking stylesheet and
     // Inter for bandwidth, delaying first paint and LCP; font-display: swap keeps headings visible meanwhile.
     // Measured with applied slow-4G throttling: LCP -325 to -520 ms on four page types with CLS unchanged at 0.
@@ -3131,6 +3136,8 @@ export function renderHead(page, content) {
         tags.push('<link rel="preload" as="image" href="/media/premium-template-hero.webp" type="image/webp" fetchpriority="high" media="(min-width: 761px)" />');
       }
       tags.push(`<link rel="stylesheet" href="/${performanceStylesheetNames.home}" />`);
+    } else if (page.output === adelaideHubStylesheetOutput) {
+      tags.push(`<link rel="stylesheet" href="/${performanceStylesheetNames.adelaideHub}" />`);
     } else if (quoteStylesheetOutputs.has(page.output)) {
       tags.push(`<link rel="stylesheet" href="/${performanceStylesheetNames.contact}" />`);
     } else {
@@ -4091,6 +4098,8 @@ async function purgeStylesheet(css, htmlDocuments, siteScript, safelist) {
 
 async function writePerformanceStylesheets(css, siteScript, renderedHtmlByOutput) {
   const homeHtml = renderedHtmlByOutput.get('index.html');
+  const adelaideHubHtml = renderedHtmlByOutput.get(adelaideHubStylesheetOutput);
+  // Keep the hub markup in the shared input to avoid changing the bundle served to other pages.
   // Scope the two complete forms together. Keeping the offer in the general
   // bundle made every service page download the form controls and states.
   const quoteHtml = [...quoteStylesheetOutputs].map(output => renderedHtmlByOutput.get(output));
@@ -4098,21 +4107,23 @@ async function writePerformanceStylesheets(css, siteScript, renderedHtmlByOutput
     .filter(([output]) => output !== 'index.html' && !quoteStylesheetOutputs.has(output))
     .map(([, html]) => html);
 
-  if (!homeHtml || quoteHtml.some(html => !html) || generalHtml.length === 0) {
-    throw new Error('Cannot create route-scoped CSS without generated home, quote, and general pages.');
+  if (!homeHtml || !adelaideHubHtml || quoteHtml.some(html => !html) || generalHtml.length === 0) {
+    throw new Error('Cannot create route-scoped CSS without generated home, Adelaide hub, quote, and general pages.');
   }
 
   const quoteSafelist = { ...purgeSafelist, deep: [...purgeSafelist.deep, /^quote-form-/] };
-  const [homeCss, contactCss, generalCss] = await Promise.all([
+  const [homeCss, contactCss, generalCss, adelaideHubCss] = await Promise.all([
     purgeStylesheet(css, [homeHtml], siteScript, quoteSafelist),
     purgeStylesheet(css, quoteHtml, siteScript, quoteSafelist),
     purgeStylesheet(css, generalHtml, siteScript, purgeSafelist),
+    purgeStylesheet(css, [adelaideHubHtml], siteScript, purgeSafelist),
   ]);
 
   const bundles = [
     [performanceStylesheetNames.home, homeCss],
     [performanceStylesheetNames.contact, contactCss],
     [performanceStylesheetNames.general, generalCss],
+    [performanceStylesheetNames.adelaideHub, adelaideHubCss],
   ];
 
   for (const [filename, outputCss] of bundles) {
@@ -4123,7 +4134,7 @@ async function writePerformanceStylesheets(css, siteScript, renderedHtmlByOutput
 
 function versionPerformanceAssetReferences(html, assetVersion) {
   return html.replace(
-    /\/(premium-(?:home|contact|site)\.min\.css|site\.js|site-navigation\.mjs)(?![A-Za-z0-9?._-])/g,
+    /\/(premium-(?:home|contact|site|adelaide-hub)\.min\.css|site\.js|site-navigation\.mjs)(?![A-Za-z0-9?._-])/g,
     `/$1?v=${assetVersion}`,
   );
 }

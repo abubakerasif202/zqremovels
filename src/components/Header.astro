@@ -19,6 +19,7 @@ const contact = clearanceContact || { href: '/contact-us/#quote-form', label: 'G
       <details class="nav-group">
         <summary>{clearance ? 'Removals' : 'Services'}</summary>
         <div class="nav-panel">
+          <a class="nav-panel-link" href="/services/"><span class="nav-link-title">Compare moving services</span></a>
           <a class="nav-panel-link nav-panel-link-featured" href="/house-removals-adelaide/"><span class="nav-link-icon nav-link-icon-home" aria-hidden="true"></span><span class="nav-link-title">House Removals</span><span class="nav-link-desc">Homes, units and carefully planned move days.</span></a>
           <a class="nav-panel-link" href="/apartment-removalists-adelaide/"><span class="nav-link-icon nav-link-icon-tower" aria-hidden="true"></span><span class="nav-link-title">Apartment Removals</span><span class="nav-link-desc">Lifts, loading zones, stairs and shared access.</span></a>
           <a class="nav-panel-link" href="/office-removals-adelaide/"><span class="nav-link-icon nav-link-icon-grid" aria-hidden="true"></span><span class="nav-link-title">Office Removals</span><span class="nav-link-desc">Equipment, access windows and business continuity.</span></a>
@@ -78,6 +79,7 @@ const contact = clearanceContact || { href: '/contact-us/#quote-form', label: 'G
             {clearanceNavigation.map(([label, href]) => <a class="nav-panel-link" href={href}><span class="nav-link-title">{clearanceReview && href === '/get-clearance-quote/' ? 'Preview the clearance enquiry' : label}</span></a>)}
           </div></div>}
           <div class="mobile-nav-section"><p class="mobile-nav-heading">{clearance ? 'Removals' : 'Services'}</p><div class="nav-panel">
+            <a class="nav-panel-link" href="/services/"><span class="nav-link-title">Compare moving services</span></a>
             <a class="nav-panel-link" href="/house-removals-adelaide/"><span class="nav-link-title">House removals</span></a>
             <a class="nav-panel-link" href="/apartment-removalists-adelaide/"><span class="nav-link-title">Apartment removals</span></a>
             <a class="nav-panel-link" href="/office-removals-adelaide/"><span class="nav-link-title">Office removals</span></a>

@@ -13154,3 +13154,30 @@ body .zq-ticker :is(p, span) { color: #071421; }
 .quote-review[hidden], .quote-inventory[hidden] { display: none; }
 .quote-progress { display: grid; gap: 0.25rem; margin-block: 0.5rem 1rem; font-size: 0.9rem; }
 .quote-progress progress { width: 100%; height: 0.5rem; accent-color: currentColor; }
+
+/* Journey pages with a light breadcrumb rail and a compact worksheet. */
+.zq-service-chooser > .breadcrumb-shell .breadcrumb,
+.zq-service-chooser > .breadcrumb-shell .breadcrumb a {
+  color: var(--zq-v2-ink, #20374b);
+}
+
+.zq-volume-worksheet table { min-width: 0; }
+
+.zq-service-chooser dt a {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.zq-service-chooser dd {
+  margin: 0.25rem 0 1rem;
+}
+
+/* Planner links sit directly on the light page canvas, outside a panel. */
+:is(.page-service-local, .page-suburb) main > .planning-context :is(h2, p, a) {
+  color: var(--zq-v2-ink, #20374b);
+}
+
+main > .planning-context a {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
