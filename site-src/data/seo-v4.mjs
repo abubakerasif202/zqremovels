@@ -6185,6 +6185,7 @@ const prioritySuburbProfiles = {
       },
     ],
     nearby: [
+      { title: 'Moving to Munno Para', copy: 'Plan the second stop if you are moving across to Munno Para.', href: '/removalists-munno-para/', cta: 'Plan a Munno Para move' },
       { title: 'Removalists Modbury', copy: 'Modbury is also in the City of Tea Tree Gully, with houses, townhouses and the Tea Tree Plaza area to plan around.', href: '/removalists-modbury/', cta: 'View Modbury removalists' },
       { title: 'Removalists Tea Tree Gully', copy: 'The suburb of Tea Tree Gully, in the same council area, has heritage buildings on Perseverance Road and Haines Road.', href: '/removalists-tea-tree-gully/', cta: 'View Tea Tree Gully removalists' },
       { title: 'Removalists Mawson Lakes', copy: 'Mawson Lakes, in the City of Salisbury, mixes houses with townhouses and apartments.', href: '/removalists-mawson-lakes/', cta: 'View Mawson Lakes removalists' },
@@ -6477,6 +6478,7 @@ const prioritySuburbProfiles = {
       },
     ],
     nearby: [
+      { title: 'Moving to Gawler', copy: 'Heading farther north? Check access at the Gawler address before setting a loading time.', href: '/removalists-gawler/', cta: 'Plan a Gawler move' },
       { title: 'Removalists Salisbury', copy: 'Salisbury, the seat of the City of Salisbury, covers house, townhouse and unit moves.', href: '/removalists-salisbury/', cta: 'View Salisbury removalists' },
       { title: 'Removalists Munno Para', copy: 'Munno Para, on the Gawler line in the City of Playford, is mostly separate houses.', href: '/removalists-munno-para/', cta: 'View Munno Para removalists' },
       { title: 'Removalists Andrews Farm', copy: 'Andrews Farm has its own page for estate and new-build house moves.', href: '/removalists-andrews-farm/', cta: 'View Andrews Farm removalists' },
@@ -6579,6 +6581,9 @@ const prioritySuburbProfiles = {
       },
     ],
     nearby: [
+      { title: 'Moving to Munno Para', copy: 'Check where the truck can park at your Munno Para address.', href: '/removalists-munno-para/', cta: 'Plan a Munno Para move' },
+      { title: 'Moving to Andrews Farm', copy: 'Compare driveway space at both homes before moving north to Andrews Farm.', href: '/removalists-andrews-farm/', cta: 'Plan an Andrews Farm move' },
+      { title: 'Moving to Gawler', copy: 'Allow for travel between Salisbury and Gawler when planning handover times.', href: '/removalists-gawler/', cta: 'Plan a Gawler move' },
       { title: 'Removalists Mawson Lakes', copy: 'Mawson Lakes combines houses, townhouses and apartments around a recreation lake.', href: '/removalists-mawson-lakes/', cta: 'View Mawson Lakes removalists' },
       { title: 'Removalists Elizabeth', copy: 'Elizabeth, home of the City of Playford civic centre, mixes houses, townhouses and units.', href: '/removalists-elizabeth/', cta: 'View Elizabeth removalists' },
       { title: 'Removalists Modbury', copy: 'Modbury, at the end of the O-Bahn near Tea Tree Plaza, has its own page.', href: '/removalists-modbury/', cta: 'View Modbury removalists' },
@@ -7033,6 +7038,7 @@ const prioritySuburbProfiles = {
       },
     ],
     nearby: [
+      { title: 'Moving to Burnside', copy: 'For a move farther east, check the carry distance at the Burnside end.', href: '/removalists-burnside/', cta: 'Plan a Burnside move' },
       { title: 'Removalists Stepney', copy: 'Stepney adjoins St Peters and is also in the City of Norwood Payneham & St Peters.', href: '/removalists-stepney/', cta: 'View Stepney removalists' },
       { title: 'Removalists Walkerville', copy: 'Walkerville adjoins St Peters and is the main suburb of the Town of Walkerville.', href: '/removalists-walkerville/', cta: 'View Walkerville removalists' },
       { title: 'Removalists Norwood', copy: 'Norwood has its own page for eastern-suburbs moves, including access around The Parade.', href: '/removalists-norwood/', cta: 'View Norwood removalists' },
@@ -7191,6 +7197,7 @@ const prioritySuburbProfiles = {
       },
     ],
     nearby: [
+      { title: 'Moving to Mount Barker', copy: 'Heading into the Hills? Factor travel time into your Mount Barker handover.', href: '/removalists-mount-barker/', cta: 'Plan a Mount Barker move' },
       { title: 'Removalists Toorak Gardens', copy: 'Toorak Gardens is one of the suburbs around Linden Park, with its own page for careful furniture handling.', href: '/removalists-toorak-gardens/', cta: 'View Toorak Gardens removalists' },
       { title: 'Removalists Burnside', copy: 'Burnside has its own page for eastern-suburbs house moves.', href: '/removalists-burnside/', cta: 'View Burnside removalists' },
       { title: 'Removalists Kensington Gardens', copy: 'Kensington Gardens has its own page for family-home moves with garages and outdoor items.', href: '/removalists-kensington-gardens/', cta: 'View Kensington Gardens removalists' },
@@ -7289,6 +7296,7 @@ const prioritySuburbProfiles = {
       },
     ],
     nearby: [
+      { title: 'Moving to Andrews Farm', copy: 'For a family move to Andrews Farm, include garage items in your inventory.', href: '/removalists-andrews-farm/', cta: 'Plan an Andrews Farm move' },
       { title: 'Removalists Salisbury', copy: 'Salisbury has its own page for northern-suburbs moves from houses, townhouses and units.', href: '/removalists-salisbury/', cta: 'View Salisbury removalists' },
       { title: 'Removalists Golden Grove', copy: 'Golden Grove, in the City of Tea Tree Gully, is a planned suburb of estate houses.', href: '/removalists-golden-grove/', cta: 'View Golden Grove removalists' },
       { title: 'Removalists Modbury', copy: 'Modbury, in the City of Tea Tree Gully, covers houses, townhouses and the Tea Tree Plaza area.', href: '/removalists-modbury/', cta: 'View Modbury removalists' },
@@ -7646,6 +7654,7 @@ const prioritySuburbProfiles = {
       },
     ],
     nearby: [
+      { title: 'Moving to Burnside', copy: 'Compare gates and driveway access before moving to Burnside.', href: '/removalists-burnside/', cta: 'Plan a Burnside move' },
       { title: 'Removalists Unley Park', copy: 'Moving between Hyde Park and Unley Park? Include the access details for both addresses.', href: '/removalists-unley-park/', cta: 'View Unley Park removalists' },
       { title: 'Removalists Unley', copy: 'Unley moves along Unley Road have their own parking and building-access checks.', href: '/removalists-unley/', cta: 'View Unley removalists' },
       { title: 'Removalists Malvern', copy: 'A nearby inner-south suburb with villa and townhouse moves.', href: '/removalists-malvern/', cta: 'View Malvern removalists' },
