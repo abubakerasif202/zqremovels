@@ -31,7 +31,7 @@ test('supporting resources link directly to relevant suburbs', () => {
     assert.ok(readFileSync('site-dist' + target + 'index.html', 'utf8').includes('rel="canonical" href="https://zqremovalsadelaide.com.au' + target + '"'), target);
     for (const origin of origins) {
       const html = readFileSync('site-dist/' + origin + '/index.html', 'utf8');
-      const links = html.split(/Supporting Resources<\/p>|Choose the page that matches your move\./)[1]?.split('</section>')[0];
+      const links = html.split(/Supporting Resources<\/p>|data-generated-module="pricing"/)[1]?.split('</section>')[0];
       assert.ok(links?.includes('href="' + target + '"'), origin + ' -> ' + target);
     }
   }
