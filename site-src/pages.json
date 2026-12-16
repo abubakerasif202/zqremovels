@@ -1,5 +1,45 @@
 [
   {
+    "output": "adelaide-moving-guides/estimate-moving-volume-adelaide/index.html",
+    "layout": "standard",
+    "title": "How to Estimate Moving Volume | ZQ Removals Adelaide",
+    "description": "Use a room-by-room worksheet to estimate cubic metres and prepare an inventory for your Adelaide moving quote.",
+    "canonical": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/estimate-moving-volume-adelaide/",
+    "robots": "index,follow",
+    "ogTitle": "How to Estimate Moving Volume | ZQ Removals Adelaide",
+    "ogDescription": "Use a room-by-room worksheet to estimate cubic metres and prepare an inventory for your Adelaide moving quote.",
+    "ogType": "article",
+    "ogUrl": "https://zqremovalsadelaide.com.au/adelaide-moving-guides/estimate-moving-volume-adelaide/",
+    "ogImage": "https://zqremovalsadelaide.com.au/zq-removals-social-share.webp",
+    "twitterCard": "summary_large_image",
+    "twitterTitle": "How to Estimate Moving Volume | ZQ Removals Adelaide",
+    "twitterDescription": "Use a room-by-room worksheet to estimate cubic metres and prepare an inventory for your Adelaide moving quote.",
+    "twitterImage": "https://zqremovalsadelaide.com.au/zq-removals-social-share.webp",
+    "jsonLd": ["{\"@context\":\"https://schema.org\",\"@type\":\"Article\",\"@id\":\"https://zqremovalsadelaide.com.au/adelaide-moving-guides/estimate-moving-volume-adelaide/#article\",\"headline\":\"How to estimate your moving volume\",\"description\":\"A room-by-room worksheet for estimating moving volume in cubic metres.\",\"mainEntityOfPage\":{\"@id\":\"https://zqremovalsadelaide.com.au/adelaide-moving-guides/estimate-moving-volume-adelaide/#webpage\"},\"image\":\"https://zqremovalsadelaide.com.au/zq-removals-social-share.webp\"}"],
+    "contentFile": "content/adelaide-moving-guides/estimate-moving-volume-adelaide/index.html"
+  },
+  {
+    "output": "services/index.html",
+    "layout": "standard",
+    "title": "Adelaide Moving Services: Choose the Right Move | ZQ Removals",
+    "description": "Compare house, apartment, furniture, office, packing and interstate removals. Find the right ZQ service and see what to include in your quote request.",
+    "canonical": "https://zqremovalsadelaide.com.au/services/",
+    "robots": "index,follow",
+    "ogTitle": "Adelaide Moving Services: Choose the Right Move | ZQ Removals",
+    "ogDescription": "Compare house, apartment, furniture, office, packing and interstate removals. Find the right ZQ service and see what to include in your quote request.",
+    "ogType": "website",
+    "ogUrl": "https://zqremovalsadelaide.com.au/services/",
+    "ogImage": "https://zqremovalsadelaide.com.au/zq-removals-social-share.webp",
+    "twitterCard": "summary_large_image",
+    "twitterTitle": "Adelaide Moving Services: Choose the Right Move | ZQ Removals",
+    "twitterDescription": "Compare house, apartment, furniture, office, packing and interstate removals. Find the right ZQ service and see what to include in your quote request.",
+    "twitterImage": "https://zqremovalsadelaide.com.au/zq-removals-social-share.webp",
+    "jsonLd": [
+      "{\"@context\":\"https://schema.org\",\"@type\":[\"WebPage\",\"CollectionPage\"],\"@id\":\"https://zqremovalsadelaide.com.au/services/#webpage\",\"url\":\"https://zqremovalsadelaide.com.au/services/\",\"name\":\"Adelaide Moving Services: Choose the Right Move | ZQ Removals\",\"description\":\"Compare house, apartment, furniture, office, packing and interstate removals. Find the right ZQ service and see what to include in your quote request.\",\"mainEntity\":{\"@type\":\"ItemList\",\"name\":\"Compare services by what you need\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Move a household\",\"url\":\"https://zqremovalsadelaide.com.au/house-removals-adelaide/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Move into or out of an apartment\",\"url\":\"https://zqremovalsadelaide.com.au/apartment-removalists-adelaide/\"},{\"@type\":\"ListItem\",\"position\":3,\"name\":\"Move individual furniture items\",\"url\":\"https://zqremovalsadelaide.com.au/furniture-removalists-adelaide/\"},{\"@type\":\"ListItem\",\"position\":4,\"name\":\"Relocate an office\",\"url\":\"https://zqremovalsadelaide.com.au/office-removals-adelaide/\"},{\"@type\":\"ListItem\",\"position\":5,\"name\":\"Get help packing\",\"url\":\"https://zqremovalsadelaide.com.au/packing-services-adelaide/\"},{\"@type\":\"ListItem\",\"position\":6,\"name\":\"Move interstate from Adelaide\",\"url\":\"https://zqremovalsadelaide.com.au/interstate-removals-adelaide/\"}]}}"
+    ],
+    "contentFile": "content/services/index.html"
+  },
+  {
     "output": "404.html",
     "layout": "standard",
     "title": "Page Not Found | ZQ Removals",

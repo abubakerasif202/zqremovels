@@ -197,7 +197,7 @@ const interstateRouteProfilesV7 = {
     intro:
       'This route is for customers moving from Adelaide to Sydney who need an interstate removals plan built around Adelaide pickup details and destination access in NSW.',
     destinationPlanning:
-      'Sydney delivery planning should cover apartment lifts, loading zones, strata rules, parking pressure, and handover timing without implying a Sydney base.',
+      'Confirm the Sydney loading zone and any strata or lift booking. If you travel separately, name who will have keys and can accept delivery. Ask when the delivery window will be confirmed before booking your own travel.',
   },
   'adelaide-to-melbourne-removalists': {
     titleSuffix: 'Removalists | ZQ Removals',
@@ -207,7 +207,7 @@ const interstateRouteProfilesV7 = {
     intro:
       'This route is for Adelaide customers relocating to Melbourne who want a quote based on inventory, property access, packing needs, and delivery conditions at the Victorian end.',
     destinationPlanning:
-      'Melbourne delivery planning should cover building access, loading restrictions, lift bookings, inner-city timing, and suburban carry distance without claiming a Melbourne base.',
+      'Give us the Melbourne loading bay hours and lift booking deadline. If the lift must be reserved before arrival is confirmed, ask what window to request and what happens if arrival moves outside it.',
   },
   'adelaide-to-brisbane-removals': {
     titleSuffix: 'Removalists | Interstate Movers',
@@ -3212,7 +3212,7 @@ function buildCommercialFactorCards(page) {
     'same-day-removalists-adelaide': [
       { title: 'What makes same-day viable', copy: 'A workable schedule, fast access confirmation, and an inventory summary that can be priced without guesswork.' },
       { title: 'What usually causes delays', copy: 'Parking uncertainty, building restrictions, and heavy items that were never listed in the first call. Same-day bookings stay subject to availability.' },
-      { title: 'Where the page helps', copy: 'Urgent Adelaide moves that still need a sensible plan, not a rushed commitment with missing scope.' },
+      { title: 'Where the page helps', copy: 'Say which items must leave today and whether the rest can wait. Have both access contacts ready before calling. Keep other arrangements in place until the booking is confirmed.' },
     ],
     'last-minute-removalists-adelaide': [
       { title: 'What the team needs first', copy: 'Addresses, preferred date, property type, and the key access risks that could affect labour and timing.' },
@@ -3222,7 +3222,7 @@ function buildCommercialFactorCards(page) {
     'apartment-removalists-adelaide': [
       { title: 'What shapes apartment timing', copy: 'Lift bookings, loading docks, corridor distance, and whether the building has fixed move windows.' },
       { title: 'How the load is sequenced', copy: 'Bulky furniture and priority rooms should be planned for the building layout before the truck arrives.' },
-      { title: 'Where this page fits', copy: 'Adelaide apartments, units, and shared-entry moves where access detail decides the day.' },
+      { title: 'Where this page fits', copy: 'Send lift door and cabin dimensions, the tightest turn and loading bay height at each building. Flag bulky furniture that cannot use the lift before booking.' },
     ],
     'office-relocation-adelaide': [
       { title: 'What reduces downtime', copy: 'A staged reset order, clean labelling, and building access that matches when teams actually need the space back.' },
@@ -8123,7 +8123,7 @@ const priorityCommercialProfiles = {
     h1: 'Removalists Adelaide prices and hourly rates',
     lead: `Compare small- and large-truck packages below. Small-truck rates start at ${movingRates.smallTruck}; crew confirmed with your quote. ${movingRates.policyFull} Request a written quote to confirm the truck, crew and inclusions.`,
     blocks: [
-      { type: 'html', module: 'pricing-rates', eyebrow: 'Current rates', heading: 'Adelaide removalist rates', intro: 'Rates are quoted per 30 minutes and shown including GST, with the ex-GST amount in brackets. Confirm the truck and crew package before booking.', html: `${rateTableHtml}<p><a href="#budget-planner">Estimate your own move with the moving budget planner</a></p>` },
+      { type: 'html', module: 'pricing-rates', eyebrow: 'Current rates', heading: 'Adelaide removalist rates', intro: 'Rates are quoted per 30 minutes and shown including GST, with the ex-GST amount in brackets. Confirm the truck and crew package before booking.', html: `${rateTableHtml}<p><a href="#budget-planner">Estimate your own move with the moving budget planner</a> or <a href="/adelaide-moving-guides/estimate-moving-volume-adelaide/">prepare a room-by-room inventory</a> before comparing packages.</p>` },
       { type: 'text', module: 'pricing-billing', eyebrow: 'How billing works', heading: 'Rates are charged in 30-minute increments', intro: 'Confirm a truck and crew package, then time on site is counted in half-hours.', paragraphs: [
         `The small truck is ${movingRates.smallTruck}, equivalent to ${movingRates.smallTruckHourly}, with crew confirmed in your quote. Large-truck packages are ${movingRates.twoMenAndTruck} for 2 movers or ${movingRates.threeMenAndTruck} for 3 movers. Two half-hours make the hourly equivalent shown in the table.`,
         'How a part-increment at the end of a job is counted is confirmed in your quote, so ask before booking. A 3-man crew has a higher rate, but it can finish sooner on larger inventories, so ask which crew suits your move.',
@@ -8175,7 +8175,7 @@ const priorityCommercialProfiles = {
         'Arrange legal loading access at both addresses and confirm building lift bookings. A short carry and a prepared inventory reduce time spent on the move; the final total depends on the actual work and applicable charges.',
       ] },
       { type: 'text', module: 'budget-compare', eyebrow: 'Comparing low quotes', heading: 'Check what a low price leaves out', intro: 'A low headline price is only useful if it covers your real move.', paragraphs: [
-        'Ask whether a quote covers stairs, long carries, lift waits, travel and packing, and whether the crew size matches the inventory. Compare quotes against the same inventory and access notes.',
+        'Ask whether a quote covers stairs, long carries, lift waits, travel and packing, and whether the crew size matches the inventory. Separate items you will move yourself from the removal inventory. Compare quotes against the same inventory and access notes, and check how billing increments and call-out charges affect the total.',
         `ZQ Removals publishes its rates so you can compare on the same terms: ${movingRates.smallTruck} for the small truck (crew confirmed in your quote), ${movingRates.twoMenAndTruck} for 2 men and a truck, and ${movingRates.threeMenAndTruck} for 3 men and a truck. ${movingRates.policyFull} The prices page shows worked totals.`,
       ] },
       { type: 'html', module: 'budget-rates-reference', eyebrow: 'Published rates', heading: 'Check the rate table before you compare quotes', intro: 'The steps on this page reduce time on site. The prices page shows what that time costs.', html: '<p>The <a href="/removalists-adelaide-prices/">full rate table and billing examples</a> show each package per 30 minutes, how time is billed in half-hours, the call-out charge for each truck and example totals at the published rates.</p>' },
