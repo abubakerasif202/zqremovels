@@ -13469,3 +13469,22 @@ main > .planning-context a {
   text-decoration: underline;
   text-underline-offset: 0.18em;
 }
+@media (max-width: 639px) {
+  html body.page-home .zqh { --zqh-section-y: 24px; --zqh-head-gap: 16px; }
+  body.page-home .zqh :is(#services .zqh-service-grid, .zqh-why-cards, .hero-truck-grid, .zqh-division-grid, .zqh-clearance-steps) {
+    display: grid;
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 87%;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    padding: 9px;
+    gap: 12px;
+    background: transparent;
+    border: 0;
+  }
+  body.page-home .zqh :is(#services .zqh-service-grid, .zqh-why-cards, .hero-truck-grid, .zqh-division-grid, .zqh-clearance-steps) > * {
+    scroll-snap-align: start;
+    min-width: 0;
+  }
+}

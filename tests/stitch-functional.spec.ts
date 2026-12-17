@@ -110,6 +110,7 @@ test('calculator updates and preserves attached inventory in the actual quote en
 
 test('service-area filters and route selection produce usable quote inputs', async ({ page }) => {
   await page.goto('/');
+  await page.locator('#suburbs > details > summary').click();
   await page.locator('.suburb-tab[data-region="east"]').click();
   await expect(page.locator('.suburb-tab[data-region="east"]')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('.suburb-tab[data-region="all"]')).toHaveAttribute('aria-pressed', 'false');
@@ -120,6 +121,7 @@ test('service-area filters and route selection produce usable quote inputs', asy
   await page.waitForURL('**/contact-us/#quote-form');
   await expect(page.locator('#quote-form [name="pickup_suburb"]')).toHaveValue('Norwood');
   await page.goto('/');
+  await page.locator('#interstate > details > summary').click();
   await page.locator('#route-tab-syd').click();
   await expect(page.locator('#route-tab-syd')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#route-tab-mel')).toHaveAttribute('aria-pressed', 'false');

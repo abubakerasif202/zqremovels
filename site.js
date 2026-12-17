@@ -1062,6 +1062,10 @@ function setupHeroEstimator() {
     truckInputs.forEach((input) => {
       input.disabled = assessed && input.value === "small";
       input.checked = Boolean(selected) && input.value === (selected === "small" ? "small" : "large");
+      const row = input.closest(".hero-truck-grid");
+      if ((input.checked || (assessed && !selected && !input.disabled)) && row && row.scrollWidth > row.clientWidth) {
+        row.scrollLeft = input.value === "small" ? 0 : row.scrollWidth;
+      }
     });
     if (crewSelect) {
       crewSelect.closest("label").hidden = selected === "small";

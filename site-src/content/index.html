@@ -71,7 +71,7 @@
         <div><p class="zqh-eyebrow">One Adelaide team, two services</p><h2 id="home-division-title">Are you clearing or moving?</h2></div>
         <p>Choose the service that fits your job. Our team quotes clearance and moving separately.</p>
       </div>
-      <div class="zqh-division-grid">
+      <div class="zqh-division-grid" role="group" aria-label="Clearing and moving" tabindex="0">
         <article class="zqh-division-card zqh-division-clearance">
           <span class="zqh-icon"><svg aria-hidden="true"><use href="#zq-i-home" /></svg></span>
           <div>
@@ -104,7 +104,7 @@
             <a class="zqh-division-link" href="/house-clearance-prices-adelaide/" data-clearance-action>See how clearance is priced <span aria-hidden="true">→</span></a>
           </div>
         </div>
-        <ol class="zqh-clearance-steps" aria-label="How clearance works">
+        <ol tabindex="0" class="zqh-clearance-steps" aria-label="How clearance works">
           <li><strong>Describe the job</strong><span>Share the suburb, rooms or items, access and any deadline.</span></li>
           <li><strong>Agree what goes</strong><span>Tell us what to keep and who can approve removal.</span></li>
           <li><strong>Review your quote</strong><span>Check the scope, disposal arrangements and any exclusions before booking.</span></li>
@@ -241,7 +241,7 @@
       <div class="truck-section-heading"><div><p class="zqh-eyebrow">The right truck for your move</p><h2 id="truck-selection-title">A smaller move.<br />Or a bigger beginning.</h2></div><p><strong>{{rates.policyCompact}}</strong> Additional moving time is charged at the applicable rate.</p></div>
       <fieldset class="hero-trucks">
         <legend class="sr-only">Choose your truck</legend>
-        <div class="hero-truck-grid">
+        <div class="hero-truck-grid" role="group" aria-label="Compare truck sizes and rates" tabindex="0">
             <label class="hero-truck-card truck-card-small">
               <input type="radio" name="hero_truck" value="small" aria-label="Small Truck" />
               <span class="hero-truck-surface">
@@ -311,7 +311,7 @@
         <p class="zqh-lead">Choose the support you need. We scope access, items and timing before confirming the work.</p>
       </div>
 
-      <div class="zqh-service-grid">
+      <div class="zqh-service-grid" role="group" aria-label="Moving services" tabindex="0">
         <article class="zqh-service-card" data-service-card>
           <span class="zqh-icon"><svg aria-hidden="true"><use href="#zq-i-home" /></svg></span>
           <h3>House removals</h3>
@@ -363,7 +363,7 @@
         <p class="zqh-lead">A good move is more than transport. It is planning access, protecting belongings and keeping you informed from pickup to placement.</p>
         <a class="zq-v2-button zq-v2-button-primary" href="/contact-us/#quote-form">Get a Free Quote <svg aria-hidden="true"><use href="#zq-i-arrow" /></svg></a>
       </div>
-      <ul class="zqh-why-cards">
+      <ul class="zqh-why-cards" tabindex="0" aria-label="Reasons to choose ZQ">
         <li><span class="zqh-icon"><svg aria-hidden="true"><use href="#zq-i-check" /></svg></span><h3>Scope-based quotes</h3><p>Pricing is reviewed against the move information you supply.</p></li>
         <li><span class="zqh-icon"><svg aria-hidden="true"><use href="#zq-i-shield" /></svg></span><h3>Ready equipment</h3><p>Blankets, straps and trolleys for careful handling.</p></li>
         <li><span class="zqh-icon"><svg aria-hidden="true"><use href="#zq-i-truck" /></svg></span><h3>Careful loading</h3><p>Items placed and secured with the journey in mind.</p></li>
@@ -506,7 +506,7 @@
 
   <!-- 7. Service areas: filterable suburbs with links to the local pages -->
   <section id="suburbs" class="zqh-section zqh-soft" aria-labelledby="suburbs-section-title">
-    <div class="container">
+    <details class="container zqh-extra"><summary>Explore Adelaide service areas</summary>
       <div class="zqh-section-head">
         <p class="zqh-eyebrow">Adelaide service areas</p>
         <h2 id="suburbs-section-title">Local knowledge across the city.</h2>
@@ -543,12 +543,12 @@
           <a href="/removalists-adelaide-prices/">published-rate Adelaide removalists</a><a href="/cheap-removalists-adelaide/">Affordable Adelaide move planning</a>
         </nav>
       </details>
-    </div>
+    </details>
   </section>
 
   <!-- 8. Interstate: pick a route, see one panel -->
   <section id="interstate" class="zqh-section" aria-labelledby="interstate-section-title">
-    <div class="container">
+    <details class="container zqh-extra"><summary>Compare interstate routes</summary>
       <div class="zqh-section-head">
         <p class="zqh-eyebrow">Long-distance relocations</p>
         <h2 id="interstate-section-title">Adelaide interstate moving routes</h2>
@@ -566,7 +566,7 @@
       <div id="routeDetailPanel" class="route-showcase-panel">
         <!-- Rendered by JS -->
       </div>
-    </div>
+    </details>
   </section>
 
   <!-- 9. How it works -->
