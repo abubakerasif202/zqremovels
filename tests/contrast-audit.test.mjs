@@ -78,7 +78,7 @@ test('shared light-surface contrast contracts use dark readable foregrounds', ()
   assertContrast('#e4ded2', '#102b43', 4.5, 'dark elevated muted text');
   assertContrast('#102b43', '#fffdf8', 4.5, 'light surface body text');
   assertContrast('#3f534c', '#f3efe6', 4.5, 'light muted body text');
-  assertContrast('#102b43', '#ff8a3d', 4.5, 'orange CTA text');
+  assertContrast('#102b43', '#b8f229', 4.5, 'orange CTA text');
   assert.match(css, /--input-bg:\s*#fffdf8/i);
   assert.match(css, /--input-text:\s*#102b43/i);
   assert.match(css, /\.lead-machine-cta\s*\{[^}]*background:\s*#f3efe6;[^}]*color:\s*#102b43;/s);
@@ -149,7 +149,7 @@ test('control, focus and feedback tokens meet their surface contrast requirement
     [lastTokenValue('--feedback-success-on-dark'), '#102b43', 4.5, 'dark success feedback'],
   ]) assertContrast(foreground, background, minimum, label);
   assert.match(css, /\.hero-shell \.button-secondary\s*\{[^}]*color: var\(--button-secondary-text\);[^}]*background: var\(--button-secondary-bg\);/s);
-  assert.match(css, /\.footer-shell a:not\(\.button, \.btn\)\s*\{\s*color:\s*#f7d890/);
+  assert.match(css, /\.footer-shell a:not\(\.button, \.btn\)\s*\{\s*color:\s*#b8f229/);
   assert.match(css, /background: var\(--button-primary-hover-bg\);/);
   assert.doesNotMatch(css, /background: linear-gradient\(135deg, var\(--button-primary-(?:hover-)?bg\)/);
 });
@@ -178,7 +178,7 @@ test('homepage palette pairs meet contrast requirements', () => {
     [token('--zqh-orange-hover'), token('--zqh-heading'), 4.5, 'orange accent on midnight navy'],
     [token('--zqh-line-strong'), token('--zqh-white'), 3, 'input boundary on white'],
   ]) assertContrast(foreground, background, minimum, label);
-  assert.match(css, /--zqh-orange:\s*#ff8a3d/);
+  assert.match(css, /--zqh-orange:\s*#b8f229/);
   assert.match(css, /--zqh-navy:\s*#0b1e32/);
 });
 

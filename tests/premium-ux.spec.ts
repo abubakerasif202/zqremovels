@@ -192,10 +192,12 @@ test('area and route controls report their state, and FAQ and footer disclosures
   await page.setViewportSize({ width: 414, height: 844 });
   await page.goto('/');
   await page.getByRole('button', { name: 'Reject optional' }).click();
+  await page.locator('#suburbs > details > summary').press("Enter");
   const coastal = page.getByRole('button', { name: 'Coastal', exact: true });
   await coastal.press('Enter');
   await expect(coastal).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#suburbsGrid')).toContainText('Brighton');
+  await page.locator('#interstate > details > summary').press("Space");
   const sydney = page.getByRole('button', { name: /Adelaide ↔ Sydney/ });
   await sydney.press('Space');
   await expect(sydney).toHaveAttribute('aria-pressed', 'true');

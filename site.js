@@ -1062,6 +1062,10 @@ function setupHeroEstimator() {
     truckInputs.forEach((input) => {
       input.disabled = assessed && input.value === "small";
       input.checked = Boolean(selected) && input.value === (selected === "small" ? "small" : "large");
+      const row = input.closest(".hero-truck-grid");
+      if ((input.checked || (assessed && !selected && !input.disabled)) && row && row.scrollWidth > row.clientWidth) {
+        row.scrollLeft = input.value === "small" ? 0 : row.scrollWidth;
+      }
     });
     if (crewSelect) {
       crewSelect.closest("label").hidden = selected === "small";
@@ -1161,6 +1165,18 @@ function setupHeroEstimator() {
   render();
 }
 
+// Share the road truck silhouette between the quote and the load preview.
+function movingTruck(cargo) {
+  return `<svg aria-hidden="true" focusable="false" viewBox="30 8 176 88" fill="var(--zq-navy-950)">
+    <rect x="36" y="14" width="108" height="62" rx="6" fill="var(--zq-navy-800)" />
+    ${cargo}
+    <path class="zq-truck-cab" d="M148 32h30l22 24v20h-52z" />
+    <path d="M154 38h22l13 15h-35z" />
+    <circle cx="66" cy="78" r="12"/><circle cx="172" cy="78" r="12"/>
+    <path d="M62 78h8m98 0h8" stroke="white" stroke-width="6" stroke-linecap="round"/>
+  </svg>`;
+}
+
 const INVENTORY_BLOCK = /\[Attached Inventory:[^\]]*\](?:\nSelected items:[^\n]*)?/s;
 const LOCAL_CONTACT_SCOPES = ["house-removal", "apartment-removal", "furniture-removal"];
 
@@ -1196,7 +1212,10 @@ function setupQuoteDraft() {
 
   const progress = document.createElement("div");
   progress.className = "quote-progress";
-  progress.innerHTML = '<progress max="1" value="0" aria-label="Required details completed"></progress> <span></span>';
+  progress.innerHTML = `<div class="quote-road">
+    <progress max="1" value="0" aria-label="Required details completed"></progress>
+    <div>${movingTruck('<text x="90" y="56" fill="var(--zq-lime)" text-anchor="middle" font-size="38" font-weight="800">ZQ</text>')}</div>
+  </div><span></span>`;
   form.querySelector(".quote-form-intro")?.after(progress);
 
   const recommended = () => {
@@ -1238,9 +1257,10 @@ function setupQuoteDraft() {
     const bar = progress.querySelector("progress");
     bar.max = required.size || 1;
     bar.value = done;
+    progress.style.setProperty("--distance", `${100 * done / bar.max}%`);
     progress.querySelector("span").textContent = done === required.size
       ? reviewRequired ? "Confirm your truck and crew selection." : "All required details added. Ready to send."
-      : `${done} of ${required.size} required details added`;
+      : `${done} of ${required.size} required details added. ${done === required.size - 1 ? "One to go." : ""}`;
   };
 
   const sync = () => {
@@ -1516,9 +1536,58 @@ let calcQuantities = {};
 let activeCalcCategory = "living";
 let calcCurrentTotalM3 = 0;
 
+const cargoShapes = {
+  sofa: "M3 12V6Q3 4 6 4H18Q21 4 21 6V12M1 10H5V14H19V10H23V20H1ZM4 20V22M20 20V22",
+  fridge: "M5 1H19V23H5ZM5 9H19M9 5V6M9 12V15",
+  bed: "M1 20V6H5V12H22V20M1 17H22M6 9H10",
+  box: "M2 4H22V22H2ZM10 4V10H14V4M6 18H10",
+};
+
+function setupLoadPreview(root) {
+  const preview = document.createElement("div");
+  preview.className = "calc-preview";
+  preview.innerHTML = movingTruck(`
+    <rect class="calc-load" x="40" y="18" width="100" height="54" rx="3" fill="var(--zq-sky)" />
+    <g class="calc-cargo" fill="var(--zq-card)" stroke="var(--zq-navy-950)" stroke-width="2" stroke-linejoin="round" />
+  `) + '<p role="status"></p>';
+  root.querySelector(".calc-meter-box")?.prepend(preview);
+  const cargo = preview.querySelector(".calc-cargo");
+  const line = preview.querySelector("p");
+  let lastLoad = "";
+  return (volume, capacity, changedId) => {
+    const ratio = volume / capacity;
+    const message = !volume ? "One very empty truck. Tap a home size or open the item list to start."
+      : ratio > 1 ? "Over capacity. A larger truck or a second trip may be needed."
+      : ratio >= 0.8 ? "Nearly full. Time for furniture Tetris."
+      : ratio >= 0.4 ? "Looking good. Room for a few more boxes."
+      : "Plenty of room. Even for the mystery cables.";
+    if (line.textContent !== message) line.textContent = message;
+    root.classList.toggle("calc-empty", !volume);
+    preview.querySelector(".calc-load").style.transform = `scaleX(${Math.min(1, ratio)})`;
+
+    // Show a sample of eight pieces. The separate fill tracks the entire inventory.
+    const ids = Object.keys(calcQuantities).filter(id => calcQuantities[id] > 0);
+    if (ids.includes(changedId)) ids.unshift(...ids.splice(ids.indexOf(changedId), 1));
+    const pieces = ids.slice(0, 8);
+    for (const id of ids) {
+      for (let i = 1; i < calcQuantities[id] && pieces.length < 8; i++) pieces.push(id);
+    }
+    const load = pieces.join(",");
+    if (load === lastLoad && !changedId) return;
+    lastLoad = load;
+    cargo.replaceChildren(...pieces.map((id, index) => {
+      const item = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      item.setAttribute("d", cargoShapes[id.split("_")[0]] || cargoShapes.box);
+      item.setAttribute("transform", `translate(${42 + index % 4 * 24} ${46 - Math.floor(index / 4) * 25})`);
+      return item;
+    }));
+  };
+}
+
 function setupInventoryCalculator() {
   const calcRoot = document.getElementById("calculator");
   if (!calcRoot) return;
+  const renderLoad = setupLoadPreview(calcRoot);
 
   const tabsContainer = document.getElementById("calcCategoryTabs");
   const itemsContainer = document.getElementById("calcItemsGrid");
@@ -1605,7 +1674,7 @@ function setupInventoryCalculator() {
     renderPresetState();
     const qtySpan = document.getElementById(`qty-${itemId}`);
     if (qtySpan) qtySpan.textContent = calcQuantities[itemId];
-    window.recalculateVolume();
+    window.recalculateVolume(itemId);
   };
 
   window.applyPreset = (presetKey) => {
@@ -1622,7 +1691,7 @@ function setupInventoryCalculator() {
     window.recalculateVolume();
   };
 
-  window.recalculateVolume = () => {
+  window.recalculateVolume = (changedId) => {
     const totalM3 = Object.entries(calcQuantities).reduce((acc, [id, qty]) => acc + (qty * (CALC_ITEMS[id]?.m3 || 0)), 0);
     const totalItems = Object.values(calcQuantities).reduce((acc, qty) => acc + qty, 0);
     calcCurrentTotalM3 = totalM3;
@@ -1669,7 +1738,11 @@ function setupInventoryCalculator() {
     if (fillPctNode) fillPctNode.textContent = `${fillPct}% of ${truckCapacity} m³ Truck`;
 
     const fillBarNode = document.getElementById("calcTruckFillBar");
-    if (fillBarNode) fillBarNode.style.width = `${fillPct}%`;
+    if (fillBarNode) {
+      fillBarNode.style.width = "100%";
+      fillBarNode.style.transform = `scaleX(${Math.min(1, totalM3 / truckCapacity)})`;
+    }
+    renderLoad(totalM3, truckCapacity, typeof changedId === "string" ? changedId : null);
 
     const estHoursNode = document.getElementById("calcEstHours");
     if (estHoursNode) estHoursNode.textContent = estimate ? hoursRange(estimate.minHours, estimate.maxHours) : "—";

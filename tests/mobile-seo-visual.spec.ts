@@ -122,7 +122,7 @@ for (const route of routes) {
     }
 
     for (const link of await page.locator('main > :is(.section-dark,.section-dark-plan,.section-reassurance-pull) a:not(.button,.btn,.zq-v2-button)').all()) {
-      await expect(link).toHaveCSS('color', 'rgb(255, 173, 115)');
+      await expect(link).toHaveCSS('color', 'rgb(163, 220, 20)');
     }
 
     if (viewport && viewport.width <= 1023) {

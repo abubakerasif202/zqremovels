@@ -110,6 +110,7 @@ test('calculator updates and preserves attached inventory in the actual quote en
 
 test('service-area filters and route selection produce usable quote inputs', async ({ page }) => {
   await page.goto('/');
+  await page.locator('#suburbs > details > summary').click();
   await page.locator('.suburb-tab[data-region="east"]').click();
   await expect(page.locator('.suburb-tab[data-region="east"]')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('.suburb-tab[data-region="all"]')).toHaveAttribute('aria-pressed', 'false');
@@ -120,6 +121,7 @@ test('service-area filters and route selection produce usable quote inputs', asy
   await page.waitForURL('**/contact-us/#quote-form');
   await expect(page.locator('#quote-form [name="pickup_suburb"]')).toHaveValue('Norwood');
   await page.goto('/');
+  await page.locator('#interstate > details > summary').click();
   await page.locator('#route-tab-syd').click();
   await expect(page.locator('#route-tab-syd')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#route-tab-mel')).toHaveAttribute('aria-pressed', 'false');
@@ -399,4 +401,41 @@ test('the contact form disables the small-truck choice for office and interstate
   }
   await scope.selectOption('house-removal');
   await expect(radio).toBeEnabled();
+});
+
+test('load preview follows the estimate and clears with reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const message = page.locator('.calc-preview [role=status]');
+  await expect(message).toContainText('very empty');
+  await expect(page.locator('.calc-meter-row')).toBeHidden();
+  await page.locator('.calculator-builder summary').click();
+  const add = page.getByRole('button', { name: 'Increase 3-Seater Lounge Sofa' });
+  await add.click();
+  const cargo = page.locator('.calc-cargo path');
+  await expect(cargo).toHaveCount(1);
+  await expect(cargo.first()).toHaveCSS('animation-name', 'none');
+  await expect(page.locator('.calc-load')).toHaveCSS('transition-duration', '0s');
+  await expect(message).toContainText('Plenty');
+  await expect(page.locator('#calcTruckFillPct')).toContainText('11%');
+  await page.getByRole('button', { name: 'Decrease 3-Seater Lounge Sofa' }).click();
+  await expect(cargo).toHaveCount(0);
+  for (let i = 1; i <= 30; i++) {
+    await add.press('Enter');
+    if (i === 4) await expect(message).toContainText('Looking good');
+    if (i === 19) await expect(message).toContainText('Nearly full');
+  }
+  await expect(message).toContainText('Over capacity');
+  await page.locator('[data-calc-preset=clear]').click();
+  await expect(cargo).toHaveCount(0);
+});
+
+test.describe('static content', () => {
+  test.use({ javaScriptEnabled: false });
+  test('FAQ links directly to a usable quote path without chat', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('[onclick*="toggleZqChat"]')).toHaveCount(0);
+    await expect(page.locator('#frequently-asked-questions a[href*="quote"]').first()).toBeVisible();
+    await expect(page.locator('#calculator h2')).toBeVisible();
+  });
 });

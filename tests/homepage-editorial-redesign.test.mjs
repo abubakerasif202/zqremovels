@@ -99,7 +99,7 @@ test('homepage visual layer preserves contrast, responsive navigation and reduce
     assert.match(css, /--zqh-navy:\s*#071421/);
     assert.match(css, /--zqh-bg:\s*#f6f8f2/);
     assert.match(css, /--zqh-orange:\s*#b8f229/);
-    assert.match(css, /--zqh-orange-text:\s*#486600/);
+    assert.match(css, /--zqh-orange-text:\s*#456200/);
     assert.match(css, /@media \(max-width: 1120px\)[\s\S]*?\.desktop-nav[\s\S]*?display:\s*none\s*!important/);
     assert.match(css, /@media \(max-width: 640px\)[\s\S]*?\.sticky-mobile-cta/);
     assert.match(css, /@media \(min-width: 1024px\)\s*\{\s*\.sticky-mobile-cta\s*\{\s*display:\s*none;/);
