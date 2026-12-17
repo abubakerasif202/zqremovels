@@ -22,6 +22,9 @@ export function setupHeaderDetails(siteHeader, onMobileOpen) {
     return;
   }
 
+  for (const link of siteHeader.querySelectorAll('a[href^="/"]')) {
+    if (!link.hash && link.pathname === window.location.pathname) link.setAttribute("aria-current", "page");
+  }
   const mobileRoot = siteHeader.querySelector(".mobile-nav > details");
   const mobileTrigger = mobileRoot?.querySelector("summary");
   const desktop = window.matchMedia("(min-width: 1101px)");

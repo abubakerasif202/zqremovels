@@ -62,7 +62,7 @@
 
   /* Keep other variables that are linked to original styles */
   --zq-surface-2: var(--zq-surface-soft);
-  --zq-card: var(--zq-surface);
+  --zq-dark-card: var(--zq-surface);
   --zq-text-dark: var(--zq-text);
   --zq-muted: var(--zq-text-muted);
   --zq-muted-dark: var(--zq-text-muted);
@@ -368,7 +368,7 @@ main { display: block; }
   --zq-bg: #0b1e32;
   --zq-surface: #122b43;
   --zq-surface-2: #10263c;
-  --zq-card: #122b43;
+  --zq-dark-card: #122b43;
   --zq-text: #f7f4ed;
   --zq-text-dark: #f7f4ed;
   --zq-muted: rgba(255, 255, 255, 0.68);
@@ -4176,7 +4176,7 @@ body { color: var(--text-on-dark); font-size: 1rem; }
   --zq-bg: #0b1e32;
   --zq-surface: #122b43;
   --zq-surface-2: #10263c;
-  --zq-card: #122b43;
+  --zq-dark-card: #122b43;
   --zq-text: #f7f4ed;
   --zq-text-dark: #f7f4ed;
   --zq-muted: rgba(255, 255, 255, 0.68);
@@ -11937,7 +11937,7 @@ body.page-home .zqh :is(h1,h2,h3,h4) { font-family: Inter, system-ui, sans-serif
 body.page-home .zqh h2 { font-size: clamp(36px, 4.5vw, 64px); line-height: 1.06; }
 body.page-home .zqh .zqh-section-head .zqh-lead { font-size: 18px; line-height: 1.7; }
 body.page-home .zqh .zqh-eyebrow { letter-spacing: .17em; font-size: 12px; font-weight: 800; }
-body.page-home .zqh .zq-v2-button { border-radius: 8px; min-height: 56px; font-family: Inter, system-ui, sans-serif; font-size: 13px; font-weight: 800; letter-spacing: 0; text-transform: uppercase; }
+body.page-home .zqh .zq-v2-button { border-radius: 8px; min-height: 56px; font-family: Inter, system-ui, sans-serif; font-size: 15px; font-weight: 800; letter-spacing: 0; text-transform: none; }
 body.page-home .zqh .zq-v2-button-primary { color: #071421; background: #b8f229; border-color: #b8f229; box-shadow: none; }
 body.page-home .zqh .zq-v2-button-primary:hover { background: #a3dc14; border-color: #a3dc14; }
 body.page-home .zqh .zq-v2-button-primary::after { display: none; }
@@ -12233,7 +12233,7 @@ body.page-home .zqh .zqh-hero .hero-truck-summary .zqh-note { text-align: left; 
 /* Keep card entrances genuinely staggered despite the shared fast entrance rule. */
 body #truck-selection .hero-truck-card.zq-entrance.animate__animated { animation-delay: 0ms; animation-fill-mode: backwards; }
 body #truck-selection .hero-truck-card:nth-child(2).zq-entrance.animate__animated { animation-delay: 140ms; }
-body.page-home .zqh .truck-selection .hero-crew > span { color: #fff; }
+body.page-home .zqh .truck-selection .hero-crew > span { color: var(--zq-navy-950); }
 body.page-home .zqh .truck-selection .hero-crew select { -webkit-appearance: none; appearance: none; background: #0d2638 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center; color: #fff; border-color: #70838e; }
 .zqh .truck-price-main { position: relative; padding-top: 12px; }
 .zqh .truck-price-main small { position: absolute; top: -3px; left: 0; }
@@ -13089,6 +13089,41 @@ body.page-home .zqh .zqh-estimator-intro .zqh-lead,
   .zqh .zqh-clearance-heading,
   .zqh .zqh-clearance-categories { grid-template-columns: minmax(0,1fr); }
 }
+body :is(.button,.zq-v2-button,.btn) {
+  min-height: 44px;
+  border-radius: 10px;
+  text-transform: none;
+  letter-spacing: normal;
+}
+body :is(.button-primary,.btn-primary,.zq-v2-button-primary) {
+  color: var(--zq-navy-950);
+  background: var(--zq-lime);
+}
+body :is(.button-primary,.btn-primary,.zq-v2-button-primary):hover {
+  color: var(--zq-navy-950);
+  background: var(--zq-lime-dark);
+}
+body main :is(.service-card,.route-card,.guide-card) { border-radius: 16px; }
+body main .section { padding-block: clamp(32px,5vw,72px); }
+body main :is(input:not([type=radio],[type=checkbox],[type=hidden]),select,textarea) {
+  min-height: 48px;
+  font-size: 16px;
+}
+body :focus-visible { outline: 3px solid var(--zq-navy-950); outline-offset: 2px; box-shadow: 0 0 0 6px white; }
+body :is(a,button,input,select,textarea,summary) { scroll-margin-block: 100px; }
+body .mobile-nav-panel a { min-height: 44px; }
+body .site-header a[aria-current=page] { text-decoration: underline; text-underline-offset: 4px; }
+@media (prefers-reduced-motion: reduce) { .zqh .calc-load, .zqh .calc-bar-fill, .quote-road > div { transition: none !important; } }
+@media (forced-colors: active) {
+  body :focus-visible { outline-color: Highlight; }
+  body [aria-selected=true], body [aria-pressed=true] { outline: 2px solid Highlight; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .page-home :is(.button,.zq-v2-button):active { transform: translateY(2px); }
+}
+body.page-home #calculator { background: var(--zq-sky-soft); }
+body.page-home #truck-selection .truck-price-main > span { white-space: normal; }
+body.page-home #truck-selection .truck-section-heading .zqh-eyebrow { color: var(--zq-lime-text); }
 /* Home: compact service choices and a single, scannable truck comparison. */
 html body.page-home .zqh {
   --zqh-section-y: clamp(24px, 4vw, 58px);
