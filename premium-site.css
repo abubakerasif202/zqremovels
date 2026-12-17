@@ -13488,3 +13488,17 @@ main > .planning-context a {
     min-width: 0;
   }
 }
+
+body #sticky-cta .button,
+body .button.button-cta.zq-v2-button {
+  text-transform: none;
+  letter-spacing: normal;
+  font-size: .875rem;
+  line-height: 1.5;
+  min-height: 44px;
+}
+@media (max-width: 639px) {
+  body.page-home .zqh #truck-selection .hero-truck-grid {
+    grid-auto-columns: min(100%, max(252px, 87%));
+  }
+}
