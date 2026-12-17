@@ -10,9 +10,11 @@ test('contact page matches the homepage design system and remains readable', asy
   await page.evaluate(async () => { await document.fonts.ready; });
 
   await expect(page.locator('h1')).toHaveCount(1);
-  await expect(page.locator('.contact-hero-shell a.zq-v2-button-primary')).toContainText('Get My Moving Quote');
+  await expect(page.locator('.contact-hero-shell a.zq-v2-button-primary')).toContainText('Get my moving quote');
   await expect(page.locator('.contact-hero-shell .zq-v2-button-outline')).toContainText('Call 0433 819 989');
   await expect(page.locator('.quote-form-premium label:not(.quote-package-option) > span')).toHaveCount(13);
+
+  await expect(page.locator('.contact-hero-grid > .quote-form-shell + .contact-support')).toHaveCount(1);
 
   const smallPackage = page.locator('input[name="crew_package"][value="Small truck, crew confirmed with quote — $71.50 / 30 min inc GST ($65 ex GST)"]');
   const smallCard = smallPackage.locator('xpath=ancestor::label');

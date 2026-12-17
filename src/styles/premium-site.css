@@ -13205,6 +13205,44 @@ body.page-home .zqh .zqh-faq-list details[open] > summary::after { transform: ro
   75% { transform: translateY(-2px); }
 }
 
+body.page-contact .contact-hero-grid {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 46rem;
+  margin-inline: auto;
+  gap: 1.25rem;
+}
+body.page-contact .contact-hero-copy { padding-block: 0; }
+body.page-contact .contact-hero-copy h1 { margin-block: .5rem; letter-spacing: -.025em; }
+body.page-contact .contact-hero-copy p { margin: 0; }
+body.page-contact .quote-form-shell,
+body.page-contact .quote-form-premium { border-radius: 16px; max-width: none; }
+body.page-contact .quote-form-premium :is(input:not([type="radio"],[type="checkbox"]), select, textarea) {
+  font-size: 1rem;
+  scroll-margin-block: 8rem;
+}
+body.page-contact .contact-support summary {
+  padding-block: 1rem;
+  cursor: pointer;
+  color: var(--zq-card);
+  font-weight: 700;
+}
+body.page-contact .contact-support .proof-grid { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1121px) {
+  body.page-contact .contact-hero-grid {
+    max-width: none;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    grid-template-rows: auto 1fr;
+    column-gap: 3rem;
+  }
+  body.page-contact .contact-hero-grid > .quote-form-shell { grid-area: 1 / 2 / 3 / 3; }
+}
+.error-shell nav a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .zqh .zqh-division-link span { transition: transform var(--zq-motion-fast) ease; }
   .zqh .zqh-division-link:is(:hover, :focus-visible) span { transform: translateX(3px); }
