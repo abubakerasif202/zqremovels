@@ -140,7 +140,16 @@ const route = (slug) => `/${slug}/`;
 const link = (href, text) => `<a href="${href}">${escape(text)}</a>`;
 const button = (href, text, variant = 'primary') =>
   `<a class="zq-v2-button zq-v2-button-${variant}" href="${href}">${escape(text)}</a>`;
+const calmServices = new Set([
+  'deceased-estate-clearance-adelaide',
+  'downsizing-services-adelaide',
+  'rental-property-clearance-adelaide',
+]);
 const serviceIconPaths = {
+  'rental-property-clearance-adelaide': 'M3 10 12 3l9 7v11H3z M9 21v-8h6v8',
+  'commercial-clearance-adelaide': 'M5 21V3h14v18z M9 7h1m4 0h1M9 11h1m4 0h1M10 21v-5h4v5',
+  'rubbish-removal-adelaide': 'M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7',
+  'pre-sale-property-clearance-adelaide': 'M14 10a5 5 0 1 0-4 4l7 7h4v-4z M7 7h1',
   'deceased-estate-clearance-adelaide': 'M6 3h9l4 4v14H6z M14 3v5h5 M9 12h7 M9 16h7',
   'downsizing-services-adelaide': 'M4 6h16v14H4z M3 3h18v3H3z M9 12h6 M12 9v6',
   'furniture-disposal-adelaide': 'M5 12V8a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v4 M5 18H3v-5a2 2 0 0 1 4 0v1h10v-1a2 2 0 0 1 4 0v5h-2 M5 18h14 M5 18v2 M19 18v2',
@@ -148,7 +157,7 @@ const serviceIconPaths = {
 };
 const serviceCards = (entries = services) => entries.map(([slug, name, tagline]) => {
   const path = serviceIconPaths[slug] || 'M4 4h16v16H4z M8 12h8m-4-4v8';
-  const icon = `<span class="zqh-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"></path></svg></span>`;
+  const icon = `<span class="zqh-icon" data-service="${escape(slug)}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"></path></svg></span>`;
   return `<article class="zqh-service-card clearance-card">${icon}<h3><a href="${route(slug)}">${escape(name)}</a></h3><p>${escape(tagline)}</p></article>`;
 }).join('');
 
@@ -199,7 +208,7 @@ function definition(slug, label, description, body) {
     output: `${slug}/index.html`, layout: 'clearance', clearanceLabel: label,
     title: slug === pricingSlug ? label : `${serviceDetails[slug]?.title || label} | ZQ Property Clearance`,
     description, canonical, robots: 'noindex,nofollow', themeColor: '#0a1926',
-    ...(body ? { contentHtml: `<main id="main-content" class="zqh clearance-main">${body}</main>` }
+    ...(body ? { contentHtml: `<main id="main-content" class="zqh clearance-main"${calmServices.has(slug) ? ' data-calm' : ''}>${body}</main>` }
       : { contentFile: 'content/clearance/quote.html' }),
   };
 }

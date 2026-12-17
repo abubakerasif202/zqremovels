@@ -358,7 +358,7 @@ test.describe('without JavaScript', () => {
 
 test('clearance links select the requested service and invalid parameters fall back to a blank choice', async ({ page }) => {
   for (const [slug, service] of [
-    ['property-clearance-adelaide', 'full'],
+    ['property-clearance-adelaide', ''],
     ['deceased-estate-clearance-adelaide', 'estate'],
     ['downsizing-services-adelaide', 'downsizing'],
     ['furniture-disposal-adelaide', 'furniture'],
@@ -369,7 +369,7 @@ test('clearance links select the requested service and invalid parameters fall b
     ['pre-sale-property-clearance-adelaide', 'pre-sale'],
   ]) {
     await page.goto('/' + slug + '/');
-    const href = '/get-clearance-quote/?service=' + service;
+    const href = service ? '/get-clearance-quote/?service=' + service : '/get-clearance-quote/';
     await expect(page.locator('main .clearance-hero').getByRole('link', { name: 'View the enquiry walkthrough' })).toHaveAttribute('href', href);
     await page.goto(href);
     await expect(page.getByRole('combobox', { name: 'Clearance type' })).toHaveValue(service);
@@ -445,8 +445,8 @@ test('home makes house clearance visible early and keeps the moving quote separa
   await expect(heroImage).toHaveAttribute('height', '640');
   await expect(heroImage).not.toHaveAttribute('fetchpriority', 'high');
   await expect(hero.getByText('Clearance preview — online enquiries are not sent.')).toBeVisible();
-  await expect(hero.getByRole('link', { name: 'Preview the clearance enquiry' })).toHaveAttribute('href', '/get-clearance-quote/?service=full');
-  await expect(hero.getByRole('link', { name: 'Get a Moving Quote' })).toHaveAttribute('href', '#quote-form');
+  await expect(hero.getByRole('link', { name: 'Preview the clearance enquiry' })).toHaveAttribute('href', '/get-clearance-quote/');
+  await expect(hero.getByRole('link', { name: 'Get a Moving Quote' })).toHaveAttribute('href', '/contact-us/#quote-form');
   const earlySections = page.locator('main > section');
   await expect(earlySections.nth(2)).toHaveAttribute('id', 'property-clearance');
   if ((page.viewportSize()?.width ?? 0) <= 1100) {
@@ -460,7 +460,7 @@ test('home makes house clearance visible early and keeps the moving quote separa
   await expect(section.getByText(/hourly-rate quotation/)).toHaveCount(0);
   await expect(section.locator('a[data-lead-event]')).toHaveCount(0);
   await expect(section.getByRole('heading', { level: 3 })).toHaveCount(6);
-  await expect(section.getByRole('link', { name: 'Preview the clearance enquiry' })).toHaveAttribute('href', '/get-clearance-quote/?service=full');
+  await expect(section.getByRole('link', { name: 'Preview the clearance enquiry' })).toHaveAttribute('href', '/get-clearance-quote/');
   const nav = await openClearanceNavigation(page);
   await expect(nav.getByRole('link')).toHaveCount(12);
   await expect(nav.locator('a[href="/property-clearance-adelaide/"]')).toHaveCount(1);
@@ -507,6 +507,11 @@ test('all clearance routes remain usable, canonical and noindex at representativ
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
       await expect(page.locator('header.zq-site-navigation')).toHaveCount(1);
       await expect(page.getByRole('contentinfo')).toHaveCount(1);
+      if (['deceased-estate-clearance-adelaide', 'downsizing-services-adelaide', 'rental-property-clearance-adelaide'].includes(slug)) {
+        const action = page.locator('main[data-calm] .clearance-hero .zq-v2-button').first();
+        await expect(action).toHaveCSS('background-color', 'rgb(246, 248, 241)');
+        await expect(action).toHaveCSS('animation-name', 'none');
+      }
       const clearanceNav = await openClearanceNavigation(page);
       await expect(clearanceNav.getByRole('link', { name: 'All clearance services', exact: true }))
         .toHaveAttribute('href', '/property-clearance-adelaide/');

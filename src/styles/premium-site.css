@@ -12775,7 +12775,7 @@ body.page-clearance .zqh {
 .zqh .clearance-reference-links a {
   display: inline-flex;
   align-items: center;
-  min-height: 24px;
+  min-height: 44px;
   color: inherit;
   text-decoration: underline;
   text-underline-offset: .2em;
@@ -12785,7 +12785,60 @@ body.page-clearance .zqh {
 .zqh .clearance-preview-note + nav { margin-top: .25rem; }
 
 .zqh :is(.clearance-hero, .clearance-launch) .zqh-eyebrow { color: var(--zq-brand-lime); }
-.zqh .clearance-hero h1 { color: var(--zq-brand-paper); font-weight: 750; letter-spacing: -.045em; }
+body.page-clearance .clearance-main .zqh-section { padding-block: clamp(32px, 4vw, 56px); }
+.zqh .clearance-hero h1 { color: var(--zq-brand-paper); font-weight: 750; letter-spacing: -.025em; }
+body.page-clearance .clearance-main:not(.clearance-quote) .clearance-hero h1 {
+  color: var(--zq-card);
+  font: 750 clamp(36px, 5vw, 68px)/1.09 Inter, system-ui, sans-serif;
+  letter-spacing: -.025em;
+  text-wrap: balance;
+}
+body.page-clearance .clearance-main:not(.clearance-quote) h2 { font-size: clamp(28px, 3.5vw, 46px); letter-spacing: -.02em; }
+.clearance-main .clearance-section h3 { margin-block: 1.5rem .5rem; }
+.clearance-main .clearance-section .clearance-process > li > h3 { margin-block-start: 0; }
+.clearance-main .clearance-section .container > h3 + p { margin-top: .5rem; }
+.clearance-main .clearance-section .container > p { max-width: 65ch; }
+.clearance-main .clearance-section .container > p + p { margin-top: .75rem; }
+.clearance-main .clearance-section .container > p:has(> .zq-v2-button:only-child) { margin-top: 0; }
+@media (min-width: 1024px) {
+  .clearance-main .clearance-section .container:has(> h3):not(:has(.zqh-service-grid,figure,table,form)) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr);
+    column-gap: 6%;
+    align-items: start;
+  }
+  .clearance-main .clearance-section .container > :not(h2) { grid-column: 2; }
+}
+body.page-clearance .clearance-main[data-calm] {
+  --zq-brand-lime: var(--zq-canvas);
+  --zqh-orange: var(--zq-canvas);
+  --zqh-orange-hover: var(--zq-card);
+}
+:root body.page-clearance:has([data-calm]) { --zq-brand-lime: var(--zq-canvas); --zq-neon: var(--zq-canvas); --zq-neon-hover: var(--zq-card); }
+body.page-clearance:has([data-calm]) .sticky-mobile-cta .button-primary {
+  color: var(--zq-navy-950) !important;
+  background: var(--zq-canvas) !important;
+  border-color: currentColor !important;
+}
+body.page-clearance:has([data-calm]) *,
+body.page-clearance:has([data-calm]) *::before,
+body.page-clearance:has([data-calm]) *::after {
+  animation: none !important;
+  transition: none !important;
+}
+body.page-clearance #main-content[data-calm] .zq-v2-button {
+  background: var(--zq-navy-900) !important;
+  color: var(--zq-card) !important;
+  border: 2px solid currentColor !important;
+}
+body.page-clearance #main-content[data-calm] .zqh-dark .zq-v2-button {
+  color: var(--zq-navy-950) !important;
+  background: var(--zq-canvas) !important;
+}
+.clearance-main[data-calm] .zq-v2-button:is(:hover,:focus-visible) { text-decoration: underline; }
+.clearance-main .clearance-section :is(.clearance-scope,.clearance-costs) h3 { margin-top: 0; }
+.clearance-main .clearance-section .clearance-scope p { line-height: 1.55; }
+.clearance-main .clearance-inline-links a { display: inline-flex; align-items: center; min-height: 44px; }
 body.page-clearance .zqh .zq-v2-button {
   border-radius: var(--zq-control-radius);
   box-shadow: none !important;
@@ -12836,7 +12889,7 @@ body.page-home .zqh .clearance-home-cards .clearance-card h3 a {
 .zqh .clearance-section + .clearance-section { border-top: 1px solid var(--zqh-line); }
 .zqh .clearance-section h2 { margin-bottom: 1rem; }
 body.page-clearance .zqh :is(.clearance-section, .clearance-form-shell) :is(p, li, dd) { color: var(--zqh-ink); }
-.zqh .clearance-section .container > p { max-width: 68ch; }
+
 .zqh .clearance-section .container > * + p { margin-top: 1rem; }
 .zqh .clearance-section :is(p + .zqh-service-grid, .zq-v2-button) { margin-top: 1rem; }
 .zqh .clearance-section ol:not(.zqh-steps) { list-style: decimal; padding-inline-start: 1.5rem; margin-block: 1rem; }
@@ -12846,7 +12899,27 @@ body.page-clearance .zqh :is(.clearance-section, .clearance-form-shell) :is(p, l
   text-decoration: underline;
   text-underline-offset: .2em;
 }
-.zqh .clearance-card { grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto 1fr; }
+.clearance-main .zqh-service-grid .clearance-card {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  gap: 4px 12px;
+  min-height: 0;
+  padding: clamp(14px, 1.6vw, 24px);
+  border-radius: 16px;
+  align-items: start;
+}
+.clearance-main .clearance-card .zqh-icon {
+  grid-row: 1 / 3;
+  width: 44px;
+  height: 44px;
+  color: var(--zq-navy-950);
+  background: var(--zq-canvas);
+}
+.clearance-main:not([data-calm]) .clearance-card :is([data-service="garage-clearance-adelaide"],[data-service="furniture-disposal-adelaide"]) { background: var(--zq-coral-soft); }
+.clearance-main .zqh-service-grid .clearance-card :is(h3,p) { grid-column: 2; margin: 0; }
+.clearance-main .clearance-card h3 a { display: flex; min-height: 44px; align-items: center; }
+.clearance-main .clearance-card:focus-within { outline: 3px solid var(--zq-navy-900); outline-offset: 2px; }
 .zqh .clearance-card h3 a { color: var(--zqh-heading); font-size: inherit; text-transform: none; }
 .zqh .clearance-card h3 a:is(:hover, :focus-visible) { text-decoration: underline; }
 .zqh .clearance-process > li p { margin-top: .5rem; }
@@ -12863,7 +12936,7 @@ body.page-clearance .zqh :is(.clearance-section, .clearance-form-shell) :is(p, l
   }
 }
 .zqh .clearance-inline-links { display: flex; flex-wrap: wrap; gap: .75rem 1rem; }
-.zqh .clearance-inline-links a { min-height: 24px; }
+
 
 .zqh :is(.clearance-scope, .clearance-costs, .clearance-project-pair, .clearance-fields) {
   display: grid;
@@ -13385,10 +13458,13 @@ body .zq-ticker :is(p, span) { color: #071421; }
 }
 
 /* Planner links sit directly on the light page canvas, outside a panel. */
-:is(.page-service-local, .page-suburb) main > .planning-context :is(h2, p, a) {
+:is(.page-service-local, .page-suburb, .page-clearance) main > .planning-context :is(h2, p, a) {
   color: var(--zq-v2-ink, #20374b);
 }
 
+.page-clearance main > .planning-context { padding-block: 2rem; border-top: 1px solid var(--zqh-line); }
+.page-clearance main > .planning-context p { margin-block: .75rem; max-width: 65ch; }
+.page-clearance main > .planning-context a { display: inline-flex; align-items: center; min-height: 44px; }
 main > .planning-context a {
   text-decoration: underline;
   text-underline-offset: 0.18em;
