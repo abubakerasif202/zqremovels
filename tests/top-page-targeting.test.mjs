@@ -41,10 +41,11 @@ test('homepage keeps Adelaide positioning, search intent and visible published r
   assert.match(h1(html), /Removalists Adelaide/i);
   const lead = strip(html.match(/<p class="zqh-lead">([\s\S]*?)<\/p>/i)?.[1] ?? '');
   assert.match(lead, /Adelaide removalists/i);
-  const pricing = strip(html.match(/<p class="zqh-pricing-note">([\s\S]*?)<\/p>/i)?.[1] ?? '');
-  // GST-inclusive rate first, ex-GST rate labelled (owner-confirmed 2026-11-30); the note now lists all three packages.
-  assert.match(pricing, /\$71\.50 per 30 minutes inc GST \(\$65 ex GST\)/);
-  assert.match(pricing, /\$82\.50 per 30 minutes inc GST \(\$75 ex GST\)/);
+  const pricing = strip(html.match(/<section id="truck-selection"[\s\S]*?<\/section>/i)?.[0] ?? '');
+  // Compare the three GST-inclusive rates and labelled ex-GST amounts at the point of choice.
+  assert.match(pricing, /\$71\.50 \/ 30 MIN INC GST \$65 ex GST/);
+  assert.match(pricing, /\$82\.50 \/ 30 MIN INC GST \$75 ex GST/);
+  assert.doesNotMatch(html, /Published rates: small truck|Published local rates: small truck/);
   assert.match(pricing, /\$97\.90 per 30 minutes inc GST \(\$89 ex GST\)/);
   assert.match(pricing, /3-hour minimum \+ 1-hour call-out fee/);
   assert.ok(hasLink(html, '/office-removals-adelaide/'), 'homepage must link to the office page');
