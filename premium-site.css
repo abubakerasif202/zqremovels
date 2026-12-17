@@ -13177,6 +13177,34 @@ body.page-home .zqh .zqh-faq-list details[open] > summary::after { transform: ro
 .page-home .zqh .suburb-tab svg { display: none; }
 .page-home .zqh .suburb-tab.is-active svg { display: inline-block; vertical-align: middle; margin-right: .35rem; }
 
+.quote-progress .quote-road { display: grid; padding-top: 20px; }
+.quote-road > * { grid-area: 1 / 1; }
+.quote-road > div { margin-right: 44px; transform: translateX(var(--distance, 0%)); }
+.quote-road svg { display: block; position: absolute; bottom: 3px; width: 44px; height: 22px; }
+.zqh .calc-preview { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; }
+.zqh .calc-preview svg { flex: 0 1 132px; width: 132px; height: 66px; }
+.zqh .calc-preview p { flex: 1 1 150px; margin: 0; color: var(--zq-ink); font-size: 1rem; line-height: 1.5; }
+.calc-load { transform-origin: left center; transform-box: fill-box; }
+.zqh .calc-empty :is(.calc-meter-row, .calc-bar-wrap, .calc-price-details, .calc-total-range, .calc-total-label) { display: none; }
+.zqh .calc-empty .calc-preview { margin-bottom: 0; }
+.zqh .calc-bar-fill { transform-origin: left; }
+.zqh .calc-item-row { flex-wrap: wrap; }
+.zqh .hero-truck-card input:checked + .hero-truck-surface { outline: 2px solid var(--zq-navy-950); outline-offset: 2px; }
+.zqh .hero-truck-card input:focus-visible + .hero-truck-surface { outline: 3px solid var(--zq-lime-text); outline-offset: 5px; }
+@media (prefers-reduced-motion: no-preference) {
+  .quote-road > div, .calc-load, .zqh .calc-bar-fill { transition: transform 240ms ease-out; }
+  .calc-cargo path:first-child { animation: zq-load-in 240ms ease-out; }
+  .zqh .hero-truck-card input:checked + .hero-truck-surface { animation: zq-settle 260ms ease-out; }
+}
+@keyframes zq-load-in {
+  from { opacity: 0; transform: translate(18px, 20px); }
+  to { opacity: 1; transform: translate(42px, 46px); }
+}
+@keyframes zq-settle {
+  40% { transform: translateY(3px); }
+  75% { transform: translateY(-2px); }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .zqh .zqh-division-link span { transition: transform var(--zq-motion-fast) ease; }
   .zqh .zqh-division-link:is(:hover, :focus-visible) span { transform: translateX(3px); }
