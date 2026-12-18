@@ -158,7 +158,7 @@
   transition: top 0.3s ease;
 }
 
-.skip-link:focus {
+.skip-link:focus-visible {
   top: 1rem;
 }
 
@@ -12347,12 +12347,12 @@ body.page-home .zqh .zqh-review-motion input:focus-visible { outline: 3px solid 
 
 /* Shared navigation and mobile contact controls. */
 :root {
-  --zq-brand-navy: #0a1926;
-  --zq-brand-surface: #10283b;
-  --zq-brand-lime: #b7f51b;
-  --zq-brand-paper: #f5f7f2;
-  --zq-brand-muted: #526473;
-  --zq-control-radius: 8px;
+  --zq-brand-navy: var(--zq-navy-950);
+  --zq-brand-surface: var(--zq-navy-800);
+  --zq-brand-lime: var(--zq-lime);
+  --zq-brand-paper: var(--zq-canvas);
+  --zq-brand-muted: var(--zq-ink-soft);
+  --zq-control-radius: 10px;
   --zq-control-size: 44px;
   --zq-header-height: 88px;
   --zq-floating-space: calc(72px + env(safe-area-inset-bottom, 0px));
@@ -12380,7 +12380,7 @@ html body .zq-site-navigation .header-main {
   padding: 0;
 }
 
-html body .zq-site-navigation .brand { flex: 0 0 auto; max-width: none; }
+html body .zq-site-navigation .brand { flex: 0 0 auto; max-width: none; min-width: var(--zq-control-size); min-height: var(--zq-control-size); }
 html body .zq-site-navigation .brand-mark-logo { flex: 0 0 40px; }
 html body .zq-site-navigation .brand-copy strong { color: var(--zq-brand-paper); font-size: 18px; }
 html body .zq-site-navigation .desktop-nav { display: flex; flex-wrap: nowrap; gap: 2px; }
@@ -12547,7 +12547,7 @@ html body .zq-site-navigation .mobile-nav { display: none; }
 }
 
 @media (max-width: 575px) {
-  html body .zq-site-navigation.header-with-clearance .header-main { gap: 8px; }
+  html body .zq-site-navigation.header-with-clearance .header-main { gap: 4px; }
   .zq-site-navigation.header-with-clearance .brand-copy { display: none; }
   html body .zq-site-navigation .clearance-mobile-shortcuts a { padding-inline: 4px; font-size: .75rem; }
 }
