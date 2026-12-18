@@ -12,7 +12,7 @@ Resume rule: read this file first; do not redo items marked DONE.
 | 14A | GA4 conversion tracking audit | DONE (audit + validation-error event); clearance tracking BLOCKED on owner evidence; generate_lead→GA4 is open PR #162 |
 | 14B | Structured data audit + validator | DONE (1 live error, /house-clearance-prices-adelaide/ lacks any business reference; fix scheduled in 14E) |
 | 14C | Internal link graph | DONE (audit + crawler + 22 regression tests); no moving-page edits; clearance links deferred to 14E |
-| 14D | Competitor intelligence | NOT STARTED |
+| 14D | Competitor intelligence | DONE with stated limits (5 of 16 SERPs, no paid-ad data) |
 | 14E | Clearance growth | NOT STARTED |
 | 14F | Local SEO / GBP | NOT STARTED |
 | 14G | Lighthouse / CWV | NOT STARTED |
@@ -52,7 +52,20 @@ Resume rule: read this file first; do not redo items marked DONE.
 - Weak spots are clearance pages (3 to 6 contextual referrers) and Adelaide Hills (4). Before-snapshot: internal-link-graph-clearance-before.csv (preview build matches live).
 - Tests: tests/phase14-internal-links.test.mjs (22 pass).
 
-## Next actions
+## 14D result
+
+- competitor-analysis.md. ZQ is not in the top 9/10 for any of 5 queries, nor in Maps top 10 for house clearance. Clearance competitors publish no prices; ZQ's $140 fee is an edge. houseclearances.com.au and houseclearanceco.com.au recur.
+- Spent ## Next actions
 
 1. 14D: competitor research (web search), gap matrix.
 2. 14E: clearance links + schema fix (house-clearance-prices has no business reference; add full MovingCompany to clearance layout) + form review; re-crawl preview and compare to the before CSV.
+.060 of CrakSEO prepaid credits (balance about ## Next actions
+
+1. 14D: competitor research (web search), gap matrix.
+2. 14E: clearance links + schema fix (house-clearance-prices has no business reference; add full MovingCompany to clearance layout) + form review; re-crawl preview and compare to the before CSV.
+.07 left); OpenSEO has 2 credits. Remaining 11 keyword SERPs not run.
+- Corrected my own unsupported claim: photo quoting is NOT offered (privatePhotos gate); removed from doc.
+
+## Next actions
+
+1. 14E: clearance generator (site-src/data/clearance-pages.mjs): contextual links, schema (full MovingCompany + fix house-clearance-prices), form review for clearance enquiries; compare to internal-link-graph-clearance-before.csv.
