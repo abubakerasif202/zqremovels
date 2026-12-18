@@ -42,3 +42,7 @@ Verified after the change (live):
 
 Remaining: resubmit `https://zqremovals.au/legacy-sitemap.xml` in Search Console (owner action, not done here); the single two-hop path needs a direct rule in `vercel.json`.
 Rollback: `vercel api /v9/projects/prj_6vIhorJ04HTaDOn6oOSHNsezQ4Oh/domains/zqremovals.au -X PATCH -F redirect=zqremovalsadelaide.com.au -F redirectStatusCode=308` (same for `www.zqremovals.au`).
+## Production commit and residual two-hop path (2026-12-18)
+- Production (deployment dpl_2P3pJkgky43ryZUu4uAWtz8kvXb4, READY) runs main commit b0c4d71 (PR #195), identical to origin/main and to this branch's base.
+- Residual: `/adelaide-moving-guides/moving-house-checklist-adelaide` (no trailing slash) still takes two hops on the legacy host: Vercel's trailing-slash normalisation (`trailingSlash: true`) redirects on the same host first, before the config rule at `vercel.json` (rule exists and is tested in `tests/migration-recovery.test.mjs`). The path exists on the new site, so the normalisation applies. A config change cannot reorder this platform step; left as 223/224 direct, 1/224 two-hop, no loss of equity.
+- Search Console: legacy sitemap resubmitted 2026-12-18 11:09 UTC, errors 0, warnings 0, 224 submitted.
