@@ -42,3 +42,9 @@ Resume rule: read this file first; do not redo items marked DONE.
 1. Contextual links between clearance pages (estate page owns estate queries).
 2. Suburb pass: Unley Park, Medindie, Toorak Gardens, Hyde Park, Malvern, Salisbury.
 3. Internal-link graph, schema, sitemap tests, conversion tracking, full test run, rollback-plan.md, final-report.md.
+
+## Update after clearance and suburb work
+- DONE: $140 disposal fee (every job, GST included) on /house-clearance-prices-adelaide/ only, with tests. Contextual estate links already existed (regression test added).
+- DONE: suburb review (suburb-optimisation-report.md), Medindie/Toorak Gardens descriptions, rollback-plan.md, test-results.md.
+- Node suite 836/836 pass; seo:validate pass.
+- NOT DONE: Playwright/Lighthouse/a11y, GA4 conversion audit, schema audit, competitor research, preview deploy.
