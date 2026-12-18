@@ -273,6 +273,13 @@ export function trackFormSuccess(formName = "quote_form", leadId = "", onQueued)
     eventCallback: () => { clearAcceptedQuoteKeys(); if (onQueued) onQueued(); },
     ...(onQueued ? { eventTimeout: 1500 } : {}),
   });
+  // The published GTM container forwards only the Ads conversion, so GA4 never saw accepted leads.
+  // Send the lead to GA4 directly, as phone and email clicks are; analytics consent gates it and the
+  // receipt check above keeps it to one event per accepted submission. Do not add a GA4 tag for
+  // generate_lead in GTM as well, or GA4 will count each lead twice.
+  sendContactToGa("generate_lead", {
+    lead_type: "removal_quote", form_name: "quote_form", source_form: formName, lead_id: leadId,
+  });
   return true;
 }
 
