@@ -55,17 +55,12 @@ Resume rule: read this file first; do not redo items marked DONE.
 ## 14D result
 
 - competitor-analysis.md. ZQ is not in the top 9/10 for any of 5 queries, nor in Maps top 10 for house clearance. Clearance competitors publish no prices; ZQ's $140 fee is an edge. houseclearances.com.au and houseclearanceco.com.au recur.
-- Spent ## Next actions
+- Spent ## 14E result
 
-1. 14D: competitor research (web search), gap matrix.
-2. 14E: clearance links + schema fix (house-clearance-prices has no business reference; add full MovingCompany to clearance layout) + form review; re-crawl preview and compare to the before CSV.
-.060 of CrakSEO prepaid credits (balance about ## Next actions
-
-1. 14D: competitor research (web search), gap matrix.
-2. 14E: clearance links + schema fix (house-clearance-prices has no business reference; add full MovingCompany to clearance layout) + form review; re-crawl preview and compare to the before CSV.
-.07 left); OpenSEO has 2 credits. Remaining 11 keyword SERPs not run.
-- Corrected my own unsupported claim: photo quoting is NOT offered (privatePhotos gate); removed from doc.
+- clearance-growth.md. Generator edits in site-src/data/clearance-pages.mjs: WebPage publisher reference on the pricing guide (fixes the only live validator error once deployed), shared businessReference(), extra contextual links. Estate 4 to 6, commercial 3 to 6, pre-sale 3 to 6, rental 5 to 6 contextual referrers.
+- tests/phase14-clearance-growth.test.mjs: 8 pass; 3 fail on the previous generator. Related suites 131 tests, 0 failed.
+- Left alone on purpose: breadcrumbs (pinned by clearance-launch test), estate related cards (pinned by clearance-content-phase2 test), moving-page links, clearance analytics (would switch clearance pages off).
 
 ## Next actions
 
-1. 14E: clearance generator (site-src/data/clearance-pages.mjs): contextual links, schema (full MovingCompany + fix house-clearance-prices), form review for clearance enquiries; compare to internal-link-graph-clearance-before.csv.
+1. 14F: local-authority.md and gbp-content-drafts.md (drafts only, nothing published).
