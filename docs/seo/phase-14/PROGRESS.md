@@ -61,6 +61,12 @@ Resume rule: read this file first; do not redo items marked DONE.
 - tests/phase14-clearance-growth.test.mjs: 8 pass; 3 fail on the previous generator. Related suites 131 tests, 0 failed.
 - Left alone on purpose: breadcrumbs (pinned by clearance-launch test), estate related cards (pinned by clearance-content-phase2 test), moving-page links, clearance analytics (would switch clearance pages off).
 
+## 14F result
+
+- local-authority.md: GBP consistency checklist (hours conflict 7am-7pm vs 24/7, legacy quote link, stale $75 description, address decision) from the 2026-11-30 read; live GBP could not be re-read (no browser for browse tool, CrakSEO supplier error). 7 directory or association options with URLs and stated costs.
+- gbp-content-drafts.md: 4 clearance, 2 residential, 2 commercial posts, review request and response templates. All linked routes HTTP 200 on 2026-12-19.
+- Owner approval needed before anything is posted or any listing is created.
+
 ## Next actions
 
-1. 14F: local-authority.md and gbp-content-drafts.md (drafts only, nothing published).
+1. 14G: Lighthouse on 10 pages, mobile and desktop, multiple runs, medians.

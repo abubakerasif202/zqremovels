@@ -53,7 +53,7 @@ Source: `internal-link-graph-clearance-before.csv` and `internal-link-graph-clea
 - **Clearance analytics.** Blocked on owner evidence (`consentedAnalytics`). Turning it on, or adding tags to the clearance layout, would switch the live clearance pages off. Draft PR #165 prepares this; it is not merged.
 - **Real job photos.** The gallery renders only owner-approved photo pairs; none exist. Competitors show 20 to 60 images. Needs owner-supplied material.
 - **Photo-based quoting.** Not offered (capability gated). Nothing on the site claims it.
-- **Live verification.** Three clearance routes returned 200 on 2026-12-19. The new links and schema reach production only after deploy, so live numbers are not yet measured.
+- **Live verification.** All 13 clearance routes (10 indexable, 3 utility) returned 200 on 2026-12-19. The new links and schema reach production only after deploy, so live numbers are not yet measured.
 
 ## Tests
 
