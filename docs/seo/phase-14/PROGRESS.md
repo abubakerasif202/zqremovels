@@ -17,7 +17,7 @@ Resume rule: read this file first; do not redo items marked DONE.
 | 14F | Local SEO / GBP | NOT STARTED |
 | 14G | Lighthouse / CWV | NOT STARTED |
 | 14H | Mobile UX / conversion QA | NOT STARTED |
-| 14I | Search Console monitoring | NOT STARTED |
+| 14I | Search Console monitoring | DONE (baseline only; no gains claimable before 25 Dec) |
 | 14J | Regression infrastructure | NOT STARTED |
 
 ## Confirmed facts (2026-12-19)
