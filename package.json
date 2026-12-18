@@ -15,6 +15,7 @@
     "test": "node scripts/quote-api-smoke.mjs && node scripts/run-node-tests.mjs",
     "test:quote-api": "node scripts/quote-api-smoke.mjs",
     "test:visual-mobile": "playwright test tests/mobile-seo-visual.spec.ts",
+    "test:mobile-qa": "playwright test -c playwright.phase14.config.ts",
     "test:cross-browser": "playwright test --config=playwright.cross-browser.config.ts",
     "test:cross-browser:quick": "playwright test --config=playwright.cross-browser.config.ts tests/cross-browser.spec.ts",
     "lhci": "node scripts/lighthouse-audit.mjs",
