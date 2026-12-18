@@ -342,7 +342,8 @@ ${faq('Do you buy furniture or sell items for us?', 'No. ZQ does not buy or sell
 <div><dt>Contents and weight</dt><dd>A few pieces are different from several dense rooms or an adjoining shed. Note bulky, heavy or unusually dense items separately.</dd></div>
 <div><dt>Crew, labour and vehicle</dt><dd>The amount to sort, dismantle, carry and load determines the labour time and number of workers. The vehicle depends on volume, weight and where it can safely load.</dd></div>
 <div><dt>Access and handling</dt><dd>Stairs, a booked service lift or a long carry to the truck can change the work even when two homes hold similar contents.</dd></div>
-<div><dt>Travel and disposal fees</dt><dd>Tell us the property suburb and where retained items need to go. Travel, the material type and volume, tipping fees and any special handling can affect the total. A tipping fee is only one part of the clearance cost.</dd></div>
+<div><dt>Disposal fee</dt><dd>Every clearance job carries a $140 disposal (dump) fee, GST included. Labour, travel and any special handling are assessed for your job and set out in the written quote.</dd></div>
+<div><dt>Travel and destinations</dt><dd>Tell us the property suburb and where retained items need to go. Travel, the material type and volume and any special handling are assessed for your job.</dd></div>
 <div><dt>Sorting and retained belongings</dt><dd>Clearing an agreed room is different from sorting mixed belongings and keeping documents, furniture or keepsakes separate.</dd></div>
 <div><dt>Destinations and add-ons</dt><dd>Item type and acceptance rules can affect disposal. Donating usable items costs nothing extra. Cleaning and storage are optional add-ons listed in the written quote.</dd></div>
 </dl>`),
