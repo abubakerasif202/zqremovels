@@ -1,14 +1,19 @@
 import { consumeBrief, pendingBrief, readBrowserStorage } from './site-src/resources/brief-transfer.mjs';
 
-const form = document.querySelector('[data-clearance-enquiry]');
-
-if (form instanceof HTMLFormElement) {
+export function initClearanceQuote(form, { search = location.search, beginAcceptedTracking } = {}) {
   const status = form.querySelector('[data-clearance-status]');
   const confirmation = form.parentElement.querySelector('[data-clearance-confirmation]');
   const endpoint = form.getAttribute('action');
-  const query = new URLSearchParams(location.search);
+  const query = new URLSearchParams(search);
   const service = form.elements.namedItem('service');
   const requestedServices = query.getAll('service');
+
+  const requiredDate = form.elements.namedItem('requiredDate');
+  if (requiredDate && !requiredDate.min && (typeof HTMLInputElement === 'undefined' || requiredDate instanceof HTMLInputElement)) {
+    const today = new Date();
+    today.setMinutes(today.getMinutes() - today.getTimezoneOffset());
+    requiredDate.min = today.toISOString().slice(0, 10);
+  }
 
   if (!service.value && requestedServices.length === 1 &&
       Array.from(service.options).some(option => option.value && option.value === requestedServices[0])) {
@@ -21,7 +26,7 @@ if (form instanceof HTMLFormElement) {
   }
 
   const notes = form.elements.namedItem('notes');
-  if (query.get('planner') === 'clearance' && notes instanceof HTMLTextAreaElement) {
+  if (query.get('planner') === 'clearance' && notes && (typeof HTMLTextAreaElement === 'undefined' || notes instanceof HTMLTextAreaElement)) {
     const storage = readBrowserStorage('sessionStorage');
     if (pendingBrief(storage, 'clearance')) {
       const result = notes.disabled
@@ -57,6 +62,13 @@ if (form instanceof HTMLFormElement) {
     submit.disabled = true;
     status.textContent = 'Sending your clearance request…';
 
+    let recordAcceptance;
+    try {
+      recordAcceptance = beginAcceptedTracking?.(payload.service);
+    } catch {
+      // Optional event hooks must not interrupt provider delivery.
+    }
+
     try {
       const response = await fetch(endpoint, {
         method: 'POST',
@@ -81,5 +93,19 @@ if (form instanceof HTMLFormElement) {
     form.hidden = true;
     confirmation.hidden = false;
     confirmation.focus();
+
+    if (!recordAcceptance) return;
+    try {
+      void Promise.resolve(recordAcceptance()).catch(() => {
+        // Delivery errors must not affect a confirmed enquiry.
+      });
+    } catch {
+      // Consent could be unavailable; the confirmed enquiry still stands.
+    }
   });
+}
+
+const form = globalThis.document?.querySelector('[data-clearance-enquiry]');
+if (form && (typeof HTMLFormElement === 'undefined' || form instanceof HTMLFormElement)) {
+  initClearanceQuote(form);
 }
