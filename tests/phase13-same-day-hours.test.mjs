@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 // availability. No guarantee, no cut-off time and no surcharge may be published.
 const html = readFileSync('site-dist/same-day-removalists-adelaide/index.html', 'utf8');
 const main = html.match(/<main[\s\S]*?<\/main>/)?.[0] ?? '';
-const text = main.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+const text = main.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 
 test('same-day page body states 24/7 enquiries including weekends and after hours', () => {
   assert.match(text, /weekend/i);
