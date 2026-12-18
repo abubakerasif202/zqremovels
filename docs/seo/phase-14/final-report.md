@@ -33,4 +33,4 @@ Date: 2026-12-19. Branch `seo/phase-14-authority-growth` (9 commits ahead of `or
 
 ## Deployment readiness
 
-Ready for review. The branch builds, passes validation and tests locally, and the shipped-code change is small (one analytics event and clearance schema and links). Production still runs a9e42b6. Rollback: see `rollback-plan.md` (known-good deployments `dpl_6tCHyMan5Eu9p9hhLYLvJAbaiLCK` and `dpl_2P3pJkgky43ryZUu4uAWtz8kvXb4`). A preview deployment has not been validated yet.
+Ready for review. The branch builds, passes validation and tests locally, and the shipped-code change is small (one analytics event and clearance schema and links). Production still runs a9e42b6. Rollback: see `rollback-plan.md` (known-good deployments `dpl_6tCHyMan5Eu9p9hhLYLvJAbaiLCK` and `dpl_2P3pJkgky43ryZUu4uAWtz8kvXb4`). PR #198 is open. CodeQL raised one high alert (double entity decoding in `tests/helpers/link-graph.mjs`); fixed in 5bc7aa6 and CodeQL now passes. The Vercel preview build completed; its pages were not inspected. The `lighthouse` CI job was still pending at the last check.
