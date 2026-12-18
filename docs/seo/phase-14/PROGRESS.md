@@ -13,12 +13,12 @@ Resume rule: read this file first; do not redo items marked DONE.
 | 14B | Structured data audit + validator | DONE (1 live error, /house-clearance-prices-adelaide/ lacks any business reference; fix scheduled in 14E) |
 | 14C | Internal link graph | DONE (audit + crawler + 22 regression tests); no moving-page edits; clearance links deferred to 14E |
 | 14D | Competitor intelligence | DONE with stated limits (5 of 16 SERPs, no paid-ad data) |
-| 14E | Clearance growth | NOT STARTED |
-| 14F | Local SEO / GBP | NOT STARTED |
-| 14G | Lighthouse / CWV | NOT STARTED |
-| 14H | Mobile UX / conversion QA | NOT STARTED |
+| 14E | Clearance growth | DONE (generator-level; homepage/nav/suburb links and clearance analytics deliberately not done) |
+| 14F | Local SEO / GBP | DONE as drafts only (nothing published; live GBP not re-read) |
+| 14G | Lighthouse / CWV | DONE (live baseline, 10 pages x 2 x 3 runs; no fixes needed; lab only) |
+| 14H | Mobile UX / conversion QA | DONE (6/6; calculator UI, Safari/Firefox not run) |
 | 14I | Search Console monitoring | DONE (baseline only; no gains claimable before 25 Dec) |
-| 14J | Regression infrastructure | NOT STARTED |
+| 14J | Regression infrastructure | DONE (npm test 880 tests, 0 failed; see regression-results.md) |
 
 ## Confirmed facts (2026-12-19)
 
