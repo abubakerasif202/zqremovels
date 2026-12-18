@@ -10,7 +10,7 @@ Resume rule: read this file first; do not redo items marked DONE.
 | 13A | Repo and production audit | PARTIAL: architecture and production host confirmed; see baseline-audit.md |
 | 13B | GSC integration | PARTIAL: properties, sitemaps, removalists-adelaide query-to-page, cannibalisation report pulled |
 | 13C | Legacy migration audit | DONE (audit): 224/224 resolve to 200; fix needs owner approval, see migration-report.md |
-| 13D | Removalists Adelaide | PARTIAL: cannibalisation NOT confirmed for this query (see baseline-audit.md) |
+| 13D | Removalists Adelaide | DONE (audit): no cannibalisation; home stays primary; see keyword-page-mapping.md |
 | 13E | Commercial pages | AUDITED: pages already comprehensive; see commercial-page-report.md; edits blocked on owner facts |
 | 13F-13O | Everything else | NOT STARTED |
 
@@ -30,3 +30,15 @@ Resume rule: read this file first; do not redo items marked DONE.
 1. Build `legacy-redirect-audit.csv` from `data/migration/legacy-paths.txt` (224 paths) by following each redirect.
 2. Pull query-to-page for the 13E commercial pages and 13G suburb pages.
 3. Add regression tests before each behavioural change.
+
+## Session log 2026-12-18
+- Production runs main b0c4d71 (matches this branch base). Legacy domain redirects removed; legacy sitemap resubmitted, 0 errors. 223/224 legacy URLs direct; 1 residual hop is Vercel trailing-slash normalisation.
+- DONE: same-day 24/7 conditional wording + test (tests/phase13-same-day-hours.test.mjs).
+- DONE: keyword-page-mapping.md with overlap verdicts.
+- Clearance pages are env-gated; build them locally with `node scripts/build-site.mjs --clearance-review` (output in node_modules/.cache/zq-clearance-preview; node_modules is a junction to the main checkout).
+- Missing facts, not published: $140 dump fee (applicability, GST, exceptions unverified).
+
+## Next
+1. Contextual links between clearance pages (estate page owns estate queries).
+2. Suburb pass: Unley Park, Medindie, Toorak Gardens, Hyde Park, Malvern, Salisbury.
+3. Internal-link graph, schema, sitemap tests, conversion tracking, full test run, rollback-plan.md, final-report.md.
