@@ -249,7 +249,8 @@ for (const [slug, heading] of Object.entries(improvedClearancePages)) {
   test(`/${slug}/ has distinct guidance, keeps the clearance quote path and shows no moving package rates`, () => {
     const page = clearancePages.get(slug);
     assert.ok(page, slug);
-    const text = visibleText(page.contentHtml);
+    // Owner decision 2026-12-18: the $140 disposal fee is the only price published on clearance pages.
+    const text = visibleText(page.contentHtml).replace(/\$140 disposal \(dump\) fee/g, '');
     assert.match(text, heading, slug);
     assert.match(page.contentHtml, /href="\/get-clearance-quote\/(?:\?[^"]*)?"/, slug);
     for (const pattern of householdRatePatterns) assert.doesNotMatch(text, pattern, slug);

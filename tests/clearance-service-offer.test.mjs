@@ -36,7 +36,11 @@ test('deceased estate page covers clean-up, donation and storage', () => {
 test('copy makes no price, tip-fee or named-charity claims for the new services', () => {
   for (const entry of pages) {
     const body = text(entry);
-    assert.doesNotMatch(body, /\$\s*\d/);
+    // Owner decision 2026-12-18: the $140 disposal fee is published on the pricing page only.
+    const priceCheckedBody = entry.output === 'house-clearance-prices-adelaide/index.html'
+      ? body.replace(/\$140 disposal \(dump\) fee/g, '')
+      : body;
+    assert.doesNotMatch(priceCheckedBody, /\$\s*\d/);
     assert.doesNotMatch(body, /tip fees? (?:included|free)|bond[- ]back guarantee|Vinnies|Salvos|Salvation Army/i);
   }
 });

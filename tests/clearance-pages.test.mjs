@@ -22,7 +22,8 @@ test('review routes have unique apex canonicals, no indexing or tariff promises,
     assert.equal(page.layout, 'clearance');
     const html = page.contentHtml || await readFile(new URL('../site-src/' + page.contentFile, import.meta.url), 'utf8');
     assert.equal((html.match(/<h1(?:\s|>)/gi) || []).length, 1);
-    assert.doesNotMatch(html, /\$\s*\d|free (?:quote|assessment)|\/contact-us\/#quote-form/i);
+    // Owner decision 2026-12-18: only the $140 disposal fee is published, on the pricing page.
+    assert.doesNotMatch(html.replace(/\$140 disposal \(dump\) fee/g, ''), /\$\s*\d|free (?:quote|assessment)|\/contact-us\/#quote-form/i);
     for (const [, route] of html.matchAll(/href="(\/[^"#?]+)(?:[#?][^"]*)?"/g)) {
       assert.ok(targets.has(route), 'unknown clearance route: ' + route);
     }
