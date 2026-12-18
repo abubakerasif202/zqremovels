@@ -31,3 +31,14 @@ Method: every path in `data/migration/legacy-paths.txt` (224, the same list serv
 4. Rollback: re-add the two domain redirects in Vercel settings.
 
 Not changed in this commit: no redirect, domain or Search Console setting was modified.
+
+## Update 2026-12-18 (owner-approved change applied)
+
+The owner approved removing the domain-level redirects. Done through the Vercel REST API (`PATCH /v9/projects/prj_6vIhorJ04HTaDOn6oOSHNsezQ4Oh/domains/{domain}` with `redirect: null`) for `zqremovals.au` and `www.zqremovals.au`. Previous state for rollback: both had `redirect: "zqremovalsadelaide.com.au"`, status 308.
+
+Verified after the change (live):
+- `/legacy-sitemap.xml` on both hosts: 200 `application/xml`, 224 `<loc>` entries (was 308 then 404).
+- Re-run of the 224-path audit: 223 resolve in one hop, 1 in two hops (see CSV `chain` flag); all final 200, no loops, no temporary redirects.
+
+Remaining: resubmit `https://zqremovals.au/legacy-sitemap.xml` in Search Console (owner action, not done here); the single two-hop path needs a direct rule in `vercel.json`.
+Rollback: `vercel api /v9/projects/prj_6vIhorJ04HTaDOn6oOSHNsezQ4Oh/domains/zqremovals.au -X PATCH -F redirect=zqremovalsadelaide.com.au -F redirectStatusCode=308` (same for `www.zqremovals.au`).
