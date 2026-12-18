@@ -20,6 +20,8 @@ test('generated pages use route-scoped, content-versioned stylesheets', async ()
   assert.match(contact, /href="\/premium-contact\.min\.css\?v=[a-f0-9]{12}"/);
   assert.match(general, /href="\/premium-site\.min\.css\?v=[a-f0-9]{12}"/);
 
+  // Let the hub introduction and stylesheet paint before competing for image bandwidth.
+  assert.match(hub, /<img[^>]*fetchpriority="low"[^>]*zq-local-premium\.webp/);
   assert.match(hub, /href="\/premium-adelaide-hub\.min\.css\?v=[a-f0-9]{12}"/);
   assert.doesNotMatch(hub, /href="\/premium-site\.min\.css/);
   for (const html of [contact, hub]) {
