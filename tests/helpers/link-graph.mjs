@@ -4,7 +4,9 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 
-const decode = (text) => text.replace(/&amp;/g, '&').replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+// Single pass, so an escaped entity such as "&amp;lt;" is decoded once and never twice.
+const ENTITIES = { '&amp;': '&', '&#39;': "'", '&apos;': "'", '&quot;': '"', '&nbsp;': ' ', '&lt;': '<', '&gt;': '>' };
+const decode = (text) => text.replace(/&(?:amp|#39|apos|quot|nbsp|lt|gt);/g, (entity) => ENTITIES[entity]);
 const attr = (attrs, name) => {
   const m = new RegExp(`\\b${name}\\s*=\\s*("([^"]*)"|'([^']*)')`, 'i').exec(attrs);
   return m ? decode(m[2] ?? m[3]) : undefined;

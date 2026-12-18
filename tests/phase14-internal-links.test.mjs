@@ -110,3 +110,10 @@ test('the homepage reaches every indexable page within two clicks', () => {
   const deep = report.summary.filter((r) => r.indexable && (r.depth === null || r.depth > 2));
   assert.deepEqual(deep.map((r) => `${r.url} (${r.depth})`), []);
 });
+
+test('entities are decoded once, so an escaped ampersand never becomes a second decode', () => {
+  const html = '<body><main><a href="/a?x=1&amp;lt;y">Tom &amp;lt; Jerry</a></main></body>';
+  const [link] = extractLinks(html);
+  assert.equal(link.text, 'tom &lt; jerry');
+  assert.ok(String(link.href ?? link.url ?? link.target).includes('x=1&lt;y'));
+});
