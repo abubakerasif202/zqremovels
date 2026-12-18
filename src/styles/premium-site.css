@@ -12596,6 +12596,7 @@ body form[data-quote-form] .quote-package-option:has(.quote-package-rate) {
   background: var(--zq-brand-paper);
 }
 body form[data-quote-form] .quote-package-option :is(.quote-package-identity, .quote-package-rate) {
+  min-width: 0;
   color: var(--zq-brand-navy);
   font-size: .94rem;
   letter-spacing: 0;
@@ -12610,6 +12611,16 @@ body form[data-quote-form] .quote-package-option :is(.quote-package-identity, .q
 }
 .quote-package-rate { text-align: end; }
 body form[data-quote-form] .quote-package-rate strong { font-size: 1.08rem; }
+@media (max-width: 374px) {
+  body form[data-quote-form] .quote-package-option:has(.quote-package-rate) {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+  }
+  body form[data-quote-form] .quote-package-option:has(.quote-package-rate) .quote-package-rate {
+    grid-column: 2;
+    text-align: start;
+  }
+}
 body form[data-quote-form] .quote-package-option input[type="radio"] {
   appearance: auto;
   width: 1.125rem !important;
@@ -12972,7 +12983,7 @@ body.page-clearance .zqh :is(.clearance-section, .clearance-form-shell) :is(p, l
   color: var(--zq-brand-navy);
   font: inherit;
 }
-.zqh .clearance-form-shell :is(input, textarea):disabled { opacity: 1; background: var(--zqh-soft); }
+.zqh .clearance-form-shell :is(input, select, textarea):disabled { opacity: 1; background: var(--zqh-soft); }
 .zqh .clearance-form-shell input[type="checkbox"] { width: 1.2rem; height: 1.2rem; accent-color: var(--zq-brand-navy); }
 .zqh .clearance-form-shell .clearance-consent { grid-template-columns: auto 1fr; align-items: start; min-height: var(--zq-control-size); }
 .zqh .clearance-wide-field { grid-column: 1 / -1; }

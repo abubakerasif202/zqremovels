@@ -22,7 +22,7 @@ test.beforeEach(async ({ page, baseURL }) => {
     const originalPush = layer.push.bind(layer);
     layer.push = (...items: any[]) => {
       for (const item of items) {
-        if (['zq_quote_submitted', 'generate_lead', 'phone_click', 'whatsapp_click'].includes(item.event)) {
+        if (['zq_quote_submitted', 'generate_lead', 'phone_click', 'whatsapp_click', 'zq_quote_validation_error'].includes(item.event)) {
           const events = JSON.parse(sessionStorage.getItem('qa_events') || '[]');
           events.push(item);
           sessionStorage.setItem('qa_events', JSON.stringify(events));
@@ -129,6 +129,26 @@ test('native required-field validation prevents any Web3Forms request', async ({
   await page.locator('form[data-quote-form="quote"] button[type="submit"]').first().click();
   expect(requestCount).toBe(0);
   expect(await events(page)).toEqual([]);
+});
+
+test('a rejected quote submit reports one field name with consent and nothing without it', async ({ page }) => {
+  await page.route(WEB3FORMS, route => route.fulfill({ json: { success: true } }));
+  await page.goto('/contact-us/');
+  const submit = page.locator('form[data-quote-form="quote"] button[type="submit"]').first();
+  await submit.click();
+  expect(await events(page)).toEqual([]);
+
+  await acceptAll(page);
+  await submit.click();
+  await expect.poll(async () => (await events(page)).length).toBe(1);
+  await submit.click();
+  await expect.poll(async () => (await events(page)).length).toBe(2);
+  const recorded = await events(page);
+  for (const item of recorded) {
+    expect(item).toMatchObject({ event: 'zq_quote_validation_error', form_name: 'quote_form' });
+    expect(item.reason).toMatch(/^[a-z][a-z0-9_]*$/);
+  }
+  expect(await page.evaluate(() => location.pathname)).toBe('/contact-us/');
 });
 
 for (const scenario of [

@@ -222,6 +222,14 @@ export function trackQuoteDiagnostic(eventName, reason = "") {
   sendGtmEvent(eventName, { form_name: "quote_form", ...(reason ? { reason } : {}) });
 }
 
+// Reports which field the browser rejected, by field name only. Field values can be personal data,
+// so anything that is not a plain identifier is reported as "unknown".
+export function trackQuoteValidationError(fieldName = "") {
+  const field = typeof fieldName === "string" && /^[a-z][a-z0-9_]{0,39}$/i.test(fieldName)
+    ? fieldName.toLowerCase() : "unknown";
+  trackQuoteDiagnostic("zq_quote_validation_error", field);
+}
+
 export function trackFormStart(formName = "quote_form") {
   const payload = withAttribution({ category: "lead", label: "quote_form", form_name: formName });
   trackQuoteDiagnostic("zq_quote_form_start");
