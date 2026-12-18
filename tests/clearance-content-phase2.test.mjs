@@ -35,7 +35,8 @@ test('relates only useful alternatives and routes deceased estate cost intent to
   const pricing = get('house-clearance-prices-adelaide');
   assert.match(pricing.contentHtml, /id="estate-clearance-cost"/);
   assert.match(pricing.contentHtml, /total payable including applicable GST/);
-  assert.doesNotMatch(pricing.contentHtml, /\$\s*\d|per hour/i);
+  // Owner decision 2026-12-18: only the $140 disposal fee is published here.
+  assert.doesNotMatch(pricing.contentHtml.replace(/\$140 disposal \(dump\) fee/g, ''), /\$\s*\d|per hour/i);
 });
 
 test('uses the existing preview routes for privacy-conscious professional referrals', () => {

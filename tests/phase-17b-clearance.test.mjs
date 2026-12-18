@@ -20,5 +20,6 @@ test('handover guidance distinguishes retained items, relocation and assessed di
   assert.match(pages.get('commercial-clearance-adelaide').contentHtml, /href="\/adelaide-moving-guides\/office-relocation-checklist-adelaide\/"/);
   const pricing = pages.get('house-clearance-prices-adelaide').contentHtml;
   assert.match(pricing, /disposal fee alone is not the total clearance price/);
-  assert.doesNotMatch(pricing, /\$\s*\d|per hour/i);
+  // Owner decision 2026-12-18: only the $140 disposal fee is published here.
+  assert.doesNotMatch(pricing.replace(/\$140 disposal \(dump\) fee/g, ''), /\$\s*\d|per hour/i);
 });
