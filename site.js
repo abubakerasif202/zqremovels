@@ -131,6 +131,7 @@ function trackWhatsAppClick(...args) { withAnalytics((analytics) => analytics.tr
 function trackCallClick(...args) { withAnalytics((analytics) => analytics.trackCallClick(...args)); }
 function trackEmailClick(...args) { withAnalytics((analytics) => analytics.trackEmailClick(...args)); }
 function trackQuoteDiagnostic(...args) { withAnalytics((analytics) => analytics.trackQuoteDiagnostic(...args)); }
+function trackQuoteValidationError(...args) { withAnalytics((analytics) => analytics.trackQuoteValidationError(...args)); }
 function trackFormStart(...args) { withAnalytics((analytics) => analytics.trackFormStart(...args)); }
 function trackMobileMenuOpen(...args) { withAnalytics((analytics) => analytics.trackMobileMenuOpen(...args)); }
 function trackOutboundClick(...args) { withAnalytics((analytics) => analytics.trackOutboundClick(...args)); }
@@ -550,6 +551,16 @@ function setupQuoteForms() {
       });
       viewObserver.observe(form);
     }
+
+    // Native validation fires one "invalid" event per rejected field and then stops the submit, so
+    // report only the first field of each attempt. Native validation itself is left untouched.
+    let validationReported = false;
+    form.addEventListener("invalid", (event) => {
+      if (validationReported) return;
+      validationReported = true;
+      window.setTimeout(() => { validationReported = false; }, 0);
+      trackQuoteValidationError(event.target?.getAttribute?.("name") || "");
+    }, true);
 
     let confirmedUntil = 0;
     form.addEventListener("submit", async (event) => {
