@@ -27,3 +27,10 @@ test('the dump fee is published on the pricing page only', () => {
     assert.doesNotMatch(text(entry), /\$\s*\d/, entry.output);
   }
 });
+
+test('the clearance hub and pricing page link to the estate page with a descriptive anchor', () => {
+  for (const slug of ['property-clearance-adelaide', 'house-clearance-prices-adelaide']) {
+    const html = page(slug).contentHtml;
+    assert.match(html, /<a [^>]*href="\/deceased-estate-clearance-adelaide\/(?:#[^"]*)?"[^>]*>[^<]*estate clearance[^<]*<\/a>/i, slug);
+  }
+});

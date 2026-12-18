@@ -1051,7 +1051,7 @@ const suburbSeoOverrides = {
   },
   'medindie': {
     title: 'Medindie Removalists | Local House Movers | ZQ Removals',
-    description: `Medindie removalists for larger homes. 2 men + truck ${movingRates.twoMenAndTruckInc} per 30 min inc GST. ${movingRates.policyCompact}`,
+    description: `Medindie removalists for larger homes, with parking and access planned first. 2 men + truck ${movingRates.twoMenAndTruckInc} per 30 min inc GST. ${movingRates.policyCompact}`,
   },
   'colonel-light-gardens': {
     title: 'Colonel Light Gardens Removalists | ZQ Removals',

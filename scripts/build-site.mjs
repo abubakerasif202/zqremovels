@@ -227,7 +227,7 @@ const verifiedPricingMetadata = new Map([
   }],
   ['removalists-toorak-gardens/index.html', {
     title: `Toorak Gardens Removalists | From ${smallTruckShortRate}`,
-    description: `Toorak Gardens removalists for local moves. 2 men + truck ${movingRates.twoMenAndTruckShort}. ${movingRates.policyCompact}`,
+    description: `Toorak Gardens removalists for local moves, with parking and access planned first. 2 men + truck ${movingRates.twoMenAndTruckShort}. ${movingRates.policyCompact}`,
   }],
   ['removalists-adelaide-prices/index.html', {
     // Leads with the cheapest published package (small truck), GST-inclusive; "/30min" keeps it at 60 characters.
