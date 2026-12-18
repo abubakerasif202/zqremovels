@@ -7942,6 +7942,8 @@ function renderSuburbReviewProof(slug) {
 }
 
 const suburbClearanceContext = {
+  'elizabeth': 'Before packing an Elizabeth garage, mark the tools and shelving that need to travel. For a <a href="/garage-clearance-adelaide/">garage clearance assessment</a>, photograph the remaining items and flag anything fixed to a wall.',
+  'munno-para': 'Returning keys in Munno Para? Confirm which items belong to the landlord before requesting <a href="/rental-property-clearance-adelaide/">rental property clearance</a>. Include the inspection date and a separate list of items to remove.',
   'adelaide-cbd': 'If unwanted furniture will not go to the next address, tell our <a href="/furniture-disposal-adelaide/">furniture disposal service</a> about the booking window, lift size and the route to the loading bay.',
   'andrews-farm': 'For an Andrews Farm property handover, separate items for the move from any garage or shed contents to clear. See what to list for a <a href="/garage-clearance-adelaide/">garage and shed clearance assessment</a>.',
   'glenelg': 'For a Glenelg flat that needs clearing before handover, give the <a href="/rental-property-clearance-adelaide/">rental clearance team</a> the lift booking, inspection date and a list of any fittings that must stay.',
