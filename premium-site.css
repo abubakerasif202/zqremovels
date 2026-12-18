@@ -1802,7 +1802,7 @@ textarea:focus {
 .step-card {
   background: rgba(255, 255, 255, 0.02);
   border: 1px solid rgba(255, 255, 255, 0.1);
-  padding: 5rem 3.5rem 3.5rem;
+  padding: clamp(1rem, 2vw, 2rem);
   position: relative;
   transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
   display: flex;
@@ -1817,14 +1817,10 @@ textarea:focus {
 }
 
 .step-number {
-  position: absolute;
-  top: -1.5rem;
-  left: 2rem;
-  font-family: var(--font-heading);
-  font-size: 5rem;
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 1rem;
   line-height: 1;
-  color: var(--color-accent);
-  opacity: 0.15;
+  color: var(--zq-navy-950);
   font-weight: 700;
   pointer-events: none;
 }
@@ -9267,9 +9263,9 @@ body .hero-section .hero-stat-grid { display: grid; grid-template-columns: 1fr; 
 body .hero-section .hero-stat-grid :is(strong,span) { display: block; }
 body .hero-section .hero-stat-grid strong { color: #a3dc14; }
 body .hero-section .hero-stat-grid span { color: #dce6ef; font-size: .85rem; }
-body .step-card { background: #ffffff; color: #20374b; border: 1px solid #b7c5d3; border-radius: 2px; box-shadow: none; }
-body .step-card .step-number { color: #456200 !important; font-weight: 750; }
-body .section-dark-plan .step-card .step-number { color: #a3dc14 !important; }
+body .step-card { background: var(--zq-card); color: var(--zq-ink); border: 1px solid var(--zq-on-dark); border-radius: 16px; box-shadow: none; }
+body .step-card .step-number { color: var(--zq-navy-950) !important; font-weight: 750; }
+body .section-dark-plan .step-card .step-number { color: var(--zq-lime) !important; }
 body :focus-visible { outline: 3px solid #456200; outline-offset: 4px; box-shadow: none; }
 body :is(.section-dark, .section-dark-plan, .surface-dark, .footer-shell, .hero-shell, .hero-shell-home, .hero-section, .contact-hero-shell, .zq-v2-hero, .zq-v2-final) :focus-visible { outline: 3px solid #a3dc14 !important; outline-offset: 4px; }
 [hidden] { display: none !important; }
@@ -13542,5 +13538,19 @@ body main [data-moving-checklist] label[data-moving-checklist-control]:not([hidd
   body main :is(dt,dd,h3) > a:only-child:not(.button,.btn,.zq-v2-button),
   body main :is(.breadcrumb,.contact-chips,.inline-link-group,.proof-links,.hero-truck-summary,.google-review-card) a:not([hidden]) {
     display: inline-flex;
+  }
+}
+
+/* A sidebar can constrain package labels even on a wide screen. */
+body form[data-quote-form] .quote-package-options {
+  container-type: inline-size;
+}
+@container (max-width: 340px) {
+  body form[data-quote-form] .quote-package-option:has(.quote-package-rate) {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  body form[data-quote-form] .quote-package-option .quote-package-rate {
+    grid-column: 2;
+    text-align: start;
   }
 }
