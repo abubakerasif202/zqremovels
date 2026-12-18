@@ -11,7 +11,8 @@ Resume rule: read this file first; do not redo items marked DONE.
 | 13B | GSC integration | PARTIAL: properties, sitemaps, removalists-adelaide query-to-page, cannibalisation report pulled |
 | 13C | Legacy migration audit | DONE (audit): 224/224 resolve to 200; fix needs owner approval, see migration-report.md |
 | 13D | Removalists Adelaide | PARTIAL: cannibalisation NOT confirmed for this query (see baseline-audit.md) |
-| 13E-13O | Everything else | NOT STARTED |
+| 13E | Commercial pages | AUDITED: pages already comprehensive; see commercial-page-report.md; edits blocked on owner facts |
+| 13F-13O | Everything else | NOT STARTED |
 
 ## Confirmed facts
 
@@ -22,7 +23,7 @@ Resume rule: read this file first; do not redo items marked DONE.
 
 ## Blocked on owner decision
 
-- Vercel domain settings for `zqremovals.au` and `www.zqremovals.au` (external account change).
+- (resolved 2026-12-18) legacy domain redirects removed and sitemap resubmitted: 0 errors
 
 ## Next actions
 
