@@ -1710,6 +1710,7 @@ const commercialPages = [
       'If settlement or a lift booking has changed, tell us when keys and loading access are available at both ends. Flag stairs, long carries and any item that needs special handling.',
       'Indicate what is packed and what must move today. If the whole inventory cannot move in the available window, tell us which items have priority when we review the scope.',
       'Same-day work depends on a truck and crew being free in your window. Tell us the earliest and latest times you can move, because a wider window gives more room when we check the schedule. Nothing is booked until we confirm it with you.',
+      'We take enquiries 24 hours a day, 7 days a week, including weekends and after hours. Whether a same-day, weekend or after-hours job can go ahead depends on crew and truck availability, so it is subject to availability and confirmed with you on the call. Pricing for these jobs is quoted for your move, so ask when you call.',
       'Access decides how long the job takes. Give us the parking or loading zone at both addresses, any lift booking times, the number of stairs and the carry distance from the truck to the door.',
     ],
     processSteps: [
