@@ -10,7 +10,7 @@ Resume rule: read this file first; do not redo items marked DONE.
 |---|---|---|
 | 14 setup | Worktree, baseline, tracker | DONE |
 | 14A | GA4 conversion tracking audit | DONE (audit + validation-error event); clearance tracking BLOCKED on owner evidence; generate_lead→GA4 is open PR #162 |
-| 14B | Structured data audit + validator | NOT STARTED |
+| 14B | Structured data audit + validator | DONE (1 live error, /house-clearance-prices-adelaide/ lacks any business reference; fix scheduled in 14E) |
 | 14C | Internal link graph | NOT STARTED |
 | 14D | Competitor intelligence | NOT STARTED |
 | 14E | Clearance growth | NOT STARTED |
@@ -40,6 +40,12 @@ Resume rule: read this file first; do not redo items marked DONE.
 - Docs: ga4-conversion-audit.md, event-specification.md.
 - Open owner items: merge PR #162 only after Google Ads GA4-imported `generate_lead` is Secondary; supply clearance consented-analytics evidence (draft PR #165).
 
+## 14B result
+
+- Validator: tests/helpers/structured-data.mjs; CLI: npm run seo:schema; tests/phase14-structured-data.test.mjs (9 pass). 81 local indexable pages: 0 errors. 91 live sitemap URLs: 1 error (house-clearance-prices page has no business reference).
+- Clearance layout skips the generator business block by design (build-site.mjs buildHeadHtml): fix with 14E.
+- Doc: structured-data-audit.md.
+
 ## Next actions
 
-1. 14B: structured data audit and reusable validator in the existing test infrastructure (build `site-dist`, parse every indexable page's JSON-LD).
+1. 14C: internal link crawler over site-dist (graph csv + audit md), then add contextual links and regression tests.

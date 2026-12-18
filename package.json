@@ -22,6 +22,7 @@
     "seo:audit": "node scripts/seo-validate.mjs",
     "seo:keywords": "node scripts/keyword-audit.mjs",
     "seo:validate": "node scripts/seo-validate.mjs",
+    "seo:schema": "node scripts/validate-structured-data.mjs",
     "seo:verify-migrated-guides": "node scripts/verify-migrated-guides.mjs",
     "gsc:auth": "node scripts/gsc-auth.mjs",
     "gsc:fetch": "node scripts/gsc-fetch.mjs",
