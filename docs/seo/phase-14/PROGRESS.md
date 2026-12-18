@@ -11,7 +11,7 @@ Resume rule: read this file first; do not redo items marked DONE.
 | 14 setup | Worktree, baseline, tracker | DONE |
 | 14A | GA4 conversion tracking audit | DONE (audit + validation-error event); clearance tracking BLOCKED on owner evidence; generate_lead→GA4 is open PR #162 |
 | 14B | Structured data audit + validator | DONE (1 live error, /house-clearance-prices-adelaide/ lacks any business reference; fix scheduled in 14E) |
-| 14C | Internal link graph | NOT STARTED |
+| 14C | Internal link graph | DONE (audit + crawler + 22 regression tests); no moving-page edits; clearance links deferred to 14E |
 | 14D | Competitor intelligence | NOT STARTED |
 | 14E | Clearance growth | NOT STARTED |
 | 14F | Local SEO / GBP | NOT STARTED |
@@ -46,6 +46,13 @@ Resume rule: read this file first; do not redo items marked DONE.
 - Clearance layout skips the generator business block by design (build-site.mjs buildHeadHtml): fix with 14E.
 - Doc: structured-data-audit.md.
 
+## 14C result
+
+- Crawler: tests/helpers/link-graph.mjs, CLI scripts/internal-link-graph.mjs (npm run seo:links; --live <origin> or --dir). Live crawl 2026-12-19: 96 pages, 13,616 links (82% nav), 0 broken, 0 redirected, 0 orphans, 0 canonical mismatches.
+- Weak spots are clearance pages (3 to 6 contextual referrers) and Adelaide Hills (4). Before-snapshot: internal-link-graph-clearance-before.csv (preview build matches live).
+- Tests: tests/phase14-internal-links.test.mjs (22 pass).
+
 ## Next actions
 
-1. 14C: internal link crawler over site-dist (graph csv + audit md), then add contextual links and regression tests.
+1. 14D: competitor research (web search), gap matrix.
+2. 14E: clearance links + schema fix (house-clearance-prices has no business reference; add full MovingCompany to clearance layout) + form review; re-crawl preview and compare to the before CSV.
