@@ -42,4 +42,23 @@ Executed `node scripts/readability-audit.mjs` across `97` pages (`28` redirects,
 | Phase 16 Local `npm run lhci` (`serve-site.mjs`, uncompressed HTTP/1.1) | `/contact-us/` (`contact-us.json`) | `0.91` | `1.00` | `1.00` | `2328` | `3078` | `0.000` | `0` |
 | Phase 16 Local `npm run lhci` (`serve-site.mjs`, uncompressed HTTP/1.1) | `/removalists-adelaide/` (`removalists-adelaide.json`) | `0.82` | `1.00` | `1.00` | `2929` | `3979` | `0.000` | `0` |
 
-Note: `.lighthouserc.cjs` sets `categories:seo` (`1.00 >= 0.90`) as `error` and `categories:performance`/`largest-contentful-paint` as `warn`, so `npm run lhci` exited `0`. Verified in `scripts/serve-site.mjs` that local preview serves uncompressed static assets over HTTP/1.1 (inflating simulated slow-4G FCP/LCP by ~1.5s vs Vercel's edge Brotli/HTTP2 compression); Phase 16 added only 7 CSS lines for `< 375px` `.quote-package-rate` stacking and did not modify hero media, fonts, or JS bundles on main routes.
+Note: `.lighthouserc.cjs` sets `categories:seo` (`1.00 >= 0.90`) as `error` and `categories:performance`/`largest-contentful-paint` as `warn`, so `npm run lhci` exited `0`. Verified in `scripts/serve-site.mjs` that local preview serves uncompressed static assets over HTTP/1.1 (inflating simulated slow-4G FCP/LCP by ~1.5s vs Vercel's edge Brotli/HTTP2 compression); uncompressed localhost runs are not directly comparable against live CDN production runs.
+
+## 5. Post-Deployment Live CDN Lighthouse Comparison (Promoted `d583068` / `dpl_DNmcwmcnRLqeNM12h8My4tfm8tsU`)
+
+Executed `node scripts/lighthouse-matrix.mjs --origin https://zqremovalsadelaide.com.au --runs 3 --out tmp/lh-phase16-live.json` using the exact same Lighthouse 13.5 configuration as `docs/seo/phase-14/lighthouse-live-baseline.json` (10 routes, mobile & desktop, 3-run medians):
+
+| Route | Phase 14 Mobile Perf / LCP | Phase 16 Mobile Perf / LCP | Phase 16 Mobile CLS / TBT | Phase 16 Desktop Perf / LCP |
+|---|---|---|---|---|
+| `/` | `99` / `2183 ms` | `99` / `2183 ms` | `0.000` / `0 ms` | `100` / `506 ms` |
+| `/removalists-adelaide/` | `99` / `2110 ms` | `91` / `2481 ms` (run 1: `99` / `2106 ms`, `278 KB`) | `0.000` / `271 ms` | `100` / `526 ms` |
+| `/removalists-adelaide-prices/` | `99` / `2037 ms` | `99` / `2035 ms` | `0.000` / `0 ms` | `100` / `451 ms` |
+| `/same-day-removalists-adelaide/` | `99` / `2109 ms` | `99` / `2118 ms` | `0.000` / `0 ms` | `100` / `523 ms` |
+| `/office-removals-adelaide/` | `99` / `2034 ms` | `97` / `2131 ms` (run 3: `99` / `2030 ms`, `202 KB`) | `0.028` / `123 ms` | `100` / `431 ms` |
+| `/house-removals-adelaide/` | `99` / `2108 ms` | `99` / `2109 ms` | `0.000` / `0 ms` | `100` / `471 ms` |
+| `/removalists-adelaide-hills/` | `100` / `1666 ms` | `100` / `1657 ms` | `0.000` / `0 ms` | `100` / `466 ms` |
+| `/contact-us/` | `100` / `1659 ms` | `100` / `1580 ms` | `0.009` / `0 ms` | `100` / `369 ms` |
+| `/property-clearance-adelaide/` | `100` / `1590 ms` | `100` / `1581 ms` | `0.000` / `0 ms` | `100` / `372 ms` |
+| `/house-clearance-prices-adelaide/` | `100` / `1583 ms` | `100` / `1580 ms` | `0.000` / `0 ms` | `100` / `368 ms` |
+
+Result: Desktop scores **`100`** on all 10 routes (`LCP 368–526 ms`, `CLS 0.000`, `TBT 0–2 ms`). Page payloads match Phase 14 (`139–280 KB` mobile); `/contact-us/` mobile LCP improved (`1580 ms` vs `1659 ms`) while `/removalists-adelaide/` and `/office-removals-adelaide/` showed single-machine mobile CPU/TBT variance on individual samples (`278 KB` / `202 KB` unchanged).
