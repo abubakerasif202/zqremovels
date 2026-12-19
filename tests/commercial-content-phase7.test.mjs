@@ -99,7 +99,7 @@ const FROZEN_SEARCH_PRESENTATION = {
   },
   'removalists-adelaide-hills': {
     title: 'Adelaide Hills Removalists | Access-Planned Movers',
-    description: 'Adelaide Hills removalists for sloped driveways, tight turns and long carries. Adelaide Hills removals planned around access before ZQ Removals quotes.',
+    description: 'Planning a move with a steep driveway or tight turn? Send access photos and the distance from truck to door for an Adelaide Hills removals quote.',
     h1: 'Removalists Adelaide Hills with Access Planning',
   },
   'removalists-northern-adelaide': {
@@ -114,7 +114,7 @@ const FROZEN_SEARCH_PRESENTATION = {
   },
   'office-removals-adelaide': {
     title: 'Office Removalists Adelaide | Lift & Dock Planning | ZQ',
-    description: 'Planning an Adelaide office move? Share your move window, lift bookings and equipment list for a written relocation quote.',
+    description: 'Moving an office in Adelaide? Tell us which teams need to restart first, your lift bookings and equipment list. Request a written relocation quote.',
     h1: 'Office Removalists Adelaide',
   },
   'services/office-removals-adelaide': {

@@ -1705,7 +1705,7 @@ const commercialPages = [
       'Searching for same day removalists Adelaide? ZQ Removals provides urgent moving support for homes and apartments. Fast response subject to schedule availability.',
     canonical: '/same-day-removalists-adelaide/',
     type: 'money',
-    hero: 'Need to move today? Call ZQ Removals with your pickup and delivery suburbs, the latest time you can move and the largest items. We check crew availability and access before confirming a booking.',
+    hero: 'Need to move today? Call ZQ Removals with both suburbs, your key handover time and the largest items. We check truck and crew availability and access before confirming a booking.',
     sections: [
       'If settlement or a lift booking has changed, tell us when keys and loading access are available at both ends. Flag stairs, long carries and any item that needs special handling.',
       'Indicate what is packed and what must move today. If the whole inventory cannot move in the available window, tell us which items have priority when we review the scope.',
@@ -7894,6 +7894,14 @@ const suburbMoveBriefs = {
 };
 
 const suburbHeroOverrides = {
+  glenelg: {
+    lead: 'Moving out of a Glenelg apartment near Jetty Road? Check whether the building has a loading bay and whether the lift needs to be booked separately.',
+    supporting: ['Send the lift booking window and the distance from the nearest permitted truck space to the entrance with your furniture list.'],
+  },
+  burnside: {
+    lead: 'For a heritage home in Burnside, measure the narrowest doorway and any tight hallway turns along the route out to the truck.',
+    supporting: ['If a wardrobe or dining table came in flat-packed, tell us whether it can come apart again. Include a photo of the fittings with your quote request.'],
+  },
   grange: {
     lead: 'For a Grange address, start with the street parking nearest the entrance. If that space is unavailable, measure the carry from the next legal stop so the quote reflects the longer walk.',
     supporting: ['For coastal frontage, tell us where a loaded trolley can turn from the footpath into the property. Leave loose outdoor items off that route.'],
@@ -7920,7 +7928,8 @@ const suburbHeroOverrides = {
   },
   malvern: {
     title: 'Removalists in Malvern, Adelaide, SA 5061',
-    lead: 'ZQ Removals moves villas, townhouses and furniture in Malvern, Adelaide, SA 5061, and the surrounding inner-south suburbs. Send both addresses and the inventory, and we will discuss the crew and moving time.',
+    lead: 'ZQ Removals moves villas, townhouses and furniture in Malvern, Adelaide, SA 5061, and the surrounding inner-south suburbs. Send both addresses and an inventory so we can discuss crew size and timing.',
+    supporting: ['For a villa with side access, measure the gate opening. For a townhouse, list the upstairs items and flag any tight turns on the stair landing.'],
   },
 };
 
@@ -8131,7 +8140,7 @@ const priorityCommercialProfiles = {
     lead: `Compare small- and large-truck packages below. Small-truck rates start at ${movingRates.smallTruck}; crew confirmed with your quote. ${movingRates.policyFull} Request a written quote to confirm the truck, crew and inclusions.`,
     blocks: [
       { type: 'html', module: 'pricing-rates', eyebrow: 'Current rates', heading: 'Adelaide removalist rates', intro: 'Rates are quoted per 30 minutes and shown including GST, with the ex-GST amount in brackets. Confirm the truck and crew package before booking.', html: `${rateTableHtml}<p><a href="#budget-planner">Estimate your own move with the moving budget planner</a> or <a href="/adelaide-moving-guides/estimate-moving-volume-adelaide/">prepare a room-by-room inventory</a> before comparing packages.</p>` },
-      { type: 'text', module: 'pricing-billing', eyebrow: 'How billing works', heading: 'Rates are charged in 30-minute increments', intro: 'Confirm a truck and crew package, then time on site is counted in half-hours.', paragraphs: [
+      { type: 'text', module: 'pricing-billing', eyebrow: 'How billing works', heading: 'Rates are charged in 30-minute increments', intro: 'Comparing two quotes? Check whether each shows an hourly or half-hour rate, includes GST and lists the call-out fee separately from the minimum moving time.', paragraphs: [
         `The small truck is ${movingRates.smallTruck}, equivalent to ${movingRates.smallTruckHourly}, with crew confirmed in your quote. Large-truck packages are ${movingRates.twoMenAndTruck} for 2 movers or ${movingRates.threeMenAndTruck} for 3 movers. Two half-hours make the hourly equivalent shown in the table.`,
         'How a part-increment at the end of a job is counted is confirmed in your quote, so ask before booking. A 3-man crew has a higher rate, but it can finish sooner on larger inventories, so ask which crew suits your move.',
       ] },
