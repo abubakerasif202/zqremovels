@@ -578,3 +578,20 @@ test('clearance blocks a concurrent submit and recovers after a timeout', async 
   await expect(form.locator('[name=email]')).toHaveValue('fixture@example.test');
   expect(attempts).toBe(1);
 });
+test('pointer dismissal leaves clearance shortcuts accessible and keyboard skip remains available', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.goto('/');
+  await page.locator('[data-consent-reject]').first().click();
+  const shortcuts = page.locator('.clearance-mobile-shortcuts a');
+  await expect(shortcuts).toHaveCount(2);
+  for (const link of await shortcuts.all()) {
+    await link.click({ trial: true });
+    const box = await link.boundingBox();
+    expect(box!.width).toBeGreaterThanOrEqual(44);
+    expect(box!.height).toBeGreaterThanOrEqual(44);
+  }
+  await page.locator('a.brand').first().focus();
+  await page.keyboard.press('Shift+Tab');
+  await expect(page.locator('.skip-link')).toBeFocused();
+  await expect(page.locator('.skip-link')).toBeInViewport();
+});

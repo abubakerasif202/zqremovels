@@ -14,6 +14,12 @@ test('contact page matches the homepage design system and remains readable', asy
   await expect(page.locator('.contact-hero-shell .zq-v2-button-outline')).toContainText('Call 0433 819 989');
   await expect(page.locator('.quote-form-premium label:not(.quote-package-option) > span')).toHaveCount(13);
 
+  const packageLabels = page.locator('.quote-package-option .quote-package-identity');
+  await expect(packageLabels.first()).toBeVisible();
+  expect(await packageLabels.evaluateAll(labels => labels.every(label =>
+    label.scrollWidth <= label.clientWidth + 1
+  ))).toBe(true);
+
   await expect(page.locator('.contact-hero-grid > .quote-form-shell + .contact-support')).toHaveCount(1);
 
   const smallPackage = page.locator('input[name="crew_package"][value="Small truck, crew confirmed with quote — $71.50 / 30 min inc GST ($65 ex GST)"]');
