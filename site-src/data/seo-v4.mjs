@@ -7494,6 +7494,7 @@ const prioritySuburbProfiles = {
         paragraphs: [
           'Moves between Gawler and the closer northern suburbs are a mix of driving and loading. Moves to the city, the coast or the southern suburbs involve a longer drive.',
           'ZQ Removals is based in Andrews Farm, in the same northern corridor. For a move to another state, ask about interstate removals and start planning early.',
+          'Moving interstate from Gawler needs a route-specific quote. Send the destination suburb, your preferred dates, a list of what is going and the access at both ends.',
         ],
       },
       {
@@ -7603,9 +7604,6 @@ const prioritySuburbProfiles = {
       },
     ],
     nearby: [
-      { title: 'Removalists Bridgewater', copy: 'Hills access and long carry planning in Bridgewater.', href: '/removalists-bridgewater/', cta: 'View Bridgewater removalists' },
-      { title: 'Removalists Blackwood', copy: 'Planning a move that starts or ends in Blackwood? Check the local access notes.', href: '/removalists-blackwood/', cta: 'View Blackwood removalists' },
-      { title: 'Removalists Belair', copy: 'Larger homes and driveways in Belair.', href: '/removalists-belair/', cta: 'View Belair removalists' },
       { title: 'Removalists Mitcham', copy: 'Premium home and driveway planning in Mitcham.', href: '/removalists-mitcham/', cta: 'View Mitcham removalists' },
       { eyebrow: 'Service area', title: 'Adelaide Hills removalists', copy: 'The Adelaide Hills page covers the wider Hills service area.', href: '/removalists-adelaide-hills/', cta: 'Adelaide Hills removalists' },
       { eyebrow: 'Moving service', title: 'Packing help', copy: 'Fragile items, glassware and kitchen contents can be packed before the move.', href: '/packing-services-adelaide/', cta: 'Packing services' },
