@@ -20,3 +20,8 @@ test('moving pages link to the matching clearance service from their own copy', 
     assert.match(main(slug), link, slug);
   }
 });
+
+test('the Adelaide hub links to the services index from its own copy', () => {
+  const source = fs.readFileSync(path.resolve('site-src/content/removalists-adelaide/index.html'), 'utf8');
+  assert.match(source, /<a href="\/services\/">all moving services<\/a>/);
+});
