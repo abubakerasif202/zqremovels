@@ -4674,10 +4674,31 @@ const clearanceContextLinks = {
   ],
 };
 
+const regionalContextLinks = {
+  'removalists-mitcham/index.html': [
+    'Access and property notes for Mitcham', 'Moving up the slope from Mitcham? Our <a href="/removalists-adelaide-hills/">Adelaide Hills removalists</a> page covers driveway, turning and truck access checks.',
+  ],
+  'removalists-burnside/index.html': [
+    'Access and property notes for Burnside', 'If the other address is higher up, see what to check for an <a href="/removalists-adelaide-hills/">Adelaide Hills move</a> before booking.',
+  ],
+  'removalists-golden-grove/index.html': [
+    'Staying north-east, crossing town or leaving the state', 'Heading further north? See access and drive-time notes on our <a href="/removalists-gawler/">Gawler removalists</a> page.',
+  ],
+  'removalists-mawson-lakes/index.html': [
+    'Moving services for Mawson Lakes', 'For a move between Mawson Lakes and the northern fringe, check the <a href="/removalists-gawler/">Gawler moving notes</a>.',
+  ],
+  'interstate-removals-adelaide/index.html': [
+    'Use the suburb pages when the Adelaide pickup address is already known.', 'Collecting north of the city? Start with <a href="/removalists-gawler/">moving from Gawler</a> to describe access at the pickup.',
+  ],
+};
+
 function renderClearanceContextLink(content, output) {
-  const context = showClearanceNavigation && clearanceContextLinks[output];
-  if (!context) return content;
-  const [heading, linkCopy] = context;
+  return [showClearanceNavigation && clearanceContextLinks[output], regionalContextLinks[output]]
+    .filter(Boolean)
+    .reduce(insertContextLink, content);
+}
+
+function insertContextLink(content, [heading, linkCopy]) {
   const escapedHeading = heading.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const paragraph = new RegExp(`(<h[23]\\b[^>]*>${escapedHeading}<\\/h[23]>\\s*<p\\b[^>]*>[\\s\\S]*?<\\/p>)`);
   return content.replace(paragraph, `$1\n<p>${linkCopy}</p>`);
@@ -4958,7 +4979,13 @@ function renderSeoV5InternalLinkHub(page) {
     ['/office-removals-adelaide/', 'Office removals', 'Commercial moves with downtime, dock, lift, and restart planning.'],
     ['/interstate-removals-adelaide/', 'Interstate removals', 'Long-distance routes from Adelaide with packing and handover detail.'],
   ].filter(([href]) => isRelatedServiceRelevant(page, href));
-  const suburbs = [
+  const hillsSuburbs = [
+    ['/removalists-mount-barker/', 'Mount Barker', 'driveways, sheds and wet-weather access'],
+    ['/removalists-mitcham/', 'Mitcham', 'foothill streets and sloping blocks'],
+    ['/removalists-burnside/', 'Burnside', 'eastern foothill homes and driveway access'],
+    ['/removalists-tea-tree-gully/', 'Tea Tree Gully', 'north-eastern foothill moves'],
+  ];
+  const suburbs = output === 'removalists-adelaide-hills/index.html' ? hillsSuburbs : [
     ['/removalists-adelaide-cbd/', 'Adelaide CBD', 'city access and lift windows'],
     ['/removalists-glenelg/', 'Glenelg', 'coastal parking and apartment access'],
     ['/removalists-marion/', 'Marion', 'south-west homes and mixed-use routes'],
