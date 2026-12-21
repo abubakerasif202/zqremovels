@@ -5841,7 +5841,7 @@ function buildSuburbInterstateCards(suburb) {
     {
       eyebrow: 'Interstate route',
       title: 'Adelaide to Brisbane removalists',
-      copy: `Review the Brisbane route page if the ${suburb} job includes a Queensland delivery and a fixed interstate quote path.`,
+      copy: `Review the Brisbane route page if the ${suburb} job includes a Queensland delivery and an interstate quote.`,
       href: '/adelaide-to-brisbane-removals/',
       cta: 'Adelaide to Brisbane removalists',
     },
