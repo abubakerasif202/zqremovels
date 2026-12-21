@@ -113,8 +113,8 @@ const FROZEN_SEARCH_PRESENTATION = {
     h1: 'Southern Adelaide removalists for coastal, family, and interstate moves.',
   },
   'office-removals-adelaide': {
-    title: 'Office Removalists Adelaide | Lift & Dock Planning | ZQ',
-    description: 'Moving an office in Adelaide? Tell us which teams need to restart first, your lift bookings and equipment list. Request a written relocation quote.',
+    title: 'Office Removalists Adelaide | Weekend & After-Hours | ZQ',
+    description: 'Office movers in Adelaide for desks, IT equipment and files. Weekend and after-hours moves subject to availability. Get a written quote: 0433 819 989.',
     h1: 'Office Removalists Adelaide',
   },
   'services/office-removals-adelaide': {

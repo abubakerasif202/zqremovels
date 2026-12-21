@@ -25,7 +25,7 @@ const expectations = [
   { output: 'removalists-adelaide-hills/index.html', primary: 'Adelaide Hills removalists',
     title: 'Adelaide Hills Removalists | Access-Planned Movers', description: ['Adelaide Hills removals'], h1: ['removalists Adelaide Hills'] },
   { output: 'office-removals-adelaide/index.html', primary: 'office removalists Adelaide',
-    title: 'Office Removalists Adelaide | Lift & Dock Planning | ZQ', description: ['lift bookings', 'relocation quote'] },
+    title: 'Office Removalists Adelaide | Weekend & After-Hours | ZQ', description: ['Weekend and after-hours', 'written quote'] },
   { output: 'cheap-removalists-adelaide/index.html', primary: 'cheap removalists Adelaide', h1: ['cheap removalists Adelaide'] },
   { output: 'removalists-northern-adelaide/index.html', primary: 'Northern Adelaide removalists',
     title: 'Northern Adelaide Removalists | Northern Suburbs Movers', description: ['northern suburbs'] },

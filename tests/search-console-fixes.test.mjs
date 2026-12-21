@@ -336,7 +336,7 @@ test('live-audit commercial snippets and guide publication schema stay fixed', (
   assert.match(pricing, /\$82\.50 per 30 minutes inc GST \(\$75 ex GST\)/i);
   assert.match(pricing, /\$97\.90 per 30 minutes inc GST \(\$89 ex GST\)/i);
   assert.match(pricing, /3-hour minimum \+ 1-hour call-out fee|minimum charge of 3 hours, plus a 1-hour call-out fee/i);
-  assert.match(office, /<title>Office Removalists Adelaide\s*\|[^<]*Lift &amp; Dock Planning[^<]*ZQ<\/title>/i);
+  assert.match(office, /<title>Office Removalists Adelaide\s*\|[^<]*Weekend &amp; After-Hours[^<]*ZQ<\/title>/i);
   // S6: no grand-piano promise in the snippet; piano moves are assessed case by case.
   assert.match(piano, /<title>Piano Movers Adelaide \| Assessed Case by Case \| ZQ<\/title>/i);
   assert.match(guide, /"datePublished": "2026-05-23"/);
@@ -1076,7 +1076,7 @@ test('v6 service pages carry CTR titles, related services, suburb links, FAQ and
   const cases = [
     ['furniture-removalists-adelaide/index.html', /Furniture Removalists Adelaide \| Careful Moves/i],
     ['house-removals-adelaide/index.html', /House Removalists Adelaide \| Local Home Moves/i],
-    ['office-removals-adelaide/index.html', /Office Removalists Adelaide\s*\|[^<]*Lift &amp; Dock Planning[^<]*ZQ/i],
+    ['office-removals-adelaide/index.html', /Office Removalists Adelaide\s*\|[^<]*Weekend &amp; After-Hours[^<]*ZQ/i],
     ['apartment-removalists-adelaide/index.html', /Apartment Removalists Adelaide/i],
   ];
 
