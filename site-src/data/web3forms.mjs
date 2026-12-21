@@ -1,6 +1,6 @@
 // Shared public form credentials and fallback settings for the ZQ website.
 const sharedFields = [
-    { name: 'access_key', value: 'f1d0342d-1fe8-4128-8432-23960e4249cd' },
+    { name: 'access_key', value: '1cad3f4a-ccaf-4011-8f65-31efed937c79' },
     { name: 'from_name', value: 'ZQ Removals Website' },
     { name: 'redirect', value: 'https://zqremovalsadelaide.com.au/thank-you/' },
 ];
