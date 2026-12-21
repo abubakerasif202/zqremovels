@@ -102,9 +102,9 @@ test('office removals page title and description are commercially targeted', () 
   const content = readFileSync(officeFile, 'utf8');
   assert.match(
     content,
-    /<title>Office Removalists Adelaide \| Lift &amp; Dock Planning \| ZQ<\/title>/i,
+    /<title>Office Removalists Adelaide \| Weekend &amp; After-Hours \| ZQ<\/title>/i,
   );
-  assert.match(content, /<meta[^>]*name="description"[^>]*content="[^"]*lift bookings[^"]*equipment list/i);
+  assert.match(content, /<meta[^>]*name="description"[^>]*content="[^"]*IT equipment[^"]*after-hours[^"]*written quote/i);
   assert.doesNotMatch(content, /<title>[^<]*\$75 and \$89[^<]*<\/title>/i);
 });
 

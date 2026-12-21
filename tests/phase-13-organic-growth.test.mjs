@@ -8,7 +8,7 @@ const pages = [
   ['removalists-burnside', /measure the narrowest doorway/],
   ['removalists-malvern', /measure the gate opening/],
   ['adelaide-moving-guides/estimate-moving-volume-adelaide', /Record item sizes and quantities/],
-  ['office-removals-adelaide', /which teams need to restart first/],
+  ['office-removals-adelaide', /Weekend and after-hours moves subject to availability/],
   ['office-removals-adelaide', /Get a written quote for relocating desks, workstations and office equipment/],
   ['removalists-adelaide-hills', /Can a moving truck turn around/],
   ['same-day-removalists-adelaide', /truck and crew availability and access before confirming/],
