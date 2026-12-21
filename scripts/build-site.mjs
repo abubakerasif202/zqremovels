@@ -6439,7 +6439,7 @@ function getRelatedLinksProfile(page) {
         {
           eyebrow: 'Commercial service',
           title: 'Office removals Adelaide',
-          copy: 'Open the office page when desks, files, monitors, or a clinic-style move sit inside the northside route.',
+          copy: 'For a Northern Adelaide office move, check the loading dock and service-lift booking windows at both addresses. Share the workstation count and which team needs to restart first.',
           url: '/office-removals-adelaide/',
           cta: 'View office removals',
         },

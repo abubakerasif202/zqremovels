@@ -9,7 +9,7 @@ const pages = [
   ['removalists-malvern', /measure the gate opening/],
   ['adelaide-moving-guides/estimate-moving-volume-adelaide', /Record item sizes and quantities/],
   ['office-removals-adelaide', /which teams need to restart first/],
-  ['office-removals-adelaide', /Which desks need to be ready first/],
+  ['office-removals-adelaide', /Get a written quote for relocating desks, workstations and office equipment/],
   ['removalists-adelaide-hills', /Can a moving truck turn around/],
   ['same-day-removalists-adelaide', /truck and crew availability and access before confirming/],
   ['removalists-adelaide-prices', /call-out fee separately from the minimum moving time/],
