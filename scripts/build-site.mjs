@@ -4645,6 +4645,15 @@ export function transformContent(content, page) {
 }
 
 const clearanceContextLinks = {
+  'removalists-adelaide/index.html': [
+    'Service scope for a local Adelaide move', 'If some belongings are not coming with you, ask about <a href="/property-clearance-adelaide/">property clearance in Adelaide</a>. It is assessed and quoted separately from moving rates.',
+  ],
+  'furniture-removalists-adelaide/index.html': [
+    'Prepare the item', 'For pieces that are not going to the new address, see <a href="/furniture-disposal-adelaide/">unwanted furniture disposal</a>.',
+  ],
+  'packing-services-adelaide/index.html': [
+    'Choose the level of packing help that fits the move.', 'Sorting as you pack to move somewhere smaller? See <a href="/downsizing-services-adelaide/">downsizing support</a> for what is not coming with you.',
+  ],
   'adelaide-moving-guides/prepare-house-move-adelaide/index.html': [
     'Reduce the inventory first', 'If bulky items are staying behind, <a href="/rubbish-removal-adelaide/">plan what to clear before the move</a> once you have made your keep list.',
   ],
