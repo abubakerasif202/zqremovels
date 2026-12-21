@@ -4645,6 +4645,12 @@ export function transformContent(content, page) {
 }
 
 const clearanceContextLinks = {
+  'adelaide-moving-guides/removalists-cost-adelaide/index.html': [
+    'Compare rates separately from moving time', 'Clearing rather than moving? See <a href="/house-clearance-prices-adelaide/">how house clearance costs are assessed in Adelaide</a>.',
+  ],
+  'removalists-burnside/index.html': [
+    'Access and property notes for Burnside', 'Sorting a family member’s home? Read about <a href="/deceased-estate-clearance-adelaide/">deceased estate clearance in Adelaide</a>.',
+  ],
   'removalists-adelaide/index.html': [
     'Service scope for a local Adelaide move', 'If some belongings are not coming with you, ask about <a href="/property-clearance-adelaide/">property clearance in Adelaide</a>. It is assessed and quoted separately from moving rates.',
   ],
