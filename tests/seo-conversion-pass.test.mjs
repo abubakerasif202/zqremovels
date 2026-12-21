@@ -135,7 +135,7 @@ test('quote forms use protected receipt endpoint and preserve non-JS provider fa
   assert.match(clientScript, /utm_source: attribution\.utm_source \|\| ""/);
   assert.match(contactPage, /action="https:\/\/api\.web3forms\.com\/submit"/);
   assert.match(contactPage, /method="POST"/);
-  assert.match(contactPage, /name="access_key" value="80c3ff0c-7ae6-4aa7-bb66-567612739824"/);
+  assert.match(contactPage, /name="access_key" value="f1d0342d-1fe8-4128-8432-23960e4249cd"/);
   assert.match(contactPage, /name="redirect" value="https:\/\/zqremovalsadelaide\.com\.au\/thank-you\/"/);
   assert.doesNotMatch(clientScript, /d928b483-d5f0-40d7-9eb1-44a56130ba63/);
 });
