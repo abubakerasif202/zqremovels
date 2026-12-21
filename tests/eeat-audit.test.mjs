@@ -144,7 +144,7 @@ test('contact page keeps the quote layout while exposing Web3Forms-compatible co
   assert.match(contactPage, /name="phone"/);
   assert.match(contactPage, /name="message"/);
   assert.match(contactPage, /action="https:\/\/api\.web3forms\.com\/submit"/);
-  assert.match(contactPage, /name="access_key" value="f1d0342d-1fe8-4128-8432-23960e4249cd"/);
+  assert.match(contactPage, /name="access_key" value="1cad3f4a-ccaf-4011-8f65-31efed937c79"/);
   assert.doesNotMatch(contactPage, /name="full_name"/);
   assert.doesNotMatch(contactPage, /name="move_details"/);
 });

@@ -6,5 +6,5 @@ test('moving and clearance forms deliver to the same inbox', () => {
   const key = (fields) => fields.find((field) => field.name === 'access_key').value;
   const moving = key(web3formsFields('Quote request - ZQ Removals'));
   assert.equal(moving, key(clearanceWeb3FormsFields()));
-  assert.equal(moving, 'f1d0342d-1fe8-4128-8432-23960e4249cd');
+  assert.equal(moving, '1cad3f4a-ccaf-4011-8f65-31efed937c79');
 });
