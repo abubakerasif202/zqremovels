@@ -346,7 +346,7 @@ ${faq('What information is needed for a clearance quote?', 'Share your suburb, p
         renderClearanceGallery(slug),
         infoSection('Before work begins', `<div class="zqh-faq-list">${serviceFaqHtml(slug, question, answer, details)}</div>
 <p>List your suburb, loading arrangements and any building restrictions. ${link(restricted, 'Check restricted items')} before moving anything unsuitable.</p>`),
-        infoSection('Related clearance options', `<div class="zqh-service-grid clearance-grid">${serviceCards(details.related.filter(slug => !live || launchSlugs.has(slug)).map(slug => serviceBySlug.get(slug)))}</div><p class="clearance-inline-links">${link(hub, 'Compare all property clearance options')}${link(pricing + (details.pricingAnchor || ''), details.pricingAnchor ? 'What affects the cost of estate clearance?' : 'Read the pricing guide')}</p>`),
+        infoSection('Related clearance options', `<div class="zqh-service-grid clearance-grid">${serviceCards(details.related.filter(slug => !live || launchSlugs.has(slug)).map(slug => serviceBySlug.get(slug)))}</div><p class="clearance-inline-links">${link(hub, 'Compare all property clearance options')}${link(pricing + (details.pricingAnchor || ''), details.pricingAnchor ? 'What affects the cost of estate clearance?' : slug === 'commercial-clearance-adelaide' ? 'Read the pricing guide' : 'What affects house clearance costs in Adelaide')}</p>`),
       ].join(''));
     }),
     definition(pricingSlug, 'How Much Does a House Clearance Cost in Adelaide?', 'How much does a house clearance cost in Adelaide? See how volume, stairs, travel, disposal and cleaning affect your quote, including for estates.', [
