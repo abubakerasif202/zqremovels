@@ -9,8 +9,18 @@ Updated: 2026-12-22 (UTC) / 2026-12-23 (AEDT)
 - Main checkout `C:\Users\abuba\zqremovels` (`seo/serp-ctr-titles`) — **UNTOUCHED**
 - PR #162 — **ON HOLD**
 - Google Ads / GBP / GSC indexing requests — **UNTOUCHED**
+- `package.json`, `package-lock.json`, `vercel.json` — **UNTOUCHED**
 
-## Completed Commits
+## Key Deliverables
+
+- `reports/ZQ_FINAL_RELEASE_READINESS.md` — complete 16-section release readiness report
+- `reports/ZQ_NEW_CLEARANCE_PAGES.md` — 11-point assessment of all 15 new clearance pages
+- `reports/ZQ_MASTER_SEO_COMPLETION_REPORT.md` — master SEO & clearance completion report
+- `reports/zq-removals-website-copy-after.md` — regenerated copy export (106 pages)
+- `reports/zq-removals-seo-data-after.csv` — regenerated SEO data export (106 rows, 18 cols)
+- `reports/ZQ_SEO_BEFORE_AFTER.csv` — before/after comparison export (106 rows, 18 cols)
+
+## Prior Commits
 
 - `ea44fa5` — `docs(seo): add baseline inventory, GSC findings and master tracking docs`
 - `20d0bbc` — `feat(seo): optimize existing moving pages, metadata and double-FAQ cleanup`
@@ -19,9 +29,12 @@ Updated: 2026-12-22 (UTC) / 2026-12-23 (AEDT)
 - `cc629cb` — `feat(seo): upgrade low-uniqueness suburbs, expand suburb clearance links and strengthen internal linking`
 - `777bcbf` — `test(seo): expand production sitemap check, add regression suite and update sitemap history`
 - `9f704b8` — `fix(a11y): fix clearance list link contrast and align test-verified copy`
+- `6f83869` — `docs(reports): regenerate after-exports, action matrix and master completion report`
+- `55dfb06` — `docs(reports): record draft PR and preview verification status`
 
-## Next Step
+## Release & Verification Status
 
-- Draft PR opened: https://github.com/abubakerasif202/zqremovels/pull/216
-- Vercel Preview (**Ready**): https://zq-git-feat-zq-organic-seo-cle-0ebc27-abubakerasif202s-projects.vercel.app (deployment: https://zq-g3k9dmgjo-abubakerasif202s-projects.vercel.app)
-- Production merge awaits **explicit owner approval**. Do NOT merge automatically. Confirm production Vercel clearance flags (`ZQ_CLEARANCE_PUBLIC_PAGES=1`, `ZQ_CLEARANCE_INDEXING=1`, etc.) before promoting to production.
+- Draft PR #216: https://github.com/abubakerasif202/zqremovels/pull/216
+- Final validation & release readiness commits pending push & CI verification in Step 6.
+- Production merge awaits **explicit owner approval**. Do NOT merge automatically.
+- Vercel Production already has all required clearance capability flags (`ZQ_CLEARANCE_PUBLIC_PAGES`, `ZQ_CLEARANCE_INDEXING`, `ZQ_CLEARANCE_LIVE_ENQUIRIES`, `ZQ_CLEARANCE_CUSTOMER_ACKNOWLEDGEMENTS`, `ZQ_CLEARANCE_STAFF_NOTIFICATIONS`, plus provider vars). Vercel Preview `ZQ_CLEARANCE_MODE=preview` is scoped only to 4 older branches.

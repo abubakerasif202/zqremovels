@@ -28,7 +28,7 @@ Canonical production domain: `https://zqremovalsadelaide.com.au`
 | Missing image alt attributes | 0 | 0 | 0 |
 | Structured data errors (`seo:schema`) | 0 | 0 | 0 |
 | Sitemap errors (GSC + `seo:validate`) | 0 | 0 | 0 |
-| Automated Node tests passed (default 81-page build) | baseline pass | 957 / 960 (3 env-gated skips) | +6 new expansion tests |
+| Automated Node tests passed (default 81-page build) | baseline pass | 958 / 961 (3 env-gated skips) | +7 new expansion tests |
 | Automated Node tests failed | 0 | 0 | 0 |
 
 ---
@@ -340,31 +340,38 @@ Image sitemap (`sitemap-images.xml`, 65 image entries) references overlapping pa
 
 ## R. Automated Test Results
 
+See [ZQ_FINAL_RELEASE_READINESS.md](ZQ_FINAL_RELEASE_READINESS.md) for the complete, untruncated final release verification report across all browsers and builds. Summary of final verified checks:
+
 - **Default 81-page build**:
   - `npm run build`: **PASS**
-  - `npm test` (quote API smoke + **139 test files**): **957 pass, 0 fail, 3 skipped** (env-gated: private matrix, live indexing test, etc.).
+  - `npx tsc --noEmit` & `migration/next-platform` `npm run typecheck`: **PASS** (0 errors)
+  - `npm test` (quote API smoke + **139 test files**): **958 pass, 0 fail, 3 env-gated skips** (2 clearance live-mode tests verified passing in live batch).
   - `npm run seo:validate`: **PASS** (`bad pages = 0`, 82 pages, 81 sitemap URLs).
   - `npm run seo:schema`: **PASS** (`Errors: 0`, 81 indexable pages).
   - `npm run seo:links`: **PASS** (0 broken, 0 redirected, 0 orphans, 0 canonical mismatches, max depth 2).
-  - `tests/mobile-seo-visual.spec.ts` (390px + 1440px, system Chrome): **24 pass, 0 fail, 12 skipped** (320/360px-only project specs).
+  - Default CI Playwright suite (8 specs, 832 tests): **790 pass, 0 fail, 42 skipped** (12.6m).
+  - `npm run test:mobile-qa` (Phase 14): **6 pass, 0 fail** (25.3s).
+  - `npm run lhci`: **PASS** (`/` 0.97/1/1, `/contact-us/` 0.99/1/1, `/removalists-adelaide/` 0.96/1/1; warn: LCP 4811ms > 2500ms).
+  - `AUDIT_FAST_SOLID=1 npm run test:readability`: 97 pages, 0 overflow, 0 solid contrast failures, 1 pre-existing legacy `/` carousel radio input flag at 320-430px.
 - **Live 106-page production build**:
-  - `npm run build` (with build-only placeholder clearance env vars): **PASS** (`Production sitemap verified: 106 required paths present in 106 unique URLs`).
+  - `npm run build`: **PASS** (`Production sitemap verified: 106 required paths present in 106 unique URLs`; `premium-clearance.min.css` 130,821 B, -42.5%).
   - `npm run seo:validate`: **PASS** (`bad pages = 0`, 107 pages, 106 sitemap URLs).
   - `npm run seo:schema`: **PASS** (`Errors: 0`, 106 indexable pages).
-  - `npm run seo:links`: **PASS** (120 crawled, 106 indexable, 17,969 links, 2,895 contextual, 0 broken, 0 redirected, 0 orphans, max depth 2).
-  - Focused live suite (`clearance-service-offer`, `seo-growth-2026-11-06`, `clearance-seo`, `phase14-internal-links`, `organic-seo-clearance-expansion`): **47 pass, 0 fail, 0 skipped**.
-  - `tests/conversion-tracking.spec.ts` (mocked Web3Forms, system Chrome): **28 pass, 0 fail**.
-  - 11-viewport + `axe-core` QA (`private/qa-11-viewports.mjs`, system Chrome): **143/143 checks pass**, 0 overflow, 0 broken images, 0 console/page errors, 0 critical/serious axe violations.
-- **Preview mode**: `node scripts/build-site.mjs --clearance-review` **PASS** (`noindex,nofollow`).
-- **Environment-blocked checks (not app errors)**: Playwright 1.60.0 expects `chromium_headless_shell-1223`, whereas system Chrome and `ms-playwright/chromium-1260`, `firefox-1589`, and `webkit-2413` are installed. `npm run test:readability` and Firefox/WebKit `test:cross-browser:quick` did not run because of that bundled binary version mismatch.
+  - `npm run seo:links`: **PASS** (120 crawled, 106 indexable, 17,979 links, 2,905 contextual, 0 broken, 0 redirected, 0 orphans, max depth 2).
+  - Live clearance Node batch (5 files): **20 pass, 0 fail, 0 skipped**.
+  - Full `npm run test:readability` (WCAG 2.2 AA `axe-core` + solid button contrast + 9 viewports): **PASS** (125 pages, 28 redirects, 0 axe failures, 0 solid button contrast failures, 0 overflow, 0 clipped controls, 0 errors).
+  - 3-run median Lighthouse (10 priority routes, gzip): **Perf 97-100**, **A11y 100**, **SEO 100** (all 9 indexable; 69 on noindex quote), **CLS 0**, **TBT 0-20ms**, **LCP 1,727-2,478ms**.
+  - `tests/cross-browser.spec.ts` (locked Playwright 1.60.0 — Chromium v1223, Firefox v1522, WebKit v2287 x 10 viewports): **348 pass, 0 fail, 12 skipped** (4 desktop touch skips per engine), **0 flaky**.
+  - `tests/clearance-conversion-journeys.spec.ts` (5 mocked E2E journeys x 3 engines): **15 pass, 0 fail**.
 
 ---
 
 ## S. Remaining Issues
 
-1. **Local lab LCP (3,003–3,828 ms vs 2,500 ms target)**: measured against uncached local `scripts/serve-site.mjs` (no CDN/HTTP3/edge caching). Worth re-checking on Vercel preview / CrUX after launch to evaluate hero image/font preload tuning.
-2. **Playwright binary version mismatch on Windows host**: `npx playwright install chromium` (or upgrading/matching Playwright browser cache) is needed if running `npm run test:readability` without a custom Chrome executable path.
-3. **Legacy `/house-clearance-adelaide/` in GSC**: still receives impressions awaiting Google recrawl of the existing 301 redirect to `/property-clearance-adelaide/`.
+1. **Local lab LCP warning on default `lhci`**: `/removalists-adelaide/` single-run LCP warned at `4811ms` (> 2500ms) though `performance=0.96`. On the 106-page 3-run median audit with gzip, all 10 priority routes achieved LCP `1,727-2,478ms`.
+2. **Legacy `/house-clearance-adelaide/` in GSC**: still receives impressions awaiting Google recrawl of the existing 301 redirect to `/property-clearance-adelaide/`.
+3. **Vercel Preview branch env scoping & Deployment Protection SSO**: `ZQ_CLEARANCE_MODE=preview` is scoped to 4 older branches in Vercel, so PR #216 preview builds 81 pages (while Vercel Production already has all live flags configured).
+4. **Pre-existing unrelated migration test**: `migration/next-platform/tests/vercel-cutover.test.mjs` fails `384 !== 383` (`vercel.json` untouched; CI only runs `npm run typecheck`, which passes).
 
 ---
 

@@ -16,8 +16,8 @@ Last updated: 2026-12-22 (UTC) / 2026-12-23 (AEDT)
 | Phase 4 | Clearance guides hub (`/clearance-guides/`) + 8 Adelaide informational guides | Done | `bc019bb` |
 | Phase 5 | Suburb uniqueness rescue (20 boilerplate suburbs), 28 suburb titles, 42-suburb clearance links & internal link graph | Done | `cc629cb` |
 | Phase 6 | Production sitemap check update (91 -> 106), regression tests, sitemap content history | Done | `777bcbf` |
-| Phase 7 | Full validation, a11y contrast fix, 11-viewport/axe QA, Lighthouse, mocked Playwright, after-exports & master report | Done | `9f704b8` + docs commit |
-| Phase 8 | Push isolated branch, open draft PR (no merge to main), verify Vercel preview | Next | Pending |
+| Phase 7 | Initial validation, a11y contrast fix, after-exports, master report, draft PR #216 | Done | `9f704b8`, `6f83869`, `55dfb06` |
+| Phase 8 | Final Validation & Release Readiness: CI/CodeQL/Next.js migration fixes, CSS split & gzip perf (median 97-100), full 125-page WCAG 2.2 AA readability (0 failures), 3-engine cross-browser (348/0/12), 15/15 mocked journeys, default 81-page CI parity (958/0/3, 790/0/42, 6/0, lhci 0), visual review fixes, final reports & PR #216 CI verification | Done | See `git log` / `ZQ_SESSION_HANDOFF.md` |
 
 ## Non-Negotiable Constraints (All Preserved & Tested)
 
@@ -26,3 +26,4 @@ Last updated: 2026-12-22 (UTC) / 2026-12-23 (AEDT)
 - Clearance pricing rule: ONLY `$140 disposal (dump) fee, GST included` once on `/house-clearance-prices-adelaide/`.
 - Single Web3Forms inbox key preserved with separate moving vs clearance subjects.
 - Zero Google Ads / GTM Ads changes, PR #162 on hold, GBP untouched, zero live enquiries sent, zero private street addresses published.
+- Production merge remains pending explicit owner approval.
