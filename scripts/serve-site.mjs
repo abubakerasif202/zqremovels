@@ -4,6 +4,7 @@ import { createServer } from 'node:http';
 import { createServer as createSecureServer } from 'node:https';
 import { extname, join, normalize, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createGzip } from 'node:zlib';
 
 const output = process.argv.includes('--clearance-review')
   ? '../node_modules/.cache/zq-clearance-preview/' : '../site-dist/';
@@ -58,8 +59,17 @@ async function serve(request, response) {
       return;
     }
 
-    const fileType = contentTypes[extname(file).toLowerCase()] || 'application/octet-stream';
-    response.writeHead(200, { 'cache-control': 'no-store', 'content-type': fileType });
+    const ext = extname(file).toLowerCase();
+    const fileType = contentTypes[ext] || 'application/octet-stream';
+    const compressible = new Set(['.html', '.css', '.js', '.mjs', '.json', '.svg', '.xml', '.txt']).has(ext);
+    const acceptEncoding = String(request.headers['accept-encoding'] || '');
+    const useGzip = compressible && /\bgzip\b/i.test(acceptEncoding);
+    const headers = {
+      'cache-control': 'no-store',
+      'content-type': fileType,
+      ...(useGzip ? { 'content-encoding': 'gzip', vary: 'Accept-Encoding' } : {}),
+    };
+    response.writeHead(200, headers);
     const stream = createReadStream(file);
     // Browser audits cancel image requests while switching routes and widths.
     // Release those streams instead of retaining paused reads and file handles.
@@ -68,7 +78,14 @@ async function serve(request, response) {
       console.error(`Static asset read failed (${file}): ${error.message}`);
       response.destroy();
     });
-    stream.pipe(response);
+    if (useGzip) {
+      const gzip = createGzip({ level: 6 });
+      gzip.once('error', () => response.destroy());
+      response.once('close', () => gzip.destroy());
+      stream.pipe(gzip).pipe(response);
+    } else {
+      stream.pipe(response);
+    }
   } catch {
     response.writeHead(400, { 'content-type': 'text/plain; charset=utf-8' });
     response.end('Bad request');
