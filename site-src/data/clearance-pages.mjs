@@ -634,7 +634,7 @@ function buildClearancePages(live = false) {
       hero(region.eyebrow, region.h1, region.lead, assessmentAction + houseCall),
       infoSection('Suburbs and council areas covered', `<p>${escape(region.suburbsNote)}</p><p>Availability, loading access and travel are confirmed from your exact suburb and written scope. See ${link(hub, 'all Adelaide house clearance options')} or ${link(pricing, 'how clearance quotes are calculated')}.</p>`),
       infoSection('Local property and access considerations', region.housingCopy),
-      infoSection('Clearance services available in this corridor', `<div class="zqh-service-grid clearance-grid">${serviceCards(primaryServices.slice(0, 6))}</div><p class="clearance-inline-links">${link('/white-goods-removal-adelaide/', 'White goods removal')}${link('/storage-unit-clearance-adelaide/', 'Storage unit clearance')}${link('/commercial-clearance-adelaide/', 'Commercial clearance')}${link(clearanceGuidesHubPath, 'Clearance guides')}</p>`),
+      infoSection('Clearance services available in this corridor', `<div class="zqh-service-grid clearance-grid">${serviceCards(primaryServices.slice(0, 6))}</div><p class="clearance-inline-links">${link('/white-goods-removal-adelaide/', 'White goods removal')}${link('/storage-unit-clearance-adelaide/', 'Storage unit clearance')}${link('/commercial-clearance-adelaide/', 'Commercial clearance')}${link('/clearance-guides/rental-end-of-lease-clearance-adelaide/', 'End-of-lease guide')}${link('/clearance-guides/downsizing-checklist-adelaide-families/', 'Downsizing guide')}${link(clearanceGuidesHubPath, 'All clearance guides')}</p>`),
       infoSection('Assessment before a fixed price', quoteProcess + `<p>ZQ assesses every property clearance separately from published moving rates. Request a written fixed-price quote after sharing your suburb, rooms in scope, access and handover timing.</p>`),
       infoSection('Local moving pages for kept belongings', `<p>Moving furniture you are keeping to another address? Use the matching moving page for published moving rates and a separate moving enquiry:</p><ul>${region.movingLinks.map(([href, text]) => `<li>${link(href, text)}</li>`).join('')}</ul>`),
       infoSection('Common questions', `<div class="zqh-faq-list">${region.faqs.map(([q, a]) => faq(q, a)).join('\n')}</div><div class="zqh-actions">${assessmentAction}${houseCall}</div>`),
@@ -687,6 +687,10 @@ function buildClearancePages(live = false) {
   <li>${link('/clearance-guides/house-clearance-checklist-adelaide/', 'Room-by-room house clearance checklist')}</li>
   <li>${link('/clearance-guides/what-happens-to-unwanted-furniture-adelaide/', 'What happens to unwanted furniture?')}</li>
   <li>${link('/clearance-guides/what-can-and-cannot-be-cleared-adelaide/', 'What can and cannot be cleared?')}</li>
+  <li>${link('/clearance-guides/organise-deceased-estate-clearance-adelaide/', 'How to organise a deceased estate clearance')}</li>
+  <li>${link('/clearance-guides/prepare-property-for-sale-clearance-adelaide/', 'Preparing a property for sale clearance')}</li>
+  <li>${link('/clearance-guides/rental-end-of-lease-clearance-adelaide/', 'Rental end-of-lease clearance planning')}</li>
+  <li>${link('/clearance-guides/downsizing-checklist-adelaide-families/', 'Downsizing checklist for Adelaide families')}</li>
   <li>${link(clearanceGuidesHubPath, 'Browse all Adelaide clearance guides')}</li>
 </ul></div>
 </div>`),

@@ -12924,6 +12924,16 @@ body.page-clearance .zqh :is(.clearance-section, .clearance-form-shell) :is(p, l
 .zqh .clearance-launch .zqh-clearance-more a:is(:hover, :focus-visible) {
   color: var(--zq-brand-paper);
 }
+.clearance-main .table-wrap table caption {
+  caption-side: top;
+  text-align: left;
+  padding-bottom: .5rem;
+  font-weight: 600;
+  color: var(--zqh-heading);
+}
+.clearance-form-shell .clearance-fields > label {
+  align-self: end;
+}
 .clearance-main .zqh-service-grid .clearance-card {
   display: grid;
   grid-template-columns: 44px minmax(0, 1fr);
@@ -13199,6 +13209,14 @@ body :is(.button-primary,.btn-primary,.zq-v2-button-primary) {
 }
 body :is(.button-primary,.btn-primary,.zq-v2-button-primary):hover {
   color: var(--zq-navy-950);
+  background: var(--zq-lime-dark);
+}
+body .btn.btn-primary {
+  color: var(--zq-navy-950) !important;
+  background: var(--zq-lime);
+}
+body .btn.btn-primary:is(:hover, :focus-visible) {
+  color: var(--zq-navy-950) !important;
   background: var(--zq-lime-dark);
 }
 body main :is(.service-card,.route-card,.guide-card) { border-radius: 16px; }
