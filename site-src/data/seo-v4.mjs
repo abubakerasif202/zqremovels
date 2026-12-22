@@ -1745,9 +1745,9 @@ const commercialPages = [
     ],
     faq: [
       {
-        question: 'Can you confirm a same-day move when I first call?',
+        question: 'My mover cancelled. Can you help today?',
         answer:
-          'Not until we have checked. Availability depends on our current schedule and the scale of your move. We recommend calling us as early as possible for the best chance of securing a same-day booking.',
+          'Call with the pickup and delivery suburbs, your largest items, the stairs or loading access at both addresses, and the latest time you need to move. Have photos of bulky items or tricky access ready if you can. Availability depends on our current schedule. We confirm only after checking the inventory, access, truck and crew availability.',
       },
       {
         question: 'What is the fastest way to get a same-day quote?',
