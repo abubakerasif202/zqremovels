@@ -904,7 +904,7 @@ function hasStrictSeoCta(html = '') {
 }
 
 function hasStrictSeoFaq(html = '') {
-  return /class="[^"]*\bfaq-item\b/i.test(html) || /class="[^"]*\bfaq-list\b/i.test(html);
+  return /class="[^"]*\b(?:faq-item|faq-list|faq-section|faq-grid)\b/i.test(html);
 }
 
 function extractH1s(html = '') {

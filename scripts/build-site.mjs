@@ -377,7 +377,11 @@ const performanceStylesheetNames = {
   contact: 'premium-contact.min.css',
   general: 'premium-site.min.css',
   adelaideHub: 'premium-adelaide-hub.min.css',
+  clearance: 'premium-clearance.min.css',
 };
+const clearanceStylesheetOutputs = new Set(
+  pages.filter((page) => page.layout === 'clearance').map((page) => page.output),
+);
 const adelaideHubStylesheetOutput = 'removalists-adelaide/index.html';
 const quoteStylesheetOutputs = new Set(['contact-us/index.html', 'adelaide-removalists-facebook-offer/index.html']);
 const purgeSafelist = {
@@ -3123,7 +3127,11 @@ export function renderHead(page, content) {
     // The clearance hero headline is mobile LCP and uses Inter. Keep the legacy image-first priority on the default homepage.
     const interPreloadMedia = page.output === 'index.html' && !showClearanceNavigation ? ' media="(min-width: 761px)"' : '';
     // Let the blocking CSS take precedence on the measured text-LCP routes without removing the font preload.
-    const interPriority = page.output === 'contact-us/index.html' || page.output === adelaideHubStylesheetOutput
+    const interPriority = page.output === 'contact-us/index.html'
+      || page.output === adelaideHubStylesheetOutput
+      || page.output === 'office-removals-adelaide/index.html'
+      || page.output === 'removalists-adelaide-prices/index.html'
+      || page.generatedKind === 'suburb'
       ? ' fetchpriority="low"' : '';
     tags.push(`<link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin${interPreloadMedia}${interPriority} />`);
     // Fraunces (headings) is intentionally not preloaded on any page. It competes with the blocking stylesheet and
@@ -3134,12 +3142,17 @@ export function renderHead(page, content) {
       if (!showClearanceNavigation) {
         tags.push('<link rel="preload" as="image" href="/media/premium-template-hero-mobile.webp" type="image/webp" fetchpriority="low" media="(max-width: 760px)" />');
         tags.push('<link rel="preload" as="image" href="/media/premium-template-hero.webp" type="image/webp" fetchpriority="high" media="(min-width: 761px)" />');
+      } else {
+        tags.push('<link rel="preload" as="image" href="/media/house-clearance-home-480w.webp" type="image/webp" fetchpriority="high" media="(max-width: 740px)" />');
+        tags.push('<link rel="preload" as="image" href="/media/house-clearance-home-960w.webp" type="image/webp" fetchpriority="high" media="(min-width: 741px)" />');
       }
       tags.push(`<link rel="stylesheet" href="/${performanceStylesheetNames.home}" />`);
     } else if (page.output === adelaideHubStylesheetOutput) {
       tags.push(`<link rel="stylesheet" href="/${performanceStylesheetNames.adelaideHub}" />`);
     } else if (quoteStylesheetOutputs.has(page.output)) {
       tags.push(`<link rel="stylesheet" href="/${performanceStylesheetNames.contact}" />`);
+    } else if (page.layout === 'clearance' && clearanceStylesheetOutputs.has(page.output)) {
+      tags.push(`<link rel="stylesheet" href="/${performanceStylesheetNames.clearance}" />`);
     } else {
       tags.push(`<link rel="stylesheet" href="/${performanceStylesheetNames.general}" />`);
     }
@@ -4103,8 +4116,11 @@ async function writePerformanceStylesheets(css, siteScript, renderedHtmlByOutput
   // Scope the two complete forms together. Keeping the offer in the general
   // bundle made every service page download the form controls and states.
   const quoteHtml = [...quoteStylesheetOutputs].map(output => renderedHtmlByOutput.get(output));
+  const clearanceHtml = [...clearanceStylesheetOutputs]
+    .map(output => renderedHtmlByOutput.get(output))
+    .filter(Boolean);
   const generalHtml = [...renderedHtmlByOutput.entries()]
-    .filter(([output]) => output !== 'index.html' && !quoteStylesheetOutputs.has(output))
+    .filter(([output]) => output !== 'index.html' && !quoteStylesheetOutputs.has(output) && !clearanceStylesheetOutputs.has(output))
     .map(([, html]) => html);
 
   if (!homeHtml || !adelaideHubHtml || quoteHtml.some(html => !html) || generalHtml.length === 0) {
@@ -4112,11 +4128,12 @@ async function writePerformanceStylesheets(css, siteScript, renderedHtmlByOutput
   }
 
   const quoteSafelist = { ...purgeSafelist, deep: [...purgeSafelist.deep, /^quote-form-/] };
-  const [homeCss, contactCss, generalCss, adelaideHubCss] = await Promise.all([
+  const [homeCss, contactCss, generalCss, adelaideHubCss, clearanceCss] = await Promise.all([
     purgeStylesheet(css, [homeHtml], siteScript, quoteSafelist),
     purgeStylesheet(css, quoteHtml, siteScript, quoteSafelist),
     purgeStylesheet(css, generalHtml, siteScript, purgeSafelist),
     purgeStylesheet(css, [adelaideHubHtml], siteScript, purgeSafelist),
+    clearanceHtml.length ? purgeStylesheet(css, clearanceHtml, siteScript, purgeSafelist) : Promise.resolve(''),
   ]);
 
   const bundles = [
@@ -4124,6 +4141,7 @@ async function writePerformanceStylesheets(css, siteScript, renderedHtmlByOutput
     [performanceStylesheetNames.contact, contactCss],
     [performanceStylesheetNames.general, generalCss],
     [performanceStylesheetNames.adelaideHub, adelaideHubCss],
+    ...(clearanceCss ? [[performanceStylesheetNames.clearance, clearanceCss]] : []),
   ];
 
   for (const [filename, outputCss] of bundles) {
@@ -4134,7 +4152,7 @@ async function writePerformanceStylesheets(css, siteScript, renderedHtmlByOutput
 
 function versionPerformanceAssetReferences(html, assetVersion) {
   return html.replace(
-    /\/(premium-(?:home|contact|site|adelaide-hub)\.min\.css|site\.js|site-navigation\.mjs)(?![A-Za-z0-9?._-])/g,
+    /\/(premium-(?:home|contact|site|adelaide-hub|clearance)\.min\.css|site\.js|site-navigation\.mjs)(?![A-Za-z0-9?._-])/g,
     `/$1?v=${assetVersion}`,
   );
 }
@@ -4789,7 +4807,7 @@ function injectSeoV5GuideFaq(content, page) {
     (output.startsWith('adelaide-moving-guides/') && output !== 'adelaide-moving-guides/index.html') ||
     output.startsWith('guides/');
 
-  if (!isGuideArticle || /class="[^"]*\bfaq-item\b/i.test(content)) {
+  if (!isGuideArticle || /class="[^"]*\b(?:faq-item|faq-section|faq-grid|faq-list)\b/i.test(content)) {
     return content;
   }
 
@@ -5149,7 +5167,7 @@ function renderStrictSeoCompletionSection(page, content = '') {
 }
 
 function hasVisibleFaqSection(content = '') {
-  return /class="[^"]*\bfaq-item\b/i.test(content) || /class="[^"]*\bfaq-list\b/i.test(content);
+  return /class="[^"]*\b(?:faq-item|faq-list|faq-section|faq-grid)\b/i.test(content) || /data-seo-v5-guide-faq="true"/i.test(content);
 }
 
 function cleanSeoTitle(page) {
@@ -5543,7 +5561,11 @@ function renderServicePageReviewStrip(page) {
 }
 
 // Pages whose hand-written content already ships a full FAQ section; the shared FAQ would duplicate it.
-const serviceOutputsWithOwnFaq = new Set(['office-removals-adelaide/index.html']);
+const serviceOutputsWithOwnFaq = new Set([
+  'office-removals-adelaide/index.html',
+  'furniture-removalists-adelaide/index.html',
+  'interstate-removals-adelaide/index.html',
+]);
 
 function renderServiceMoneyUpgrade(page) {
   const profiles = {
@@ -7738,7 +7760,7 @@ export async function renderSitemaps(pages, renderedHtmlByOutput = new Map()) {
     grouped['ai-sitemap.xml'].push(entry);
     sitemapLastmods['ai-sitemap.xml'].push(lastmod);
 
-    if (page.output.startsWith('adelaide-moving-guides/') || page.output.startsWith('guides/') || page.generatedKind === 'comparison') {
+    if (page.clearanceGuide || page.output.startsWith('clearance-guides/') || page.output.startsWith('adelaide-moving-guides/') || page.output.startsWith('guides/') || page.generatedKind === 'comparison') {
       grouped['sitemap-guides.xml'].push(entry);
       sitemapLastmods['sitemap-guides.xml'].push(lastmod);
     } else if (page.output === 'removalists-adelaide-prices/index.html') {

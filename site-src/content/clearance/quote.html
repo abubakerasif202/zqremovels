@@ -66,6 +66,18 @@
           <label>Required completion date (optional)
             <input type="date" name="requiredDate" disabled data-clearance-private>
           </label>
+          <label>Clearance authority (optional)
+            <select name="authority" disabled data-clearance-private>
+              <option value="">Select if known</option>
+              <option value="owner">Homeowner or property owner</option>
+              <option value="executor">Executor or estate representative</option>
+              <option value="family-authorised">Family member with owner's permission</option>
+              <option value="tenant">Tenant or authorised occupant</option>
+              <option value="agent-pm">Property manager or real estate agent</option>
+              <option value="business-facility">Business or facility representative</option>
+              <option value="enquiring">Checking on behalf of someone else</option>
+            </select>
+          </label>
           <label class="clearance-wide-field">Items that must remain (optional)
             <input name="retain" maxlength="400" placeholder="For example: wall shelving, dining table, documents or keepsakes" disabled data-clearance-private>
           </label>

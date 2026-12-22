@@ -16,7 +16,7 @@ const showProductionQuoteFollowUp = (route: string) =>
 export const dynamicParams = false;
 export function generateStaticParams() {
   return [
-    ...specialistClearancePages.map(({ slug }) => ({ segments: [slug] })),
+    ...specialistClearancePages.map(({ slug }) => ({ segments: slug.split('/') })),
     ...publicPages.filter(({ route }) => route !== '/contact-us/').map(({ route }) => ({ segments: route.split('/').filter(Boolean) })),
   ];
 }
@@ -24,7 +24,8 @@ export function generateStaticParams() {
 async function resolvePage(params: Route['params']) {
   const { segments } = await params;
   const route = '/' + segments.join('/') + '/';
-  const specialist = segments.length === 1 ? specialistClearancePages.find(({ slug }) => slug === segments[0]) : undefined;
+  const slugPath = segments.join('/');
+  const specialist = specialistClearancePages.find(({ slug }) => slug === slugPath);
   const page = publicPagesByRoute.get(route);
   if (!page && !specialist) notFound();
   return { route, specialist, page };
