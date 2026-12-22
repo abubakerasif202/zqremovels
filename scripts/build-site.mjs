@@ -4789,7 +4789,7 @@ function injectSeoV5GuideFaq(content, page) {
     (output.startsWith('adelaide-moving-guides/') && output !== 'adelaide-moving-guides/index.html') ||
     output.startsWith('guides/');
 
-  if (!isGuideArticle || /class="[^"]*\bfaq-item\b/i.test(content)) {
+  if (!isGuideArticle || /class="[^"]*\b(?:faq-item|faq-section|faq-grid|faq-list)\b/i.test(content)) {
     return content;
   }
 
@@ -5149,7 +5149,7 @@ function renderStrictSeoCompletionSection(page, content = '') {
 }
 
 function hasVisibleFaqSection(content = '') {
-  return /class="[^"]*\bfaq-item\b/i.test(content) || /class="[^"]*\bfaq-list\b/i.test(content);
+  return /class="[^"]*\b(?:faq-item|faq-list|faq-section|faq-grid)\b/i.test(content) || /data-seo-v5-guide-faq="true"/i.test(content);
 }
 
 function cleanSeoTitle(page) {
@@ -5543,7 +5543,11 @@ function renderServicePageReviewStrip(page) {
 }
 
 // Pages whose hand-written content already ships a full FAQ section; the shared FAQ would duplicate it.
-const serviceOutputsWithOwnFaq = new Set(['office-removals-adelaide/index.html']);
+const serviceOutputsWithOwnFaq = new Set([
+  'office-removals-adelaide/index.html',
+  'furniture-removalists-adelaide/index.html',
+  'interstate-removals-adelaide/index.html',
+]);
 
 function renderServiceMoneyUpgrade(page) {
   const profiles = {
@@ -7738,7 +7742,7 @@ export async function renderSitemaps(pages, renderedHtmlByOutput = new Map()) {
     grouped['ai-sitemap.xml'].push(entry);
     sitemapLastmods['ai-sitemap.xml'].push(lastmod);
 
-    if (page.output.startsWith('adelaide-moving-guides/') || page.output.startsWith('guides/') || page.generatedKind === 'comparison') {
+    if (page.clearanceGuide || page.output.startsWith('clearance-guides/') || page.output.startsWith('adelaide-moving-guides/') || page.output.startsWith('guides/') || page.generatedKind === 'comparison') {
       grouped['sitemap-guides.xml'].push(entry);
       sitemapLastmods['sitemap-guides.xml'].push(lastmod);
     } else if (page.output === 'removalists-adelaide-prices/index.html') {
