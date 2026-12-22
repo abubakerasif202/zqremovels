@@ -13,7 +13,8 @@ Main checkout `C:\Users\abuba\zqremovels` (`seo/serp-ctr-titles`): **untouched**
 
 ## 2. Latest Commit SHA
 
-- Final pushed commit SHA will be recorded in this section after Step 6 push and GitHub CI verification. Prior base commit before this validation & polish pass: `55dfb06`.
+- **Verified green code & reports commit SHA:** `db8e7fa` (full 6/6 GitHub CI & Vercel checks PASSED on `db8e7fa`: `CodeQL` pass, `Analyze (javascript-typescript)` pass, `Analyze (python)` pass, `claude-review` pass, `Vercel` pass, `lighthouse` pass in 18m21s).
+- This commit is followed by one docs-only stamp commit recording these verified CI and preview results (see `git log -n 1`). Prior base commit before this validation pass: `55dfb06`.
 
 ## 3. GitHub Pull Request URL
 
@@ -21,8 +22,16 @@ Main checkout `C:\Users\abuba\zqremovels` (`seo/serp-ctr-titles`): **untouched**
 
 ## 4. Vercel Preview URL
 
-- Current Vercel preview branch alias (verified Ready on prior commit `55dfb06`; updated preview deployment will be verified after push in Step 6): `https://zq-git-feat-zq-organic-seo-cle-0ebc27-abubakerasif202s-projects.vercel.app`
-- Deployment URL inspected: `https://zq-g3k9dmgjo-abubakerasif202s-projects.vercel.app`
+- **Latest Vercel Preview Deployment (Ready, 17s, verified on `db8e7fa`):** `https://zq-n7unhqbum-abubakerasif202s-projects.vercel.app`
+- **Branch Preview Alias:** `https://zq-git-feat-zq-organic-seo-cle-0ebc27-abubakerasif202s-projects.vercel.app`
+- **Vercel Deployment Dashboard:** `https://vercel.com/abubakerasif202s-projects/zq/DnccBg1QqF9XntdEQShUJcbXdktJ`
+- **Verified GitHub CI Checks on PR #216 (`db8e7fa`):**
+  - `Analyze (javascript-typescript)`: **PASS** (1m23s)
+  - `Analyze (python)`: **PASS** (50s)
+  - `CodeQL`: **PASS** (3s — prior High alert resolved)
+  - `claude-review`: **PASS** (4s)
+  - `Vercel`: **PASS** (Deployment completed)
+  - `lighthouse`: **PASS** (18m21s — prior Next.js migration TypeScript failure resolved)
 - **Important Preview Notes:**
   - `ZQ_CLEARANCE_MODE=preview` is scoped in Vercel environment variables only to 4 older branches, not `feat/zq-organic-seo-clearance-expansion`. Therefore, this branch's Vercel preview builds the default 81-page non-clearance output (verified via `vercel inspect --logs`).
   - Vercel Deployment Protection returns HTTP 302 SSO to anonymous fetches on preview deployments; preview HTML is protected from search indexing.

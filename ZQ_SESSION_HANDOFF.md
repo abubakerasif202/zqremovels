@@ -34,7 +34,9 @@ Updated: 2026-12-22 (UTC) / 2026-12-23 (AEDT)
 
 ## Release & Verification Status
 
-- Draft PR #216: https://github.com/abubakerasif202/zqremovels/pull/216
-- Final validation & release readiness commits pending push & CI verification in Step 6.
+- Draft PR #216: https://github.com/abubakerasif202/zqremovels/pull/216 (kept as Draft; NOT merged)
+- **CI-verified commit SHA:** `db8e7fa` (ALL 6/6 checks PASS: `CodeQL` 3s, `Analyze (javascript-typescript)` 1m23s, `Analyze (python)` 50s, `claude-review` 4s, `Vercel` Ready, `lighthouse` 18m21s)
+- **Latest Vercel Preview URL:** `https://zq-n7unhqbum-abubakerasif202s-projects.vercel.app` (alias: `https://zq-git-feat-zq-organic-seo-cle-0ebc27-abubakerasif202s-projects.vercel.app`)
+- New commits from this validation pass: `ee544fc`, `f02f857`, `86aa712`, `6c0449a`, `db8e7fa` (+ docs stamp recording CI results).
 - Production merge awaits **explicit owner approval**. Do NOT merge automatically.
 - Vercel Production already has all required clearance capability flags (`ZQ_CLEARANCE_PUBLIC_PAGES`, `ZQ_CLEARANCE_INDEXING`, `ZQ_CLEARANCE_LIVE_ENQUIRIES`, `ZQ_CLEARANCE_CUSTOMER_ACKNOWLEDGEMENTS`, `ZQ_CLEARANCE_STAFF_NOTIFICATIONS`, plus provider vars). Vercel Preview `ZQ_CLEARANCE_MODE=preview` is scoped only to 4 older branches.
