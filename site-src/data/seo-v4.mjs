@@ -1745,9 +1745,9 @@ const commercialPages = [
     ],
     faq: [
       {
-        question: 'Can you confirm a same-day move when I first call?',
+        question: 'My mover cancelled. Can you help today?',
         answer:
-          'Not until we have checked. Availability depends on our current schedule and the scale of your move. We recommend calling us as early as possible for the best chance of securing a same-day booking.',
+          'Call with the pickup and delivery suburbs, your largest items, the stairs or loading access at both addresses, and the latest time you need to move. Have photos of bulky items or tricky access ready if you can. Availability depends on our current schedule. We confirm only after checking the inventory, access, truck and crew availability.',
       },
       {
         question: 'What is the fastest way to get a same-day quote?',
@@ -1808,7 +1808,7 @@ const commercialPages = [
     type: 'money',
     hero: 'Apartment removals in Adelaide require specialized planning for service lift bookings, loading zone access, and shared corridor sequencing.',
     sections: [
-      'Moving into or out of an Adelaide apartment (like those in the CBD, Glenelg, Norwood, or Mawson Lakes) means managing building management rules and tight parking windows.',
+      'If your service lift is booked from 9 to 11 am, check whether the loading bay is available for the same two hours. Ask the building manager about vehicle height limits, who opens the bay and whether lift protection is required. Send the confirmed times and access details for both buildings with your quote request.',
       'We plan for the specific logistics of high-rise and unit living, including stair carries and long corridors, ensuring your furniture is protected and shared spaces are respected.',
       `Smaller apartment moves may suit the small-truck package, which starts at ${movingRates.smallTruck} with the crew confirmed in your quote. Larger loads can use a large truck at ${movingRates.twoMenAndTruck} for 2 movers or ${movingRates.threeMenAndTruck} for 3 movers. ${movingRates.travelCharge}`,
     ],
@@ -4300,7 +4300,7 @@ const competitorAlternativeData = [
     title: 'Door 2 Door Movers Alternative Adelaide | ZQ Removals',
     description: 'Compare Door 2 Door Movers with ZQ Removals for Adelaide moves. Review local fit, moving quotes, furniture handling, and access planning.',
     h1: 'Door 2 Door Movers alternative for Adelaide moves that need detailed planning',
-    intro: 'Door 2 Door Movers is an Adelaide removalist known for local and furniture moves. ZQ Removals is the premium alternative when you want a move plan structured around detailed inventory, access, and route conditions.',
+    intro: 'Compare written quotes from Door 2 Door Movers and ZQ Removals using the same inventory, access notes and route. Ask each company what the crew size, minimum booking and call-out cover before choosing.',
     sourceNote: 'Public Door 2 Door Movers pages reviewed in November 2026 describe Adelaide house, furniture, office and piano removals, single-item furniture deliveries, packing, Adelaide to Melbourne interstate moves, and hourly rates.',
     sourceLinks: [
       { href: 'https://door2doormovers.com.au/', label: 'Door 2 Door Movers homepage' },
@@ -4317,17 +4317,17 @@ const competitorAlternativeData = [
       },
       {
         title: 'Local Andrews Farm base',
-        copy: 'Our local operation provides detailed knowledge of South Australian suburbs and routes, ensuring prompt transit and local coordination.',
+        copy: 'Send both addresses and the requested move window so ZQ can assess the route and confirm timing.',
       },
     ],
     competitorBestFor: [
       {
         title: 'Hourly rate simplicity',
-        copy: 'Door 2 Door Movers may suit customers looking for straightforward hourly rates for smaller, quick moves with highly predictable inventories.',
+        copy: 'Door 2 Door Movers publishes a starting rate. Ask which package applies and how the minimum and travel charges affect the written total.',
       },
       {
         title: 'Single-item transfers',
-        copy: 'Good for straightforward, single-item or short-distance relocations where detailed access planning is not required.',
+        copy: 'Door 2 Door Movers lists furniture delivery. Include the item dimensions and access at both addresses when requesting a quote.',
       },
       {
         title: 'Listed specialty items',
@@ -7892,6 +7892,14 @@ const suburbMoveBriefs = {
 };
 
 const suburbHeroOverrides = {
+  brighton: {
+    lead: 'For a Brighton unit move, check whether the entrance is reached from the street or through a shared driveway. Tell us where the truck can legally stop and whether the route to the unit includes steps.',
+    supporting: ['If a long sofa will need to turn from the shared entry into a corridor, measure the turn and send a photo with the furniture list.'],
+  },
+  'allenby-gardens': {
+    lead: 'For an Allenby Gardens move, note whether the truck can load from the driveway or needs to stop on the street. Send the carry distance and any steps between the truck and the entrance at both addresses.',
+    supporting: ['If a side gate gives better access to outdoor furniture, measure the opening and tell us what must come through it.'],
+  },
   glenelg: {
     lead: 'Moving out of a Glenelg apartment near Jetty Road? Check whether the building has a loading bay and whether the lift needs to be booked separately.',
     supporting: ['Send the lift booking window and the distance from the nearest permitted truck space to the entrance with your furniture list.'],

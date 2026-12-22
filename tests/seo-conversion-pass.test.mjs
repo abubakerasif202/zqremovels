@@ -404,3 +404,34 @@ test('generated pricing and suburb CTA groups show a single call next to the quo
     }
   }
 });
+
+test('office and urgent moving pages address distinct booking questions', () => {
+  const office = readDist('office-removals-adelaide/index.html');
+  const urgent = readDist('same-day-removalists-adelaide/index.html');
+
+  assert.match(office, /<h2 id="office-size-heading">What office removalists plan for, by office size\.<\/h2>/);
+  assert.match(urgent, /My mover cancelled\. Can you help today\?/);
+  assert.match(urgent, /We confirm only after checking the inventory, access, truck and crew availability\./);
+});
+
+test('house removals explains how townhouse access affects the quote brief', () => {
+  const house = readDist('house-removals-adelaide/index.html');
+
+  assert.match(house, /two flights of stairs, measure the landing/);
+  assert.match(house, /<a href="\/removalists-adelaide-prices\/">published moving rates<\/a>/);
+});
+
+test('apartment access example coordinates the lift and loading bay', () => {
+  const apartment = readDist('apartment-removalists-adelaide/index.html');
+
+  assert.match(apartment, /service lift is booked from 9 to 11 am, check whether the loading bay is available for the same two hours/);
+  assert.match(apartment, /Send the confirmed times and access details for both buildings/);
+});
+
+test('local access and move-date examples identify information to confirm', () => {
+  assert.match(readDist('removalists-brighton/index.html'), /entrance is reached from the street or through a shared driveway/);
+  assert.match(readDist('removalists-allenby-gardens/index.html'), /measure the opening and tell us what must come through it/);
+  const timing = readDist('adelaide-moving-guides/best-time-to-move-adelaide/index.html');
+  assert.match(timing, /whether the pickup window leaves time for travel/);
+  assert.match(timing, /href="\/adelaide-moving-guides\/best-time-to-book-removalists-adelaide\/">booking lead-time guide<\/a>/);
+});

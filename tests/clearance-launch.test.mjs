@@ -169,3 +169,10 @@ test('clearance and moving share one provider key and keep their own subjects', 
   assert.equal(moving.find(field => field.name === 'subject').value, 'Quote request - ZQ Removals');
   assert.equal(clearance.find(field => field.name === 'subject').value, 'Clearance assessment request - ZQ Removals');
 });
+
+test('furniture disposal distinguishes unwanted couches from furniture delivery', () => {
+  const disposal = clearanceReleasePages(true).find(page => page.output === 'furniture-disposal-adelaide/index.html');
+  assert.ok(disposal);
+  assert.match(disposal.contentHtml, /<h2[^>]*>Old couch or lounge disposal<\/h2>/);
+  assert.match(disposal.contentHtml, /href="\/furniture-removalists-adelaide\/"[^>]*>furniture pickup and delivery<\/a>/);
+});
