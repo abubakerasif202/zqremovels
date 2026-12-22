@@ -1,24 +1,25 @@
 # ZQ Removals Adelaide — Session Handoff
 
-Last updated: 2026-12-23
-Branch: `feat/zq-organic-seo-clearance-expansion`
-Worktree path: `C:\Users\abuba\zqremovels-worktrees\zq-organic-seo-clearance-expansion`
-Base commit: `origin/main` (`e768ee5`)
+Updated: 2026-12-22 (UTC) / 2026-12-23 (AEDT)
 
-## Critical Warning
+## Active State
 
-Do NOT modify `C:\Users\abuba\zqremovels`. It is on an older branch (`seo/serp-ctr-titles`, `4f5a09e`) with uncommitted user changes and untracked files. All work happens inside `C:\Users\abuba\zqremovels-worktrees\zq-organic-seo-clearance-expansion`.
+- Worktree: `C:\Users\abuba\zqremovels-worktrees\zq-organic-seo-clearance-expansion`
+- Branch: `feat/zq-organic-seo-clearance-expansion` (branched from `origin/main` `e768ee5`)
+- Main checkout `C:\Users\abuba\zqremovels` (`seo/serp-ctr-titles`) — **UNTOUCHED**
+- PR #162 — **ON HOLD**
+- Google Ads / GBP / GSC indexing requests — **UNTOUCHED**
 
-## Current State
+## Completed Commits
 
-- Worktree created from `origin/main` (`e768ee5`).
-- Baseline exports copied to `private/seo-baseline/` (ignored by git, outside `site-dist/`).
-- `npm ci` currently running.
-- Next immediate step: run baseline `npm run build` + `npm test`, generate `reports/ZQ_SEO_BASELINE.md`, `reports/ZQ_PAGE_ACTION_MATRIX.csv`, `reports/ZQ_KEYWORD_PAGE_MAP.csv`, and `reports/ZQ_CLEARANCE_EXPANSION_MATRIX.csv`, and commit Milestone 1.
+- `ea44fa5` — `docs(seo): add baseline inventory, GSC findings and master tracking docs`
+- `20d0bbc` — `feat(seo): optimize existing moving pages, metadata and double-FAQ cleanup`
+- `67f5d36` — `feat(clearance): expand clearance services and add aged-care, storage, white-goods and regional hubs`
+- `bc019bb` — `feat(clearance): add clearance guides hub and eight Adelaide planning guides`
+- `cc629cb` — `feat(seo): upgrade low-uniqueness suburbs, expand suburb clearance links and strengthen internal linking`
+- `777bcbf` — `test(seo): expand production sitemap check, add regression suite and update sitemap history`
+- `9f704b8` — `fix(a11y): fix clearance list link contrast and align test-verified copy`
 
-## Resume Instructions
+## Next Step
 
-1. `Set-Location C:\Users\abuba\zqremovels-worktrees\zq-organic-seo-clearance-expansion`
-2. Read `ZQ_MASTER_PLAN.md`, `ZQ_IMPLEMENTATION_PROGRESS.md`, `ZQ_VALIDATION_RESULTS.md`.
-3. Continue from the first unchecked item in `ZQ_IMPLEMENTATION_PROGRESS.md`.
-4. Keep `C:\Users\abuba\zqremovels`, PR #162, Google Ads, GBP, and live enquiries completely untouched.
+Push `feat/zq-organic-seo-clearance-expansion`, create a **draft** PR against `main` (do NOT merge), inspect Vercel preview URL, update Sections U & V of `reports/ZQ_MASTER_SEO_COMPLETION_REPORT.md` and this file.

@@ -4,33 +4,25 @@ Branch: `feat/zq-organic-seo-clearance-expansion`
 Base commit: `origin/main` (`e768ee5` — PR #215)
 Worktree: `C:\Users\abuba\zqremovels-worktrees\zq-organic-seo-clearance-expansion`
 Canonical production host: `https://zqremovalsadelaide.com.au`
-Date initialized: 2026-12-23
-
-## Objective
-
-Establish ZQ Removals Adelaide as a strong organic search destination for both **furniture removals** and **house & property clearance** across Adelaide by improving existing pages, expanding clearance commercial services and guides, rescuing low-uniqueness suburb pages, resolving keyword cannibalisation, tightening technical SEO and internal linking, and verifying the complete production build without breaking existing business rules, enquiry flows, or tracking policies.
+Last updated: 2026-12-22 (UTC) / 2026-12-23 (AEDT)
 
 ## Phase Roadmap
 
-| Phase | Scope | Status |
-| --- | --- | --- |
-| Phase 1 | Isolated worktree setup, private baseline copy, GSC baseline analysis, tracking & matrix docs | In Progress |
-| Phase 2 | Existing moving pages optimization, metadata improvements, generator double-FAQ cleanup | Pending |
-| Phase 3 | House clearance commercial expansion (10 existing pages + 3 new services + 3 regional hubs + quote form optional authority field) | Pending |
-| Phase 4 | Clearance guides hub (`/clearance-guides/`) + 8 Adelaide informational guides | Pending |
-| Phase 5 | Suburb uniqueness rescue (20 boilerplate suburbs), suburb titles, suburb clearance links & internal link graph | Pending |
-| Phase 6 | Production sitemap check update (91 -> 106 required paths), regression tests, sitemap content history | Pending |
-| Phase 7 | Full validation (default build, live clearance build, preview build, Node tests, Playwright 11-viewport & cross-browser QA, Lighthouse, after-exports, master report) | Pending |
-| Phase 8 | Push isolated branch, open draft PR (no merge to main), verify Vercel preview | Pending |
+| Phase | Scope | Status | Commit |
+| --- | --- | --- | --- |
+| Phase 1 | Isolated worktree setup, private baseline copy, GSC baseline analysis, tracking & matrix docs | Done | `ea44fa5` |
+| Phase 2 | Existing moving pages optimization, metadata improvements, generator double-FAQ cleanup | Done | `20d0bbc` |
+| Phase 3 | House clearance commercial expansion (10 existing pages + 3 new services + 3 regional hubs + quote form optional authority field) | Done | `67f5d36` |
+| Phase 4 | Clearance guides hub (`/clearance-guides/`) + 8 Adelaide informational guides | Done | `bc019bb` |
+| Phase 5 | Suburb uniqueness rescue (20 boilerplate suburbs), 28 suburb titles, 42-suburb clearance links & internal link graph | Done | `cc629cb` |
+| Phase 6 | Production sitemap check update (91 -> 106), regression tests, sitemap content history | Done | `777bcbf` |
+| Phase 7 | Full validation, a11y contrast fix, 11-viewport/axe QA, Lighthouse, mocked Playwright, after-exports & master report | Done | `9f704b8` + docs commit |
+| Phase 8 | Push isolated branch, open draft PR (no merge to main), verify Vercel preview | Next | Pending |
 
-## Non-Negotiable Constraints
+## Non-Negotiable Constraints (All Preserved & Tested)
 
-- Moving rates unchanged: Small truck `$71.50 per 30 minutes inc GST ($65 ex GST)`, min `$572 inc GST`; 2 movers `$82.50 / 30 min inc GST ($75 ex GST)`, min `$660 inc GST`; 3 movers `$97.90 / 30 min inc GST ($89 ex GST)`, min `$783.20 inc GST`; 3-hour minimum + 1-hour call-out fee.
-- Piano moves remain individually assessed.
-- Opening hours remain 24 hours, 7 days a week (`businessOpeningHours`).
-- Clearance pricing rule: ONLY `$140 disposal (dump) fee, GST included` once on `/house-clearance-prices-adelaide/`; zero other `$` figures and zero moving-rate terms across all clearance pages.
-- Single Web3Forms inbox key `1cad3f4a-ccaf-4011-8f65-31efed937c79` preserved with separate subjects for moving vs clearance.
-- No Google Ads / GTM Ads changes, PR #162 untouched, GBP untouched, no GSC indexing requests, no live enquiries during automated tests.
-- No private residential street addresses published (only `Andrews Farm SA 5114`).
-- No fabricated reviews, credentials, jobs, offices, travel times, or guarantees.
-- No emojis in code, comments, or documentation. No `Co-Authored-By` trailers in commits.
+- Moving rates unchanged: Small truck `$71.50/30min inc GST ($65 ex)` min `$572`; 2 movers `$82.50/30min inc GST ($75 ex)` min `$660`; 3 movers `$97.90/30min inc GST ($89 ex)` min `$783.20`; 3h min + 1h call-out.
+- Piano moves remain individually assessed; opening hours remain 24/7.
+- Clearance pricing rule: ONLY `$140 disposal (dump) fee, GST included` once on `/house-clearance-prices-adelaide/`.
+- Single Web3Forms inbox key preserved with separate moving vs clearance subjects.
+- Zero Google Ads / GTM Ads changes, PR #162 on hold, GBP untouched, zero live enquiries sent, zero private street addresses published.

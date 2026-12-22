@@ -1,35 +1,19 @@
 # ZQ Removals Adelaide — Implementation Progress
 
-Last updated: 2026-12-23
-Active branch: `feat/zq-organic-seo-clearance-expansion`
-Base commit: `e768ee5`
+Updated: 2026-12-22 (UTC) / 2026-12-23 (AEDT)
+Branch: `feat/zq-organic-seo-clearance-expansion`
 
-## Completed
+## Completed Milestones
 
-- [x] Inspected dirty main checkout `C:\Users\abuba\zqremovels` (preserved completely untouched).
-- [x] Verified both supplied baseline files (`zq-removals-seo-data.csv`: 91 URLs, 18 columns; `zq-removals-website-copy.md`: 30,920 lines, 91 sections).
-- [x] Retrieved authenticated Google Search Console data (90d, 28d, prev 28d, query+page, device split, sitemap status, URL inspections).
-- [x] Created clean isolated worktree `C:\Users\abuba\zqremovels-worktrees\zq-organic-seo-clearance-expansion` from `origin/main` (`e768ee5`).
-- [x] Created `.gitignore` entry for `private/` and initialized root tracking documents.
+1. **`ea44fa5` — Baseline & Tracking**: Copied supplied copy/CSV exports (91 URLs, 18 cols) into gitignored `private/seo-baseline/`, pulled authenticated GSC data, created 6 tracking docs + `reports/ZQ_SEO_BASELINE.md`, `reports/ZQ_PAGE_ACTION_MATRIX.csv`, `reports/ZQ_KEYWORD_PAGE_MAP.csv`, `reports/ZQ_CLEARANCE_EXPANSION_MATRIX.csv`.
+2. **`20d0bbc` — Moving Pages & Double-FAQ Cleanup**: Fixed double-FAQ guards in `scripts/build-site.mjs` and `scripts/seo-validate.mjs`, routed `clearance-guides/*` into `sitemap-guides.xml`, tightened core titles/descriptions in `site-src/pages.json` and `seo-v4.mjs`, fixed interstate typo and added 2 interstate FAQs, added clearance cross-links on office & furniture pages.
+3. **`67f5d36` — Clearance Commercial Expansion**: Added `aged-care`, `white-goods`, `storage-unit` services + 3 regional hubs (`northern`, `southern`, `adelaide-hills`), expanded hub + all 8 existing services with `buyerOverview()`, expanded pricing guide (keeping single `$140` disclosure), added optional `authority` select on `site-src/content/clearance/quote.html`.
+4. **`bc019bb` — Clearance Guides**: Added `site-src/data/clearance-guides.mjs` (`/clearance-guides/` hub + 8 distinct practical Adelaide/SA planning guides).
+5. **`cc629cb` — Suburb Uniqueness & Internal Linking**: Added 14 unique 3-paragraph `suburbMoveBriefs` + expanded `port-adelaide`, upgraded 28 short non-pinned suburb titles, expanded `suburbClearanceContext` from 10 to 42 suburbs, added homepage `#property-clearance` discovery strip inside `<!-- zq:clearance-enabled -->`, rescued low-inbound pages (`door-2-door`, `queens-park`, `campbelltown`, `estimate-moving-volume`).
+6. **`777bcbf` — Sitemap, Tests & History**: Updated `scripts/check-production-sitemap.mjs` (91 -> 106), created `tests/organic-seo-clearance-expansion.test.mjs`, synced `site-src/data/sitemap-content-history.json`.
+7. **`9f704b8` — Accessibility & Copy Alignment**: Fixed `.clearance-scope` and list-item link contrast in `premium-site.css` (bringing all 10 Lighthouse routes to Accessibility 100 and 0 axe critical/serious violations), aligned hub description to match `/assessed quote/i`, separated `port-adelaide`/`Pennington` council wording.
+8. **Milestone 7b (Reports & Exports)**: Regenerated `reports/zq-removals-website-copy-after.md`, `reports/zq-removals-seo-data-after.csv` (106 rows, 18 cols), `reports/ZQ_SEO_BEFORE_AFTER.csv` (106 rows, 18 cols), updated `reports/ZQ_PAGE_ACTION_MATRIX.csv`, wrote `reports/ZQ_MASTER_SEO_COMPLETION_REPORT.md`.
 
-- [x] Phase 1: Baseline `npm ci`, default build, full `npm test`, and live 91-page clearance build all passed; baseline reports generated (`reports/ZQ_SEO_BASELINE.md`, `ZQ_PAGE_ACTION_MATRIX.csv`, `ZQ_KEYWORD_PAGE_MAP.csv`, `ZQ_CLEARANCE_EXPANSION_MATRIX.csv`); Milestone 1 committed.
+## Remaining
 
-## In Progress
-
-- [ ] Phase 2: Generator double-FAQ dedupe, moving page optimizations, metadata refinements, commit Milestone 2.
-- [ ] Phase 3: Expand 10 existing clearance pages, add 3 new services + 3 regional hubs, update `services.cjs` & quote form optional authority field, commit Milestone 3.
-- [ ] Phase 4: Add `clearance-guides.mjs` (`/clearance-guides/` + 8 guides), wire breadcrumbs/nav/sitemap, commit Milestone 4.
-- [ ] Phase 5: Upgrade 20 low-uniqueness suburbs, suburb titles, suburb clearance coverage, homepage clearance links, internal link rescues, commit Milestone 5.
-- [ ] Phase 6: Update `check-production-sitemap.mjs` (106 paths), add `tests/organic-seo-clearance-expansion.test.mjs`, update `sitemap-content-history.json`, commit Milestone 6.
-- [ ] Phase 7: Full QA (default build, live 106-page build, preview build, Node tests, Playwright 11-viewport & cross-browser, axe, Lighthouse), regenerate after-exports & master completion report, commit Milestone 7.
-- [ ] Phase 8: Push branch, open draft PR, check Vercel preview deployment, final report.
-
-## Changed Files
-
-- `.gitignore` (added `private/`)
-- `ZQ_MASTER_PLAN.md`
-- `ZQ_SEO_FINDINGS.md`
-- `ZQ_CLEARANCE_EXPANSION.md`
-- `ZQ_IMPLEMENTATION_PROGRESS.md`
-- `ZQ_VALIDATION_RESULTS.md`
-- `ZQ_SESSION_HANDOFF.md`
+- Phase 8: Push isolated branch, create draft PR (no merge to `main`), inspect Vercel preview URL.
