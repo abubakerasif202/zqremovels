@@ -49,3 +49,4 @@ data/gsc/*.raw.json
 /sc-domain_zqremovalsadelaide.com.au_*/
 /final/sc-domain_*/
 /final.zip
+private/
