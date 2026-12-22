@@ -7892,6 +7892,14 @@ const suburbMoveBriefs = {
 };
 
 const suburbHeroOverrides = {
+  brighton: {
+    lead: 'For a Brighton unit move, check whether the entrance is reached from the street or through a shared driveway. Tell us where the truck can legally stop and whether the route to the unit includes steps.',
+    supporting: ['If a long sofa will need to turn from the shared entry into a corridor, measure the turn and send a photo with the furniture list.'],
+  },
+  'allenby-gardens': {
+    lead: 'For an Allenby Gardens move, note whether the truck can load from the driveway or needs to stop on the street. Send the carry distance and any steps between the truck and the entrance at both addresses.',
+    supporting: ['If a side gate gives better access to outdoor furniture, measure the opening and tell us what must come through it.'],
+  },
   glenelg: {
     lead: 'Moving out of a Glenelg apartment near Jetty Road? Check whether the building has a loading bay and whether the lift needs to be booked separately.',
     supporting: ['Send the lift booking window and the distance from the nearest permitted truck space to the entrance with your furniture list.'],

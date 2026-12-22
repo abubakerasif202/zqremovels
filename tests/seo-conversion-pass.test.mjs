@@ -427,3 +427,11 @@ test('apartment access example coordinates the lift and loading bay', () => {
   assert.match(apartment, /service lift is booked from 9 to 11 am, check whether the loading bay is available for the same two hours/);
   assert.match(apartment, /Send the confirmed times and access details for both buildings/);
 });
+
+test('local access and move-date examples identify information to confirm', () => {
+  assert.match(readDist('removalists-brighton/index.html'), /entrance is reached from the street or through a shared driveway/);
+  assert.match(readDist('removalists-allenby-gardens/index.html'), /measure the opening and tell us what must come through it/);
+  const timing = readDist('adelaide-moving-guides/best-time-to-move-adelaide/index.html');
+  assert.match(timing, /whether the pickup window leaves time for travel/);
+  assert.match(timing, /href="\/adelaide-moving-guides\/best-time-to-book-removalists-adelaide\/">booking lead-time guide<\/a>/);
+});
