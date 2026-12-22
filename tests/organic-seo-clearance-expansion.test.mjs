@@ -2,7 +2,9 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
+import { parse, TEXT_NODE, ELEMENT_NODE } from 'ultrahtml';
 import { movingRates, ratePackages, isIndividuallyAssessedPath } from '../site-src/data/business.mjs';
+import { clearanceBuildMode } from '../lib/clearance/activation.server.mjs';
 import { clearanceReleasePages, renderClearanceShell } from '../site-src/data/clearance-pages.mjs';
 import { web3formsFields, clearanceWeb3FormsFields, web3formsEndpoint } from '../site-src/data/web3forms.mjs';
 
@@ -30,12 +32,24 @@ const NEW_CLEARANCE_ROUTES = [
 const PRIVATE_ADDRESS_RE = /\b\d{1,4}\s+[A-Z][a-z]+(?:\s+[A-Z][a-z]+){0,2}\s+(?:St|Street|Rd|Road|Ave|Avenue|Dr|Drive|Ct|Court|Pl|Place|Tce|Terrace|Cres|Crescent|Blvd|Boulevard)\b/;
 
 function stripTags(html) {
-  return String(html || '')
-    .replace(/<script\b[\s\S]*?<\/script>/gi, ' ')
-    .replace(/<style\b[\s\S]*?<\/style>/gi, ' ')
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
+  const skipTags = new Set(['script', 'style', 'noscript', 'template']);
+  const parts = [];
+  const walk = (node) => {
+    if (!node) return;
+    if (node.type === TEXT_NODE) {
+      parts.push(node.value);
+      return;
+    }
+    if (node.type === ELEMENT_NODE && skipTags.has(String(node.name || '').toLowerCase())) {
+      return;
+    }
+    if (Array.isArray(node.children)) {
+      for (const child of node.children) walk(child);
+      if (node.type === ELEMENT_NODE) parts.push(' ');
+    }
+  };
+  walk(parse(String(html || '')));
+  return parts.join('').replace(/\s+/g, ' ').trim();
 }
 
 function walkIndexHtml(dir) {
@@ -179,6 +193,37 @@ test('built site-dist indexable pages have unique titles/descriptions, 1 H1, alt
   }
 
   assert.ok(indexableCount >= 81, `expected >=81 indexable pages, found ${indexableCount}`);
+});
+
+test('production build mode and sitemap guard prevent accidental clearance route exclusion', () => {
+  const liveEnv = {
+    VERCEL: '1',
+    VERCEL_ENV: 'production',
+    ZQ_CLEARANCE_PUBLIC_PAGES: '1',
+    ZQ_CLEARANCE_INDEXING: '1',
+    ZQ_CLEARANCE_LIVE_ENQUIRIES: '1',
+    ZQ_CLEARANCE_CUSTOMER_ACKNOWLEDGEMENTS: '1',
+    ZQ_CLEARANCE_STAFF_NOTIFICATIONS: '1',
+  };
+  assert.equal(clearanceBuildMode(liveEnv), 'live');
+  assert.equal(clearanceBuildMode({ VERCEL: '1', VERCEL_ENV: 'preview', ZQ_CLEARANCE_MODE: 'preview' }), 'hosted-review');
+  assert.equal(clearanceBuildMode({}), 'off');
+  assert.equal(clearanceBuildMode({}, { localReview: true }), 'local-review');
+
+  const checkScript = readFileSync('scripts/check-production-sitemap.mjs', 'utf8');
+  const requiredBlock = checkScript.match(/const required = \[([\s\S]*?)\];/)?.[1] || '';
+  const requiredPaths = [...requiredBlock.matchAll(/'([^']+)'/g)].map((m) => m[1]);
+  assert.equal(requiredPaths.length, 106, `expected 106 required paths in check-production-sitemap.mjs, got ${requiredPaths.length}`);
+
+  const indexableClearance = clearanceReleasePages(true)
+    .filter((p) => p.robots === 'index,follow')
+    .map((p) => new URL(p.canonical).pathname);
+  for (const route of indexableClearance) {
+    assert.ok(requiredPaths.includes(route), `production sitemap check missing indexable clearance route: ${route}`);
+  }
+  for (const noindexRoute of ['/get-clearance-quote/', '/clearance-restricted-items/', '/clearance-partnerships/']) {
+    assert.ok(!requiredPaths.includes(noindexRoute), `production sitemap check must exclude noindex utility route: ${noindexRoute}`);
+  }
 });
 
 test('indexed production build emits 106 unique sitemap URLs including all 15 new clearance routes', { skip: process.env.ZQ_CLEARANCE_INDEXING !== '1' }, () => {

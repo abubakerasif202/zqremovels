@@ -62,7 +62,17 @@ for (const [index, name] of childFeeds.entries()) {
     if (!clearance.some(({ canonical }) => canonical === pricing)) throw new Error('Missing indexable clearance pricing contract.');
     addClearancePage(entries, pricing);
   } else if (index === 1) {
-    for (const { canonical } of clearance) if (canonical !== pricing) addClearancePage(entries, canonical);
+    for (const page of clearance) {
+      if (page.canonical !== pricing && !page.clearanceGuide && !new URL(page.canonical).pathname.startsWith('/clearance-guides/')) {
+        addClearancePage(entries, page.canonical);
+      }
+    }
+  } else if (index === 3) {
+    for (const page of clearance) {
+      if (page.clearanceGuide || new URL(page.canonical).pathname.startsWith('/clearance-guides/')) {
+        addClearancePage(entries, page.canonical);
+      }
+    }
   }
 
   const dates = [];

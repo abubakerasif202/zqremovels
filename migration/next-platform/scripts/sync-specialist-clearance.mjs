@@ -7,7 +7,7 @@ const pages = clearanceReleasePages(true).filter(({ robots, output }) =>
 const available = new Set([
   '/property-clearance-adelaide/', '/get-clearance-quote/', ...pages.map(({canonical}) => new URL(canonical).pathname),
 ]);
-const elements = new Set(['section', 'div', 'article', 'p', 'h1', 'h2', 'h3', 'details', 'summary', 'ol', 'ul', 'li', 'dl', 'dt', 'dd', 'strong', 'em', 'span', 'a']);
+const elements = new Set(['section', 'div', 'article', 'p', 'h1', 'h2', 'h3', 'h4', 'details', 'summary', 'ol', 'ul', 'li', 'dl', 'dt', 'dd', 'strong', 'em', 'span', 'a', 'table', 'caption', 'thead', 'tbody', 'tr', 'th', 'td']);
 const entities = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", '#39': "'" };
 const decode = (value) => value.replace(/&(amp|lt|gt|quot|apos|#39);/g, (_, entity) => entities[entity]);
 
@@ -41,7 +41,7 @@ const specialists = pages.map((page) => {
     nodes: project(parse(page.contentHtml)),
   };
 });
-if (specialists.length !== 9) throw new Error('Clearance route count changed; review the local migration scope.');
+if (specialists.length !== 24) throw new Error('Clearance route count changed; review the local migration scope.');
 const generated = new URL('../.generated/', import.meta.url);
 mkdirSync(generated, { recursive: true });
 writeFileSync(new URL('./specialist-clearance.json', generated), JSON.stringify(specialists, null, 2) + '\n');
