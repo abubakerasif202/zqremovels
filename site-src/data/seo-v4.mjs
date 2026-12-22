@@ -1808,7 +1808,7 @@ const commercialPages = [
     type: 'money',
     hero: 'Apartment removals in Adelaide require specialized planning for service lift bookings, loading zone access, and shared corridor sequencing.',
     sections: [
-      'Moving into or out of an Adelaide apartment (like those in the CBD, Glenelg, Norwood, or Mawson Lakes) means managing building management rules and tight parking windows.',
+      'If your service lift is booked from 9 to 11 am, check whether the loading bay is available for the same two hours. Ask the building manager about vehicle height limits, who opens the bay and whether lift protection is required. Send the confirmed times and access details for both buildings with your quote request.',
       'We plan for the specific logistics of high-rise and unit living, including stair carries and long corridors, ensuring your furniture is protected and shared spaces are respected.',
       `Smaller apartment moves may suit the small-truck package, which starts at ${movingRates.smallTruck} with the crew confirmed in your quote. Larger loads can use a large truck at ${movingRates.twoMenAndTruck} for 2 movers or ${movingRates.threeMenAndTruck} for 3 movers. ${movingRates.travelCharge}`,
     ],

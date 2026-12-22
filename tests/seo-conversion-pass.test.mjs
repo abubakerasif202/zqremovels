@@ -420,3 +420,10 @@ test('house removals explains how townhouse access affects the quote brief', () 
   assert.match(house, /two flights of stairs, measure the landing/);
   assert.match(house, /<a href="\/removalists-adelaide-prices\/">published moving rates<\/a>/);
 });
+
+test('apartment access example coordinates the lift and loading bay', () => {
+  const apartment = readDist('apartment-removalists-adelaide/index.html');
+
+  assert.match(apartment, /service lift is booked from 9 to 11 am, check whether the loading bay is available for the same two hours/);
+  assert.match(apartment, /Send the confirmed times and access details for both buildings/);
+});
