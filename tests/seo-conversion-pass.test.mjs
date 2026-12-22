@@ -409,7 +409,7 @@ test('office and urgent moving pages address distinct booking questions', () => 
   const office = readDist('office-removals-adelaide/index.html');
   const urgent = readDist('same-day-removalists-adelaide/index.html');
 
-  assert.match(office, /<h2 id="office-size-heading">Commercial removalists for Adelaide offices and clinics<\/h2>/);
+  assert.match(office, /<h2 id="office-size-heading">What office removalists plan for, by office size\.<\/h2>/);
   assert.match(urgent, /My mover cancelled\. Can you help today\?/);
   assert.match(urgent, /We confirm only after checking the inventory, access, truck and crew availability\./);
 });
