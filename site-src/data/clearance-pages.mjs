@@ -648,7 +648,7 @@ function buildClearancePages(live = false) {
     definition(
       'property-clearance-adelaide',
       'House Clearance Adelaide',
-      'House clearance in Adelaide for full or partial property clear-outs, estates, downsizing, furniture and sheds. Request an assessed written quote.',
+      'House clearance in Adelaide for full or partial property clear-outs, estates, downsizing, furniture and sheds. Request a written assessed quote.',
       [
         hero('ZQ Property Clearance', 'House Clearance Adelaide', 'Clear a single room, an entire home or a vacant property. Tell us what stays, what goes and when you need the property ready. ZQ assesses the contents, access and disposal before giving you a written fixed-price quote.', houseAssessment + houseCall),
         infoSection('Find the right clearance', `<p>Whether you need a house clean-out, residential property clearance, household contents removal or help with selected items, choose the option closest to your situation. If you are not sure where to begin, describe the property rather than trying to list every item.</p><div class="zqh-service-grid clearance-grid">${serviceCards(live ? primaryServices : services)}</div>`),

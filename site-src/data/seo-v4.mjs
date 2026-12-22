@@ -7948,7 +7948,7 @@ const suburbMoveBriefs = {
   'port-adelaide': {
     eyebrow: 'Two-address planning',
     heading: 'Connecting a Port Adelaide move with Pennington',
-    intro: 'Plan loading access separately at each end of the route across the City of Port Adelaide Enfield.',
+    intro: 'Plan loading access separately at each end of the route. Check council parking and driveway rules individually for both addresses.',
     paragraphs: [
       'For a Pennington pickup or delivery, use the Pennington page in the nearby-suburb links below to prepare your house, unit or apartment access notes. Send the legal loading location, carry distance, steps and furniture list for both properties; do not assume the same truck access at the two addresses.',
       'Around Port Adelaide River, Fisherman\'s Wharf, the National Railway Museum and Port Canal, streets mix converted warehouses, apartments, townhouses and older cottages. Check whether the entrance opens onto a main road, a shared courtyard or a rear lane, and share a quick photo of any tight turn before the crew is scheduled.',
