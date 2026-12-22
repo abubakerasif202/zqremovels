@@ -77,12 +77,12 @@ test('publication requires reviewed evidence and the approved intake and deliver
 
 test('every published clearance page is indexable only when indexing is on, and its links reach published routes', () => {
   const pages = clearanceReleasePages(true);
-  assert.equal(pages.length, 13);
+  assert.equal(pages.length, 28);
   const utilities = ['clearance-restricted-items', 'clearance-partnerships', 'get-clearance-quote'];
   assert.deepEqual(pages.filter(page => page.robots === 'noindex,follow').map(page => page.output),
     utilities.map(slug => `${slug}/index.html`));
   const indexable = pages.filter(page => page.robots === 'index,follow');
-  assert.equal(indexable.length, 10);
+  assert.equal(indexable.length, 25);
   assert.equal(clearanceReleasePages(false).filter(page => page.robots === 'index,follow').length, 0);
   assert.ok(indexable.every(page => page.jsonLd.length > 0));
   assert.ok(pages.filter(page => page.robots === 'noindex,follow').every(page => page.jsonLd.length === 0));

@@ -8,13 +8,16 @@ const get = (slug) => pages.find(page => page.output === `${slug}/index.html`);
 const cardLinks = (page) => [...page.contentHtml.matchAll(/<article class="zqh-service-card clearance-card">(?:(?!<\/article>)[\s\S])*?<h3><a href="([^"]+)"/g)].map(match => match[1]);
 
 test('retains existing noindex routes and gives service pages distinct useful metadata and FAQs', () => {
-  assert.equal(pages.length, 13);
+  assert.equal(pages.length, 28);
   assert.ok(pages.every(page => page.robots === 'noindex,nofollow'));
   const targets = [
     ['deceased-estate-clearance-adelaide', /executors, families and lawyers/i, /Can an interstate executor/],
     ['downsizing-services-adelaide', /downsizing assistance and clearance/i, /Do I need a complete inventory/],
+    ['aged-care-clearance-adelaide', /aged care and retirement village/i, /Should personal furniture move/],
     ['furniture-disposal-adelaide', /unwanted furniture/i, /Do I need to move furniture outside/],
+    ['white-goods-removal-adelaide', /white goods removal/i, /recycle unwanted fridges/],
     ['garage-clearance-adelaide', /garage and shed/i, /What can stay in the garage/],
+    ['storage-unit-clearance-adelaide', /self-storage unit clearance/i, /keep some boxes/],
     ['rental-property-clearance-adelaide', /rental property contents clearance/i, /Can cleaning be included/],
     ['commercial-clearance-adelaide', /office and commercial clear-outs/i, /Can an office clear-out be staged/],
     ['rubbish-removal-adelaide', /household rubbish and junk removal/i, /Is this a skip bin or council collection/],
@@ -30,7 +33,12 @@ test('retains existing noindex routes and gives service pages distinct useful me
 
 test('relates only useful alternatives and routes deceased estate cost intent to one pricing guide', () => {
   const estate = get('deceased-estate-clearance-adelaide');
-  assert.deepEqual(cardLinks(estate), ['/downsizing-services-adelaide/', '/clearance-partnerships/']);
+  assert.deepEqual(cardLinks(estate), [
+    '/downsizing-services-adelaide/',
+    '/aged-care-clearance-adelaide/',
+    '/pre-sale-property-clearance-adelaide/',
+    '/clearance-partnerships/',
+  ]);
   assert.match(estate.contentHtml, /href="\/house-clearance-prices-adelaide\/#estate-clearance-cost"/);
   const pricing = get('house-clearance-prices-adelaide');
   assert.match(pricing.contentHtml, /id="estate-clearance-cost"/);
