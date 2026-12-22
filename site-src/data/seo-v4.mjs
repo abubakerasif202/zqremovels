@@ -4300,7 +4300,7 @@ const competitorAlternativeData = [
     title: 'Door 2 Door Movers Alternative Adelaide | ZQ Removals',
     description: 'Compare Door 2 Door Movers with ZQ Removals for Adelaide moves. Review local fit, moving quotes, furniture handling, and access planning.',
     h1: 'Door 2 Door Movers alternative for Adelaide moves that need detailed planning',
-    intro: 'Door 2 Door Movers is an Adelaide removalist known for local and furniture moves. ZQ Removals is the premium alternative when you want a move plan structured around detailed inventory, access, and route conditions.',
+    intro: 'Compare written quotes from Door 2 Door Movers and ZQ Removals using the same inventory, access notes and route. Ask each company what the crew size, minimum booking and call-out cover before choosing.',
     sourceNote: 'Public Door 2 Door Movers pages reviewed in November 2026 describe Adelaide house, furniture, office and piano removals, single-item furniture deliveries, packing, Adelaide to Melbourne interstate moves, and hourly rates.',
     sourceLinks: [
       { href: 'https://door2doormovers.com.au/', label: 'Door 2 Door Movers homepage' },
@@ -4317,17 +4317,17 @@ const competitorAlternativeData = [
       },
       {
         title: 'Local Andrews Farm base',
-        copy: 'Our local operation provides detailed knowledge of South Australian suburbs and routes, ensuring prompt transit and local coordination.',
+        copy: 'Send both addresses and the requested move window so ZQ can assess the route and confirm timing.',
       },
     ],
     competitorBestFor: [
       {
         title: 'Hourly rate simplicity',
-        copy: 'Door 2 Door Movers may suit customers looking for straightforward hourly rates for smaller, quick moves with highly predictable inventories.',
+        copy: 'Door 2 Door Movers publishes a starting rate. Ask which package applies and how the minimum and travel charges affect the written total.',
       },
       {
         title: 'Single-item transfers',
-        copy: 'Good for straightforward, single-item or short-distance relocations where detailed access planning is not required.',
+        copy: 'Door 2 Door Movers lists furniture delivery. Include the item dimensions and access at both addresses when requesting a quote.',
       },
       {
         title: 'Listed specialty items',
