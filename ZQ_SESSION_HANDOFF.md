@@ -22,4 +22,6 @@ Updated: 2026-12-22 (UTC) / 2026-12-23 (AEDT)
 
 ## Next Step
 
-Push `feat/zq-organic-seo-clearance-expansion`, create a **draft** PR against `main` (do NOT merge), inspect Vercel preview URL, update Sections U & V of `reports/ZQ_MASTER_SEO_COMPLETION_REPORT.md` and this file.
+- Draft PR opened: https://github.com/abubakerasif202/zqremovels/pull/216
+- Vercel Preview (**Ready**): https://zq-git-feat-zq-organic-seo-cle-0ebc27-abubakerasif202s-projects.vercel.app (deployment: https://zq-g3k9dmgjo-abubakerasif202s-projects.vercel.app)
+- Production merge awaits **explicit owner approval**. Do NOT merge automatically. Confirm production Vercel clearance flags (`ZQ_CLEARANCE_PUBLIC_PAGES=1`, `ZQ_CLEARANCE_INDEXING=1`, etc.) before promoting to production.

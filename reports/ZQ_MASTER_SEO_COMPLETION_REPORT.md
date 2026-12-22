@@ -388,14 +388,18 @@ Image sitemap (`sitemap-images.xml`, 65 image entries) references overlapping pa
   6. `777bcbf` — `test(seo): expand production sitemap check, add regression suite and update sitemap history`
   7. `9f704b8` — `fix(a11y): fix clearance list link contrast and align test-verified copy`
   8. (Pending this commit) — `docs(reports): regenerate after-exports, action matrix and master completion report`
-- Draft PR: Pending creation in Phase 8 (will be updated immediately after `gh pr create --draft`).
+- Draft PR: **[#216](https://github.com/abubakerasif202/zqremovels/pull/216)** (`isDraft: true`, base `main`, head `feat/zq-organic-seo-clearance-expansion`).
 - Main checkout `C:\Users\abuba\zqremovels` (`seo/serp-ctr-titles`) left completely untouched. PR #162 left on hold.
 
 ---
 
 ## V. Preview Deployment URL
 
-Pending push and Vercel preview inspection in Phase 8.
+- **Vercel Preview Status:** Ready (`SUCCESS`)
+- **Branch Preview Alias:** `https://zq-git-feat-zq-organic-seo-cle-0ebc27-abubakerasif202s-projects.vercel.app`
+- **Deployment URL:** `https://zq-g3k9dmgjo-abubakerasif202s-projects.vercel.app`
+- **Vercel Dashboard:** `https://vercel.com/abubakerasif202s-projects/zq/AaFBoZFp8wmncQ2gJKUtxUPzxFzV`
+- Note: GitHub CI checks (`Lighthouse CI`, `CodeQL`) were queued/in progress at the time of this commit; production merge remains pending owner approval.
 
 ---
 
