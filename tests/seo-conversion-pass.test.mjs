@@ -413,3 +413,10 @@ test('office and urgent moving pages address distinct booking questions', () => 
   assert.match(urgent, /My mover cancelled\. Can you help today\?/);
   assert.match(urgent, /We confirm only after checking the inventory, access, truck and crew availability\./);
 });
+
+test('house removals explains how townhouse access affects the quote brief', () => {
+  const house = readDist('house-removals-adelaide/index.html');
+
+  assert.match(house, /two flights of stairs, measure the landing/);
+  assert.match(house, /<a href="\/removalists-adelaide-prices\/">published moving rates<\/a>/);
+});
