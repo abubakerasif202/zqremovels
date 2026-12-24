@@ -283,8 +283,15 @@ test('browser CSP blocks advertising fetch, sendBeacon, and image fallbacks whil
   expect(gaRequests.length).toBeGreaterThanOrEqual(1);
   // Zero advertising requests reached the network handler across fetch, sendBeacon, and img.
   expect(adNetworkRequests).toEqual([]);
-  expect(cspEvents.some((e) => e.effectiveDirective === 'connect-src' && e.blockedURI.includes('pagead2.googlesyndication.com'))).toBe(true);
-  expect(cspEvents.some((e) => e.effectiveDirective === 'img-src' && e.blockedURI.includes('pagead2.googlesyndication.com'))).toBe(true);
+  const blockedHost = (uri: string) => {
+    try {
+      return new URL(uri).hostname;
+    } catch {
+      return '';
+    }
+  };
+  expect(cspEvents.some((e) => e.effectiveDirective === 'connect-src' && blockedHost(e.blockedURI) === 'pagead2.googlesyndication.com')).toBe(true);
+  expect(cspEvents.some((e) => e.effectiveDirective === 'img-src' && blockedHost(e.blockedURI) === 'pagead2.googlesyndication.com')).toBe(true);
 });
 
 test.afterEach(async ({ page }) => {

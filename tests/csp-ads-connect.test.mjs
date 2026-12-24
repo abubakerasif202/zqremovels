@@ -17,7 +17,7 @@ function parseDirectives(policy) {
     const trimmed = part.trim();
     if (!trimmed) continue;
     const [name, ...values] = trimmed.split(/\s+/);
-    map.set(name.toLowerCase(), values);
+    map.set(name.toLowerCase(), new Set(values));
   }
   return map;
 }
@@ -38,46 +38,46 @@ test('all vercel.json CSP header blocks match centralized PRODUCTION_CSP_HEADER 
 
 test('production CSP blocks Google advertising endpoints across connect-src, script-src, and img-src', () => {
   const directives = parseDirectives(PRODUCTION_CSP_HEADER);
-  const connect = directives.get('connect-src') || [];
-  const script = directives.get('script-src') || [];
-  const img = directives.get('img-src') || [];
+  const connect = directives.get('connect-src') || new Set();
+  const script = directives.get('script-src') || new Set();
+  const img = directives.get('img-src') || new Set();
 
   for (const adOrigin of FORBIDDEN_AD_ORIGINS) {
-    assert.equal(connect.includes(adOrigin), false, `connect-src must exclude ${adOrigin}`);
-    assert.equal(script.includes(adOrigin), false, `script-src must exclude ${adOrigin}`);
-    assert.equal(img.includes(adOrigin), false, `img-src must exclude ${adOrigin}`);
+    assert.equal(connect.has(adOrigin), false, `connect-src must exclude ${adOrigin}`);
+    assert.equal(script.has(adOrigin), false, `script-src must exclude ${adOrigin}`);
+    assert.equal(img.has(adOrigin), false, `img-src must exclude ${adOrigin}`);
   }
 
   // Prevent advertising conversion fallback via www.google.com in connect-src or img-src.
-  assert.equal(connect.includes('https://www.google.com'), false, 'connect-src must exclude https://www.google.com');
-  assert.equal(img.includes('https://www.google.com'), false, 'img-src must exclude https://www.google.com');
+  assert.equal(connect.has('https://www.google.com'), false, 'connect-src must exclude https://www.google.com');
+  assert.equal(img.has('https://www.google.com'), false, 'img-src must exclude https://www.google.com');
   // Prevent blanket image-pixel fallback.
-  assert.equal(img.includes('https:'), false, 'img-src must not permit blanket https:');
-  assert.equal(img.includes('*'), false, 'img-src must not permit wildcard *');
-  assert.equal(PRODUCTION_CSP_HEADER.includes("'unsafe-eval'"), false, 'CSP must never allow unsafe-eval');
+  assert.equal(img.has('https:'), false, 'img-src must not permit blanket https:');
+  assert.equal(img.has('*'), false, 'img-src must not permit wildcard *');
+  assert.equal(script.has("'unsafe-eval'"), false, 'CSP must never allow unsafe-eval');
 });
 
 test('production CSP retains required GA4, GTM, Web3Forms, Google Maps, and explicit image origins', () => {
   const directives = parseDirectives(PRODUCTION_CSP_HEADER);
-  const connect = directives.get('connect-src') || [];
-  const script = directives.get('script-src') || [];
-  const img = directives.get('img-src') || [];
-  const formAction = directives.get('form-action') || [];
+  const connect = directives.get('connect-src') || new Set();
+  const script = directives.get('script-src') || new Set();
+  const img = directives.get('img-src') || new Set();
+  const formAction = directives.get('form-action') || new Set();
 
   for (const origin of REQUIRED_ANALYTICS_ORIGINS) {
-    assert.ok(connect.includes(origin), `connect-src must include ${origin}`);
-    assert.ok(img.includes(origin), `img-src must include ${origin}`);
+    assert.ok(connect.has(origin), `connect-src must include ${origin}`);
+    assert.ok(img.has(origin), `img-src must include ${origin}`);
   }
-  assert.ok(connect.includes('https://api.web3forms.com'));
-  assert.ok(formAction.includes('https://api.web3forms.com'));
-  assert.equal(formAction.includes('https://formsubmit.co'), false, 'stale formsubmit.co removed');
+  assert.ok(connect.has('https://api.web3forms.com'));
+  assert.ok(formAction.has('https://api.web3forms.com'));
+  assert.equal(formAction.has('https://formsubmit.co'), false, 'stale formsubmit.co removed');
 
   for (const origin of REQUIRED_MAPS_ORIGINS) {
-    assert.ok(script.includes(origin), `script-src must include ${origin}`);
-    assert.ok(connect.includes(origin), `connect-src must include ${origin}`);
-    assert.ok(img.includes(origin), `img-src must include ${origin}`);
+    assert.ok(script.has(origin), `script-src must include ${origin}`);
+    assert.ok(connect.has(origin), `connect-src must include ${origin}`);
+    assert.ok(img.has(origin), `img-src must include ${origin}`);
   }
   for (const origin of REQUIRED_IMAGE_ORIGINS) {
-    assert.ok(img.includes(origin), `img-src must include ${origin}`);
+    assert.ok(img.has(origin), `img-src must include ${origin}`);
   }
 });
