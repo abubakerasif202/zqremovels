@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
+import { ELEMENT_NODE, TEXT_NODE, parse } from 'ultrahtml';
 import { clearanceReleasePages } from '../site-src/data/clearance-pages.mjs';
 import { formatMoney, ratePackages } from '../site-src/data/business.mjs';
 
@@ -12,7 +13,19 @@ const readPage = (rel) => {
   return readFileSync(file, 'utf8');
 };
 const mainHtml = (html) => html.match(/<main\b[\s\S]*?<\/main>/i)?.[0] || '';
-const textOf = (html) => html.replace(/<script\b[\s\S]*?<\/script>/gi, ' ').replace(/<style\b[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+const collectText = (node, out = []) => {
+  if (!node) return out;
+  if (node.type === TEXT_NODE) {
+    out.push(node.value);
+    return out;
+  }
+  if (node.type === ELEMENT_NODE && (node.name === 'script' || node.name === 'style')) {
+    return out;
+  }
+  for (const child of node.children || []) collectText(child, out);
+  return out;
+};
+const textOf = (html) => collectText(parse(html)).join(' ').replace(/\s+/g, ' ').trim();
 const titleOf = (html) => (html.match(/<title>([^<]*)<\/title>/i)?.[1] || '').replaceAll('&amp;', '&');
 const descOf = (html) => (html.match(/<meta\s+name="description"\s+content="([^"]*)"/i)?.[1] || '').replaceAll('&amp;', '&');
 
