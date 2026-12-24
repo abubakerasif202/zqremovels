@@ -79,3 +79,20 @@ Companion Evidence: `10_ZQ_GA4_Conversion_Audit.md` (24 December 2026)
   - **12 / 12 site-event scenarios clean:** 0 CSP violations, 0 PII leaks, 0 false conversions on rejected/error/network/thank-you-visit paths, `NO consent` stays queued.
   - **Pre-existing live GTM container finding (NOT modified per Phase 2 rules):** `FAIL consent + accepted: GTM sent no Google conversion request for a consented, accepted lead (check the published trigger and Consent Mode)`. This matches the existing container finding documented in `scripts/verify-ads-conversion.mjs` (`LIVE_RULE` trigger condition) and must be resolved by the owner/Ads manager inside GTM — not via client-side code changes.
   - **106-page clearance isolation:** `tests/clearance-conversion-journeys.spec.ts` passed 10/10 across `desktop-1440` and `mobile-390`, including Journey 5 (office moving service isolated from clearance enquiry).
+
+## 7. Empirical Browser-Interception Diagnostics (`ga4-diagnostics.mjs`)
+
+Run locally against a production-mode 106-page build with `VITE_GA_MEASUREMENT_ID=G-MNHNPP0087` and live `gtm.js?id=GTM-WJGKPXFL` / `gtag/js?id=G-MNHNPP0087` loaded in headless Chromium. All collection/measurement beacons (`google-analytics.com`, `analytics.google.com`, `doubleclick.net`, `googleadservices.com`) were **aborted locally** — zero live hits were transmitted. Web3Forms was mocked.
+
+| Scenario | Tag Loaders Executed | GA4 `page_view` Beacons | `zq_quote_submitted` | `generate_lead` | Web3Forms POSTs | PII Hits | Finding |
+| --- | --- | :---: | :---: | :---: | :---: | :---: | --- |
+| 1. Before consent (`/office-removals-adelaide/`, 4.5s) | 0 | **0** | 0 | 0 | 0 | **0** | Consent defaults all 4 `denied`. |
+| 2. After analytics-only consent (6.0s wait) | `gtm.js`, `gtag/js`, `gtag/js?cx=c&gtm` | **1** (`www.google-analytics.com/g/collect`, `gcs=G101`) | 0 | 0 | 0 | **0** | **No duplicate `page_view`** between `GTM-WJGKPXFL` and delayed 3.5s `__loadGtag()`. |
+| 3. After rejecting optional consent (4.5s) | 0 | **0** | 0 | 0 | 0 | **0** | Zero loaders, zero beacons. |
+| 4. Returning consented visitor (`/`, 6.0s) | `gtm.js`, `gtag/js`, `gtag/js?cx=c&gtm` | **1** (`www.google-analytics.com/g/collect`, `gcs=G101`) | 0 | 0 | 0 | **0** | Single `page_view` beacon on return visit. |
+| 5. Moving quote accepted (`/contact-us/` → `/thank-you/`) | `gtm.js` (×2 nav), `gtag/js` | **1** (`analytics.google.com/g/collect`, `gcs=G111`) | **1** (1 unique UUIDv4) | **1** | 1 | **0** | Second beacon is `stats.g.doubleclick.net/g/collect` (Ads/Signals endpoint under `G111`), not a duplicate `page_view`. |
+| 6. Clearance enquiry accepted (`/get-clearance-quote/`) | 0 | **0** | 0 | 0 | 1 | **0** | `hasAnalyticsConfig=false`, `hasGtag=false` — completely isolated from moving GA4/GTM. |
+| 7. Failed submissions (`422` / `500` / `abort`) | `gtm.js` only | **0** | **0 / 0 / 0** | **0 / 0 / 0** | 1 each | **0** | Zero false conversions across all error modes. |
+| 8. Duplicate submission protection | `gtm.js`, `gtag/js` | 0 | **3** (3 unique UUIDv4: 1 dedupe probe + 2 independent direct submits) | **3** | 2 | **0** | Same `leadId` rejected (`first: true, secondSameId: false`); forced rapid `dblclick` delivers both direct Web3Forms requests with distinct UUIDv4 IDs per repo policy; back + reload emits **0** extra events. |
+
+**Conclusion:** No client-side duplicate `page_view` defect exists under `GTM-WJGKPXFL` + `__loadGtag()`. **No changes were made** to `src/layouts/Layout.astro`, `consent-manager.mjs`, `analytics.mjs`, GTM, or Google Ads. Once owner grants access to existing property `G-MNHNPP0087`, confirm in live GA4 DebugView (especially after checking the pre-existing GTM Ads conversion trigger rule noted in Section 6).
