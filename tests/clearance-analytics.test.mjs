@@ -117,13 +117,12 @@ test('consented accepted clearance enquiry emits exactly one PII-free event', as
   assert.equal(f.events.length, 1);
   const [event] = f.events;
   assert.equal(event.name, 'clearance_enquiry_accepted');
-  assert.deepEqual(Object.keys(event.params).sort(), ['form_name', 'lead_id', 'lead_type', 'service_category']);
-  assert.equal(event.params.form_name, 'clearance_quote');
-  assert.equal(event.params.lead_type, 'property_clearance');
-  assert.equal(event.params.service_category, 'estate');
-  assert.match(event.params.lead_id, /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
+  assert.deepEqual(Object.keys(event.params).sort(), ['lead_type', 'service_category']);
+  assert.equal(event.params.lead_type, 'clearance');
+  assert.equal(event.params.service_category, 'property_clearance');
 
   const serialized = JSON.stringify(event);
+  assert.doesNotMatch(serialized, /lead_id|submission_id|form_name/i);
   for (const [, sensitiveValue] of sensitiveFields) {
     assert.equal(serialized.includes(sensitiveValue), false, `leaked ${sensitiveValue}`);
   }
@@ -244,10 +243,11 @@ test('unapproved service strings are never copied into the event payload', async
   await f.submit();
   assert.equal(f.confirmation.hidden, false);
   assert.equal(f.events.length, 1);
-  assert.equal('service_category' in f.events[0].params, false);
+  assert.equal(f.events[0].params.service_category, 'property_clearance');
+  assert.doesNotMatch(JSON.stringify(f.events[0]), /private@example/);
 });
 
-test('acceptance callbacks are one-shot with distinct IDs for independently accepted attempts', () => {
+test('acceptance callbacks are one-shot and emit the exact PII-free contract for independently accepted attempts', () => {
   const seen = [];
   const begin = createClearanceAcceptedTracker({
     readCookie: () => choice(true),
@@ -260,10 +260,11 @@ test('acceptance callbacks are one-shot with distinct IDs for independently acce
   first();
   begin('estate')();
   assert.equal(seen.length, 2);
-  assert.notEqual(seen[0].params.lead_id, seen[1].params.lead_id);
+  assert.deepEqual(seen[0], { name: 'clearance_enquiry_accepted', params: { lead_type: 'clearance', service_category: 'property_clearance' } });
+  assert.deepEqual(seen[1], { name: 'clearance_enquiry_accepted', params: { lead_type: 'clearance', service_category: 'property_clearance' } });
 });
 
-test('GA4-only deliverer targets the measurement ID via gtag and never touches Ads, GTM dataLayer, or Meta Pixel', async t => {
+test('GA4-only deliverer targets the verified measurement ID via gtag and never touches Ads, GTM dataLayer, or Meta Pixel', async t => {
   const gtagCalls = [];
   const forbiddenTouches = [];
   globalThis.dataLayer = { push: (...args) => forbiddenTouches.push(['dataLayer', ...args]) };
@@ -274,7 +275,7 @@ test('GA4-only deliverer targets the measurement ID via gtag and never touches A
   });
 
   const deliver = createGa4OnlyClearanceDeliverer({
-    measurementId: 'G-MNHNPP0087',
+    measurementId: 'G-887EXC1LVD',
     gtag: (...args) => gtagCalls.push(args),
   });
 
@@ -286,16 +287,17 @@ test('GA4-only deliverer targets the measurement ID via gtag and never touches A
   const [command, eventName, params] = gtagCalls[0];
   assert.equal(command, 'event');
   assert.equal(eventName, 'clearance_enquiry_accepted');
-  assert.equal(params.send_to, 'G-MNHNPP0087');
-  assert.equal(params.form_name, 'clearance_quote');
-  assert.equal(params.lead_type, 'property_clearance');
-  assert.equal(params.service_category, 'garage-shed');
-  assert.match(params.lead_id, /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
+  assert.deepEqual(params, {
+    send_to: 'G-887EXC1LVD',
+    lead_type: 'clearance',
+    service_category: 'property_clearance',
+  });
 
   assert.throws(() => createGa4OnlyClearanceDeliverer({ measurementId: 'AW-18413688842', gtag: () => {} }), /measurement ID/i);
+  assert.throws(() => createGa4OnlyClearanceDeliverer({ measurementId: 'GTM-N5B9KRS4', gtag: () => {} }), /measurement ID/i);
 });
 
-test('production-shaped quote initialization and build pipeline keep clearance analytics isolated and activation safeguards intact', async t => {
+test('clearance-quote.mjs remains decoupled from Google SDKs and build pipeline bundles clearance-analytics.mjs cleanly', async t => {
   const f = createDomFormFixture(t, { tracking: false });
   await f.submit();
   assert.equal(f.requests.length, 1);
@@ -306,7 +308,7 @@ test('production-shaped quote initialization and build pipeline keep clearance a
   assert.doesNotMatch(quoteScript, /clearance-analytics\.mjs|gtag|googletagmanager|dataLayer|google-analytics|doubleclick|fbq|zq_quote_submitted|generate_lead/i);
 
   const buildScript = readFileSync(new URL('../scripts/build-site.mjs', import.meta.url), 'utf8');
-  assert.doesNotMatch(buildScript, /clearance-analytics\.mjs/);
+  assert.match(buildScript, /clearance-analytics\.mjs/);
 
   const readiness = clearanceReadiness({
     ZQ_CLEARANCE_PUBLIC_PAGES: '1',

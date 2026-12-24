@@ -132,7 +132,7 @@ test('the native crew select changes value, fires change and survives keyboard s
 
 test('consent choices accept, reject and work by keyboard', async ({ page, context }) => {
   await page.goto('/');
-  const accept = page.getByRole('button', { name: 'Accept all' });
+  const accept = page.getByRole('button', { name: /^Accept (analytics|all)$/ });
   const reject = page.getByRole('button', { name: 'Reject optional' });
   await expect(accept).toBeVisible();
   await expect(reject).toBeVisible();
@@ -144,7 +144,7 @@ test('consent choices accept, reject and work by keyboard', async ({ page, conte
   await page.reload();
   await expect(reject).toBeHidden();
   await page.locator('[data-consent-manage]').first().click();
-  await expect(page.getByRole('button', { name: 'Accept all' })).toBeVisible();
+  await expect(accept).toBeVisible();
   await accept.click();
   await expect(accept).toBeHidden();
   await page.reload();

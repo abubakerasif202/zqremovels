@@ -2,6 +2,7 @@ import { setupFooterNavigation, setupHeaderDetails } from "./site-navigation.mjs
 import { calculateMovingEstimate, calculatorEstimate, callOutHours, formatMoney, incExPhrase, minimumBookingHours, priceLines } from "./site-src/data/pricing-math.mjs";
 import { clearDraft, contactSizeIndex, contactValues, packageReview, readDraft, recommendPackage, reviewToken, writeDraft } from "./site-src/data/move-draft.mjs";
 import { consumeBrief, pendingBrief, readBrowserStorage } from "./site-src/resources/brief-transfer.mjs";
+import { isClearancePathname, normalizeCtaLocation } from "./site-src/data/measurement-config.mjs";
 
 // Ex-GST cents per 30 minutes, injected at build time from site-src/data/business.mjs (see scripts/build-site.mjs).
 const RATE_EX_GST_CENTS = __ZQ_RATE_EX_GST_CENTS__;
@@ -9,6 +10,7 @@ const RATE_EX_GST_CENTS = __ZQ_RATE_EX_GST_CENTS__;
 const packageRateText = (key) => incExPhrase(priceLines(RATE_EX_GST_CENTS[key]), "/ 30 min");
 // Observed Ads conversion requests started 0.16-1s after an accepted submission.
 const CONVERSION_HOLD_MS = 1500;
+const VERIFIED_CONVERSION_HOLD_MS = 500;
 // Owner-approved (AGENTS.md): after Web3Forms confirms success, the form ignores further submits until the thank-you
 // navigation starts, for at most this long. Nothing is ignored before the provider responds.
 const CONFIRMED_SUBMIT_WINDOW_MS = 2000;
@@ -59,8 +61,15 @@ function runWhenIdle(callback, timeout = 2500) {
   );
 }
 
+function isLegacyMeasurementMode() {
+  const mode = window.__zqMeasurementConfig?.mode;
+  if (mode) return mode === "legacy";
+  return Boolean(window.__analyticsConfig);
+}
+
 function trackingStorageConsent() {
   const win = typeof window === "undefined" ? null : window;
+  if (win?.__zqAnalyticsRevoked) return { ads: false, analytics: false };
   let ads = "denied", analytics = "denied";
   for (const entry of win?.dataLayer || []) {
     if (entry?.[0] !== "consent" || !["default", "update"].includes(entry[1])) continue;
@@ -71,6 +80,7 @@ function trackingStorageConsent() {
 }
 
 function attributionStorageAllowed() {
+  if (!isLegacyMeasurementMode()) return false;
   const { ads, analytics } = trackingStorageConsent();
   return ads && analytics;
 }
@@ -124,12 +134,18 @@ function captureAttributionLite() {
 
 function scheduleAnalyticsInit() {
   captureAttributionLite();
+  if (!isLegacyMeasurementMode()) {
+    withAnalytics((analytics) => analytics.initAnalytics());
+    return;
+  }
   runWhenIdle(() => withAnalytics((analytics) => analytics.initAnalytics()), 1500);
 }
 
 function trackWhatsAppClick(...args) { withAnalytics((analytics) => analytics.trackWhatsAppClick(...args)); }
 function trackCallClick(...args) { withAnalytics((analytics) => analytics.trackCallClick(...args)); }
 function trackEmailClick(...args) { withAnalytics((analytics) => analytics.trackEmailClick(...args)); }
+function trackClearanceCtaClick(...args) { withAnalytics((analytics) => analytics.trackClearanceCtaClick(...args)); }
+function trackMovingQuoteError(...args) { withAnalytics((analytics) => analytics.trackMovingQuoteError(...args)); }
 function trackQuoteDiagnostic(...args) { withAnalytics((analytics) => analytics.trackQuoteDiagnostic(...args)); }
 function trackQuoteValidationError(...args) { withAnalytics((analytics) => analytics.trackQuoteValidationError(...args)); }
 function trackFormStart(...args) { withAnalytics((analytics) => analytics.trackFormStart(...args)); }
@@ -368,6 +384,9 @@ function isPriceContextPage() {
 }
 
 function inferClickLocation(anchor) {
+  if (!isLegacyMeasurementMode()) {
+    return normalizeCtaLocation(anchor);
+  }
   const explicitLocation = anchor.getAttribute("data-lead-location");
   if (anchor.closest("#sticky-cta")) {
     return "sticky_cta";
@@ -426,21 +445,31 @@ function setupConversionTracking() {
   const trackedForms = new WeakSet();
   const formStartStoragePrefix = "zq_form_started:";
 
-  document.addEventListener("focusin", (event) => {
-    const form = event.target?.closest?.('form[data-quote-form="quote"]');
-    if (!form || trackedForms.has(form)) {
-      return;
-    }
-
+  const handleFirstEdit = (event) => {
+    const target = event.target;
+    if (!target || typeof target.matches !== "function") return;
+    if (!target.matches('input:not([type="hidden"]), select, textarea')) return;
+    const form = target.closest?.('form[data-quote-form="quote"]');
+    if (!form) return;
+    form.dataset.zqDirty = "true";
+    if (trackedForms.has(form)) return;
     trackedForms.add(form);
+
     const formName = form.getAttribute("data-form-name") || form.id || "quote_form";
-    const storageKey = `${formStartStoragePrefix}${window.location.pathname}:${formName}`;
-    if (window.sessionStorage?.getItem(storageKey) === "1") {
-      return;
+    if (isLegacyMeasurementMode()) {
+      const storageKey = `${formStartStoragePrefix}${window.location.pathname}:${formName}`;
+      try {
+        if (window.sessionStorage?.getItem(storageKey) === "1") return;
+        window.sessionStorage?.setItem(storageKey, "1");
+      } catch {}
     }
-    window.sessionStorage?.setItem(storageKey, "1");
-    trackFormStart(formName);
-  });
+    // Never replay an edit that happened before analytics consent was granted.
+    if (!trackingStorageConsent().analytics && !isLegacyMeasurementMode()) return;
+    trackFormStart("quote_form");
+  };
+
+  document.addEventListener("input", handleFirstEdit, true);
+  document.addEventListener("change", handleFirstEdit, true);
 
   document.addEventListener("click", (event) => {
     const anchor = event.target?.closest?.("a[href]");
@@ -454,7 +483,7 @@ function setupConversionTracking() {
       return;
     }
 
-    if (/^https:\/\/(?:wa\.me\/|(?:api|web)\.whatsapp\.com\/send(?:[?\/]|$))/i.test(href)) {
+    if (isLegacyMeasurementMode() && /^https:\/\/(?:wa\.me\/|(?:api|web)\.whatsapp\.com\/send(?:[?\/]|$))/i.test(href)) {
       trackWhatsAppClick(inferClickLocation(anchor));
       return;
     }
@@ -470,6 +499,16 @@ function setupConversionTracking() {
       return;
     }
 
+    if (!isLegacyMeasurementMode()) {
+      try {
+        const parsed = new URL(href, window.location.origin);
+        if (parsed.origin === window.location.origin && isClearancePathname(parsed.pathname)) {
+          trackClearanceCtaClick(inferClickLocation(anchor));
+          return;
+        }
+      } catch {}
+    }
+
     if (!href.includes("#quote-form") && href !== "#premium-quote" && href !== "/contact-us/") {
       return;
     }
@@ -481,12 +520,14 @@ function setupConversionTracking() {
       trackQuoteClick(location);
     }
 
-    if (isPriceContextPage()) {
-      trackPricePageCTA(window.location.pathname);
-    } else if (isSuburbContextPage()) {
-      trackSuburbCTA(window.location.pathname);
-    } else if (isServiceContextPage()) {
-      trackServiceCTA(window.location.pathname);
+    if (isLegacyMeasurementMode()) {
+      if (isPriceContextPage()) {
+        trackPricePageCTA(window.location.pathname);
+      } else if (isSuburbContextPage()) {
+        trackSuburbCTA(window.location.pathname);
+      } else if (isServiceContextPage()) {
+        trackServiceCTA(window.location.pathname);
+      }
     }
   });
 }
@@ -577,6 +618,7 @@ function setupQuoteForms() {
       delete payload.redirect;
 
       let result;
+      window.__zqFormSubmitting = true;
       try {
         const response = await fetch("https://api.web3forms.com/submit", {
           method: "POST",
@@ -602,7 +644,12 @@ function setupQuoteForms() {
           throw error;
         }
       } catch (error) {
-        trackQuoteDiagnostic("zq_quote_submission_error", "web3forms_rejected_or_unavailable");
+        window.__zqFormSubmitting = false;
+        if (isLegacyMeasurementMode()) {
+          trackQuoteDiagnostic("zq_quote_submission_error", "web3forms_rejected_or_unavailable");
+        } else {
+          trackMovingQuoteError();
+        }
         setQuoteFormFeedback(
           form,
           error?.providerMessage || (error instanceof Error && error.message !== "Failed to fetch"
@@ -618,16 +665,19 @@ function setupQuoteForms() {
       void copyAcceptedQuote(payload, submissionId).catch(() => {
         // Web3Forms already accepted the enquiry. Never retry it or delay navigation.
       });
-      const sourceForm = form.getAttribute("data-form-name") || form.id || "quote_form";
+      const rawFormName = form.getAttribute("data-form-name") || form.id || "quote_form";
+      const sourceForm = isLegacyMeasurementMode() ? rawFormName : "quote_form";
       try {
         const analytics = await loadAnalyticsModule();
         if (analytics.trackFormSuccess(sourceForm, submissionId) && analytics.conversionHoldRequired()) {
-          // The Ads tag sends its request after the data layer callback, so leaving on that callback cancels it.
+          const holdMs = isLegacyMeasurementMode() ? CONVERSION_HOLD_MS : VERIFIED_CONVERSION_HOLD_MS;
           setQuoteFormFeedback(form, "Request received. Opening your confirmation page…", "success");
-          await new Promise((resolve) => window.setTimeout(resolve, CONVERSION_HOLD_MS));
+          await new Promise((resolve) => window.setTimeout(resolve, holdMs));
         }
       } catch {
         // A provider-confirmed submission must still reach its confirmation page if analytics is blocked.
+      } finally {
+        window.__zqFormSubmitting = false;
       }
 
       // The enquiry was accepted; the next one must not inherit this move.
@@ -643,6 +693,7 @@ function setupQuoteForms() {
   });
 
   window.addEventListener("pageshow", () => {
+    window.__zqFormSubmitting = false;
     syncQuoteFormHiddenFields();
   });
 }

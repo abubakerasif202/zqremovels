@@ -49,6 +49,37 @@ export function initClearanceQuote(form, { search = location.search, beginAccept
   }
 
   const submit = form.querySelector('[data-clearance-submit]');
+  const dispatchNotice = (name, detail) => {
+    try {
+      if (typeof CustomEvent === 'function' && typeof form.dispatchEvent === 'function') {
+        form.dispatchEvent(new CustomEvent(name, { bubbles: true, detail }));
+      }
+    } catch {
+      // Optional event hooks must not affect the enquiry workflow.
+    }
+  };
+
+  let started = false;
+  const markStarted = event => {
+    const target = event?.target;
+    if (!target || typeof target.matches !== 'function') return;
+    if (!target.matches('input:not([type="hidden"]), select, textarea')) return;
+    if (form.dataset) form.dataset.zqDirty = 'true';
+    if (started) return;
+    started = true;
+    dispatchNotice('zq:clearance-quote-start');
+  };
+  form.addEventListener('input', markStarted, true);
+  form.addEventListener('change', markStarted, true);
+
+  let invalidReported = false;
+  form.addEventListener('invalid', () => {
+    if (invalidReported) return;
+    invalidReported = true;
+    setTimeout(() => { invalidReported = false; }, 0);
+    dispatchNotice('zq:clearance-quote-error');
+  }, true);
+
   let sending = false;
 
   form.addEventListener('submit', async event => {
@@ -59,6 +90,7 @@ export function initClearanceQuote(form, { search = location.search, beginAccept
     delete payload.redirect;
     payload.replyto = payload.email;
     sending = true;
+    if (globalThis.window) globalThis.window.__zqFormSubmitting = true;
     submit.disabled = true;
     status.textContent = 'Sending your clearance request…';
 
@@ -83,16 +115,22 @@ export function initClearanceQuote(form, { search = location.search, beginAccept
         status.textContent = 'We could not confirm your clearance request. You can try again or call ZQ Removals.';
         status.focus();
       }
+      dispatchNotice('zq:clearance-quote-error');
       return;
     } finally {
       sending = false;
+      if (globalThis.window) globalThis.window.__zqFormSubmitting = false;
       submit.disabled = false;
     }
 
     form.reset();
+    if (form.dataset) delete form.dataset.zqDirty;
     form.hidden = true;
     confirmation.hidden = false;
     confirmation.focus();
+
+    const operationId = typeof crypto?.randomUUID === 'function' ? crypto.randomUUID() : '';
+    dispatchNotice('zq:clearance-quote-accepted', { operationId });
 
     if (!recordAcceptance) return;
     try {

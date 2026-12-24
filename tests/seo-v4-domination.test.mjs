@@ -88,7 +88,8 @@ test('optional tracking remains deferred until the visitor makes a consent choic
   await buildSite();
   let homepage = readDist('index.html');
   assert.doesNotMatch(homepage, /googletagmanager\.com\/gtag\/js\?id=/);
-  assert.match(homepage, /GTM-WJGKPXFL/);
+  assert.match(homepage, /GTM-N5B9KRS4/);
+  assert.doesNotMatch(homepage, /GTM-WJGKPXFL|G-MNHNPP0087|GTM-M63JKBG7/);
   assert.match(homepage, /data-consent-banner/);
   assert.match(homepage, /consent-manager\.mjs/);
   assert.doesNotMatch(homepage, /googletagmanager\.com\/ns\.html/);
@@ -102,8 +103,8 @@ test('optional tracking remains deferred until the visitor makes a consent choic
   homepage = readDist('index.html');
   assert.doesNotMatch(homepage, /<script[^>]+src=["']https:\/\/www\.googletagmanager\.com\/gtag\/js/);
   assert.doesNotMatch(homepage, /<script[^>]+src=["']https:\/\/www\.googletagmanager\.com\/gtm\.js/);
-  assert.match(homepage, /GTM-WJGKPXFL/);
-  assert.doesNotMatch(homepage, /GTM-SEO4TST/);
+  assert.match(homepage, /GTM-N5B9KRS4/);
+  assert.doesNotMatch(homepage, /GTM-SEO4TST|GTM-WJGKPXFL|GTM-M63JKBG7/);
   assert.doesNotMatch(homepage, /googletagmanager\.com\/ns\.html/);
   assert.doesNotMatch(homepage, /connect\.facebook\.net\/en_US\/fbevents\.js/);
 });

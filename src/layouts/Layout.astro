@@ -1,69 +1,102 @@
 ---
 import 'animate.css/animate.min.css';
 import { businessIdentity } from '../../site-src/data/business.mjs';
+import { resolvePageMeasurementConfig } from '../../site-src/data/measurement-config.mjs';
+
 export interface Props {
   headHtml: string;
   layout: string;
   bodyClasses?: string[];
   clearanceAction?: { href: string; label: string };
+  measurementConfig?: Record<string, unknown>;
 }
 
-const { headHtml, layout, bodyClasses = [], clearanceAction } = Astro.props;
+const { headHtml, layout, bodyClasses = [], clearanceAction, measurementConfig: passedConfig } = Astro.props;
 const isClearance = layout === 'clearance';
+const isRedirect = layout === 'redirect';
 const stickyContact = clearanceAction || { href: '/contact-us/#quote-form', label: 'Get a Free Quote' };
 const pageBodyClasses = ['bg-navy', 'text-slate-100', ...bodyClasses];
 
-// Get tracking IDs from environment variables
-const gaId =
-  import.meta.env.VITE_GA_MEASUREMENT_ID ||
-  process.env.VITE_GA_MEASUREMENT_ID ||
-  import.meta.env.GA_MEASUREMENT_ID ||
-  process.env.GA_MEASUREMENT_ID;
-
-const gtmId = 'GTM-WJGKPXFL';
-
-const metaPixelId =
-  import.meta.env.VITE_META_PIXEL_ID ||
-  process.env.VITE_META_PIXEL_ID ||
-  import.meta.env.META_PIXEL_ID ||
-  process.env.META_PIXEL_ID;
-
-const trackingConfig = {
-  gaMeasurementId: gaId || null,
-  gtmId: gtmId || null,
-  metaPixelId: metaPixelId || null,
+const measurementConfig = (passedConfig || resolvePageMeasurementConfig(
+  { layout, output: isClearance ? '' : 'index.html' },
+  process.env,
+)) as {
+  mode: 'legacy' | 'verified_v3' | 'isolated_test' | 'disabled';
+  pageType: 'moving' | 'clearance' | 'unknown';
+  serviceCategory: 'removals' | 'property_clearance' | null;
+  gtmId: string | null;
+  gaMeasurementId: string | null;
+  metaPixelId: string | null;
 };
 
-const trackingConfigStr = JSON.stringify(
-  Object.fromEntries(
-    Object.entries(trackingConfig).filter(([, value]) => Boolean(value)),
-  ),
+const isLegacyMode = measurementConfig.mode === 'legacy';
+const isVerifiedOrTest = measurementConfig.mode === 'verified_v3' || measurementConfig.mode === 'isolated_test';
+const showConsentBanner = !isRedirect && (isVerifiedOrTest || (isLegacyMode && !isClearance));
+const showHeadBootstrap = !isRedirect && measurementConfig.mode !== 'disabled';
+
+const legacyTrackingConfig = isLegacyMode && !isClearance
+  ? Object.fromEntries(
+      Object.entries({
+        gaMeasurementId: measurementConfig.gaMeasurementId || null,
+        gtmId: measurementConfig.gtmId || null,
+        metaPixelId: measurementConfig.metaPixelId || null,
+      }).filter(([, value]) => Boolean(value)),
+    )
+  : null;
+
+const legacyGaId = isLegacyMode && !isClearance ? measurementConfig.gaMeasurementId : null;
+const compactMeasurementConfig = Object.fromEntries(
+  Object.entries(measurementConfig).filter(([, value]) => value !== null && value !== undefined),
 );
+const measurementConfigJson = JSON.stringify(compactMeasurementConfig).replace(/</g, '\\u003c');
+const legacyConfigJson = legacyTrackingConfig ? JSON.stringify(legacyTrackingConfig).replace(/</g, '\\u003c') : '';
 ---
 <!doctype html>
 <html lang="en-AU" data-theme="zqtheme">
   <head>
-    <!-- Consent defaults are established before any optional tracking code. -->
-    {!isClearance && <script is:inline>
-      window.dataLayer = window.dataLayer || [];
-      var saved;
-      try {
-        var match = document.cookie.match(/(?:^|; )zq_consent_v1=([^;]+)/);
-        if (match) {
-          var value = JSON.parse(decodeURIComponent(match[1]));
-          if (value && value.version === 1 && Number.isFinite(value.updatedAt) &&
-              Date.now() - value.updatedAt >= 0 && Date.now() - value.updatedAt < 15552000000 &&
-              typeof value.analytics === 'boolean' && typeof value.advertising === 'boolean') saved = value;
-        }
-      } catch (_) {}
-      window.__zqConsentChoice = saved;
-      window.dataLayer.push((function() { return arguments; })('consent', 'default', {
-        ad_storage: saved && saved.advertising ? 'granted' : 'denied',
-        analytics_storage: saved && saved.analytics ? 'granted' : 'denied',
-        ad_user_data: saved && saved.advertising ? 'granted' : 'denied',
-        ad_personalization: saved && saved.advertising ? 'granted' : 'denied'
-      }));
-    </script>}
+    <!-- Consent defaults are established locally before any optional tracking code. -->
+    {showHeadBootstrap && (
+      <script is:inline set:html={`
+        (function() {
+          window.__zqMeasurementConfig = Object.freeze(${measurementConfigJson});
+          window.dataLayer = window.dataLayer || [];
+          window.gtag = window.gtag || function() { window.dataLayer.push(arguments); };
+          var saved;
+          try {
+            var parts = document.cookie.split(';');
+            var matches = [];
+            for (var i = 0; i < parts.length; i++) {
+              var trimmed = parts[i].trim();
+              if (trimmed.indexOf('zq_consent_v1=') === 0) matches.push(trimmed.slice(14));
+            }
+            if (matches.length === 1) {
+              var parsed = JSON.parse(decodeURIComponent(matches[0]));
+              if (parsed && parsed.version === 1 && Number.isFinite(parsed.updatedAt) &&
+                  Date.now() - parsed.updatedAt >= 0 && Date.now() - parsed.updatedAt < 15552000000 &&
+                  typeof parsed.analytics === 'boolean' && typeof parsed.advertising === 'boolean') {
+                saved = parsed;
+              }
+            }
+          } catch (_) {}
+          window.__zqConsentChoice = saved;
+          var isLegacy = window.__zqMeasurementConfig.mode === 'legacy';
+          window.gtag('consent', 'default', {
+            analytics_storage: 'denied',
+            ad_storage: 'denied',
+            ad_user_data: 'denied',
+            ad_personalization: 'denied'
+          });
+          if (saved && (saved.analytics || (isLegacy && saved.advertising))) {
+            window.gtag('consent', 'update', {
+              analytics_storage: saved.analytics ? 'granted' : 'denied',
+              ad_storage: isLegacy && saved.advertising ? 'granted' : 'denied',
+              ad_user_data: isLegacy && saved.advertising ? 'granted' : 'denied',
+              ad_personalization: isLegacy && saved.advertising ? 'granted' : 'denied'
+            });
+          }
+        })();
+      `} />
+    )}
 
     {layout === 'bare' && (
       <>
@@ -79,10 +112,12 @@ const trackingConfigStr = JSON.stringify(
     <!-- Inject SEO/JSON-LD/OG tags from legacy generator -->
     <Fragment set:html={headHtml} />
 
-    <!-- Tracking Head Scripts -->
-    {!isClearance && <script is:inline set:html={`window.__analyticsConfig = ${trackingConfigStr};`} />}
+    <!-- Legacy rollback config only (never emitted in verified_v3, isolated_test, or disabled mode) -->
+    {legacyTrackingConfig && (
+      <script is:inline set:html={`window.__analyticsConfig = ${legacyConfigJson};`} />
+    )}
 
-    {!isClearance && gaId && (
+    {legacyGaId && (
       <script is:inline set:html={`
         window.dataLayer = window.dataLayer || [];
         function gtag(){dataLayer.push(arguments);}
@@ -93,21 +128,20 @@ const trackingConfigStr = JSON.stringify(
             try {
               var url = new URL(script.src, location.href);
               return url.hostname === 'www.googletagmanager.com' &&
-                url.pathname === '/gtag/js' && url.searchParams.get('id') === '${gaId}';
+                url.pathname === '/gtag/js' && url.searchParams.get('id') === '${legacyGaId}';
             } catch (_) { return false; }
           });
           window.__gtagLoaded = true;
           if (existing) return;
           var script = document.createElement('script');
           script.async = true;
-          script.src = 'https://www.googletagmanager.com/gtag/js?id=${gaId}';
+          script.src = 'https://www.googletagmanager.com/gtag/js?id=${legacyGaId}';
           document.head.appendChild(script);
           gtag('js', new Date());
-          gtag('config', '${gaId}');
+          gtag('config', '${legacyGaId}');
         };
       `} />
     )}
-
   </head>
 
   <body class:list={pageBodyClasses}>
@@ -115,29 +149,51 @@ const trackingConfigStr = JSON.stringify(
       <a class="skip-link" href="#main-content">Skip to content</a>
     )}
 
-    {!isClearance && <section class="zq-consent" data-consent-banner aria-label="Privacy preferences" hidden>
-      <div class="zq-consent__content">
-        <p class="zq-consent__title">Privacy preferences</p>
-        <p>We use optional analytics and advertising storage only with your permission. You can change your choice at any time. <a href="/privacy-policy/">Read our privacy policy.</a></p>
-        <div class="zq-consent__preferences" data-consent-preferences hidden>
-          <label><input type="checkbox" data-consent-analytics /> Analytics</label>
-          <label><input type="checkbox" data-consent-advertising /> Advertising</label>
+    {showConsentBanner && (
+      <section class="zq-consent" data-consent-banner aria-label="Privacy preferences" hidden>
+        <div class="zq-consent__content">
+          <p class="zq-consent__title">Privacy preferences</p>
+          {isVerifiedOrTest ? (
+            <>
+              <p>We use optional analytics storage only with your permission to measure site usage and enquiry outcomes. Advertising storage remains disabled. You can change your choice at any time. <a href="/privacy-policy/">Read our privacy policy.</a></p>
+              <div class="zq-consent__preferences" data-consent-preferences hidden>
+                <label><input type="checkbox" data-consent-analytics /> Analytics measurement</label>
+                <p class="zq-consent__note">Advertising cookies and ad personalisation remain disabled.</p>
+              </div>
+              <div class="zq-consent__actions">
+                <button type="button" data-consent-accept>Accept analytics</button>
+                <button type="button" data-consent-reject>Reject optional</button>
+                <button type="button" data-consent-customize aria-expanded="false">Set preferences</button>
+                <button type="button" data-consent-save hidden>Save preferences</button>
+              </div>
+            </>
+          ) : (
+            <>
+              <p>We use optional analytics and advertising storage only with your permission. You can change your choice at any time. <a href="/privacy-policy/">Read our privacy policy.</a></p>
+              <div class="zq-consent__preferences" data-consent-preferences hidden>
+                <label><input type="checkbox" data-consent-analytics /> Analytics</label>
+                <label><input type="checkbox" data-consent-advertising /> Advertising</label>
+              </div>
+              <div class="zq-consent__actions">
+                <button type="button" data-consent-accept>Accept all</button>
+                <button type="button" data-consent-reject>Reject optional</button>
+                <button type="button" data-consent-customize aria-expanded="false">Set preferences</button>
+                <button type="button" data-consent-save hidden>Save preferences</button>
+              </div>
+            </>
+          )}
         </div>
-        <div class="zq-consent__actions">
-          <button type="button" data-consent-accept>Accept all</button>
-          <button type="button" data-consent-reject>Reject optional</button>
-          <button type="button" data-consent-customize aria-expanded="false">Set preferences</button>
-          <button type="button" data-consent-save hidden>Save preferences</button>
-        </div>
-      </div>
-    </section>}
+      </section>
+    )}
     <!-- Revealed during parsing, before first paint: an in-flow notice shown later shifts the whole page. -->
-    {(layout === 'standard' || layout === 'bare') && (
+    {showConsentBanner && (
       <script is:inline>if (!window.__zqConsentChoice) document.querySelector('[data-consent-banner]').hidden = false;</script>
     )}
     <slot />
 
-    {!isClearance && <div class="zq-consent-footer"><button class="zq-consent-manage" type="button" data-consent-manage hidden>Privacy choices</button></div>}
+    {showConsentBanner && (
+      <div class="zq-consent-footer"><button class="zq-consent-manage" type="button" data-consent-manage hidden>Privacy choices</button></div>
+    )}
 
     {(layout === 'standard' || clearanceAction) && (
       <div class:list={['sticky-mobile-cta', { 'is-visible': clearanceAction }]} id="sticky-cta" role="region"
@@ -153,9 +209,18 @@ const trackingConfigStr = JSON.stringify(
 
     {isClearance && <script is:inline type="module" src="/site-navigation.mjs"></script>}
 
+    {isClearance && isVerifiedOrTest && (
+      <>
+        <script type="module" src="/consent-manager.mjs"></script>
+        <script type="module" src="/clearance-analytics.mjs"></script>
+      </>
+    )}
+
     {(layout === 'standard' || layout === 'bare') && (
-      <script type="module" src="/consent-manager.mjs"></script>
-      <script type="module" src="/site.js"></script>
+      <>
+        {showConsentBanner && <script type="module" src="/consent-manager.mjs"></script>}
+        <script type="module" src="/site.js"></script>
+      </>
     )}
   </body>
 </html>

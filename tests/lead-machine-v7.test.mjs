@@ -113,7 +113,7 @@ test('v7 tracking helper supports ad platforms, attribution, and lead events wit
     assert.match(`${analytics}\n${site}`, new RegExp(token));
   }
 
-  assert.match(analytics, /lead_id: leadId/);
+  assert.match(analytics, /__zqAcceptedLeads/);
   assert.doesNotMatch(analytics, /sendGoogleAdsLeadConversion|sendMetaTrack\("Lead"/);
   assert.doesNotMatch(`${analytics}\n${build}`, /AW-\d{6,}/);
 });

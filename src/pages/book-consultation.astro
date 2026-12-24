@@ -4,6 +4,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { renderHead } from '../../scripts/build-site.mjs';
 import { normalizeSchedulingUrl } from '../../site-src/data/scheduling.mjs';
+import { resolvePageMeasurementConfig } from '../../site-src/data/measurement-config.mjs';
 
 const consultationUrl = normalizeSchedulingUrl(import.meta.env.PUBLIC_ZQ_CAL_CONSULTATION_URL);
 const page = {
@@ -16,9 +17,10 @@ const page = {
   jsonLd: [],
 };
 const headHtml = renderHead(page, '');
+const measurementConfig = resolvePageMeasurementConfig(page, process.env);
 ---
 
-<Layout headHtml={headHtml} layout="standard" bodyClasses={['page-book-consultation']}>
+<Layout headHtml={headHtml} layout="standard" bodyClasses={['page-book-consultation']} measurementConfig={measurementConfig}>
   <Header />
   <main id="main-content" class="consultation-page">
     <section class="container consultation-panel" aria-labelledby="consultation-title">

@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { getBodyClasses, pages, transformContent, renderHead, insertVisibleBreadcrumb, showClearanceNavigation, clearanceReview, srcRoot } from '../../scripts/build-site.mjs';
 import { clearanceQuickAction } from '../../site-src/data/clearance-pages.mjs';
+import { resolvePageMeasurementConfig } from '../../site-src/data/measurement-config.mjs';
 import Layout from '../layouts/Layout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
@@ -71,8 +72,9 @@ const clearanceAction = isClearance ? clearanceQuickAction(page) : undefined;
 const clearanceContact = isClearance
   ? clearanceAction || { href: '#clearance-brief-title', label: 'Clearance enquiry' }
   : undefined;
+const measurementConfig = resolvePageMeasurementConfig(page, process.env);
 ---
-<Layout headHtml={headHtml} layout={page.layout} bodyClasses={getBodyClasses(page)} clearanceAction={clearanceAction}>
+<Layout headHtml={headHtml} layout={page.layout} bodyClasses={getBodyClasses(page)} clearanceAction={clearanceAction} measurementConfig={measurementConfig}>
   {hasSharedChrome && <Header clearance={showClearanceNavigation} clearanceReview={clearanceReview} clearanceContact={clearanceContact} />}
   <Fragment set:html={content} />
   {hasSharedChrome && <Footer clearance={showClearanceNavigation} clearanceReview={clearanceReview} clearanceContact={clearanceContact} />}
