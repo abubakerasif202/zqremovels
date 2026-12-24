@@ -95,6 +95,17 @@ async function serve(request, response) {
 const server = useTestHttps
   ? createSecureServer({ key: process.env.ZQ_PLAYWRIGHT_TLS_KEY, cert: process.env.ZQ_PLAYWRIGHT_TLS_CERT }, serve)
   : createServer(serve);
+if (readyToken) {
+  server.keepAliveTimeout = 1000;
+  server.headersTimeout = 2000;
+  const shutdown = () => {
+    server.closeAllConnections?.();
+    server.close(() => process.exit(0));
+    setTimeout(() => process.exit(0), 500).unref();
+  };
+  process.once('SIGTERM', shutdown);
+  process.once('SIGINT', shutdown);
+}
 await access(readyToken ? join(root, 'index.html') : root);
 server.listen(port, '127.0.0.1', () => {
   process.stdout.write(`Serving ${root} at ${useTestHttps ? 'https' : 'http'}://127.0.0.1:${port}/\n`);

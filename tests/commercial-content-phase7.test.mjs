@@ -98,13 +98,13 @@ const FROZEN_SEARCH_PRESENTATION = {
     h1: 'Adelaide to Canberra Removalists',
   },
   'removalists-adelaide-hills': {
-    title: 'Adelaide Hills Removalists | Access-Planned Movers',
-    description: 'Planning a move with a steep driveway or tight turn? Send access photos and the distance from truck to door for an Adelaide Hills removals quote.',
+    title: 'Adelaide Hills Removalists | Local Hills Removals | ZQ',
+    description: 'Adelaide Hills removals & removalists for Stirling, Mount Barker, Hahndorf, Crafers & Aldgate. Steep driveways & truck access planned first. Get a quote.',
     h1: 'Removalists Adelaide Hills with Access Planning',
   },
   'removalists-northern-adelaide': {
     title: 'Northern Adelaide Removalists | Northern Suburbs Movers',
-    description: 'Northern Adelaide removalists across the northern suburbs: Salisbury, Elizabeth, Andrews Farm, Blakeview and Gawler home, packing and office moves.',
+    description: 'Northern Adelaide removalists across the northern suburbs: Salisbury, Elizabeth, Munno Para, Smithfield, Blakeview, Mawson Lakes & Gawler. Get a quote.',
     h1: 'Northern Adelaide removalists for family homes and estates.',
   },
   'removalists-southern-adelaide': {
@@ -113,8 +113,8 @@ const FROZEN_SEARCH_PRESENTATION = {
     h1: 'Southern Adelaide removalists for coastal, family, and interstate moves.',
   },
   'office-removals-adelaide': {
-    title: 'Office Removalists Adelaide | Weekend & After-Hours | ZQ',
-    description: 'Office movers in Adelaide for desks, IT equipment and files. Weekend and after-hours moves subject to availability. Get a written quote: 0433 819 989.',
+    title: 'Office Removalists Adelaide | Business Relocations | ZQ',
+    description: 'Commercial office movers in Adelaide for desks, dismantling, lift & dock access. After-hours & weekend moves subject to availability. Get a written quote.',
     h1: 'Office Removalists Adelaide',
   },
   'services/office-removals-adelaide': {
@@ -123,18 +123,18 @@ const FROZEN_SEARCH_PRESENTATION = {
     h1: 'Redirecting',
   },
   'same-day-removalists-adelaide': {
-    title: 'Same Day Removalists Adelaide | Check Availability',
-    description: 'Same day or last minute removalists in Adelaide? Call to check current crew availability. Have both suburbs, timing and bulky items ready.',
+    title: 'Same Day Removalists Adelaide | Last-Minute & Urgent | ZQ',
+    description: 'Need same-day or last minute removalists in Adelaide? Call 0433 819 989 (24/7 enquiries) to check truck & crew availability for urgent, short-notice moves.',
     h1: 'Same Day Removalists Adelaide',
   },
   'cheap-removalists-adelaide': {
     title: 'Cheap Removalists Adelaide | From $71.50/30 Min inc GST | ZQ',
-    description: 'Affordable Adelaide removalists with small-truck rates from $71.50 per 30 min inc GST. 3-hour minimum + 1-hour call-out fee.',
+    description: 'Affordable Adelaide removalists from $71.50/30 min inc GST (2 men $82.50). 3-hour minimum + 1-hour call-out fee. Clear written quotes.',
     h1: 'Cheap removalists Adelaide: plan a budget move',
   },
   'removalists-adelaide-prices': {
     title: 'Removalists Adelaide Prices | From $71.50/30min inc GST | ZQ',
-    description: 'Compare Adelaide small- and large-truck removalist rates, billed in half-hour increments. 3-hour minimum + 1-hour call-out fee.',
+    description: 'Adelaide removalist rates inc GST: small truck $71.50, 2 men $82.50, 3 men $97.90/30 min. 3-hour minimum + 1-hour call-out fee. Request a quote.',
     h1: 'Removalists Adelaide prices and hourly rates',
   },
   'contact-us': {

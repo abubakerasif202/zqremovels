@@ -5329,8 +5329,8 @@ function makeCommercialPage(page) {
       description: 'Budget removalists in Adelaide offering affordable moving, verified local crews, and premium furniture care. Compare quote options today.',
     },
     'same-day-removalists-adelaide': {
-      title: 'Same Day Removalists Adelaide | Urgent Movers | ZQ Removals',
-      description: 'Same day removalists Adelaide for urgent home and apartment moves. Fast response depends on schedule, access, and inventory review.',
+      title: 'Same Day Removalists Adelaide | Last-Minute & Urgent | ZQ',
+      description: 'Need same-day or last minute removalists in Adelaide? Call 0433 819 989 (24/7 enquiries) to check truck & crew availability for urgent, short-notice moves.',
     },
     'apartment-removalists-adelaide': {
       title: 'Apartment Removalists Adelaide | Unit Movers | ZQ Removals',
@@ -5382,7 +5382,7 @@ function makeCommercialPage(page) {
     },
     'removalists-adelaide-prices': {
       title: 'Removalists Adelaide Prices | Truck Rates | ZQ Removals',
-      description: `Compare Adelaide small truck ${movingRates.smallTruckInc} and large truck ${movingRates.twoMenAndTruckInc} or ${movingRates.threeMenAndTruckInc} per 30 min packages, inc GST. ${movingRates.policyCompact}`,
+      description: `Adelaide removalist rates inc GST: small truck ${movingRates.smallTruckInc}, 2 men ${movingRates.twoMenAndTruckInc}, 3 men ${movingRates.threeMenAndTruckInc}/30 min. ${movingRates.policyCompact} Request a quote.`,
     },
     'office-removalists-adelaide': {
       title: 'Office Removalists Adelaide | B2B Commercial Relocations',
@@ -5437,7 +5437,7 @@ function makeCommercialPage(page) {
         { name: 'Home', url: SITE_URL },
         { name: page.title, url: canonical },
       ], canonical)),
-      JSON.stringify(buildFAQSchema(['moving-company-adelaide', 'removalists-adelaide-prices', 'cheap-removalists-adelaide'].includes(page.slug) ? getPriorityCommercialFaqItems(page.slug) : page.faq, canonical)),
+      JSON.stringify(buildFAQSchema(['moving-company-adelaide', 'removalists-adelaide-prices', 'cheap-removalists-adelaide', 'same-day-removalists-adelaide'].includes(page.slug) ? getPriorityCommercialFaqItems(page.slug) : page.faq, canonical)),
     ],
     contentHtml: renderCommercialContent(page, canonical, pageImage),
   };
@@ -8345,7 +8345,33 @@ ${renderPriorityPlanningFaq(slug)}${renderQuoteStrip({ eyebrow: 'Talk to ZQ Remo
 const rateTableStyle = '<style>.table-wrap table.rate-table{min-width:0}.table-wrap table.rate-table th,.table-wrap table.rate-table td{padding:.65rem .5rem;font-size:.92rem}.table-wrap table.rate-table caption{text-align:left;padding:.5rem}</style>';
 const incEx = (lines) => `${formatMoney(lines.inc)} inc GST (${formatMoney(lines.ex)} ex GST)`;
 
-const rateTableHtml = `${rateTableStyle}<div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable table: published truck and crew rates" style="margin-top: 1.5rem;">
+const rateCardsHtml = `<div class="value-grid" data-pricing-cards="true" style="margin-top: 1.5rem;">
+${[
+  ['small', 'Small truck', 'Crew confirmed with your quote', 'Suits small loads, single items, studio moves or compact units.'],
+  ['large2', '2 men and a truck', '2 movers included', 'Common fit for 1&ndash;3 bedroom homes, apartments and standard furniture loads.'],
+  ['large3', '3 men and a truck', '3 movers included', 'Suits larger 3&ndash;4+ bedroom homes, stair-heavy access or heavier inventories.'],
+].map(([key, title, crewLabel, fit]) => {
+  const pack = ratePackages[key];
+  return `  <article class="value-card">
+    <h3>${title}</h3>
+    <p><strong>${formatMoney(pack.halfHour.inc)} / 30 min inc GST</strong> (${formatMoney(pack.halfHour.ex)} ex GST)</p>
+    <ul>
+      <li>Hourly equivalent: ${incEx(pack.hourly)}</li>
+      <li>${callOutHours}-hour call-out: ${incEx(pack.callOut)}</li>
+      <li><strong>Minimum total (${minimumBookingHours}h + ${callOutHours}h call-out): ${incEx(pack.minimum)}</strong></li>
+      <li>${crewLabel}. ${fit}</li>
+    </ul>
+    <p style="margin-top: 0.75rem;"><a class="button-link" href="/contact-us/#quote-form">Request a quote for this option</a></p>
+  </article>`;
+}).join('\n')}
+</div>
+<div class="cta-cluster" style="margin-top: 1.25rem;">
+  <a class="button button-primary" href="/contact-us/#quote-form">Request a written moving quote</a>
+  <a class="button button-secondary" href="tel:+61433819989">Call 0433 819 989</a>
+</div>`;
+
+const rateTableHtml = `${rateCardsHtml}
+${rateTableStyle}<div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable table: published truck and crew rates" style="margin-top: 1.5rem;">
   <table class="rate-table">
     <caption>Published truck and crew rates</caption>
     <thead>
@@ -8399,10 +8425,16 @@ ${renderCalloutExampleRow({ key: 'large2', crew: 2, requestedHours: minimumBooki
 ${renderCalloutExampleRow({ key: 'large2', crew: 2, requestedHours: 4.5 })}
 ${renderCalloutExampleRow({ key: 'large2', crew: 2, requestedHours: 5 })}
 ${renderCalloutExampleRow({ key: 'large3', crew: 3, requestedHours: minimumBookingHours - 0.5 })}
+${renderCalloutExampleRow({ key: 'large3', crew: 3, requestedHours: 3.5 })}
     </tbody>
   </table>
 </div>
 <p class="field-note" style="margin-top: 1rem;">Hypothetical examples, not quotes. They assume the stated moving time and exclude separately quoted work such as packing. GST is added once to the ex-GST subtotal. ${movingRates.policyFull}</p>
+<p class="field-note" style="margin-top: 0.5rem;"><strong>Small truck minimum worked example:</strong> ${minimumBookingHours} hours moving (${incEx(ratePackages.small.hourly)} &times; ${minimumBookingHours}) plus ${callOutHours}-hour call-out (${incEx(ratePackages.small.callOut)}) = <strong>${formatMoney(ratePackages.small.minimum.inc)} inc GST</strong> (${formatMoney(ratePackages.small.minimum.ex)} ex GST). Crew for the small-truck package is confirmed with your quote.</p>
+<div class="cta-cluster" style="margin-top: 1.25rem;">
+  <a class="button button-primary" href="/contact-us/#quote-form">Send your move details for a quote</a>
+  <a class="button button-secondary" href="tel:+61433819989">Call 0433 819 989</a>
+</div>
 <h3>What could a three-bedroom house move cost?</h3>
 <p>Suppose a large truck with two movers takes four and a half hours to load, travel and unload. Compare the 4.5-hour and five-hour rows above to see what an extra half hour of carrying adds. Each includes one hour for call-out. Both examples exclude extras such as packing.</p>
 <p>Bedroom count alone cannot predict the time. Add the contents of the shed and garage to the <a href="/#calculator">furniture volume and truck size calculator</a>, then include the walking distance at each address in your quote request.</p>`;
@@ -8434,7 +8466,7 @@ const priorityCommercialProfiles = {
         'If you are working to a budget, the quickest saving is less time on site: boxes packed and labelled, furniture dismantled in advance and a short, clear carry from the truck to the door. The affordable moving guide linked below explains those preparation steps.',
       ] },
       { type: 'html', module: 'pricing-budget-guide', eyebrow: 'Budget moves', heading: 'Compare the right rates for your move', intro: 'Good preparation can reduce the moving time billed above the minimum.', html: '<p>Our <a href="/cheap-removalists-adelaide/">guide to planning a budget move</a> covers the preparation that shortens a job, what a low quote can leave out, and how to describe a smaller load when you enquire.</p><p>For a household move, start with <a href="/house-removals-adelaide/">home moving options</a>. For business premises, request a <a href="/office-removals-adelaide/">written office moving quote</a>. If the move needs to happen today, <a href="/same-day-removalists-adelaide/">call to check availability</a> before making plans.</p><!-- zq:clearance-enabled --><p>These rates apply to moves. If items are staying behind, <a href="/house-clearance-prices-adelaide/">see how clearance quotes are calculated</a> separately for contents, access, labour and disposal.</p><!-- /zq:clearance-enabled -->' },
-      { type: 'html', module: 'pricing-suburb-links', eyebrow: 'Local move pages', heading: 'Access notes for popular inner-city suburbs', intro: 'Time on site depends on access, so these suburb pages list what to check at each address before you request a quote.', html: '<div class="inline-link-group" style="justify-content: flex-start;"><a href="/removalists-hyde-park/">Hyde Park removalists</a><a href="/removalists-unley-park/">Unley Park home moves</a><a href="/removalists-malvern/">Malvern removalists</a><a href="/removalists-medindie/">Medindie house moves</a><a href="/removalists-toorak-gardens/">Toorak Gardens moving help</a><a href="/removalists-kensington-gardens/">Kensington Gardens family moves</a></div>' },
+      { type: 'html', module: 'pricing-suburb-links', eyebrow: 'Local move pages', heading: 'Access notes across Adelaide suburbs and corridors', intro: 'Time on site depends on access, so these local pages list what to check at each address before you request a quote.', html: '<div class="inline-link-group" style="justify-content: flex-start;"><a href="/removalists-northern-adelaide/">Northern Adelaide hub</a><a href="/removalists-salisbury/">Salisbury removalists</a><a href="/removalists-elizabeth/">Elizabeth removalists</a><a href="/removalists-munno-para/">Munno Para removalists</a><a href="/removalists-gawler/">Gawler removalists</a><a href="/removalists-adelaide-hills/">Adelaide Hills removalists</a><a href="/removalists-hyde-park/">Hyde Park removalists</a><a href="/removalists-unley-park/">Unley Park home moves</a><a href="/removalists-malvern/">Malvern removalists</a><a href="/removalists-medindie/">Medindie house moves</a><a href="/removalists-toorak-gardens/">Toorak Gardens moving help</a><a href="/removalists-kensington-gardens/">Kensington Gardens family moves</a></div>' },
       { type: 'text', module: 'move-planning', eyebrow: 'What changes the total', heading: 'What changes the time on site', intro: 'The rate is fixed. The time on site is the variable.', paragraphs: [
         'These are time-based rates, not a fixed total for every move. Volume, stairs, lifts, parking, carry distance and packing change the time, and a prepared inventory with clear access shortens the job.',
         'When requesting a quote, ask ZQ to confirm the package, call-out, billing increments and any packing or extra stops in writing. Use the moving cost guide below to prepare the inventory and access notes.',
@@ -8487,6 +8519,35 @@ const priorityCommercialProfiles = {
       { href: '/removalists-adelaide/', label: 'Removalists Adelaide' },
     ],
   },
+  'same-day-removalists-adelaide': {
+    h1: 'Same Day Removalists Adelaide',
+    lead: 'Need same-day, last-minute or urgent removalists in Adelaide? Call 0433 819 989 (enquiries answered 24 hours a day, 7 days a week) to check current truck and crew availability. All short-notice bookings are subject to live schedule availability and confirmed with you before dispatch.',
+    blocks: [
+      { type: 'html', module: 'same-day-rapid-check', eyebrow: 'Rapid availability assessment', heading: 'What to have ready before you call', intro: 'A 60-second summary lets us check open truck and crew windows without guesswork.', html: '<div class="value-grid"><article class="value-card"><h3>1. Both suburbs &amp; timing</h3><p>Pickup and delivery suburbs, plus the earliest and latest time you can move today or tomorrow. A wider window gives more room when we check the schedule.</p></article><article class="value-card"><h3>2. Largest &amp; heaviest items</h3><p>List fridges, beds, lounges, washing machines or oversized pieces for same-day furniture movers or a full home load.</p></article><article class="value-card"><h3>3. Access at both addresses</h3><p>Note stairs, lift booking windows, tight gates, legal street parking and approximate carry distance from truck to door.</p></article><article class="value-card"><h3>4. Packed status &amp; priorities</h3><p>Tell us what is already boxed and labelled, and which essential items must move first if time in the window is tight.</p></article></div><div class="cta-cluster" style="margin-top: 1.25rem;"><a class="button button-primary" href="tel:+61433819989">Call 0433 819 989 &mdash; Check Availability</a><a class="button button-secondary" href="/contact-us/#quote-form">Send urgent move details</a></div>' },
+      { type: 'html', module: 'same-day-situations', eyebrow: 'Short-notice moving', heading: 'Urgent, last-minute and same-day moves we assess', intro: 'Availability depends on the day’s runs, but these are the common situations Adelaide customers call us about.', html: '<div class="value-grid"><article class="value-card"><h3>Cancelled removalist or urgent change</h3><p>If another booking falls through or settlement keys shift unexpectedly, call with your ready-to-go inventory and contact details for emergency moving assistance (subject to availability).</p></article><article class="value-card"><h3>Same-day furniture movers</h3><p>Need a sofa, bed, fridge or small group of bulky items shifted at short notice? Share dimensions, photos and stair details so we can assess crew suitability.</p></article><article class="value-card"><h3>End-of-lease &amp; key-return deadlines</h3><p>For short notice removalists ahead of an inspection or handover, confirm when keys are due back and whether cleaning follows the move.</p></article></div>' },
+      { type: 'text', module: 'same-day-availability', eyebrow: 'Honest scheduling', heading: 'Compare quotes on the same scope', intro: 'Enquiries are answered 24 hours a day, 7 days a week; availability depends on our current schedule and is confirmed before dispatch.', paragraphs: [
+        'Same-day and last-minute slots open up when a scheduled local run finishes early, a cancellation opens a gap, or an afternoon or after-hours crew is available. Giving us a flexible pickup window makes it easier to check whether a truck can reach your suburb safely.',
+        'Nothing is booked until we confirm the truck, crew, access details and applicable pricing with you directly. If a same-day slot is unavailable, we will tell you honestly on the call and check the earliest confirmed alternative.',
+      ] },
+      { type: 'html', module: 'same-day-prep', eyebrow: 'Customer preparation', heading: 'Prepare while we confirm the schedule', intro: 'These steps cut loading time on short-notice moves once a crew is confirmed.', html: '<ul><li>Box and seal loose kitchen, wardrobe and bathroom items before the truck arrives.</li><li>Clear hallways, doorways and front paths, and confirm where the truck can legally park.</li><li>Keep keys, wallets, chargers, documents and essentials with you, not in the moving load.</li><li>Have lift reservations or building-manager access contacts ready for apartments or offices.</li><li>Review our <a href="/removalists-adelaide-prices/">published GST-inclusive moving rates</a> (${movingRates.policyCompact}) so you know the billing basis before confirming.</li></ul><p style="margin-top: 1rem;">Need a move planned for a future date instead? Browse <a href="/house-removals-adelaide/">house removals Adelaide</a>, <a href="/furniture-removalists-adelaide/">furniture removalists Adelaide</a> or our <a href="/adelaide-moving-guides/moving-house-checklist-adelaide/">moving house checklist</a>.</p>' },
+    ],
+    faqs: [
+      { question: 'What information do you need for an urgent moving quote?', answer: 'Pickup and delivery suburbs, property types, the latest time you can move, stairs or lifts at each end, parking or loading access, and a list of the largest items. Tell us what is already packed.' },
+      { question: 'Is a truck and crew available today?', answer: 'Availability depends on our current schedule. Call 0433 819 989 (enquiries answered 24 hours a day, 7 days a week, including weekends and after hours) to check current crew availability. Same-day bookings stay subject to availability.' },
+      { question: 'What should I prepare before I call?', answer: 'Write down both addresses, the access at each end and your largest items. Pack and label loose items if you can, and decide which items must move today in case the whole load does not fit the window.' },
+      { question: 'Can I book same-day furniture movers for one or two bulky items?', answer: 'Possibly, depending on crew routing and item access. Share the item dimensions, both suburbs, stairs or lift details and your latest delivery time when you call.' },
+      { question: 'My mover cancelled. Can you help today?', answer: 'We confirm only after checking the inventory, access, truck and crew availability. Call 0433 819 989 with both suburbs, your largest items, stair or loading access at both ends, what is packed and your latest move time. Keep backup plans in place until we confirm the booking with you.' },
+      { question: 'How much do same-day removalists cost?', answer: `${movingRates.summary} Ask on the call to confirm the truck package, call-out fee and applicable charges for your urgent booking.` },
+    ],
+    links: [
+      { href: '/removalists-adelaide-prices/', label: 'Adelaide removalist prices and rates' },
+      { href: '/furniture-removalists-adelaide/', label: 'Furniture removalists Adelaide' },
+      { href: '/house-removals-adelaide/', label: 'House removals Adelaide' },
+      { href: '/removalists-adelaide-cbd/', label: 'Adelaide CBD removalists' },
+      { href: '/removalists-northern-adelaide/', label: 'Northern Adelaide removalists' },
+      { href: '/removalists-southern-adelaide/', label: 'Southern Adelaide removalists' },
+    ],
+  },
   'moving-company-adelaide': {
     h1: 'Choosing a moving company in Adelaide',
     lead: 'Use a clear inventory and a written scope to compare your moving options.',
@@ -8517,7 +8578,8 @@ function renderPriorityCommercial(page, image) {
     ? `<section class="section" data-generated-module="${block.module}"><div class="container">${renderSectionHeading(block.eyebrow, block.heading, block.intro)}${block.html}</div></section>`
     : renderTextSection(block)).join('');
   const links = profile.links.map((link) => `<a href="${link.href}">${link.label}</a>`).join(' · ');
-  return `<main id="main-content" data-generated-page="money-v5">${renderPageHero({ eyebrow: 'ZQ Removals Adelaide', title: profile.h1, lead: profile.lead, supporting: [], points: [], primaryCta: { href: '/contact-us/#quote-form', label: 'Request a quote' }, secondaryCta: { href: 'tel:+61433819989', label: 'Call 0433 819 989' }, image, breadcrumbs: [{ href: '/', label: 'Home' }, { href: '/removalists-adelaide/', label: 'Adelaide removals' }, { label: profile.h1 }], pageType: 'commercial' })}${blocks}${renderTextSection({ module: 'quote-details', eyebrow: 'Your quote', heading: 'What to include in your enquiry', intro: 'Send pickup and delivery addresses, preferred date and a furniture and box list.', paragraphs: ['Include stairs, lift access, parking restrictions, distance to the loading point and photos of large items or narrow entries. Mention packing help or additional stops so these can be discussed before booking.'] })}<section class="section"><div class="container"><p>${links}</p></div></section>${renderFaqSectionBlock({ id: 'moving-questions', module: 'suburb-faq', eyebrow: 'Moving questions', heading: 'Questions about rates and quotes', intro: 'Confirm your requirements before booking.', items: getPriorityCommercialFaqItems(page.slug) })}${renderQuoteStrip({ eyebrow: 'Plan your move', heading: 'Discuss your move with ZQ Removals', copy: 'Confirm the scope and applicable charges before booking.', primaryCta: { href: '/contact-us/#quote-form', label: 'Request a quote' }, secondaryCta: { href: 'tel:+61433819989', label: 'Call 0433 819 989' }, pageType: 'commercial' })}</main>`;
+  const sameDay = page.slug === 'same-day-removalists-adelaide';
+  return `<main id="main-content" data-generated-page="money-v5">${renderPageHero({ eyebrow: sameDay ? 'Urgent & short-notice moves' : 'ZQ Removals Adelaide', title: profile.h1, lead: profile.lead, supporting: [], points: [], primaryCta: sameDay ? { href: 'tel:+61433819989', label: 'Call to check availability' } : { href: '/contact-us/#quote-form', label: 'Request a quote' }, secondaryCta: sameDay ? { href: '/contact-us/#quote-form', label: 'Send urgent move details' } : { href: 'tel:+61433819989', label: 'Call 0433 819 989' }, image, breadcrumbs: [{ href: '/', label: 'Home' }, { href: '/removalists-adelaide/', label: 'Adelaide removals' }, { label: profile.h1 }], pageType: 'commercial' })}${blocks}${renderTextSection({ module: 'quote-details', eyebrow: 'Your quote', heading: 'What to include in your enquiry', intro: 'Send pickup and delivery addresses, preferred date and a furniture and box list.', paragraphs: ['Include stairs, lift access, parking restrictions, distance to the loading point and photos of large items or narrow entries. Mention packing help or additional stops so these can be discussed before booking.'] })}<section class="section"><div class="container"><p>${links}</p></div></section>${renderFaqSectionBlock({ id: 'moving-questions', module: 'suburb-faq', eyebrow: 'Moving questions', heading: sameDay ? 'Questions about same-day availability and quotes' : 'Questions about rates and quotes', intro: 'Confirm your requirements before booking.', items: getPriorityCommercialFaqItems(page.slug) })}${renderQuoteStrip({ eyebrow: sameDay ? '24/7 enquiries' : 'Plan your move', heading: sameDay ? 'Need to check today’s truck availability?' : 'Discuss your move with ZQ Removals', copy: sameDay ? 'Call directly for urgent same-day or last-minute availability checks, or send your brief online.' : 'Confirm the scope and applicable charges before booking.', primaryCta: sameDay ? { href: 'tel:+61433819989', label: 'Call 0433 819 989' } : { href: '/contact-us/#quote-form', label: 'Request a quote' }, secondaryCta: sameDay ? { href: '/contact-us/#quote-form', label: 'Send urgent move details' } : { href: 'tel:+61433819989', label: 'Call 0433 819 989' }, pageType: 'commercial' })}</main>`;
 }
 
 function renderSuburbContent({ slug, suburb, region, intro, logisticsLabel, nearby, clusterKey, intents, image, faqItems }) {
@@ -9196,7 +9258,7 @@ function buildGuideFaqItems({ title, topic, slug = '' }) {
 }
 
 function renderCommercialContent(page, canonical, image) {
-  if (['moving-company-adelaide', 'removalists-adelaide-prices', 'cheap-removalists-adelaide'].includes(page.slug)) return renderPriorityCommercial(page, image);
+  if (['moving-company-adelaide', 'removalists-adelaide-prices', 'cheap-removalists-adelaide', 'same-day-removalists-adelaide'].includes(page.slug)) return renderPriorityCommercial(page, image);
   const sameDay = page.slug === 'same-day-removalists-adelaide';
   const profile = commercialLinkProfiles[page.slug] || commercialLinkProfiles['cheap-removalists-adelaide'];
   const visibleTitle = cleanVisibleTitle(page.title);

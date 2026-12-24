@@ -232,7 +232,15 @@ const verifiedPricingMetadata = new Map([
   ['removalists-adelaide-prices/index.html', {
     // Leads with the cheapest published package (small truck), GST-inclusive; "/30min" keeps it at 60 characters.
     title: `Removalists Adelaide Prices | From ${smallTruckShortRate.replace('/30 Min', '/30min')} | ZQ`,
-    description: `Compare Adelaide small- and large-truck removalist rates, billed in half-hour increments. ${movingRates.policyCompact}`,
+    description: `Adelaide removalist rates inc GST: small truck ${movingRates.smallTruckInc}, 2 men ${movingRates.twoMenAndTruckInc}, 3 men ${movingRates.threeMenAndTruckInc}/30 min. ${movingRates.policyCompact} Request a quote.`,
+  }],
+  ['house-removals-adelaide/index.html', {
+    title: 'House Removalists Adelaide | Local Home Moves | ZQ Removals',
+    description: `Adelaide house removalists for family homes, units & townhouses. From ${movingRates.smallTruckInc}/30 min inc GST. ${movingRates.policyCompact} Get a quote.`,
+  }],
+  ['furniture-removalists-adelaide/index.html', {
+    title: 'Furniture Removalists Adelaide | Careful Moves | ZQ Removals',
+    description: `Adelaide furniture removalists for sofas, beds, fridges & fragile items. Rates from ${movingRates.smallTruckInc}/30 min inc GST. ${movingRates.policyCompact} Get a quote.`,
   }],
   ['services/piano-movers-adelaide/index.html', {
     // S6 owner decision (2026-11-30) keeps "assessed case by case" in the title and snippet.
@@ -241,8 +249,8 @@ const verifiedPricingMetadata = new Map([
     description: 'Piano movers Adelaide, assessed case by case. Send the piano type, dimensions, photos and access details so our piano removalists can confirm a quote.',
   }],
   ['same-day-removalists-adelaide/index.html', {
-    title: 'Same Day Removalists Adelaide | Check Availability',
-    description: 'Same day or last minute removalists in Adelaide? Call to check current crew availability. Have both suburbs, timing and bulky items ready.',
+    title: 'Same Day Removalists Adelaide | Last-Minute & Urgent | ZQ',
+    description: 'Need same-day or last minute removalists in Adelaide? Call 0433 819 989 (24/7 enquiries) to check truck & crew availability for urgent, short-notice moves.',
   }],
   ['door-2-door-movers-alternative-adelaide/index.html', {
     title: 'Door 2 Door Movers Adelaide Alternative | Compare ZQ',
@@ -258,7 +266,7 @@ const verifiedPricingMetadata = new Map([
   }],
   ['cheap-removalists-adelaide/index.html', {
     title: `Cheap Removalists Adelaide | From ${smallTruckShortRate} | ZQ`,
-    description: `Affordable Adelaide removalists with small-truck rates from ${smallTruckSnippetRate}. ${movingRates.policyCompact}`,
+    description: `Affordable Adelaide removalists from ${movingRates.smallTruckInc}/30 min inc GST (2 men ${movingRates.twoMenAndTruckInc}). ${movingRates.policyCompact} Clear written quotes.`,
   }],
   ['budget-removalists-adelaide/index.html', {
     title: 'Budget Removalists Adelaide | Efficient Planning | ZQ Removals',
@@ -857,7 +865,7 @@ const suburbPageProfiles = {
   },
   'northern-adelaide': {
     suburb: 'Northern Adelaide',
-    nearby: 'Salisbury, Elizabeth, Andrews Farm, Mawson Lakes, Munno Para, Modbury and Gawler',
+    nearby: 'Salisbury, Elizabeth, Smithfield, Blakeview, Andrews Farm, Mawson Lakes, Munno Para, Modbury and Gawler',
     eyebrow: 'Removalists Northern Suburbs Adelaide',
     h1: 'Northern Adelaide removalists for family homes and estates.',
     hero:
@@ -890,7 +898,7 @@ const suburbPageProfiles = {
     ],
     intro: [
       'When people search for removalists in Adelaide north, they are usually looking for a team that can move quickly without turning the day into a rushed job. The safest way to do that is not to guess. It is to confirm access, capture the inventory profile, and stage the load so heavier and fragile items are handled properly from the first lift.',
-      'For a move between northern suburbs such as Salisbury, Elizabeth and Gawler, include both addresses and any storage stops. Tell us about stairs, parking and garage items so the moving time can be estimated.',
+      'For a move between northern suburbs such as Salisbury, Elizabeth, Smithfield, Blakeview, Munno Para and Gawler, include both addresses and any storage stops. Tell us about stairs, parking, commercial loading docks and garage items so the moving time can be estimated accurately.',
     ],
     conditions: [
       'Reviewing driveways, street parking, and carry distance across estate-style and family-home routes',
@@ -4700,10 +4708,31 @@ const clearanceContextLinks = {
 
 const regionalContextLinks = {
   'removalists-northern-adelaide/index.html': [
-    'Short-notice local moves', 'If the move has to happen today, see how <a href="/same-day-removalists-adelaide/">same day removalist enquiries</a> work and call to check crew availability.',
+    'Short-notice local moves', 'If the move has to happen today, see how <a href="/same-day-removalists-adelaide/">same day removalist enquiries</a> work and call to check crew availability.</p>\n<p>Moving a workplace or warehouse office in Salisbury, Elizabeth or Mawson Lakes? Plan your brief on our <a href="/office-removals-adelaide/">office removalists Adelaide</a> page, and check <a href="/removalists-adelaide-prices/">published northern Adelaide moving rates</a> before booking.',
   ],
   'removalists-elizabeth/index.html': [
-    'Moving within the Elizabeth suburbs', 'Timing changed at short notice? <a href="/same-day-removalists-adelaide/">Check same-day removalist availability</a> by phone before making plans.',
+    'Moving within the Elizabeth suburbs', 'Timing changed at short notice? <a href="/same-day-removalists-adelaide/">Check same-day removalist availability</a> by phone before making plans.</p>\n<p>Planning a local house or furniture move in Elizabeth? Review <a href="/removalists-adelaide-prices/">GST-inclusive truck and crew rates</a> before requesting your quote.',
+  ],
+  'removalists-salisbury/index.html': [
+    'Moving house or unit in Salisbury', 'Relocating a business or suite around Salisbury? Share your floor plan and lift access on our <a href="/office-removals-adelaide/">commercial and office removalists Adelaide</a> page. You can also compare <a href="/removalists-adelaide-prices/">published Adelaide moving rates</a> or <a href="/same-day-removalists-adelaide/">check same-day availability</a> if your move date shifted.',
+  ],
+  'removalists-munno-para/index.html': [
+    'Moving house in Munno Para', 'Compare <a href="/removalists-adelaide-prices/">published GST-inclusive moving rates</a> before booking, or <a href="/same-day-removalists-adelaide/">check same-day removalist availability</a> if handover dates changed at short notice. Nearby suburbs include <a href="/removalists-elizabeth/">Elizabeth</a> and <a href="/removalists-salisbury/">Salisbury</a>.',
+  ],
+  'removalists-gawler/index.html': [
+    'Moving house or furniture in Gawler', 'See <a href="/removalists-adelaide-prices/">Adelaide removalist prices and minimum charges</a> before booking, and link up with <a href="/removalists-munno-para/">Munno Para</a> or <a href="/removalists-northern-adelaide/">Northern Adelaide coverage</a> for moves along Main North Road.',
+  ],
+  'removalists-mount-barker/index.html': [
+    'Moving house or furniture in Mount Barker', 'Heading further into the Hills? Review our <a href="/removalists-adelaide-hills/">Adelaide Hills removalists access planning</a> page and compare <a href="/removalists-adelaide-prices/">GST-inclusive moving rates</a> before locking in your morning window.',
+  ],
+  'removalists-adelaide-cbd/index.html': [
+    'Planning your move in Adelaide CBD', 'Need a short-notice city unit or desk shift? <a href="/same-day-removalists-adelaide/">Call to check same-day availability</a> (subject to live schedule and lift booking windows).',
+  ],
+  'adelaide-moving-guides/best-time-to-book-removalists-adelaide/index.html': [
+    'When removalists get busy', 'If your date is urgent, review <a href="/same-day-removalists-adelaide/">short-notice and same-day availability enquiries</a>. For business moves around building hours, see our <a href="/office-removals-adelaide/">office removalists Adelaide</a> planning guide.',
+  ],
+  'adelaide-moving-guides/prepare-house-move-adelaide/index.html': [
+    'Confirm access at both properties', 'Moving to or from steep terrain? Read our <a href="/removalists-adelaide-hills/">Adelaide Hills removals driveway and access checklist</a> before booking.',
   ],
   'furniture-removalists-adelaide/index.html': [
     'Access checked before moving day', 'For a piece that has to move today, read what to have ready for a <a href="/same-day-removalists-adelaide/">same-day move</a>. Availability is confirmed when you call.',
