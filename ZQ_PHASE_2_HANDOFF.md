@@ -17,8 +17,10 @@ PR #162: **untouched**.
 ## Release Details
 
 - **Draft PR URL:** `https://github.com/abubakerasif202/zqremovels/pull/218` (OPEN, Draft, **NOT merged**)
-- **Vercel Clearance Preview URL (`ZQ_CLEARANCE_MODE=preview`, project `zq`):** `https://zq-8cvssz9uh-abubakerasif202s-projects.vercel.app` (`READY`, `noindex,nofollow`, verified via `vercel curl`)
-- **Preview Inspector URL:** `https://vercel.com/abubakerasif202s-projects/zq/7xbURnp38eRE8qh3xV2k5UGbH1q1`
-- **Code Commit SHA:** `952c285` (preceded by `2f1959b`, `8be30fa`, `6bd2899`, `9694a38`)
-- **CI Status:** `CodeQL` pass, `Analyze (javascript-typescript)` pass, `Analyze (python)` pass, `claude-review` pass, `Vercel – zq` pass, `lighthouse` pending at stamp time.
-- **Cleanup Note for Owner:** Delete the accidentally created empty Vercel project `zq-commercial-ctr-conversion-optimisation` (`prj_5ihiPD6IvNN028bSDCwMrnIjj1QP`) in the Vercel dashboard (caused by running `vercel deploy` before linking `zq`).
+- **Updated Vercel Clearance Preview URL (`ZQ_CLEARANCE_MODE=preview`, project `zq`):** `https://zq-husz0azqo-abubakerasif202s-projects.vercel.app` (`READY`, `noindex,nofollow`, all 10 routes verified via `vercel curl`)
+- **Preview Inspector URL:** `https://vercel.com/abubakerasif202s-projects/zq/4j8KBJbroh7XkgWD9wGuSA6AWZZZ`
+- **Final Release Gate Report:** `reports/ZQ_PHASE_2_FINAL_RELEASE_GATE.md`
+- **Verified Code Commit SHA:** `d190284` (chain: `2f1959b`, `8be30fa`, `6bd2899`, `9694a38`, `952c285`, `4598cef`, `4a95ea9`, `37a1819`, `d190284`)
+- **Worktree Link:** Linked cleanly to `zq` (`prj_6vIhorJ04HTaDOn6oOSHNsezQ4Oh`); `.vercel/project.json` gitignored; `.env.local` absent.
+- **CI Status (`d190284`):** `CodeQL` pass, `Analyze (javascript-typescript)` pass, `Analyze (python)` pass, `claude-review` pass, `Vercel – zq` pass, `lighthouse` pending verification (`4598cef` passed all 17 steps).
+- **Cleanup Note for Owner:** Delete the unused duplicate Vercel project `zq-commercial-ctr-conversion-optimisation` (`prj_5ihiPD6IvNN028bSDCwMrnIjj1QP`, 0 domains, 0 env vars, wrong preset) in the Vercel dashboard when convenient.

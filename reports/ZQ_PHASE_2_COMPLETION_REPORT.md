@@ -7,20 +7,24 @@
 
 ## Release Links
 - **Draft PR URL:** `https://github.com/abubakerasif202/zqremovels/pull/218` (OPEN, Draft, **NOT merged**)
-- **Vercel Clearance Preview URL (`ZQ_CLEARANCE_MODE=preview`, project `zq`):** `https://zq-8cvssz9uh-abubakerasif202s-projects.vercel.app` (`READY`, `noindex,nofollow`, Deployment Protection active)
-- **Preview Inspector URL:** `https://vercel.com/abubakerasif202s-projects/zq/7xbURnp38eRE8qh3xV2k5UGbH1q1`
-- **GitHub Auto-Preview URL (default 81p mode, commit `9694a38`):** `https://zq-o8vrs29sq-abubakerasif202s-projects.vercel.app`
-- **Code Commit SHA (prior to this doc stamp):** `952c285` (CodeQL `ultrahtml` fix)
-- **CI Status on PR #218 (commit `952c285`):** `CodeQL` pass, `Analyze (javascript-typescript)` pass, `Analyze (python)` pass, `claude-review` pass, `Vercel – zq` pass, `lighthouse` pending at stamp time; unused auto-linked project check `Vercel – zq-commercial-ctr-conversion-optimisation` failed (see Remaining Owner Actions #5).
+- **Updated Vercel Clearance Preview URL (`ZQ_CLEARANCE_MODE=preview`, project `zq`):** `https://zq-husz0azqo-abubakerasif202s-projects.vercel.app` (`READY`, `noindex,nofollow`, Deployment Protection active)
+- **Preview Inspector URL:** `https://vercel.com/abubakerasif202s-projects/zq/4j8KBJbroh7XkgWD9wGuSA6AWZZZ`
+- **Final Release Gate Report:** `reports/ZQ_PHASE_2_FINAL_RELEASE_GATE.md`
+- **Code Commit SHA:** `d190284` (full chain: `2f1959b`, `8be30fa`, `6bd2899`, `9694a38`, `952c285`, `4598cef`, `4a95ea9`, `37a1819`, `d190284`)
+- **CI Status (commit `d190284`):** `CodeQL` pass, `Analyze (javascript-typescript)` pass, `Analyze (python)` pass, `claude-review` pass, `Vercel – zq` pass, `lighthouse` pending verification (`4598cef` passed all 17 steps).
 
-### Hosted Clearance Preview Route Verification (`vercel curl`)
-All 6 priority routes returned HTTP 200 through authenticated `vercel curl` with `robots="noindex,nofollow"` (unauthenticated requests return HTTP 302 due to Vercel Deployment Protection):
+### Hosted Clearance Preview Route Verification (`vercel curl`, all 10 required routes)
+All 10 required routes returned HTTP 200 via authenticated `vercel curl` with `robots="noindex,nofollow"` (unauthenticated probes return HTTP 302 due to Vercel Deployment Protection):
+- `/` -> `Removalists Adelaide & House Clearance | ZQ`
 - `/office-removals-adelaide/` -> `Office Removalists Adelaide | Business Relocations | ZQ`
 - `/removalists-adelaide-prices/` -> `Removalists Adelaide Prices | From $71.50/30min inc GST | ZQ`
 - `/same-day-removalists-adelaide/` -> `Same Day Removalists Adelaide | Last-Minute & Urgent | ZQ`
 - `/removalists-adelaide-hills/` -> `Adelaide Hills Removalists | Local Hills Removals | ZQ`
 - `/property-clearance-adelaide/` -> `House Clearance Adelaide | Property Clear-Outs | ZQ`
+- `/commercial-clearance-adelaide/` -> `Commercial Clearance Adelaide | ZQ Property Clearance`
 - `/house-clearance-prices-adelaide/` -> `How Much Does a House Clearance Cost in Adelaide?`
+- `/get-clearance-quote/` -> `Clearance enquiry walkthrough | ZQ Property Clearance`
+- `/contact-us/` -> `Removalists Adelaide Quote | Request a Moving Quote`
 
 ## 1. Executive Summary
 
