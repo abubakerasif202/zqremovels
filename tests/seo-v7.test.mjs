@@ -237,23 +237,34 @@ test('vercel security headers include the safe defaults required by the audit', 
   assert.equal(headerMap.get('referrer-policy'), 'strict-origin-when-cross-origin');
   assert.equal(headerMap.get('permissions-policy'), 'geolocation=(), microphone=(), camera=()');
   assert.match(headerMap.get('content-security-policy') || '', /default-src 'self'/i);
-  assert.match(headerMap.get('content-security-policy') || '', /form-action 'self' https:\/\/formsubmit\.co https:\/\/api\.web3forms\.com/i);
+  assert.match(headerMap.get('content-security-policy') || '', /form-action 'self' https:\/\/api\.web3forms\.com/i);
 
   assert.ok(securityHeaderEntries.length > 0, 'expected at least one CSP header');
   for (const entry of securityHeaderEntries) {
     const csp = entry.headers.find((item) => String(item.key).toLowerCase() === 'content-security-policy')?.value || '';
     const connectSrc = csp.match(/(?:^|;\s*)connect-src\s+([^;]+)/i)?.[1] || '';
+    const imgSrc = csp.match(/(?:^|;\s*)img-src\s+([^;]+)/i)?.[1] || '';
 
     for (const origin of [
       'https://www.google-analytics.com',
       'https://analytics.google.com',
       'https://www.googletagmanager.com',
       'https://region1.google-analytics.com',
-      'https://stats.g.doubleclick.net',
-      'https://www.google.com',
+      'https://api.web3forms.com',
+      'https://maps.googleapis.com',
     ]) {
       assert.ok(connectSrc.split(/\s+/).includes(origin), `${entry.source} connect-src must include ${origin}`);
     }
+
+    for (const blockedAd of [
+      'https://pagead2.googlesyndication.com',
+      'https://www.googleadservices.com',
+      'https://ad.doubleclick.net',
+      'https://stats.g.doubleclick.net',
+    ]) {
+      assert.equal(connectSrc.split(/\s+/).includes(blockedAd), false, `${entry.source} connect-src must exclude ${blockedAd}`);
+    }
+    assert.equal(imgSrc.split(/\s+/).includes('https:'), false, `${entry.source} img-src must not allow blanket https:`);
 
     assert.doesNotMatch(csp, /(?:^|;\s*)default-src\s+[^;]*\*/i, `${entry.source} must not use default-src *`);
     assert.doesNotMatch(connectSrc, /(?:^|\s)\*(?:\s|$)/, `${entry.source} must not use connect-src *`);

@@ -437,25 +437,53 @@ export function isRuntimeMeasurementEligible(config, locationLike) {
   );
 }
 
-export function sanitizeMeasurementUrl(rawUrl, fallbackOrigin = `https://${PRODUCTION_HOSTNAME}`) {
+export function sanitizeMeasurementUrl(
+  rawUrl,
+  fallbackOrigin = `https://${PRODUCTION_HOSTNAME}`,
+  { stripAllQuery = false } = {},
+) {
   if (typeof rawUrl !== 'string' || !rawUrl.trim()) return '';
   try {
     const parsed = new URL(rawUrl, fallbackOrigin);
     if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return '';
+    parsed.username = '';
+    parsed.password = '';
     parsed.hash = '';
+    const cleanPath = `${parsed.origin}${parsed.pathname}`;
+    if (stripAllQuery) return cleanPath;
     const kept = new URLSearchParams();
     for (const key of SAFE_UTM_KEYS) {
-      const value = parsed.searchParams.get(key);
-      if (!value) continue;
-      if (!SAFE_UTM_VALUE_PATTERN.test(value)) continue;
-      if (EMAIL_PATTERN.test(value) || PHONE_DIGIT_RUN_PATTERN.test(value)) continue;
-      kept.set(key, value);
+      const allValues = parsed.searchParams.getAll(key);
+      if (allValues.length === 0) continue;
+      // Reject any key where any repeated occurrence carries sensitive or malformed data.
+      const hasUnsafeOccurrence = allValues.some(
+        (v) => !v || !SAFE_UTM_VALUE_PATTERN.test(v) || EMAIL_PATTERN.test(v) || PHONE_DIGIT_RUN_PATTERN.test(v) || UUID_V4_PATTERN.test(v),
+      );
+      if (hasUnsafeOccurrence) continue;
+      kept.set(key, allValues[0]);
     }
     const qs = kept.toString();
-    return `${parsed.origin}${parsed.pathname}${qs ? `?${qs}` : ''}`;
+    return `${cleanPath}${qs ? `?${qs}` : ''}`;
   } catch {
     return '';
   }
+}
+
+export function resolveSafeDocumentLocation(locationLike) {
+  const sanitized = sanitizeMeasurementUrl(locationLike?.href || '');
+  if (sanitized) return sanitized;
+  // Never allow an empty or invalid sanitized value to cause GA4 to fall back to the raw document URL.
+  const protocol = String(locationLike?.protocol || '').toLowerCase();
+  const host = String(locationLike?.host || locationLike?.hostname || '').trim();
+  const pathname = String(locationLike?.pathname || '/').split('#')[0].split('?')[0] || '/';
+  if ((protocol === 'https:' || protocol === 'http:') && host) {
+    return `${protocol}//${host}${pathname.startsWith('/') ? pathname : `/${pathname}`}`;
+  }
+  return `https://${PRODUCTION_HOSTNAME}/`;
+}
+
+export function sanitizeMeasurementReferrer(rawReferrer) {
+  return sanitizeMeasurementUrl(rawReferrer, `https://${PRODUCTION_HOSTNAME}`, { stripAllQuery: true });
 }
 
 export function normalizeCtaLocation(rawOrElement) {

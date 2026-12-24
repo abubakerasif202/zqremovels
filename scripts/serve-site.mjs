@@ -5,6 +5,7 @@ import { createServer as createSecureServer } from 'node:https';
 import { extname, join, normalize, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createGzip } from 'node:zlib';
+import { PRODUCTION_CSP_HEADER } from '../site-src/data/csp-policy.mjs';
 
 const output = process.argv.includes('--clearance-review')
   ? '../node_modules/.cache/zq-clearance-preview/' : '../site-dist/';
@@ -49,6 +50,7 @@ async function resolveFile(requestUrl) {
 
 const readyToken = process.env.ZQ_PLAYWRIGHT_READY_TOKEN;
 const useTestHttps = Boolean(readyToken && process.argv.includes('--https'));
+const serveProductionCsp = process.env.ZQ_SERVE_PRODUCTION_CSP === '1';
 
 async function serve(request, response) {
   try {
@@ -67,6 +69,7 @@ async function serve(request, response) {
     const headers = {
       'cache-control': 'no-store',
       'content-type': fileType,
+      ...(serveProductionCsp && ext === '.html' ? { 'content-security-policy': PRODUCTION_CSP_HEADER } : {}),
       ...(useGzip ? { 'content-encoding': 'gzip', vary: 'Accept-Encoding' } : {}),
     };
     response.writeHead(200, headers);

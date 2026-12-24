@@ -1,7 +1,8 @@
 import {
   VERIFIED_GA4_MEASUREMENT_ID,
   isRuntimeMeasurementEligible,
-  sanitizeMeasurementUrl,
+  resolveSafeDocumentLocation,
+  sanitizeMeasurementReferrer,
 } from './site-src/data/measurement-config.mjs';
 
 const COOKIE_NAME = 'zq_consent_v1';
@@ -242,14 +243,12 @@ function loadVerifiedMovingGtm(config) {
   window.dataLayer = window.dataLayer || [];
   window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
 
-  const safeLocation = sanitizeMeasurementUrl(window.location.href);
-  const safeReferrer = sanitizeMeasurementUrl(document.referrer);
-  if (safeLocation) {
-    window.gtag('set', {
-      page_location: safeLocation,
-      ...(safeReferrer ? { page_referrer: safeReferrer } : { page_referrer: '' }),
-    });
-  }
+  const safeLocation = resolveSafeDocumentLocation(window.location);
+  const safeReferrer = sanitizeMeasurementReferrer(document.referrer);
+  window.gtag('set', {
+    page_location: safeLocation || '',
+    page_referrer: safeReferrer || '',
+  });
 
   window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
 
@@ -291,6 +290,23 @@ function loadVerifiedClearanceGa4(config) {
   window.dataLayer = window.dataLayer || [];
   window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
 
+  const safeLocation = resolveSafeDocumentLocation(window.location);
+  const safeReferrer = sanitizeMeasurementReferrer(document.referrer);
+  // Establish sanitized global page context BEFORE gtag('js') and BEFORE loading gtag/js
+  // so automatic GA4 events and subsequent events never inherit raw document URLs.
+  window.gtag('set', {
+    page_location: safeLocation || '',
+    page_referrer: safeReferrer || '',
+  });
+  window.gtag('js', new Date());
+  window.gtag('config', gaId, {
+    page_location: safeLocation || '',
+    page_referrer: safeReferrer || '',
+    allow_google_signals: false,
+    allow_ad_personalization_signals: false,
+    send_page_view: true,
+  });
+
   if (!alreadyPresent) {
     const script = document.createElement('script');
     script.async = true;
@@ -300,17 +316,6 @@ function loadVerifiedClearanceGa4(config) {
     };
     document.head.appendChild(script);
   }
-
-  const safeLocation = sanitizeMeasurementUrl(window.location.href);
-  const safeReferrer = sanitizeMeasurementUrl(document.referrer);
-  window.gtag('js', new Date());
-  window.gtag('config', gaId, {
-    ...(safeLocation ? { page_location: safeLocation } : {}),
-    page_referrer: safeReferrer || '',
-    allow_google_signals: false,
-    allow_ad_personalization_signals: false,
-    send_page_view: true,
-  });
 
   window.__zqAnalyticsReadyPushed = true;
   window.__zqReadyEventEmittedOnce = true;

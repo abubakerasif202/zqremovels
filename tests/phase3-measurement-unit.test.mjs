@@ -14,6 +14,8 @@ import {
   normalizeCtaLocation,
   resolveMeasurementMode,
   resolvePageMeasurementConfig,
+  resolveSafeDocumentLocation,
+  sanitizeMeasurementReferrer,
   sanitizeMeasurementUrl,
 } from '../site-src/data/measurement-config.mjs';
 import { clearanceReleasePages } from '../site-src/data/clearance-pages.mjs';
@@ -102,13 +104,40 @@ test('isolated_test blocks all production and forbidden IDs and production hostn
   assert.equal(isRuntimeMeasurementEligible(valid, { protocol: 'https:', hostname: PRODUCTION_HOSTNAME }), false);
 });
 
-test('sanitizeMeasurementUrl strips fragments and sensitive params while preserving clean UTMs', () => {
-  const dirty = 'https://zqremovalsadelaide.com.au/contact-us/?email=a@b.com&phone=0433819989&gclid=abc123&name=Jane&utm_source=google&utm_campaign=adelaide_local&utm_term=private@example.com#section';
+test('sanitizeMeasurementUrl strips all 22 sensitive parameter classes, fragments, credentials, and repeated dirty UTMs', () => {
+  const dirty = [
+    'https://user:pass@zqremovalsadelaide.com.au/property-clearance-adelaide/?',
+    'gclid=TEST_GCLID&gbraid=TEST_GBRAID&wbraid=TEST_WBRAID&dclid=TEST_DCLID',
+    '&fbclid=TEST_FBCLID&msclkid=TEST_MSCLKID',
+    '&name=Jane%20Doe&email=jane%40example.invalid&phone=0400111222',
+    '&address=12%20Secret%20St&pickup=Burnside&destination=Glenelg',
+    '&customer=VIP&notes=Door%20code%201234&token=tok_abc&session=sess_123',
+    '&submission_id=3f2b8c1e-9d4a-4b6f-8a1c-2e5d7f903b14',
+    '&unknown_param=leak&email=dup%40example.invalid',
+    '&utm_source=google&utm_medium=organic&utm_campaign=adelaide_local',
+    '&utm_term=private%40example.invalid&utm_content=3f2b8c1e-9d4a-4b6f-8a1c-2e5d7f903b14',
+    '#private-fragment',
+  ].join('');
   assert.equal(
     sanitizeMeasurementUrl(dirty),
-    'https://zqremovalsadelaide.com.au/contact-us/?utm_source=google&utm_campaign=adelaide_local',
+    'https://zqremovalsadelaide.com.au/property-clearance-adelaide/?utm_source=google&utm_medium=organic&utm_campaign=adelaide_local',
+  );
+  // Repeated UTM where second value carries PII drops the entire key.
+  assert.equal(
+    sanitizeMeasurementUrl('https://zqremovalsadelaide.com.au/?utm_source=google&utm_source=jane@example.invalid'),
+    'https://zqremovalsadelaide.com.au/',
+  );
+  // Referrers strip ALL query parameters and fragments.
+  assert.equal(
+    sanitizeMeasurementReferrer('https://mail.example.invalid/inbox?utm_source=mail&token=secret&email=a@b.com#msg'),
+    'https://mail.example.invalid/inbox',
   );
   assert.equal(sanitizeMeasurementUrl('javascript:alert(1)'), '');
+  // Invalid href falls back to safe origin + pathname without raw query/hash.
+  assert.equal(
+    resolveSafeDocumentLocation({ href: 'javascript:alert(1)', protocol: 'https:', host: 'zqremovalsadelaide.com.au', pathname: '/property-clearance-adelaide/' }),
+    'https://zqremovalsadelaide.com.au/property-clearance-adelaide/',
+  );
 });
 
 test('normalizeCtaLocation returns only approved fixed values', () => {
