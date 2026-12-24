@@ -12125,6 +12125,7 @@ body .footer-shell.footer-shell .footer-brand-panel .btn.btn-primary { backgroun
 .zq-consent p { margin: 0; max-width: 68ch; color: #e1e8ef; line-height: 1.5; }
 .zq-consent a { color: #c8f76c; text-decoration: underline; text-underline-offset: 2px; }
 .zq-consent__preferences { display: flex; flex-wrap: wrap; gap: 14px 24px; margin-top: 14px; }
+.zq-consent__note { margin: 0; color: #c7d4e0; font-size: .875rem; align-self: center; }
 .zq-consent__preferences label { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; color: #fff; }
 .zq-consent__preferences input { width: 20px; height: 20px; accent-color: #b7f51b; }
 .zq-consent__actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
@@ -12138,6 +12139,9 @@ body .footer-shell.footer-shell .footer-brand-panel .btn.btn-primary { backgroun
 .zq-consent-footer { display: flex; justify-content: center; padding: 8px 16px 16px; background: #040d14; }
 .zq-consent-footer:has(> [hidden]) { display: none; }
 .zq-consent-manage { background: transparent; border-color: #607784; }
+body.page-clearance .zq-consent { margin-block: 16px; }
+body.page-clearance .zq-consent:has([data-consent-preferences]:not([hidden])) { bottom: max(76px, env(safe-area-inset-bottom)); }
+body.page-clearance .zq-consent-footer { padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
 @media (max-width: 520px) {
   /* Compact bar: on a 320px screen the full-size banner covered nearly half of the first view and
      hid the quote call to action. Targets are still 44px tall. */

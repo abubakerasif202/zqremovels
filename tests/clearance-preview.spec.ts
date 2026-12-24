@@ -8,6 +8,11 @@ test.beforeEach(async ({ page, baseURL }) => {
   await page.route(externalRequests(baseURL), route => route.abort());
 });
 
+test.afterEach(async ({ page }) => {
+  // Release intercepted route handlers cleanly so WebKit workers never hang at teardown.
+  await page.unrouteAll({ behavior: 'ignoreErrors' });
+});
+
 const axe = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 const overflow = () => document.documentElement.scrollWidth > window.innerWidth;
 

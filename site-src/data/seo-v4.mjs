@@ -1021,12 +1021,12 @@ const suburbSeoOverrides = {
     description: 'Munno Para removalists for houses either side of the Gawler line. Driveway, parking and carry distance planned before your moving quote.',
   },
   'elizabeth': {
-    title: 'Elizabeth Removalists | Northern Suburbs | ZQ Removals',
-    description: 'Elizabeth removalists for houses, townhouses and units around the Playford town centre. Stairs, parking and lease-end timing planned before your quote.',
+    title: 'Removalists Elizabeth | Northern Adelaide Movers | ZQ',
+    description: 'Elizabeth removalists for homes, units, townhouses & northern Adelaide moves. Clear GST-inclusive rates and local access planning. Request a quote.',
   },
   'salisbury': {
-    title: 'Salisbury Removalists | Northern Adelaide | ZQ Removals',
-    description: 'Salisbury removalists for houses, townhouses and units near John Street and Parabanks. Parking, stairs and shared driveways planned before your quote.',
+    title: 'Removalists Salisbury | Northern Adelaide Movers | ZQ',
+    description: 'Salisbury removalists for family homes, units, townhouses & local office moves across northern Adelaide. Clear GST-inclusive rates & access planning.',
   },
   'stepney': {
     title: 'Stepney Removalists | Inner-East Adelaide | ZQ Removals',
@@ -1065,7 +1065,8 @@ const suburbSeoOverrides = {
     title: 'Port Adelaide Removalists | Local Movers | ZQ Removals',
   },
   'gawler': {
-    title: 'Gawler Removalists | Northern Fringe Movers | ZQ Removals',
+    title: 'Gawler Removalists | Local Movers in Gawler SA | ZQ Removals',
+    description: 'Gawler removalists for family homes, newer estates & Main North Road moves. Clear GST-inclusive rates and driveway access planning. Request a quote.',
   },
   'grange': {
     title: 'Grange Removalists | Coastal West Adelaide | ZQ Removals',

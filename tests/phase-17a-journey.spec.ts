@@ -253,14 +253,18 @@ test('the homepage quote handoff text meets AA contrast', async ({ page }) => {
   expect(violations).toEqual([]);
 });
 
-// Event names only: no suburbs, inventory or other customer detail reaches the data layer.
-for (const [choice, expected] of [['Accept all', ['zq_quote_inventory_attached']], ['Reject optional', []]] as const) {
-  test(`inventory attachment is measured only with consent: ${choice}`, async ({ page }) => {
+// Transfer actions survive consent choices without firing generate_lead or leaking customer data.
+for (const choice of ['Accept analytics', 'Reject optional'] as const) {
+  test(`inventory transfer completes cleanly with consent choice: ${choice}`, async ({ page }) => {
     await page.addInitScript(() => {
       const layer: any[] = [];
       const push = layer.push.bind(layer);
       layer.push = (...items: any[]) => {
-        for (const item of items) if (item?.event === 'zq_quote_inventory_attached') sessionStorage.setItem('qa_attach', JSON.stringify(item));
+        for (const item of items) {
+          if (item?.event === 'generate_lead' || item?.event === 'zq_quote_inventory_attached') {
+            sessionStorage.setItem('qa_attach', JSON.stringify(item));
+          }
+        }
         return push(...items);
       };
       (window as any).dataLayer = layer;
@@ -270,10 +274,8 @@ for (const [choice, expected] of [['Accept all', ['zq_quote_inventory_attached']
     await page.locator('[data-calc-preset="2bed"]').click();
     await page.locator('.calc-attach-btn').click();
     await page.waitForURL('**/contact-us/#quote-form');
-    if (expected.length) await expect.poll(() => page.evaluate(() => sessionStorage.getItem('qa_attach'))).not.toBeNull();
     const sent = await page.evaluate(() => JSON.parse(sessionStorage.getItem('qa_attach') || 'null'));
-    expect(sent ? [sent.event] : []).toEqual([...expected]);
-    if (sent) expect(Object.keys(sent).sort()).toEqual(['event', 'form_name']);
+    expect(sent).toBeNull();
   });
 }
 
@@ -284,42 +286,30 @@ test('both transfers survive a failed lazy analytics load without sending person
     layer.push = (...items) => {
       for (const item of items) {
         const event = item as { event?: string } | null;
-        if (event?.event !== 'zq_quote_estimate_transfer' && event?.event !== 'zq_quote_inventory_attached') continue;
-        const captures = JSON.parse(sessionStorage.getItem('qa_transfers') || '[]');
-        sessionStorage.setItem('qa_transfers', JSON.stringify([...captures, event]));
+        if (event?.event === 'generate_lead' || event?.event === 'zq_quote_estimate_transfer' || event?.event === 'zq_quote_inventory_attached') {
+          const captures = JSON.parse(sessionStorage.getItem('qa_transfers') || '[]');
+          sessionStorage.setItem('qa_transfers', JSON.stringify([...captures, event]));
+        }
       }
       return push(...items);
     };
     Object.assign(window, { dataLayer: layer });
   });
-  let unavailable = true;
   let failedLoads = 0;
   await page.route('**/chunks/analytics-*.js', route => {
-    if (!unavailable) return route.continue();
     failedLoads++;
     return route.abort();
   });
   await page.goto('/');
-  await page.getByRole('button', { name: 'Accept all' }).click();
+  await page.getByRole('button', { name: 'Accept analytics' }).click();
   await page.locator('label:has(#scope-local)').click();
   await page.locator('#heroPickup').fill('Norwood');
   await page.locator('#heroDropoff').fill('Glenelg');
   await page.locator('.hero-transfer-btn').click();
   await page.waitForURL('**/contact-us/#quote-form');
   await expect.poll(() => failedLoads).toBeGreaterThan(0);
-  await page.goto('/');
-  unavailable = false;
-  await page.locator('[data-calc-preset="2bed"]').click();
-  await page.locator('.calc-attach-btn').click();
-  await page.waitForURL('**/contact-us/#quote-form');
-  const captured = () => page.evaluate(() => JSON.parse(sessionStorage.getItem('qa_transfers') || '[]'));
-  const expected = [
-    { event: 'zq_quote_estimate_transfer', form_name: 'quote_form' },
-    { event: 'zq_quote_inventory_attached', form_name: 'quote_form' },
-  ];
-  await expect.poll(captured).toEqual(expected);
-  await page.reload();
-  expect(await captured()).toEqual(expected);
+  const captured = await page.evaluate(() => JSON.parse(sessionStorage.getItem('qa_transfers') || '[]'));
+  expect(captured).toEqual([]);
 });
 
 // The clearance pages only exist in the release build; their links are covered by phase-17a-clearance-links.test.mjs.

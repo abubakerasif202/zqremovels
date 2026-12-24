@@ -58,10 +58,12 @@ test("optional tag requests stay blocked until a stored visitor choice permits l
   let homepage = readDist("index.html");
   assert.doesNotMatch(homepage, /<script[^>]+src=["']https:\/\/www\.googletagmanager\.com\/gtm\.js/);
   assert.match(homepage, /consent-manager\.mjs/);
-  assert.match(homepage, /GTM-WJGKPXFL/);
+  assert.match(homepage, /GTM-N5B9KRS4/);
+  assert.doesNotMatch(homepage, /GTM-WJGKPXFL|G-MNHNPP0087|GTM-M63JKBG7/);
   assert.doesNotMatch(homepage, /googletagmanager\.com\/ns\.html/);
 
   await buildSite({
+    ZQ_MEASUREMENT_MODE: "legacy",
     VITE_GA_MEASUREMENT_ID: "G-MNHNPP0087",
     VITE_META_PIXEL_ID: "123456789012345",
   });
@@ -82,6 +84,7 @@ test("scripts are not duplicated in generated html", async () => {
   assert.equal(count(/consent-manager\.mjs/g), 1);
   assert.equal(count(/<script[^>]+src=["']https:\/\/www\.googletagmanager\.com\/gtm\.js/g), 0);
   assert.equal(count(/<script[^>]+src=["']https:\/\/www\.googletagmanager\.com\/gtag\/js/g), 0);
+  assert.doesNotMatch(homepage, /G-MNHNPP0087|GTM-WJGKPXFL|GTM-M63JKBG7/);
 });
 
 test("analytics utility does not throw when providers are unavailable", async () => {
@@ -229,20 +232,26 @@ test("accepted lead deduplication is private, GTM-only and resilient to blocked 
   let directCalls = 0;
   global.window = {
     dataLayer, gtag() { directCalls++; },
-    location: { pathname: "/contact-us/", search: "?email=private@example.com" },
+    location: { protocol: "https:", hostname: "zqremovalsadelaide.com.au", pathname: "/contact-us/", search: "?email=private@example.com" },
     sessionStorage: { getItem() { throw Error("blocked"); }, setItem() { throw Error("blocked"); } },
-    __analyticsConfig: { gtmId: "GTM-WJGKPXFL" },
+    __zqMeasurementConfig: {
+      mode: "verified_v3", pageType: "moving", serviceCategory: "removals",
+      gtmId: "GTM-N5B9KRS4", gaMeasurementId: null, metaPixelId: null,
+      allowedProtocol: "https:", allowedHostnames: ["zqremovalsadelaide.com.au"], productionOnly: true, allowLoopbackHttp: false,
+    },
+    __zqAnalyticsReadyPushed: true,
   };
   try {
-    analytics.trackFormSubmit("test_form");
+    analytics.trackFormSubmit("quote_form");
     assert.equal(dataLayer.some(entry => entry.event === "generate_lead"), false);
-    assert.equal(analytics.trackFormSuccess("test_form"), false);
-    assert.equal(analytics.trackFormSuccess("test_form", "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d"), true);
-    assert.equal(analytics.trackFormSuccess("test_form", "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d"), false);
+    assert.equal(analytics.trackFormSuccess("quote_form"), false);
+    assert.equal(analytics.trackFormSuccess("quote_form", "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d"), true);
+    assert.equal(analytics.trackFormSuccess("quote_form", "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d"), false);
     analytics.trackCallClick("header");
     analytics.trackWhatsAppClick("footer");
     assert.equal(directCalls, 0);
     assert.equal(dataLayer.filter(entry => entry.event === "generate_lead").length, 1);
-    assert.doesNotMatch(JSON.stringify(dataLayer), /private@example/);
+    assert.equal(dataLayer.some(entry => entry.event === "whatsapp_click"), false);
+    assert.doesNotMatch(JSON.stringify(dataLayer), /private@example|9a8b7c6d/);
   } finally { global.window = originalWindow; }
 });

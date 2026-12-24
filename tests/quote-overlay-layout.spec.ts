@@ -37,7 +37,7 @@ test('first-visit privacy notice leaves home call and quote controls unobstructe
   await page.goto('/');
   const banner = page.getByRole('region', { name: 'Privacy preferences' });
   await expect(banner).toBeVisible();
-  await expect(banner.getByRole('button', { name: 'Accept all' })).toBeInViewport({ ratio: 1 });
+  await expect(banner.getByRole('button', { name: /^Accept (analytics|all)$/ })).toBeInViewport({ ratio: 1 });
   await expect(banner.getByRole('button', { name: 'Reject optional' })).toBeInViewport({ ratio: 1 });
   // The site header must never be drawn across the notice.
   const overlap = await page.evaluate(() => {

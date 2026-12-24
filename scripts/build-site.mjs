@@ -3,6 +3,7 @@ import { isReviewPreview } from '../lib/server/review-preview.js';
 import { clearanceBuildMode, clearanceReadiness } from '../lib/clearance/activation.server.mjs';
 import { clearanceProviderSettings } from '../lib/clearance/provider.server.mjs';
 import { clearanceGalleryFiles, clearancePreviewPages, clearanceReleasePages, renderClearanceShell } from '../site-src/data/clearance-pages.mjs';
+import { classifyPageTemplate, resolveMeasurementMode } from '../site-src/data/measurement-config.mjs';
 import { copyFile, cp, mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -117,6 +118,11 @@ const generatedPages = getGeneratedPages();
 export const pages = mergePagesByOutput(staticPages, [...generatedPages, ...clearancePages])
   .filter((page) => !isVerifiedRedirectSource(page))
   .map(page => clearanceReview || hostedReviewSafety ? { ...page, robots: 'noindex,nofollow' } : page);
+for (const page of pages) {
+  if (page.layout === 'clearance' && classifyPageTemplate(page).pageType !== 'clearance') {
+    throw new Error(`Unclassified clearance template: ${page.output}. Add it explicitly to CLEARANCE_ROUTE_REGISTRY in site-src/data/measurement-config.mjs.`);
+  }
+}
 const buildEnv = { ...process.env };
 
 // SEO route consolidation: rewrite any in-page link that still points at a URL
@@ -2936,6 +2942,10 @@ export async function runLegacyGenerator() {
       .update(premiumSiteCss)
       .update(JSON.stringify([...quoteStylesheetOutputs]))
       .update(siteScript)
+      .update(await readFile(path.join(projectRoot, 'site-src', 'data', 'measurement-config.mjs'), 'utf8'))
+      .update(await readFile(path.join(projectRoot, 'consent-manager.mjs'), 'utf8'))
+      .update(await readFile(path.join(projectRoot, 'analytics.mjs'), 'utf8'))
+      .update(await readFile(path.join(projectRoot, 'clearance-analytics.mjs'), 'utf8'))
       // site.js bundles pricing-math.mjs and the injected rates, so a rate change must change the asset version too.
       .update(await readFile(path.join(projectRoot, 'site-src', 'data', 'pricing-math.mjs'), 'utf8'))
       .update(JSON.stringify(RATE_EX_GST_CENTS))
@@ -3131,7 +3141,9 @@ export function renderHead(page, content) {
   }
 
   if (page.layout !== 'redirect') {
-    if (page.layout !== 'clearance') tags.push('<link rel="dns-prefetch" href="https://www.googletagmanager.com" />');
+    if (page.layout !== 'clearance' && resolveMeasurementMode(process.env) === 'legacy') {
+      tags.push('<link rel="dns-prefetch" href="https://www.googletagmanager.com" />');
+    }
     // The clearance hero headline is mobile LCP and uses Inter. Keep the legacy image-first priority on the default homepage.
     const interPreloadMedia = page.output === 'index.html' && !showClearanceNavigation ? ' media="(min-width: 761px)"' : '';
     // Let the blocking CSS take precedence on the measured text-LCP routes without removing the font preload.
@@ -7420,8 +7432,6 @@ async function pathExists(target) {
 
 async function copyStaticAssets() {
   const fileAssets = [
-    'analytics.mjs',
-    'consent-manager.mjs',
     ...(clearancePages.length ? ['site-navigation.mjs', 'clearance-plan.svg'] : []),
     'brand-logo.png',
     'brand-logo-64.webp',
@@ -7441,6 +7451,28 @@ async function copyStaticAssets() {
   for (const asset of fileAssets) {
     await copyFile(path.join(projectRoot, asset), path.join(distRoot, asset));
   }
+
+  const browsers = browserslist();
+  const targets = browserslistToEsbuild(browsers);
+
+  // Bundle measurement and consent modules so shared imports from measurement-config.mjs
+  // resolve cleanly in browser ESM output with zero relative path drift.
+  await esbuild.build({
+    entryPoints: [
+      path.join(projectRoot, 'analytics.mjs'),
+      path.join(projectRoot, 'consent-manager.mjs'),
+      ...(clearancePages.length ? [path.join(projectRoot, 'clearance-analytics.mjs')] : []),
+    ],
+    bundle: true,
+    format: 'esm',
+    minify: true,
+    sourcemap: false,
+    target: targets,
+    outdir: distRoot,
+    entryNames: '[name]',
+    outExtension: { '.js': '.mjs' },
+  });
+
   if (clearancePages.length) {
     // Keep the existing asset URL and one request for the enquiry helper.
     await esbuild.build({
@@ -7448,7 +7480,7 @@ async function copyStaticAssets() {
       bundle: true,
       format: 'esm',
       minify: true,
-      target: browserslistToEsbuild(browserslist()),
+      target: targets,
       outfile: path.join(distRoot, 'clearance-quote.mjs'),
     });
   }
@@ -7461,8 +7493,6 @@ async function copyStaticAssets() {
   // Transpile site.js using esbuild, synchronized with the browserslist target
   console.log('Transpiling site.js with esbuild...');
   try {
-    const browsers = browserslist();
-    const targets = browserslistToEsbuild(browsers);
     await rm(path.join(distRoot, 'chunks'), { recursive: true, force: true });
     await esbuild.build({
       entryPoints: [path.join(projectRoot, 'site.js')],

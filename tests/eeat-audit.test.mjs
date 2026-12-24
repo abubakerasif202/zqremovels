@@ -81,7 +81,7 @@ test('homepage and contact page avoid Gemini-labelled imagery and expose the cur
   );
 });
 
-test('build injects env-driven analytics tags and uses the social share image fallback', () => {
+test('build injects consent-gated verified measurement config and uses the social share image fallback', () => {
   const homepage = readDist('index.html');
   const aboutPage = readDist(path.join('about', 'index.html'));
 
@@ -89,11 +89,10 @@ test('build injects env-driven analytics tags and uses the social share image fa
     homepage,
     new RegExp(`<meta\\s+name="google-site-verification"\\s+content="${searchConsoleVerification}"`),
   );
-  assert.match(
-    homepage,
-    new RegExp(`https://www\\.googletagmanager\\.com/gtag/js\\?id=${gaMeasurementId}`),
-  );
-  assert.match(homepage, new RegExp(`gtag\\('config',\\s*['"]${gaMeasurementId}['"]\\)`));
+  assert.match(homepage, /__zqMeasurementConfig/);
+  assert.match(homepage, /GTM-N5B9KRS4/);
+  assert.doesNotMatch(homepage, /<script[^>]+src=["']https:\/\/www\.googletagmanager\.com\/(?:gtag|gtm)\.js/);
+  assert.doesNotMatch(homepage, /GTM-WJGKPXFL|G-MNHNPP0087|GTM-M63JKBG7/);
   assert.match(homepage, /<meta property="og:image" content="https:\/\/zqremovalsadelaide\.com\.au\/zq-removals-social-share\.webp"/);
   assert.match(aboutPage, /"image": "https:\/\/zqremovalsadelaide\.com\.au\/zq-removals-social-share\.webp"/);
 });
@@ -124,7 +123,7 @@ test('frontend quote flow emits a GA submission event hook', () => {
   const clientScript = readDist('analytics.mjs');
 
   assert.match(clientScript, /generate_lead/);
-  assert.match(clientScript, /gtag\("event"/);
+  assert.match(clientScript, /dataLayer\.push/);
 });
 
 test('contact page keeps the quote layout while exposing Web3Forms-compatible contact fields', () => {
