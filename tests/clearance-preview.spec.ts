@@ -97,7 +97,10 @@ test('review hub is accessible, noindex and isolated from moving conversions', a
   await expect(page.locator('header.zq-site-navigation')).toHaveCount(1);
   await expect(page.getByRole('contentinfo')).toHaveCount(1);
   await expect(page.locator('.clearance-header, .clearance-footer')).toHaveCount(0);
-  await expect(page.getByText(/written fixed-price quote/)).toBeVisible();
+  await expect(page.locator('.clearance-hero .zqh-lead')).toContainText(/written fixed-price quote/);
+  const serviceComparison = page.getByRole('region', { name: 'Comparison of moving and clearance services' });
+  await expect(serviceComparison).toBeVisible();
+  await expect(serviceComparison.locator('tbody tr').filter({ hasText: 'Assessed written fixed-price quote.' })).toHaveCount(4);
   await expect(page.getByText(/written hourly-rate quote/)).toHaveCount(0);
   await expect(page.locator('main')).not.toContainText(/3-hour minimum|1-hour call-out|minimum total charge/i);
   await page.getByText('How is a fixed price worked out?', { exact: true }).click();
@@ -433,17 +436,20 @@ test('home makes house clearance visible early and keeps the moving quote separa
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Professional Removalists & House Clearance in Adelaide');
   const hero = page.locator('.zqh-dual-hero');
-  // The clearance headline is mobile LCP; load its font without competing hero preloads.
+  // Preserve the clearance homepage LCP image priority introduced in PR #216 while keeping legacy hero preloads absent.
   const fontPreload = page.locator('head link[rel="preload"][as="font"][href="/fonts/inter-latin.woff2"]');
   await expect(fontPreload).toHaveCount(1);
   await expect(fontPreload).not.toHaveAttribute('media');
   await expect(page.locator('head link[rel="preload"][as="image"][href^="/media/premium-template-hero"]')).toHaveCount(0);
+  await expect(page.locator('head link[rel="preload"][as="image"][href="/media/house-clearance-home-480w.webp"][fetchpriority="high"]')).toHaveCount(1);
+  await expect(page.locator('head link[rel="preload"][as="image"][href="/media/house-clearance-home-960w.webp"][fetchpriority="high"]')).toHaveCount(1);
   const heroImage = hero.locator('img[src="/media/house-clearance-home-960w.webp"]');
   await expect(heroImage).toHaveAttribute('srcset', '/media/house-clearance-home-480w.webp 480w, /media/house-clearance-home-960w.webp 960w');
   await expect(heroImage).toHaveAttribute('sizes', /^\(max-width: 740px\) 92vw,/);
   await expect(heroImage).toHaveAttribute('width', '960');
   await expect(heroImage).toHaveAttribute('height', '640');
-  await expect(heroImage).not.toHaveAttribute('fetchpriority', 'high');
+  await expect(heroImage).toHaveAttribute('loading', 'eager');
+  await expect(heroImage).toHaveAttribute('fetchpriority', 'high');
   await expect(hero.getByText('Clearance preview — online enquiries are not sent.')).toBeVisible();
   await expect(hero.getByRole('link', { name: 'Preview the clearance enquiry' })).toHaveAttribute('href', '/get-clearance-quote/');
   await expect(hero.getByRole('link', { name: 'Get a Moving Quote' })).toHaveAttribute('href', '/contact-us/#quote-form');
@@ -462,8 +468,11 @@ test('home makes house clearance visible early and keeps the moving quote separa
   await expect(section.getByRole('heading', { level: 3 })).toHaveCount(6);
   await expect(section.getByRole('link', { name: 'Preview the clearance enquiry' })).toHaveAttribute('href', '/get-clearance-quote/');
   const nav = await openClearanceNavigation(page);
-  await expect(nav.getByRole('link')).toHaveCount(12);
-  await expect(nav.locator('a[href="/property-clearance-adelaide/"]')).toHaveCount(1);
+  await expect(nav.getByRole('link')).toHaveCount(17);
+  await expect(nav.locator('a[href="/property-clearance-adelaide/"]')).toHaveCount(2);
+  await expect(nav.getByRole('link', { name: 'All clearance services', exact: true })).toHaveAttribute('href', '/property-clearance-adelaide/');
+  await expect(nav.getByRole('link', { name: 'House Clearance Hub', exact: true })).toHaveAttribute('href', '/property-clearance-adelaide/');
+  await expect(nav.getByRole('link', { name: 'Clearance Guides', exact: true })).toHaveAttribute('href', '/clearance-guides/');
   await expect(nav.locator('a[href="/house-clearance-adelaide/"]')).toHaveCount(0);
   for (const slug of ['rubbish-removal-adelaide', 'rental-property-clearance-adelaide', 'commercial-clearance-adelaide', 'pre-sale-property-clearance-adelaide']) {
     await expect(nav.locator(`a[href="/${slug}/"]`)).toBeVisible();
