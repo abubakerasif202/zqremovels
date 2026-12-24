@@ -941,9 +941,31 @@ function setupStickyCta() {
     if (form) formObserver.observe(form);
   });
 
+  // The bar duplicates the hero actions, so it waits until they have left the
+  // screen, and it steps aside while a field (and its keyboard) is in use.
+  const heroActions = document.querySelector("main .zqh-actions, main .hero-actions");
+  let heroActionsVisible = false;
+  let isTyping = false;
+
   const syncState = () => {
-    stickyCta.classList.toggle("is-visible", window.scrollY > 500);
+    stickyCta.classList.toggle("is-visible", window.scrollY > 500 && !heroActionsVisible && !isTyping);
   };
+
+  if (heroActions) {
+    new IntersectionObserver(([entry]) => {
+      heroActionsVisible = entry.isIntersecting;
+      syncState();
+    }).observe(heroActions);
+  }
+  const textField = 'input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]), textarea, select';
+  document.addEventListener("focusin", (event) => {
+    isTyping = event.target.matches(textField);
+    syncState();
+  });
+  document.addEventListener("focusout", () => {
+    isTyping = false;
+    syncState();
+  });
 
   syncState();
   window.addEventListener("scroll", syncState, { passive: true });

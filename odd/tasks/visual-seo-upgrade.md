@@ -1,0 +1,29 @@
+# Visual, motion and conversion gap-closing (2026-12-25)
+Branch feat/visual-seo-upgrade from origin/main 7d5f362 (= live). WSL worktree. Delivery: local commits only; no push, merge or deploy. Runner: `npm test`, Playwright specs.
+
+## Specs
+- S1 Mobile header: "Recognisable ZQ logo and wordmark / Telephone action where space allows / Menu button"; "Avoid squeezing multiple competing clearance actions into the mobile header."; "Target header height: 64-76px."; "Ensure the logo is readable at 360px width."
+- S2 Sticky bar: "Call Now" + "Get Free Quote" / "Clearance Quote" / "Interstate Quote"; "Show contextually after the primary hero actions have scrolled out of view."; hide when the quote form or keyboard is in view; no overlap with consent controls.
+- S3 Homepage: keep both quote journeys prominent; "Do not allow the clearance service to visually obscure the core removalist offering."; section order per brief 6.3; "Target a reduction of approximately 15-25% where practical"; "Do not remove valuable indexed content blindly."
+- S4 Motion, only where missing: transform/opacity, once per section, reduced-motion and no-JS keep all content; H1 and LCP never delayed.
+- S5 Quote forms and pricing presentation: "Preserve the existing working quote form backend and submission contracts." Rates unchanged.
+- S6 SEO: verify redirects, canonicals, sitemap, schema, links; change only evidenced defects; no new URLs.
+- S7 Deliverables under reports/zq-visual-seo-upgrade/ (19 files named in the brief); unknown metrics left blank.
+
+## Constraints (override the brief)
+- AGENTS.md: no submit locking, duplicate suppression, honeypot or /api/quote interception on moving forms (conflicts with brief's "Duplicate submission prevention").
+- Office page content, metadata and links frozen until 2027-01-20 (owner decision); #218 changed it 2026-12-24, reported, not touched again.
+- Tracking mode, container IDs, Web3Forms keys, env vars unchanged. No advance fixed moving price. $140 disposal fee only on /house-clearance-prices-adelaide/.
+- Titles rewritten by #216/#218 are kept unless a defect is shown.
+
+## Tasks
+- T1 S1,S2 mobile header and sticky bar (inline) - pending
+- T2 S3 homepage hierarchy and height (inline) - pending
+- T3 S4 motion gaps (inline) - pending
+- T4 S5 forms and pricing presentation (inline) - pending
+- T5 S6 SEO verification and deltas (inline) - pending
+- T6 S7 reports and before/after screenshots (inline) - pending
+
+## Log
+- L1 2026-12-25 request: pasted brief "ZQ REMOVALS ADELAIDE - PREMIUM VISUAL UPGRADE, ANIMATION SYSTEM, TECHNICAL SEO, LOCAL SEO AND CONVERSION OPTIMISATION", ending "Begin by inspecting the existing project, recording the baseline, creating the implementation checklist and then completing the actual work." (quoted in S1-S7; full text held in the session).
+- L2 baseline: build and npm test pass at 7d5f362. Live 390px homepage 13,221px; header shows House Clearance + Clearance Quote buttons, no wordmark, no phone.

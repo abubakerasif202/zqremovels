@@ -461,9 +461,11 @@ test('home makes house clearance visible early and keeps the moving quote separa
   const earlySections = page.locator('main > section');
   await expect(earlySections.nth(2)).toHaveAttribute('id', 'property-clearance');
   if ((page.viewportSize()?.width ?? 0) <= 1100) {
-    const shortcuts = page.getByRole('navigation', { name: 'House clearance shortcuts' });
-    await expect(shortcuts.getByRole('link', { name: 'House Clearance', exact: true })).toBeVisible();
-    await expect(shortcuts.locator('a[href="/get-clearance-quote/"]')).toBeVisible();
+    // One phone action and the brand name; clearance links live in the menu.
+    const header = page.locator('.site-header');
+    await expect(header.locator('a.header-call-compact')).toHaveAttribute('href', 'tel:+61433819989');
+    await expect(header.locator('.brand-copy strong')).toBeVisible();
+    expect((await header.boundingBox())!.height).toBeLessThanOrEqual(76);
   }
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex,nofollow');
   const section = page.locator('#property-clearance');
