@@ -18,6 +18,11 @@ test.beforeEach(async ({ page, baseURL }) => {
   await page.route('https://api.web3forms.com/submit', route => route.fulfill({ json: { success: false, message: 'Fixture rejected' } }));
 });
 
+test.afterEach(async ({ page }) => {
+  // Release intercepted route handlers cleanly so WebKit workers never hang at teardown.
+  await page.unrouteAll({ behavior: 'ignoreErrors' });
+});
+
 const rejectOptional = async (page: Page) => page.getByRole('button', { name: 'Reject optional' }).click();
 const clickScope = (page: Page, selector: string) => page.locator(`label:has(${selector})`).click();
 
@@ -165,18 +170,22 @@ test('the sticky call-to-action appears on mobile widths and not on desktop', as
 test('reduced motion removes running animations and transitions from key elements', async ({ browser, baseURL }) => {
   const context = await browser.newContext({ ignoreHTTPSErrors: true, reducedMotion: 'reduce', viewport: { width: 1440, height: 900 } });
   const page = await context.newPage();
-  await page.route(externalRequests(baseURL), route => route.abort());
-  await page.goto(baseURL + '/');
-  await page.getByRole('button', { name: 'Reject optional' }).click();
-  expect(await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches)).toBe(true);
-  await page.locator('#truck-selection').scrollIntoViewIfNeeded();
-  const running = await page.evaluate(() => document.getAnimations()
-    .filter(animation => animation.playState === 'running' && (animation.effect?.getComputedTiming().iterations === Infinity
-      || (Number(animation.effect?.getComputedTiming().duration) > 50)))
-    .map(animation => (animation.effect as KeyframeEffect).target?.className || 'unknown'));
-  expect(running).toEqual([]);
-  await expect(page.locator('#truck-selection .hero-truck-surface').first()).toHaveCSS('transition-duration', '0s');
-  await context.close();
+  try {
+    await page.route(externalRequests(baseURL), route => route.abort());
+    await page.goto(baseURL + '/');
+    await page.getByRole('button', { name: 'Reject optional' }).click();
+    expect(await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches)).toBe(true);
+    await page.locator('#truck-selection').scrollIntoViewIfNeeded();
+    const running = await page.evaluate(() => document.getAnimations()
+      .filter(animation => animation.playState === 'running' && (animation.effect?.getComputedTiming().iterations === Infinity
+        || (Number(animation.effect?.getComputedTiming().duration) > 50)))
+      .map(animation => (animation.effect as KeyframeEffect).target?.className || 'unknown'));
+    expect(running).toEqual([]);
+    await expect(page.locator('#truck-selection .hero-truck-surface').first()).toHaveCSS('transition-duration', '0s');
+  } finally {
+    await page.unrouteAll({ behavior: 'ignoreErrors' }).catch(() => {});
+    await context.close();
+  }
 });
 
 test('keyboard tab order reaches the quote form submit button', async ({ page }) => {
