@@ -124,7 +124,7 @@ test('high-impression top-ten pages use intent-matched search snippets', () => {
   const snippets = [
     ['removalists-adelaide-cbd/index.html', /Removalists Adelaide CBD \| Apartment &amp; Office Movers/i, /lift bookings, loading zones, parking and access/i],
     ['removalists-unley-park/index.html', /Unley Park Removalists\s*\|\s*Local Home Moves\s*\|\s*ZQ Removals/i, /homes and townhouses/i],
-    ['same-day-removalists-adelaide/index.html', /Same Day Removalists Adelaide \| Check Availability/i, /current crew availability/i],
+    ['same-day-removalists-adelaide/index.html', /Same Day Removalists Adelaide \| Last-Minute &amp; Urgent \| ZQ/i, /truck &amp; crew availability/i],
     ['door-2-door-movers-alternative-adelaide/index.html', /Door 2 Door Movers Adelaide Alternative \| Compare ZQ/i, /local planning, furniture care, transparent rates/i],
   ];
 
