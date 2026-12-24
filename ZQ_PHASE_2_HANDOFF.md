@@ -14,9 +14,11 @@ PR #162: **untouched**.
 - Web3Forms routing, GA4 consent defaults, Google Ads/GTM, GBP, GSC, and Bing Webmaster untouched.
 - No production merge or deployment performed.
 
-## Pending Release Details
+## Release Details
 
-- Draft PR URL: Pending
-- Vercel Clearance Preview URL: Pending
-- Final commit SHA: Pending
-- CI status: Pending
+- **Draft PR URL:** `https://github.com/abubakerasif202/zqremovels/pull/218` (OPEN, Draft, **NOT merged**)
+- **Vercel Clearance Preview URL (`ZQ_CLEARANCE_MODE=preview`, project `zq`):** `https://zq-8cvssz9uh-abubakerasif202s-projects.vercel.app` (`READY`, `noindex,nofollow`, verified via `vercel curl`)
+- **Preview Inspector URL:** `https://vercel.com/abubakerasif202s-projects/zq/7xbURnp38eRE8qh3xV2k5UGbH1q1`
+- **Code Commit SHA:** `952c285` (preceded by `2f1959b`, `8be30fa`, `6bd2899`, `9694a38`)
+- **CI Status:** `CodeQL` pass, `Analyze (javascript-typescript)` pass, `Analyze (python)` pass, `claude-review` pass, `Vercel – zq` pass, `lighthouse` pending at stamp time.
+- **Cleanup Note for Owner:** Delete the accidentally created empty Vercel project `zq-commercial-ctr-conversion-optimisation` (`prj_5ihiPD6IvNN028bSDCwMrnIjj1QP`) in the Vercel dashboard (caused by running `vercel deploy` before linking `zq`).

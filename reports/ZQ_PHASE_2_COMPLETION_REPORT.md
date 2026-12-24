@@ -6,10 +6,21 @@
 **Production merge/deploy:** **NOT performed** (awaiting separate owner approval)
 
 ## Release Links
-- **Draft PR URL:** Pending
-- **Vercel Clearance Preview URL:** Pending
-- **Final commit SHA:** Pending
-- **CI status:** Pending
+- **Draft PR URL:** `https://github.com/abubakerasif202/zqremovels/pull/218` (OPEN, Draft, **NOT merged**)
+- **Vercel Clearance Preview URL (`ZQ_CLEARANCE_MODE=preview`, project `zq`):** `https://zq-8cvssz9uh-abubakerasif202s-projects.vercel.app` (`READY`, `noindex,nofollow`, Deployment Protection active)
+- **Preview Inspector URL:** `https://vercel.com/abubakerasif202s-projects/zq/7xbURnp38eRE8qh3xV2k5UGbH1q1`
+- **GitHub Auto-Preview URL (default 81p mode, commit `9694a38`):** `https://zq-o8vrs29sq-abubakerasif202s-projects.vercel.app`
+- **Code Commit SHA (prior to this doc stamp):** `952c285` (CodeQL `ultrahtml` fix)
+- **CI Status on PR #218 (commit `952c285`):** `CodeQL` pass, `Analyze (javascript-typescript)` pass, `Analyze (python)` pass, `claude-review` pass, `Vercel – zq` pass, `lighthouse` pending at stamp time; unused auto-linked project check `Vercel – zq-commercial-ctr-conversion-optimisation` failed (see Remaining Owner Actions #5).
+
+### Hosted Clearance Preview Route Verification (`vercel curl`)
+All 6 priority routes returned HTTP 200 through authenticated `vercel curl` with `robots="noindex,nofollow"` (unauthenticated requests return HTTP 302 due to Vercel Deployment Protection):
+- `/office-removals-adelaide/` -> `Office Removalists Adelaide | Business Relocations | ZQ`
+- `/removalists-adelaide-prices/` -> `Removalists Adelaide Prices | From $71.50/30min inc GST | ZQ`
+- `/same-day-removalists-adelaide/` -> `Same Day Removalists Adelaide | Last-Minute & Urgent | ZQ`
+- `/removalists-adelaide-hills/` -> `Adelaide Hills Removalists | Local Hills Removals | ZQ`
+- `/property-clearance-adelaide/` -> `House Clearance Adelaide | Property Clear-Outs | ZQ`
+- `/house-clearance-prices-adelaide/` -> `How Much Does a House Clearance Cost in Adelaide?`
 
 ## 1. Executive Summary
 
@@ -94,3 +105,4 @@ Baseline figures come from the pre-expansion 28-day window (`79 clicks / 17,845 
 2. **Pre-existing live GTM container trigger rule:** `scripts/verify-ads-conversion.mjs` flagged `consent + accepted: GTM sent no Google conversion request` (matches existing `LIVE_RULE` finding). Review inside GTM/Ads manager separately — no client-side changes were made.
 3. **Post-deploy sitemap history sync:** After merging and deploying to production, run `node scripts/update-sitemap-content-history.mjs --production --date=YYYY-MM-DD` (per `docs/SITEMAP_CONTENT_HISTORY.md`) and commit the resulting `productionHash` update.
 4. **Production merge & deploy approval:** Review the Draft PR and Vercel clearance preview; merge and deploy to production only when approved.
+5. **Remove unused Vercel project (`zq-commercial-ctr-conversion-optimisation`):** An initial CLI `vercel deploy` before linking project `zq` created an empty standalone Vercel project (`prj_5ihiPD6IvNN028bSDCwMrnIjj1QP`) connected to the repo (which shows a failing duplicate `Vercel – zq-commercial-ctr-conversion-optimisation` check on PR #218). The real `Vercel – zq` preview passes cleanly. Delete the unused project in the Vercel dashboard (not deleted automatically without owner confirmation).
