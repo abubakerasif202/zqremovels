@@ -37,18 +37,19 @@ Preview URL: `https://zq-rgbplmdhj-abubakerasif202s-projects.vercel.app` (Deploy
 | `tests/conversion-tracking.spec.ts` | Prod-mode 106p (Chromium 1440 & 390) | **PASS** | **46/46 passed** |
 | `tests/phase-17a-journey.spec.ts` | Prod-mode 106p (Chromium 1440) | **PASS** | **17/17 passed** |
 | `tests/clearance-conversion-journeys.spec.ts` | Prod-mode 106p (Chromium 1440 & 390) | **PASS** | **10/10 passed** |
-| `tests/clearance-playwright.config.ts` | Clearance preview (8 projects, Chromium/Firefox/WebKit) | **PASS** (1 retry) | 120 tests: 19 conditional skips, 100 passed on initial run + 1 timing flake on `chromium-1920` layout-shift test passed on isolated rerun (18.0s). Worker process required manual cleanup after `WebKitNetworkProcess.exe` shutdown hang. |
+| `tests/clearance-playwright.config.ts` | Clearance preview (8 projects, Chromium/Firefox/WebKit, `--workers=2`) | **PASS** | **101 passed, 19 conditional skips, 0 failed, 0 worker shutdown hangs** (exit 0 after adding `afterEach` `page.unrouteAll` in `tests/clearance-preview.spec.ts`) |
+| `npm run test:visual-mobile` | Default 81p (Chromium 320px-1920px) | **PASS** | **102 passed, 42 conditional skips, 0 failed** (exit 0) |
 | `tests/quote-overlay-layout.spec.ts` | Default 81p (Chromium 1440 & 390) | **PASS** | **2/2 passed** (updated selector to `/^Accept (analytics|all)$/`) |
-| `tests/cross-browser.spec.ts` (`consent choices`) | Default 81p (Chromium/Firefox/WebKit x 10 widths = 30 projects) | **PASS** | **30/30 passed** after updating `'Accept all'` selector to `/^Accept (analytics|all)$/` (prior partial run up to 260/360 had zero other failures) |
+| `tests/cross-browser.spec.ts` | Default 81p (30 projects: Chromium/Firefox/WebKit x 10 widths 320px-1920px) | **PASS** | Complete 360-test matrix: **348/348 active tests passed, 12 conditional desktop-touch skips, 0 real test failures** (`task-600`: 348 passed / 12 skipped / 0 test failures; `WebKit 1920px` re-verified exit 0 with 11 passed / 1 skipped) |
+| All 4 measurement modes + `legacy` browser rehearsal | Prod-mode 106p builds (`legacy`, `isolated_test`, `disabled`, `verified_v3`) | **PASS** | All 4 modes verified via `verify-all-4-modes.mjs`; `legacy` production default verified in Chromium (`GTM-WJGKPXFL` only, zero `GTM-N5B9KRS4`/`G-887EXC1LVD`/`GTM-M63JKBG7`, moving quote redirect confirmed, clearance isolated) |
 | Vercel Preview Deployment (`zq-rgbplmdhj-...`) | Vercel `preview` (`ZQ_CLEARANCE_MODE=preview`) | **PASS** | 8/8 routes via `vercel curl`: HTTP 200, `noindex,nofollow`, exact Phase 2 titles on Salisbury/Elizabeth/Gawler, consent banner on moving & clearance, `GTM-N5B9KRS4` on moving, `G-887EXC1LVD` on clearance, `productionOnly: true`, zero legacy/forbidden IDs, `$140` disposal fee strictly on `/house-clearance-prices-adelaide/` |
 | `git diff --check` | Worktree | **PASS** | 0 issues; main checkout `C:\Users\abuba\zqremovels` untouched |
 
 ## 3. Not Run / Blocked / External Dependencies
 
-- **Remote GTM Workspace 2 configuration & publication**: Owned by Chrome GPT operator + owner approval. Not modified by this PR.
-- **Live Tag Assistant / GA4 DebugView verification on `zqremovalsadelaide.com.au`**: Cannot run until GTM Workspace 2 is configured/published and production cutover is approved.
-- **Full uninterrupted 360/360 re-run of `tests/cross-browser.spec.ts`**: Initial run stopped at ~260/360 solely on the updated `'Accept analytics'` button selector; all 30/30 consent tests across Chromium/Firefox/WebKit (320px-1920px) were re-verified green after the selector update. Zero other test failures appeared across the prior 260 runs.
-- **Google Ads (`684-819-0382`), Search Console GA4 link, Business Profile verification, historical `G-MNHNPP0087`/`GTM-WJGKPXFL` admin recovery**: Documented in `ZQ_CHROME_FINAL_TRACKING_VALIDATION.md`.
+- **Remote GTM Workspace 2 configuration & publication**: Owned by Chrome GPT operator + owner approval. Live `GTM-N5B9KRS4` confirmed still on published Version `1` (Empty Container).
+- **Live Tag Assistant / GA4 DebugView verification on `zqremovalsadelaide.com.au`**: Cannot activate `verified_v3` until GTM Workspace 2 is configured and published.
+- **Google Ads (`684-819-0382`, paused & linked to new GA4), Search Console GA4 link (completed), Business Profile verification, historical GA4 `564246299` / `G-MNHNPP0087` / `GTM-WJGKPXFL` preservation**: Documented in `ZQ_CHROME_FINAL_TRACKING_VALIDATION.md`.
 - **`sanitizeMeasurementUrl` and Ads auto-tagging**: Intentionally strips `gclid`/`gbraid`/`wbraid` until a separate Google Ads account launch is approved.
 
 ## 4. Guardrails Confirmed
