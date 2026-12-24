@@ -567,14 +567,15 @@ const guideHref = (slug) => `/clearance-guides/${slug}/`;
 const faqHtml = (question, answerHtml) =>
   `<details data-clearance-faq><summary>${escape(question)}</summary><div><p>${answerHtml}</p></div></details>`;
 
-export function buildClearanceGuidePages({ live = false, site, button, quote, businessReference }) {
+export function buildClearanceGuidePages({ live = false, site, button, quote, callButton = '', businessReference }) {
   const assessmentLabel = live ? 'Request a clearance assessment' : 'View the enquiry walkthrough';
   const hubCta = button(quote, assessmentLabel);
+  const hubCall = callButton;
 
   const hubBody = `<main id="main-content" class="zqh clearance-main">
 <section class="zqh-section zqh-dark clearance-hero">
   <div class="container clearance-intro-grid">
-    <div><p class="zqh-eyebrow">ZQ Property Clearance</p><h1>Adelaide house clearance guides and checklists</h1><p class="zqh-lead">Practical guides for homeowners, executors, families, tenants, landlords, and businesses planning a property clearance in Adelaide and South Australia.</p><div class="zqh-actions">${hubCta}</div></div>
+    <div><p class="zqh-eyebrow">ZQ Property Clearance</p><h1>Adelaide house clearance guides and checklists</h1><p class="zqh-lead">Practical guides for homeowners, executors, families, tenants, landlords, and businesses planning a property clearance in Adelaide and South Australia.</p><div class="zqh-actions">${hubCta}${hubCall}</div></div>
   </div>
 </section>
 <section class="zqh-section clearance-section"><div class="container">
@@ -613,7 +614,7 @@ export function buildClearanceGuidePages({ live = false, site, button, quote, bu
     ${faqHtml('Do these guides replace a written clearance quote?', 'No. Every clearance is assessed from your property details, access, contents, and disposal scope before a written fixed-price quote is provided.')}
     ${faqHtml('Are moving and clearance covered in the same guides?', 'No. For moving belongings to a new address, use our <a href="/adelaide-moving-guides/">Adelaide moving guides</a> and published moving rates instead.')}
   </div>
-  <div class="zqh-actions">${hubCta}</div>
+  <div class="zqh-actions">${hubCta}${hubCall}</div>
 </div></section>
 </main>`;
 
@@ -638,7 +639,7 @@ export function buildClearanceGuidePages({ live = false, site, button, quote, bu
     const body = `<main id="main-content" class="zqh clearance-main"${entry.calm ? ' data-calm' : ''}>
 <section class="zqh-section zqh-dark clearance-hero">
   <div class="container clearance-intro-grid">
-    <div><p class="zqh-eyebrow">${escape(entry.eyebrow)}</p><h1>${escape(entry.h1)}</h1><p class="zqh-lead">${escape(entry.lead)}</p><div class="zqh-actions">${cta}</div></div>
+    <div><p class="zqh-eyebrow">${escape(entry.eyebrow)}</p><h1>${escape(entry.h1)}</h1><p class="zqh-lead">${escape(entry.lead)}</p><div class="zqh-actions">${cta}${hubCall}</div></div>
   </div>
 </section>
 ${entry.sections.map((section) => `<section class="zqh-section clearance-section"><div class="container"><h2>${escape(section.heading)}</h2>${section.html}</div></section>`).join('\n')}
@@ -649,13 +650,13 @@ ${entry.sections.map((section) => `<section class="zqh-section clearance-section
 <section class="zqh-section clearance-section"><div class="container">
   <h2>Related services and guides</h2>
   <div class="clearance-scope">
-    <div><h3>Matching clearance services</h3><ul>${entry.relatedServices.map(([href, label]) => `<li><a href="${href}">${escape(label)}</a></li>`).join('')}</ul></div>
+    <div><h3>Matching clearance services</h3><ul>${entry.relatedServices.map(([href, label]) => `<li><a href="${href}">${escape(label)}</a></li>`).join('')}<li><a href="/property-clearance-adelaide/">House clearance Adelaide hub</a></li><li><a href="/house-clearance-prices-adelaide/">How clearance quotes are priced</a></li></ul></div>
     <div><h3>Next guides to read</h3><ul>${entry.relatedGuides.map((slug) => {
       const target = guideBySlug.get(slug);
       return target ? `<li><a href="${guideHref(slug)}">${escape(target.navLabel)}</a></li>` : '';
     }).join('')}<li><a href="${clearanceGuidesHubPath}">All Adelaide clearance guides</a></li></ul></div>
   </div>
-  <div class="zqh-actions">${cta}</div>
+  <div class="zqh-actions">${cta}${hubCall}</div>
 </div></section>
 </main>`;
     return {
