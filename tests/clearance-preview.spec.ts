@@ -202,7 +202,7 @@ test('the enquiry form is laid out before its script runs, so nothing below it s
   });
   let release!: () => void;
   const gate = new Promise<void>(resolve => { release = resolve; });
-  await page.route('**/clearance-quote.mjs', async route => {
+  await page.route('**/clearance-quote.mjs*', async route => {
     await gate;
     await route.continue().catch(() => {});
   });
@@ -226,7 +226,7 @@ test('the enquiry form is laid out before its script runs, so nothing below it s
     if (observed) expect(total).toBeLessThan(0.01);
   } finally {
     release();
-    await page.unroute('**/clearance-quote.mjs').catch(() => {});
+    await page.unroute('**/clearance-quote.mjs*').catch(() => {});
   }
 });
 
@@ -276,7 +276,7 @@ test.describe('the visible enquiry form before its script runs', () => {
   test('consent and native validation still apply before the script loads', async ({ page }) => {
     let release!: () => void;
     const gate = new Promise<void>(resolve => { release = resolve; });
-    await page.route('**/clearance-quote.mjs', async route => { await gate; await route.continue().catch(() => {}); });
+    await page.route('**/clearance-quote.mjs*', async route => { await gate; await route.continue().catch(() => {}); });
     try {
       await page.goto('/get-clearance-quote/', { waitUntil: 'commit' });
       await expect(page.locator('[data-clearance-enquiry]')).toBeVisible();
@@ -289,12 +289,12 @@ test.describe('the visible enquiry form before its script runs', () => {
       expect(submissions).toHaveLength(0);
     } finally {
       release();
-      await page.unroute('**/clearance-quote.mjs').catch(() => {});
+      await page.unroute('**/clearance-quote.mjs*').catch(() => {});
     }
   });
 
   test('a failed script load leaves one native submission path and no accepted-enquiry tracking', async ({ page }) => {
-    await page.route('**/clearance-quote.mjs', route => route.abort());
+    await page.route('**/clearance-quote.mjs*', route => route.abort());
     await page.goto('/get-clearance-quote/');
     await expect(page.locator('[data-clearance-enquiry]')).toBeVisible();
     await fillNative(page);
@@ -314,7 +314,7 @@ test.describe('the visible enquiry form before its script runs', () => {
   test('a delayed script does not duplicate a submission', async ({ page }) => {
     let release!: () => void;
     const gate = new Promise<void>(resolve => { release = resolve; });
-    await page.route('**/clearance-quote.mjs', async route => { await gate; await route.continue().catch(() => {}); });
+    await page.route('**/clearance-quote.mjs*', async route => { await gate; await route.continue().catch(() => {}); });
     try {
       await page.goto('/get-clearance-quote/', { waitUntil: 'commit' });
       await expect(page.locator('[data-clearance-enquiry]')).toBeVisible();
@@ -331,7 +331,7 @@ test.describe('the visible enquiry form before its script runs', () => {
       expect(submissions.filter(entry => entry.body.includes('Fixture Customer'))).toHaveLength(1);
     } finally {
       release();
-      await page.unroute('**/clearance-quote.mjs').catch(() => {});
+      await page.unroute('**/clearance-quote.mjs*').catch(() => {});
     }
   });
 });
