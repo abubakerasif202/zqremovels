@@ -10,12 +10,14 @@ function readPage(route) {
   return readFileSync(path.join(distDir, rel), 'utf8');
 }
 
-const decode = (s) => s
-  .replace(/&amp;/g, '&')
-  .replace(/&#39;/g, "'")
-  .replace(/&quot;/g, '"')
-  .replace(/&lt;/g, '<')
-  .replace(/&gt;/g, '>');
+const HTML_ENTITIES = {
+  '&amp;': '&',
+  '&#39;': "'",
+  '&quot;': '"',
+  '&lt;': '<',
+  '&gt;': '>',
+};
+const decode = (s) => s.replace(/&(?:amp|#39|quot|lt|gt);/g, (entity) => HTML_ENTITIES[entity]);
 
 test('Phase 3 SEO metadata precedence: Salisbury, Elizabeth and Gawler render exact Phase 2 titles and descriptions', () => {
   const expected = [
