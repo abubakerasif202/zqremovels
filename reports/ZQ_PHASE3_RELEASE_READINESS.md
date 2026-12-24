@@ -3,7 +3,7 @@
 Date: 2026-12-24 (Australia/Adelaide)
 Branch: `feat/zq-phase3-verified-ga4-gtm-migration`
 Base Production Commit: `176b9fa161ad25ec6fa1c701079500d8e69cd4b9`
-Draft PR URL: *(pending PR creation — will be updated immediately after opening Draft PR)*
+Draft PR URL: `https://github.com/abubakerasif202/zqremovels/pull/219`
 Preview URL: `https://zq-rgbplmdhj-abubakerasif202s-projects.vercel.app` (Deployment `dpl_FXho7yz3Pm1kGfub2KzcmRtdRxEo`, existing Vercel project `zq` / `prj_6vIhorJ04HTaDOn6oOSHNsezQ4Oh`, `environment: preview`, `deploymentProtection: ["vercel_authentication"]`)
 
 ## 1. Release Status Summary

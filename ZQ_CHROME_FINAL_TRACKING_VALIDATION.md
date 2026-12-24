@@ -4,7 +4,7 @@ Date: 2026-12-24 (Australia/Adelaide)
 Repository: `https://github.com/abubakerasif202/zqremovels`
 Branch: `feat/zq-phase3-verified-ga4-gtm-migration`
 Base Production Commit: `176b9fa161ad25ec6fa1c701079500d8e69cd4b9` (106 canonical indexable URLs)
-Draft PR URL: *(pending PR creation — will be updated immediately after opening Draft PR)*
+Draft PR URL: `https://github.com/abubakerasif202/zqremovels/pull/219`
 Verified Preview URL: `https://zq-rgbplmdhj-abubakerasif202s-projects.vercel.app` (Deployment `dpl_FXho7yz3Pm1kGfub2KzcmRtdRxEo`, Vercel project `zq` / `prj_6vIhorJ04HTaDOn6oOSHNsezQ4Oh`, `environment: preview`, `deploymentProtection: ["vercel_authentication"]`)
 
 **IMPORTANT STATUS:** End-to-end production tracking is **NOT operational yet**. Production (`VERCEL_ENV=production`) defaults to `legacy` (`GTM-WJGKPXFL`) until the remote GTM Workspace 2 is configured, tested in Tag Assistant + DebugView, published, and `ZQ_MEASUREMENT_MODE=verified_v3` is explicitly enabled and deployed.
