@@ -1,11 +1,13 @@
+import { createHash } from 'node:crypto';
 import { createReadStream } from 'node:fs';
-import { access, stat } from 'node:fs/promises';
+import { access, readFile, stat } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { createServer as createSecureServer } from 'node:https';
 import { extname, join, normalize, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createGzip } from 'node:zlib';
 import { PRODUCTION_CSP_HEADER } from '../site-src/data/csp-policy.mjs';
+import { resolveProductionCacheControl } from '../site-src/data/cache-policy.mjs';
 
 const output = process.argv.includes('--clearance-review')
   ? '../node_modules/.cache/zq-clearance-preview/' : '../site-dist/';
@@ -51,9 +53,11 @@ async function resolveFile(requestUrl) {
 const readyToken = process.env.ZQ_PLAYWRIGHT_READY_TOKEN;
 const useTestHttps = Boolean(readyToken && process.argv.includes('--https'));
 const serveProductionCsp = process.env.ZQ_SERVE_PRODUCTION_CSP === '1';
+const serveProductionCache = process.env.ZQ_SERVE_PRODUCTION_CACHE === '1';
 
 async function serve(request, response) {
   try {
+    const parsedUrl = new URL(request.url || '/', 'http://127.0.0.1');
     const file = await resolveFile(request.url || '/');
     if (!file) {
       response.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });
@@ -66,9 +70,24 @@ async function serve(request, response) {
     const compressible = new Set(['.html', '.css', '.js', '.mjs', '.json', '.svg', '.xml', '.txt']).has(ext);
     const acceptEncoding = String(request.headers['accept-encoding'] || '');
     const useGzip = compressible && /\bgzip\b/i.test(acceptEncoding);
+    const cacheControl = serveProductionCache
+      ? resolveProductionCacheControl(parsedUrl.pathname, parsedUrl.searchParams)
+      : 'no-store';
+    let etagHeader = {};
+    if (serveProductionCache) {
+      const contentBytes = await readFile(file);
+      const etag = `"${createHash('sha256').update(contentBytes).digest('hex').slice(0, 16)}"`;
+      etagHeader = { etag };
+      if (request.headers['if-none-match'] === etag) {
+        response.writeHead(304, { 'cache-control': cacheControl, etag });
+        response.end();
+        return;
+      }
+    }
     const headers = {
-      'cache-control': 'no-store',
+      'cache-control': cacheControl,
       'content-type': fileType,
+      ...etagHeader,
       ...(serveProductionCsp && ext === '.html' ? { 'content-security-policy': PRODUCTION_CSP_HEADER } : {}),
       ...(useGzip ? { 'content-encoding': 'gzip', vary: 'Accept-Encoding' } : {}),
     };
