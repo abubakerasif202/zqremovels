@@ -1036,7 +1036,7 @@ test('homepage conversion audit requirements stay visible, accessible, and schem
   for (const heading of [
     'The right help, from doorway to destination.',
     'Capability you can see in the details.',
-    'Four clear steps to move day.',
+    'Five steps to move day.',
     'Local knowledge across the city.',
     'Rated 5 Stars by Adelaide Customers',
     'Prepared for the spaces people move through.',

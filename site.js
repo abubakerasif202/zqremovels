@@ -937,6 +937,26 @@ function setupPhoneFolds() {
   });
 }
 
+// The truck drives across once when the steps come into view. It can be replayed.
+function setupMoveJourney() {
+  const journey = document.querySelector("[data-move-journey]");
+  if (!journey || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const replay = journey.querySelector("[data-journey-replay]");
+  const play = () => {
+    journey.classList.remove("is-playing");
+    void journey.offsetWidth;
+    journey.classList.add("is-playing");
+  };
+  replay.addEventListener("click", play);
+  const observer = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    observer.disconnect();
+    replay.hidden = false;
+    play();
+  }, { threshold: 1 });
+  observer.observe(journey);
+}
+
 let serviceAreaMapsPromise;
 
 function loadServiceAreaMaps(apiKey) {
@@ -2075,6 +2095,7 @@ setQuoteDateMinimum();
 setupHeaderDetails(siteHeader, trackMobileMenuOpen);
 setupFooterNavigation();
 setupPhoneFolds();
+setupMoveJourney();
 setupFormState();
 setupQuoteFormStepAccessibility();
 syncQuoteFormHiddenFields();

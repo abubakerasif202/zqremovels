@@ -30,3 +30,18 @@ test('the contact form asks for move details before the truck choice and contact
   expect(names.indexOf('move_scope')).toBeLessThan(names.indexOf('crew_package'));
   expect(names.indexOf('crew_package')).toBeLessThan(names.indexOf('name'));
 });
+
+test('the move journey plays once on arrival, replays on request and stays still for reduced motion', async ({ page }) => {
+  await page.goto('/');
+  const journey = page.locator('[data-move-journey]');
+  const replay = journey.getByRole('button', { name: 'Replay the truck animation' });
+  await expect(journey).not.toHaveClass(/is-playing/);
+  await journey.scrollIntoViewIfNeeded();
+  await expect(journey).toHaveClass(/is-playing/);
+  await expect(replay).toBeVisible();
+  await expect(page.locator('#how-it-works .zqh-steps > li')).toHaveCount(5);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.reload();
+  await journey.scrollIntoViewIfNeeded();
+  await expect(replay).toBeHidden();
+});
