@@ -17,11 +17,11 @@ Branch feat/visual-seo-upgrade from origin/main 7d5f362 (= live). WSL worktree. 
 - Titles rewritten by #216/#218 are kept unless a defect is shown.
 
 ## Tasks
-- T1 S1,S2 mobile header and sticky bar (inline) - done, 77f9e17 + ba467e2
-- T2 S3 homepage hierarchy and height (inline) - done 8cf4a02; height target not met
-- T3 S4 motion gaps (inline) - checked, no gap worth adding
-- T4 S5 forms and pricing presentation (inline) - not changed
-- T5 S6 SEO verification and deltas (inline) - verified, no defect
+- T1 S1,S2 mobile header and sticky bar (inline) - done, 77f9e17, ba467e2, 279f20e
+- T2 S3 homepage hierarchy and height (inline) - done, 8cf4a02, b920888, d94b9f9, cc331f8; height 11.9% shorter, target 15-25% not met
+- T3 S4 motion gaps (inline) - done, five-step journey b471966
+- T4 S5 forms and pricing presentation (inline) - done, form order 26aceed, phone steps d94b9f9
+- T5 S6 SEO verification and deltas (inline) - verified, no defect; WebKit not run
 - T6 S7 reports and before/after screenshots (inline) - done
 
 ## Log
