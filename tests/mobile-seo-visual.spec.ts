@@ -1,5 +1,6 @@
 import { test, expect, type Locator } from '@playwright/test';
 import { externalRequests } from './helpers/server';
+import { showQuoteSteps } from './helpers/quote-steps';
 
 test.beforeEach(async ({ page, baseURL }) => {
   await page.route(externalRequests(baseURL), route => route.abort());
@@ -28,6 +29,7 @@ async function expectReadableText(locator: Locator) {
 
 test('privacy choices button stays clear of the sticky CTA after a consent choice', async ({ page }) => {
   await page.goto('/');
+  await showQuoteSteps(page);
   await page.locator('[data-consent-reject]').first().click();
   const manage = page.locator('[data-consent-manage]');
   await expect(manage).toBeVisible();
@@ -66,6 +68,7 @@ for (const route of routes) {
   test(`visual check for route: ${route}`, async ({ page }, testInfo) => {
     // Navigate to the route
     await page.goto(route);
+    await showQuoteSteps(page);
 
     await page.evaluate(async () => { await document.fonts.ready; });
 
@@ -97,7 +100,7 @@ for (const route of routes) {
       }
       await expect(page.locator('h1')).toHaveCount(1);
       await expect(page.locator('[data-service-card]')).toHaveCount(6);
-      await expect(page.locator('.zqh-faq-list details')).toHaveCount(8);
+      await expect(page.locator('.zqh-faq-list details:not([data-phone-fold])')).toHaveCount(8);
       await expect(page.locator('#truck-selection .truck-minimum')).toHaveCount(2);
       for (const minimum of await page.locator('#truck-selection .truck-minimum').all()) {
         await expectReadableText(minimum);
@@ -202,6 +205,7 @@ for (const route of ['/', '/contact-us/', '/house-removals-adelaide/', '/removal
     await page.keyboard.press('Escape');
     await expect(menu).toHaveAttribute('aria-expanded', 'false');
     for (const form of await page.locator('form[data-quote-form="quote"]').all()) {
+      await showQuoteSteps(page);
       await expect(form.locator('button[type="submit"]')).toBeVisible();
       const box = await form.boundingBox();
       expect(box).not.toBeNull();
@@ -213,6 +217,7 @@ for (const route of ['/', '/contact-us/', '/house-removals-adelaide/', '/removal
 
 test('entrances remain visible, run once, and stop for reduced motion', async ({ page }) => {
   await page.goto('/');
+  await showQuoteSteps(page);
   const card = page.locator('[data-service-card]').first();
   await expect(card).toHaveCSS('opacity', '1');
   await card.evaluate(node => {
@@ -227,6 +232,7 @@ test('entrances remain visible, run once, and stop for reduced motion', async ({
   expect(await page.evaluate(() => (window as any).__entranceCount)).toBe(1);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.reload();
+  await showQuoteSteps(page);
   await card.scrollIntoViewIfNeeded();
   await expect(card).toHaveCSS('opacity', '1');
   await expect(page.locator('.zq-entrance')).toHaveCount(0);
@@ -236,6 +242,7 @@ test('homepage content stays visible without JavaScript', async ({ browser, base
   const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 375, height: 812 } });
   const page = await context.newPage();
   await page.goto(baseURL + '/');
+  await showQuoteSteps(page);
   await expect(page.locator('h1')).toBeVisible();
   const card = page.locator('[data-service-card]').first();
   await card.scrollIntoViewIfNeeded();
@@ -248,6 +255,7 @@ test('homepage content stays visible without JavaScript', async ({ browser, base
 test('cookie preferences stay inside a short phone viewport and all choices remain reachable', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 430 });
   await page.goto('/');
+  await showQuoteSteps(page);
   await page.locator('[data-consent-customize]').click();
   const banner = page.locator('[data-consent-banner]');
   const bounds = await banner.boundingBox();
@@ -262,6 +270,7 @@ test('cookie preferences stay inside a short phone viewport and all choices rema
 
 test('first-visit consent bar stays compact on small screens', async ({ page }) => {
   await page.goto('/');
+  await showQuoteSteps(page);
   const banner = page.locator('[data-consent-banner]');
   await expect(banner).toBeVisible();
   const viewport = page.viewportSize()!;

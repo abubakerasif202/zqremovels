@@ -1,4 +1,5 @@
 import { expect, type Locator, test } from '@playwright/test';
+import { showQuoteSteps } from './helpers/quote-steps';
 
 test.use({ contextOptions: { reducedMotion: 'reduce' } });
 
@@ -35,6 +36,7 @@ test('first-visit privacy notice leaves home call and quote controls unobstructe
   });
 
   await page.goto('/');
+  await showQuoteSteps(page);
   const banner = page.getByRole('region', { name: 'Privacy preferences' });
   await expect(banner).toBeVisible();
   await expect(banner.getByRole('button', { name: /^Accept (analytics|all)$/ })).toBeInViewport({ ratio: 1 });

@@ -929,11 +929,78 @@ function setupAnimatedCounters() {
 // Long optional blocks start closed on phones. They stay open without JavaScript.
 function setupPhoneFolds() {
   if (!window.matchMedia("(max-width: 640px)").matches) return;
-  document.querySelectorAll("details[data-phone-fold]").forEach((fold) => {
-    // A link to the block, or to anything inside it, arrives with it open.
+  const folds = Array.from(document.querySelectorAll("details[data-phone-fold]"));
+  let hasEstimate = false;
+  try {
+    hasEstimate = Boolean(readBrowserStorage("sessionStorage")?.getItem("zq-calculator-v2"));
+  } catch {
+    // Blocked storage only means there is no earlier estimate to show.
+  }
+  // A link to the block, or to anything inside it, arrives with it open.
+  const isTargeted = (fold) => {
     const target = document.getElementById(window.location.hash.slice(1));
-    const hasEstimate = Boolean(fold.closest("#calculator") && sessionStorage.getItem("zq-calculator-v2"));
-    fold.open = hasEstimate || Boolean(target && (target.contains(fold) || fold.contains(target)));
+    return Boolean(target && (target.contains(fold) || fold.contains(target)));
+  };
+  folds.forEach((fold) => {
+    fold.open = isTargeted(fold) || (hasEstimate && Boolean(fold.closest("#calculator")));
+  });
+  window.addEventListener("hashchange", () => {
+    folds.filter(isTargeted).forEach((fold) => { fold.open = true; });
+  });
+}
+
+// Phones fill the quote form in three steps. Groups only ever get revealed, so without
+// JavaScript, and on wider screens, it stays one form.
+function setupQuoteSteps() {
+  if (!window.matchMedia("(max-width: 640px)").matches) return;
+  document.querySelectorAll('form[data-quote-form="quote"]').forEach((form) => {
+    const truck = form.querySelector(".quote-package-group");
+    const contact = truck?.nextElementSibling;
+    if (!contact?.matches("fieldset")) return;
+    const later = [[truck], [contact, form.querySelector(".quote-form-message"), form.querySelector(".quote-form-footer")].filter(Boolean)];
+    let shown = 0;
+    const next = document.createElement("button");
+    next.type = "button";
+    next.className = "quote-step-next button";
+
+    const fieldsBefore = (element) => Array.from(form.querySelectorAll("input, select, textarea"))
+      .filter((field) => field.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING);
+    const place = () => {
+      if (shown === later.length) {
+        next.remove();
+        return;
+      }
+      next.textContent = shown ? "Continue to your contact details" : "Continue to truck choice";
+      later[shown][0].before(next);
+    };
+    const reveal = () => {
+      later[shown].forEach((element) => { element.hidden = false; });
+      shown += 1;
+      place();
+    };
+
+    later.flat().forEach((element) => { element.hidden = true; });
+    place();
+    next.addEventListener("click", () => {
+      const invalid = fieldsBefore(next).find((field) => !field.checkValidity());
+      if (invalid) {
+        invalid.reportValidity();
+        return;
+      }
+      const opened = later[shown];
+      reveal();
+      opened[0].querySelector("input, select, textarea")?.focus({ preventScroll: true });
+      opened[0].scrollIntoView({ block: "start" });
+    });
+    // Enter would submit past the hidden steps, so it behaves like Continue until all are open.
+    form.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter" || shown === later.length || !event.target.matches("input, select")) return;
+      event.preventDefault();
+      next.click();
+    });
+    form.addEventListener("zq:show-quote-steps", () => {
+      while (shown < later.length) reveal();
+    });
   });
 }
 
@@ -2095,6 +2162,7 @@ setQuoteDateMinimum();
 setupHeaderDetails(siteHeader, trackMobileMenuOpen);
 setupFooterNavigation();
 setupPhoneFolds();
+setupQuoteSteps();
 setupMoveJourney();
 setupFormState();
 setupQuoteFormStepAccessibility();

@@ -158,7 +158,7 @@
   transition: top 0.3s ease;
 }
 
-.skip-link:focus {
+.skip-link:focus-visible {
   top: 1rem;
 }
 
@@ -13575,3 +13575,10 @@ body.page-home .zqh .zqh-dual-hero .zqh-actions a[data-clearance-action] {
   from { transform: translateX(110px); }
   to { transform: translateX(100%); }
 }
+
+.zqh .zqh-journey-replay[hidden] { display: inline-block; visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { .zqh .zqh-journey-replay[hidden] { display: none; } }
+
+/* Phone quote steps. */
+form[data-quote-form] [hidden] { display: none !important; }
+.quote-step-next { min-height: 48px; width: 100%; justify-content: center; margin-block: 16px; cursor: pointer; }

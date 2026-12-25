@@ -1,5 +1,6 @@
 import { test, expect, type Page, type Route } from '@playwright/test';
 import { PRODUCTION_CSP_HEADER } from '../site-src/data/csp-policy.mjs';
+import { showQuoteSteps } from './helpers/quote-steps';
 
 const PROD_ORIGIN = 'https://zqremovalsadelaide.com.au';
 const WEB3FORMS = 'https://api.web3forms.com/submit';
@@ -234,6 +235,7 @@ test('browser CSP blocks advertising fetch, sendBeacon, and image fallbacks whil
   await installSpies(page);
 
   await page.goto(`${PROD_ORIGIN}/contact-us/`);
+  await showQuoteSteps(page);
 
   const probe = await page.evaluate(async () => {
     const adEndpoints = [

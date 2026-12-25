@@ -5,6 +5,7 @@ import { createServer, type Server } from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { PRODUCTION_CSP_HEADER } from '../site-src/data/csp-policy.mjs';
+import { showQuoteSteps } from './helpers/quote-steps';
 import {
   IMMUTABLE_ASSET_CACHE_CONTROL,
   MUTABLE_ENTRYPOINT_CACHE_CONTROL,
@@ -156,6 +157,7 @@ test('genuine persistent browser disk cache reproduces pre-fix stale /consent-ma
         expires: Math.floor(Date.now() / 1000) + 86400 * 30,
       }]);
       await page.goto(`${origin}/`, { waitUntil: 'load' });
+      await showQuoteSteps(page);
       const firstState = await page.evaluate(() => ({
         stale: (window as any).__zqStaleConsentLoaded || null,
         readyEvents: ((window as any).dataLayer || []).filter((e: any) => e?.event === 'zq_analytics_ready').length,
@@ -173,6 +175,7 @@ test('genuine persistent browser disk cache reproduces pre-fix stale /consent-ma
     try {
       const page = await context.newPage();
       await page.goto(`${origin}/`, { waitUntil: 'load' });
+      await showQuoteSteps(page);
       const staleState = await page.evaluate(() => ({
         stale: (window as any).__zqStaleConsentLoaded || null,
         readyEvents: ((window as any).dataLayer || []).filter((e: any) => e?.event === 'zq_analytics_ready').length,
@@ -192,6 +195,7 @@ test('genuine persistent browser disk cache reproduces pre-fix stale /consent-ma
     try {
       const page = await context.newPage();
       await page.goto(`${origin}/`, { waitUntil: 'load' });
+      await showQuoteSteps(page);
       const fixedState = await page.evaluate(() => ({
         stale: (window as any).__zqStaleConsentLoaded || null,
         readyEvents: ((window as any).dataLayer || []).filter((e: any) => e?.event === 'zq_analytics_ready').length,
@@ -207,6 +211,7 @@ test('genuine persistent browser disk cache reproduces pre-fix stale /consent-ma
 
       // Navigate again while unchanged -> versioned immutable asset is served from genuine disk cache (0 additional network hits).
       await page.goto(`${origin}/`, { waitUntil: 'load' });
+      await showQuoteSteps(page);
       const v1ReqsAfterReload = requestLog.filter((r) => r.stage === 'after_phase3c_v1' && r.url === `/consent-manager.mjs?v=${currentHash}`);
       expect(v1ReqsAfterReload).toHaveLength(1);
     } finally {
@@ -219,6 +224,7 @@ test('genuine persistent browser disk cache reproduces pre-fix stale /consent-ma
     try {
       const page = await context.newPage();
       await page.goto(`${origin}/`, { waitUntil: 'load' });
+      await showQuoteSteps(page);
       const v2State = await page.evaluate(() => ({
         deployV2: Boolean((window as any).__zqDeployV2Loaded),
         readyEvents: ((window as any).dataLayer || []).filter((e: any) => e?.event === 'zq_analytics_ready').length,
@@ -325,6 +331,7 @@ test('returning consented, refused, withdrawn, new, bfcache, and moving-to-clear
 
   // Scenario 10: New visitor without existing storage -> versioned scripts load, 0 Google/Ad requests before consent.
   await page.goto(`${PROD_ORIGIN}/`, { waitUntil: 'load' });
+  await showQuoteSteps(page);
   const mode = await page.evaluate(() => (window as any).__zqMeasurementConfig?.mode);
   test.skip(mode !== 'verified_v3', 'Runs against verified_v3 production build');
 
@@ -340,6 +347,7 @@ test('returning consented, refused, withdrawn, new, bfcache, and moving-to-clear
     url: PROD_ORIGIN,
   }]);
   await page.goto(`${PROD_ORIGIN}/contact-us/`, { waitUntil: 'load' });
+  await showQuoteSteps(page);
   expect(tracker.googleRequests).toEqual([]);
   expect(tracker.adNetworkRequests).toEqual([]);
 
@@ -352,6 +360,7 @@ test('returning consented, refused, withdrawn, new, bfcache, and moving-to-clear
   }]);
   await page.evaluate(() => sessionStorage.removeItem('zq_p3c_dl'));
   await page.goto(`${PROD_ORIGIN}/contact-us/?gclid=CACHE_GCLID_1&email=jane%40example.invalid#frag`, { waitUntil: 'load' });
+  await showQuoteSteps(page);
   await expect.poll(() => tracker.googleRequests.length).toBeGreaterThanOrEqual(1);
   expect(tracker.googleRequests.every((u) => u === `https://www.googletagmanager.com/gtm.js?id=${VERIFIED_GTM}`)).toBe(true);
 
@@ -372,6 +381,7 @@ test('returning consented, refused, withdrawn, new, bfcache, and moving-to-clear
     element.requestSubmit();
   });
   await page.waitForURL('**/thank-you/', { timeout: 10000 });
+  await showQuoteSteps(page);
 
   // Confirm content-hashed analytics chunk loaded alongside versioned site.js.
   expect(tracker.localRequests.some((r) => /^\/chunks\/analytics-[A-Z0-9]+\.js$/i.test(r))).toBe(true);
@@ -397,6 +407,7 @@ test('returning consented, refused, withdrawn, new, bfcache, and moving-to-clear
     tracker.googleRequests.length = 0;
     await page.evaluate(() => sessionStorage.removeItem('zq_p3c_dl'));
     await page.goto(`${PROD_ORIGIN}/property-clearance-adelaide/?gclid=CLEAR_GCLID_2&phone=0400111222#frag`, { waitUntil: 'load' });
+    await showQuoteSteps(page);
     await expect.poll(() => tracker.googleRequests.length).toBeGreaterThanOrEqual(1);
     expect(tracker.localRequests).toContain(manifest.assets['consent-manager.mjs'].url);
     expect(tracker.localRequests).toContain(manifest.assets['clearance-analytics.mjs'].url);
@@ -411,11 +422,13 @@ test('returning consented, refused, withdrawn, new, bfcache, and moving-to-clear
     expect(clearanceLog[setIdx][1].page_location).toBe(`${PROD_ORIGIN}/property-clearance-adelaide/`);
 
     await page.goto(`${PROD_ORIGIN}/get-clearance-quote/`, { waitUntil: 'load' });
+    await showQuoteSteps(page);
     expect(tracker.localRequests).toContain(manifest.assets['clearance-quote.mjs'].url);
   }
 
   // Scenario 5 & 9: Consent withdrawal + bfcache restoration disables further tracking cleanly.
   await page.goto(`${PROD_ORIGIN}/`, { waitUntil: 'load' });
+  await showQuoteSteps(page);
   await Promise.all([
     page.waitForNavigation({ waitUntil: 'load' }),
     page.evaluate(() => {

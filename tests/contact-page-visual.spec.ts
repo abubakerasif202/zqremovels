@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { externalRequests } from './helpers/server';
+import { showQuoteSteps } from './helpers/quote-steps';
 
 test.beforeEach(async ({ page, baseURL }) => {
   await page.route(externalRequests(baseURL), route => route.abort());
@@ -7,6 +8,7 @@ test.beforeEach(async ({ page, baseURL }) => {
 
 test('contact page matches the homepage design system and remains readable', async ({ page }, testInfo) => {
   await page.goto('/contact-us/');
+  await showQuoteSteps(page);
   await page.evaluate(async () => { await document.fonts.ready; });
 
   await expect(page.locator('h1')).toHaveCount(1);

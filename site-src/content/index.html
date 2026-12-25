@@ -190,58 +190,6 @@
     <p><span>House removals</span><span>Apartment moves</span><span>Office relocations</span><span>Interstate moves</span><span>Packing</span><span>Furniture removals</span><!-- zq:clearance-enabled --><span>House clearance</span><span>Garage and shed clear-outs</span><!-- /zq:clearance-enabled --></p>
   </div>
 
-  <section id="truck-selection" class="truck-selection" aria-labelledby="truck-selection-title">
-    <div class="container">
-      <div class="truck-section-heading"><div><p class="zqh-eyebrow">The right truck for your move</p><h2 id="truck-selection-title">A smaller move.<br />Or a bigger beginning.</h2></div><p><strong>{{rates.policyCompact}}</strong> Additional moving time is charged at the applicable rate.</p></div>
-      <fieldset class="hero-trucks">
-        <legend class="sr-only">Choose your truck</legend>
-        <div class="hero-truck-grid" role="group" aria-label="Compare truck sizes and rates" tabindex="0">
-            <label class="hero-truck-card truck-card-small">
-              <input type="radio" name="hero_truck" value="small" aria-label="Small Truck" />
-              <span class="hero-truck-surface">
-                <span class="truck-photo">
-                  <img src="/media/truck-selection/approved-artwork-768w.webp" srcset="/media/truck-selection/approved-artwork-768w.webp 768w, /media/truck-selection/approved-artwork-1440w.webp 1440w, /media/truck-selection/approved-artwork-1760w.webp 1760w" sizes="auto, (max-width: 700px) calc(200vw - clamp(80px, 20vw, 312px) - 8px), calc(min(1440px, calc(100vw - clamp(40px, 10vw, 156px))) - 38px)" width="1760" height="880" alt="Illustration of a small ZQ moving truck and movers outside apartments" loading="lazy" decoding="async" />
-                  <span class="truck-photo-headline">Apartment or small move? We've got the right truck.</span>
-                  <span class="hero-truck-check" aria-hidden="true">✓</span>
-                </span>
-                <span class="truck-card-content">
-                  <strong class="truck-card-title">Small Truck</strong>
-                  <span class="truck-card-crew">Crew confirmed with your quote</span>
-                  <span class="truck-minimum">Minimum charge {{rates.smallTruckMinimumInc}} inc GST</span>
-                  <span class="truck-price-panel"><span class="truck-price-main"><b>{{rates.smallTruckInc}}</b> <span>per 30 minutes inc GST ({{rates.smallTruckEx}} ex GST)</span></span><span class="truck-hourly">{{rates.smallTruckHourlyInc}} / HR inc GST</span></span>
-                  <span class="hero-truck-description">Perfect for apartments, smaller moves and selected furniture.</span>
-                  <span class="truck-card-cta"><strong class="truck-card-choose">Select small truck</strong><strong class="truck-card-selected">Selected</strong><span aria-hidden="true">→</span></span>
-                </span>
-              </span>
-            </label>
-            <label class="hero-truck-card truck-card-large">
-              <input type="radio" name="hero_truck" value="large" aria-label="Large Truck" />
-              <span class="hero-truck-surface">
-                <span class="truck-photo">
-                  <img src="/media/truck-selection/approved-artwork-768w.webp" srcset="/media/truck-selection/approved-artwork-768w.webp 768w, /media/truck-selection/approved-artwork-1440w.webp 1440w, /media/truck-selection/approved-artwork-1760w.webp 1760w" sizes="auto, (max-width: 700px) calc(200vw - clamp(80px, 20vw, 312px) - 8px), calc(min(1440px, calc(100vw - clamp(40px, 10vw, 156px))) - 38px)" width="1760" height="880" alt="Illustration of a large ZQ moving truck and movers unloading furniture outside a home" loading="lazy" decoding="async" />
-                  <span class="truck-photo-headline">Big house? We've got a bigger truck.</span>
-                  <span class="hero-truck-check" aria-hidden="true">✓</span>
-                </span>
-                <span class="truck-card-content">
-                  <strong class="truck-card-title">Large Truck</strong>
-                  <span class="truck-card-crew">2 movers · 3 movers available below</span>
-                  <span class="truck-minimum">Minimum charge {{rates.twoMenAndTruckMinimumInc}} inc GST (3 movers {{rates.threeMenAndTruckMinimumInc}})</span>
-                  <span class="truck-price-panel"><span class="truck-price-main"><small>From</small> <b>{{rates.twoMenAndTruckInc}}</b> <span>per 30 minutes inc GST ({{rates.twoMenAndTruckEx}} ex GST)</span></span><span class="truck-hourly">from {{rates.twoMenAndTruckHourlyInc}} / HR inc GST</span><span class="truck-hourly">3 movers &mdash; {{rates.threeMenAndTruck}}</span></span>
-                  <span class="hero-truck-description">Ideal for larger houses, family relocations and heavy furniture.</span>
-                  <span class="truck-card-cta"><strong class="truck-card-choose">Select large truck</strong><strong class="truck-card-selected">Selected</strong><span aria-hidden="true">→</span></span>
-                </span>
-              </span>
-            </label>
-        </div>
-        <div class="truck-selection-footer">
-          <label class="hero-field hero-crew"><span>Large-truck crew</span><select id="heroCrew"><option value="">Choose a crew</option><option value="large2">2 movers</option><option value="large3">3 movers</option></select></label>
-          <a class="truck-continue" href="#hero-estimator">Continue your move brief <span aria-hidden="true">↑</span></a>
-        </div>
-      </fieldset>
-      <p class="truck-disclosure">Interstate moves require a route-specific quote.</p>
-      <p class="truck-art-disclosure">Illustrative artwork supplied and approved for ZQ. Not photographs of the actual fleet or crew.</p>
-    </div>
-  </section>
 
 
   <!-- 4. Core services: six equal cards -->
@@ -370,6 +318,59 @@
   </section>
   <!-- /zq:clearance-enabled -->
 
+  <section id="truck-selection" class="truck-selection" aria-labelledby="truck-selection-title">
+    <div class="container">
+      <div class="truck-section-heading"><div><p class="zqh-eyebrow">The right truck for your move</p><h2 id="truck-selection-title">A smaller move.<br />Or a bigger beginning.</h2></div><p><strong>{{rates.policyCompact}}</strong> Additional moving time is charged at the applicable rate.</p></div>
+      <fieldset class="hero-trucks">
+        <legend class="sr-only">Choose your truck</legend>
+        <div class="hero-truck-grid" role="group" aria-label="Compare truck sizes and rates" tabindex="0">
+            <label class="hero-truck-card truck-card-small">
+              <input type="radio" name="hero_truck" value="small" aria-label="Small Truck" />
+              <span class="hero-truck-surface">
+                <span class="truck-photo">
+                  <img src="/media/truck-selection/approved-artwork-768w.webp" srcset="/media/truck-selection/approved-artwork-768w.webp 768w, /media/truck-selection/approved-artwork-1440w.webp 1440w, /media/truck-selection/approved-artwork-1760w.webp 1760w" sizes="auto, (max-width: 700px) calc(200vw - clamp(80px, 20vw, 312px) - 8px), calc(min(1440px, calc(100vw - clamp(40px, 10vw, 156px))) - 38px)" width="1760" height="880" alt="Illustration of a small ZQ moving truck and movers outside apartments" loading="lazy" decoding="async" />
+                  <span class="truck-photo-headline">Apartment or small move? We've got the right truck.</span>
+                  <span class="hero-truck-check" aria-hidden="true">✓</span>
+                </span>
+                <span class="truck-card-content">
+                  <strong class="truck-card-title">Small Truck</strong>
+                  <span class="truck-card-crew">Crew confirmed with your quote</span>
+                  <span class="truck-minimum">Minimum charge {{rates.smallTruckMinimumInc}} inc GST</span>
+                  <span class="truck-price-panel"><span class="truck-price-main"><b>{{rates.smallTruckInc}}</b> <span>per 30 minutes inc GST ({{rates.smallTruckEx}} ex GST)</span></span><span class="truck-hourly">{{rates.smallTruckHourlyInc}} / HR inc GST</span></span>
+                  <span class="hero-truck-description">Perfect for apartments, smaller moves and selected furniture.</span>
+                  <span class="truck-card-cta"><strong class="truck-card-choose">Select small truck</strong><strong class="truck-card-selected">Selected</strong><span aria-hidden="true">→</span></span>
+                </span>
+              </span>
+            </label>
+            <label class="hero-truck-card truck-card-large">
+              <input type="radio" name="hero_truck" value="large" aria-label="Large Truck" />
+              <span class="hero-truck-surface">
+                <span class="truck-photo">
+                  <img src="/media/truck-selection/approved-artwork-768w.webp" srcset="/media/truck-selection/approved-artwork-768w.webp 768w, /media/truck-selection/approved-artwork-1440w.webp 1440w, /media/truck-selection/approved-artwork-1760w.webp 1760w" sizes="auto, (max-width: 700px) calc(200vw - clamp(80px, 20vw, 312px) - 8px), calc(min(1440px, calc(100vw - clamp(40px, 10vw, 156px))) - 38px)" width="1760" height="880" alt="Illustration of a large ZQ moving truck and movers unloading furniture outside a home" loading="lazy" decoding="async" />
+                  <span class="truck-photo-headline">Big house? We've got a bigger truck.</span>
+                  <span class="hero-truck-check" aria-hidden="true">✓</span>
+                </span>
+                <span class="truck-card-content">
+                  <strong class="truck-card-title">Large Truck</strong>
+                  <span class="truck-card-crew">2 movers · 3 movers available below</span>
+                  <span class="truck-minimum">Minimum charge {{rates.twoMenAndTruckMinimumInc}} inc GST (3 movers {{rates.threeMenAndTruckMinimumInc}})</span>
+                  <span class="truck-price-panel"><span class="truck-price-main"><small>From</small> <b>{{rates.twoMenAndTruckInc}}</b> <span>per 30 minutes inc GST ({{rates.twoMenAndTruckEx}} ex GST)</span></span><span class="truck-hourly">from {{rates.twoMenAndTruckHourlyInc}} / HR inc GST</span><span class="truck-hourly">3 movers &mdash; {{rates.threeMenAndTruck}}</span></span>
+                  <span class="hero-truck-description">Ideal for larger houses, family relocations and heavy furniture.</span>
+                  <span class="truck-card-cta"><strong class="truck-card-choose">Select large truck</strong><strong class="truck-card-selected">Selected</strong><span aria-hidden="true">→</span></span>
+                </span>
+              </span>
+            </label>
+        </div>
+        <div class="truck-selection-footer">
+          <label class="hero-field hero-crew"><span>Large-truck crew</span><select id="heroCrew"><option value="">Choose a crew</option><option value="large2">2 movers</option><option value="large3">3 movers</option></select></label>
+          <a class="truck-continue" href="#hero-estimator">Continue your move brief <span aria-hidden="true">↑</span></a>
+        </div>
+      </fieldset>
+      <p class="truck-disclosure">Interstate moves require a route-specific quote.</p>
+      <p class="truck-art-disclosure">Illustrative artwork supplied and approved for ZQ. Not photographs of the actual fleet or crew.</p>
+    </div>
+  </section>
+
   <!-- 5. Why ZQ: one deliberate navy anchor -->
   <section class="zqh-section zqh-dark" id="why-zq" aria-labelledby="why-zq-title">
     <div class="container zqh-why-grid">
@@ -379,12 +380,14 @@
         <p class="zqh-lead">A good move is more than transport. It is planning access, protecting belongings and keeping you informed from pickup to placement.</p>
         <a class="zq-v2-button zq-v2-button-primary" href="/contact-us/#quote-form">Get a Free Quote <svg aria-hidden="true"><use href="#zq-i-arrow" /></svg></a>
       </div>
+      <details class="zqh-phone-fold" data-phone-fold open><summary>See why people choose ZQ</summary>
       <ul class="zqh-why-cards" tabindex="0" aria-label="Reasons to choose ZQ">
         <li><span class="zqh-icon"><svg aria-hidden="true"><use href="#zq-i-check" /></svg></span><h3>Scope-based quotes</h3><p>Pricing is reviewed against the move information you supply.</p></li>
         <li><span class="zqh-icon"><svg aria-hidden="true"><use href="#zq-i-shield" /></svg></span><h3>Ready equipment</h3><p>Blankets, straps and trolleys for careful handling.</p></li>
         <li><span class="zqh-icon"><svg aria-hidden="true"><use href="#zq-i-truck" /></svg></span><h3>Careful loading</h3><p>Items placed and secured with the journey in mind.</p></li>
         <li><span class="zqh-icon"><svg aria-hidden="true"><use href="#zq-i-map" /></svg></span><h3>Adelaide knowledge</h3><p>Local context for suburbs, routes and access planning.</p></li>
       </ul>
+      </details>
     </div>
   </section>
 
@@ -523,7 +526,102 @@
     </div>
   </section>
 
+  <section class="zqh-section zqh-soft" id="how-it-works" aria-labelledby="home-process-title">
+    <div class="container">
+      <div class="zqh-section-head">
+        <p class="zqh-eyebrow">How it works</p>
+        <h2 id="home-process-title">Five steps to move day.</h2>
+        <p class="zqh-lead">Tell us the essentials. We review the scope, confirm the plan and handle the move.</p>
+      </div>
+      <div class="zqh-journey" data-move-journey>
+        <div class="zqh-journey-track" aria-hidden="true">
+          <div class="zqh-journey-run">
+            <svg viewBox="0 0 220 100" width="110" height="50" focusable="false">
+              <rect class="zq-truck-box" x="36" y="14" width="108" height="62" rx="6" />
+              <text class="zq-truck-name" x="90" y="58" text-anchor="middle">ZQ</text>
+              <path class="zq-truck-cab" d="M148 32h30l22 24v20h-52z" />
+              <path class="zq-truck-glass" d="M154 38h22l13 15h-35z" />
+              <g class="zq-wheel"><circle cx="66" cy="78" r="14" /></g>
+              <g class="zq-wheel"><circle cx="172" cy="78" r="14" /></g>
+            </svg>
+          </div>
+        </div>
+        <button class="zqh-journey-replay" type="button" data-journey-replay hidden>Replay the truck animation</button>
+      </div>
+      <ol class="zqh-steps" tabindex="0" aria-label="Move day steps, scroll for more">
+        <li><span>01</span><h3>Request a quote</h3><p>Send the locations, date, property size, access notes and special items.</p></li>
+        <li><span>02</span><h3>Confirm your move</h3><p>We review the information and follow up where more detail is needed.</p></li>
+        <li><span>03</span><h3>Pack and protect</h3><p>Choose packing help if you need it, and tell us which items need extra care.</p></li>
+        <li><span>04</span><h3>Transport</h3><p>The team arrives with the agreed scope and carefully handles the work.</p></li>
+        <li><span>05</span><h3>Deliver</h3><p>Items are placed according to the plan so you can start getting organised.</p></li>
+      </ol>
+    </div>
+  </section>
+
   <!-- 7. Service areas: filterable suburbs with links to the local pages -->
+
+  <!-- 8. Interstate: pick a route, see one panel -->
+
+  <!-- 9. How it works -->
+
+  <!-- 10. Apartments: one large photograph with copy -->
+  <section class="zqh-section" aria-labelledby="apartment-title">
+    <details class="container zqh-extra"><summary>Planning an apartment move?</summary>
+    <div class="zqh-split">
+      <figure class="zqh-split-media">
+        <img src="/media/zq-operations-premium.webp" width="960" height="640" loading="lazy" decoding="async" alt="Removalists using trolleys to move protected furniture and labelled boxes through a commercial building" />
+      </figure>
+      <div class="zqh-split-copy">
+        <p class="zqh-eyebrow">Apartments and high-rise access</p>
+        <h2 id="apartment-title">A smoother move starts before the lift doors open.</h2>
+        <p class="zqh-lead">Share building requirements early so the move can be scoped around access, protection and the space available.</p>
+        <ul class="zqh-checks">
+          <li><svg aria-hidden="true"><use href="#zq-i-check" /></svg>Lift bookings and permitted move windows</li>
+          <li><svg aria-hidden="true"><use href="#zq-i-check" /></svg>Loading-zone access and vehicle positioning</li>
+          <li><svg aria-hidden="true"><use href="#zq-i-check" /></svg>Tight hallway, doorway and stair measurements</li>
+          <li><svg aria-hidden="true"><use href="#zq-i-check" /></svg>Parking limits and building instructions</li>
+        </ul>
+        <a class="zq-v2-button zq-v2-button-primary" href="/contact-us/#quote-form">Plan an apartment move <svg aria-hidden="true"><use href="#zq-i-arrow" /></svg></a>
+      </div>
+    </div>
+    </details>
+  </section>
+
+  <!-- 11. Reviews: no fabricated testimonials -->
+  <section class="zqh-section zqh-soft" id="reviews" aria-labelledby="reviews-title">
+    <div class="container">
+      <div class="zqh-section-head">
+        <p class="zqh-eyebrow">A clear way to book</p>
+        <h2 id="reviews-title">A place for verified words, not borrowed trust.</h2>
+        <p class="zqh-lead">There are no published customer reviews here yet. Until verified feedback is available, the booking process stays clear about what is reviewed before a move is confirmed.</p>
+      </div>
+      <div class="zq-v2-trust-cards zqh-card-row">
+        <article><span class="zqh-icon"><svg aria-hidden="true"><use href="#zq-i-map" /></svg></span><h3>Start with the route</h3><p>Share pickup and delivery suburbs, the preferred date and any timing constraints.</p></article>
+        <article><span class="zqh-icon"><svg aria-hidden="true"><use href="#zq-i-check" /></svg></span><h3>Scope the work</h3><p>Access, inventory, packing needs and special items are reviewed before confirmation.</p></article>
+        <article><span class="zqh-icon"><svg aria-hidden="true"><use href="#zq-i-message" /></svg></span><h3>Ask a direct question</h3><p>Call or send the quote form when you need to clarify access, handling or availability.</p></article>
+      </div>
+    </div>
+  </section>
+
+
+
+  <section class="zqh-section" aria-labelledby="gallery-title">
+    <div class="container">
+      <div class="zqh-section-head">
+        <p class="zqh-eyebrow">The work in motion</p>
+        <h2 id="gallery-title">Prepared for the spaces people move through.</h2>
+        <p class="zqh-lead">From suburban homes to office corridors, protection and access planning shape every move.</p>
+      </div>
+      <details class="zqh-extra"><summary>View the moving gallery</summary>
+      <div class="zqh-gallery" tabindex="0" role="region" aria-label="Scrollable photo gallery">
+        <figure><img src="/media/zq-local-premium.webp" width="1200" height="900" loading="lazy" decoding="async" alt="Two removalists carrying a sofa onto a removal truck outside an Adelaide home" /><figcaption>House moves</figcaption></figure>
+        <figure><img src="/media/zq-service-premium.webp" width="1200" height="900" loading="lazy" decoding="async" alt="Removalist wrapping a dining chair for furniture protection" /><figcaption>Furniture protection</figcaption></figure>
+        <figure><img src="/media/zq-interstate-premium.webp" width="1200" height="900" loading="lazy" decoding="async" alt="Removal truck on an open highway at sunset" /><figcaption>Interstate runs</figcaption></figure>
+      </div>
+    </details>
+    </div>
+  </section>
+
   <section id="suburbs" class="zqh-section zqh-soft" aria-labelledby="suburbs-section-title">
     <details class="container zqh-extra"><summary>Explore Adelaide service areas</summary>
       <div class="zqh-section-head">
@@ -565,7 +663,6 @@
     </details>
   </section>
 
-  <!-- 8. Interstate: pick a route, see one panel -->
   <section id="interstate" class="zqh-section" aria-labelledby="interstate-section-title">
     <details class="container zqh-extra"><summary>Compare interstate routes</summary>
       <div class="zqh-section-head">
@@ -586,95 +683,6 @@
         <!-- Rendered by JS -->
       </div>
     </details>
-  </section>
-
-  <!-- 9. How it works -->
-  <section class="zqh-section zqh-soft" id="how-it-works" aria-labelledby="home-process-title">
-    <div class="container">
-      <div class="zqh-section-head">
-        <p class="zqh-eyebrow">How it works</p>
-        <h2 id="home-process-title">Five steps to move day.</h2>
-        <p class="zqh-lead">Tell us the essentials. We review the scope, confirm the plan and handle the move.</p>
-      </div>
-      <div class="zqh-journey" data-move-journey>
-        <div class="zqh-journey-track" aria-hidden="true">
-          <div class="zqh-journey-run">
-            <svg viewBox="0 0 220 100" width="110" height="50" focusable="false">
-              <rect class="zq-truck-box" x="36" y="14" width="108" height="62" rx="6" />
-              <text class="zq-truck-name" x="90" y="58" text-anchor="middle">ZQ</text>
-              <path class="zq-truck-cab" d="M148 32h30l22 24v20h-52z" />
-              <path class="zq-truck-glass" d="M154 38h22l13 15h-35z" />
-              <g class="zq-wheel"><circle cx="66" cy="78" r="14" /></g>
-              <g class="zq-wheel"><circle cx="172" cy="78" r="14" /></g>
-            </svg>
-          </div>
-        </div>
-        <button class="zqh-journey-replay" type="button" data-journey-replay hidden>Replay the truck animation</button>
-      </div>
-      <ol class="zqh-steps" tabindex="0" aria-label="Move day steps, scroll for more">
-        <li><span>01</span><h3>Request a quote</h3><p>Send the locations, date, property size, access notes and special items.</p></li>
-        <li><span>02</span><h3>Confirm your move</h3><p>We review the information and follow up where more detail is needed.</p></li>
-        <li><span>03</span><h3>Pack and protect</h3><p>Choose packing help if you need it, and tell us which items need extra care.</p></li>
-        <li><span>04</span><h3>Transport</h3><p>The team arrives with the agreed scope and carefully handles the work.</p></li>
-        <li><span>05</span><h3>Deliver</h3><p>Items are placed according to the plan so you can start getting organised.</p></li>
-      </ol>
-    </div>
-  </section>
-
-  <!-- 10. Apartments: one large photograph with copy -->
-  <section class="zqh-section" aria-labelledby="apartment-title">
-    <details class="container zqh-extra"><summary>Planning an apartment move?</summary>
-    <div class="zqh-split">
-      <figure class="zqh-split-media">
-        <img src="/media/zq-operations-premium.webp" width="960" height="640" loading="lazy" decoding="async" alt="Removalists using trolleys to move protected furniture and labelled boxes through a commercial building" />
-      </figure>
-      <div class="zqh-split-copy">
-        <p class="zqh-eyebrow">Apartments and high-rise access</p>
-        <h2 id="apartment-title">A smoother move starts before the lift doors open.</h2>
-        <p class="zqh-lead">Share building requirements early so the move can be scoped around access, protection and the space available.</p>
-        <ul class="zqh-checks">
-          <li><svg aria-hidden="true"><use href="#zq-i-check" /></svg>Lift bookings and permitted move windows</li>
-          <li><svg aria-hidden="true"><use href="#zq-i-check" /></svg>Loading-zone access and vehicle positioning</li>
-          <li><svg aria-hidden="true"><use href="#zq-i-check" /></svg>Tight hallway, doorway and stair measurements</li>
-          <li><svg aria-hidden="true"><use href="#zq-i-check" /></svg>Parking limits and building instructions</li>
-        </ul>
-        <a class="zq-v2-button zq-v2-button-primary" href="/contact-us/#quote-form">Plan an apartment move <svg aria-hidden="true"><use href="#zq-i-arrow" /></svg></a>
-      </div>
-    </div>
-    </details>
-  </section>
-
-  <!-- 11. Reviews: no fabricated testimonials -->
-  <section class="zqh-section zqh-soft" id="reviews" aria-labelledby="reviews-title">
-    <div class="container">
-      <div class="zqh-section-head">
-        <p class="zqh-eyebrow">A clear way to book</p>
-        <h2 id="reviews-title">A place for verified words, not borrowed trust.</h2>
-        <p class="zqh-lead">There are no published customer reviews here yet. Until verified feedback is available, the booking process stays clear about what is reviewed before a move is confirmed.</p>
-      </div>
-      <div class="zq-v2-trust-cards zqh-card-row">
-        <article><span class="zqh-icon"><svg aria-hidden="true"><use href="#zq-i-map" /></svg></span><h3>Start with the route</h3><p>Share pickup and delivery suburbs, the preferred date and any timing constraints.</p></article>
-        <article><span class="zqh-icon"><svg aria-hidden="true"><use href="#zq-i-check" /></svg></span><h3>Scope the work</h3><p>Access, inventory, packing needs and special items are reviewed before confirmation.</p></article>
-        <article><span class="zqh-icon"><svg aria-hidden="true"><use href="#zq-i-message" /></svg></span><h3>Ask a direct question</h3><p>Call or send the quote form when you need to clarify access, handling or availability.</p></article>
-      </div>
-    </div>
-  </section>
-
-  <section class="zqh-section" aria-labelledby="gallery-title">
-    <div class="container">
-      <div class="zqh-section-head">
-        <p class="zqh-eyebrow">The work in motion</p>
-        <h2 id="gallery-title">Prepared for the spaces people move through.</h2>
-        <p class="zqh-lead">From suburban homes to office corridors, protection and access planning shape every move.</p>
-      </div>
-      <details class="zqh-extra"><summary>View the moving gallery</summary>
-      <div class="zqh-gallery" tabindex="0" role="region" aria-label="Scrollable photo gallery">
-        <figure><img src="/media/zq-local-premium.webp" width="1200" height="900" loading="lazy" decoding="async" alt="Two removalists carrying a sofa onto a removal truck outside an Adelaide home" /><figcaption>House moves</figcaption></figure>
-        <figure><img src="/media/zq-service-premium.webp" width="1200" height="900" loading="lazy" decoding="async" alt="Removalist wrapping a dining chair for furniture protection" /><figcaption>Furniture protection</figcaption></figure>
-        <figure><img src="/media/zq-interstate-premium.webp" width="1200" height="900" loading="lazy" decoding="async" alt="Removal truck on an open highway at sunset" /><figcaption>Interstate runs</figcaption></figure>
-      </div>
-    </details>
-    </div>
   </section>
 
   <!-- 13. FAQ -->
@@ -698,11 +706,13 @@
         <details itemscope itemtype="https://schema.org/Question"><summary itemprop="name">How much do removalists cost in Adelaide?</summary><div itemprop="acceptedAnswer" itemscope itemtype="https://schema.org/Answer"><p itemprop="text">Cost depends on the move scope, access, distance, timing and items involved. Share those details so ZQ Removals can prepare a quote for your move.</p></div></details>
         <details itemscope itemtype="https://schema.org/Question"><summary itemprop="name">How early should I book?</summary><div itemprop="acceptedAnswer" itemscope itemtype="https://schema.org/Answer"><p itemprop="text">Book as early as you can once your date is known. Scheduling depends on crew, vehicle and route availability, so confirm your preferred date through the quote process.</p></div></details>
         <details itemscope itemtype="https://schema.org/Question"><summary itemprop="name">Do you offer packing services?</summary><div itemprop="acceptedAnswer" itemscope itemtype="https://schema.org/Answer"><p itemprop="text">Yes. Tell us which rooms or items need packing or unpacking so the work, materials and timing can be included in the move scope.</p></div></details>
+        <details class="zqh-phone-fold zqh-faq-more" data-phone-fold open><summary>More questions</summary>
         <details itemscope itemtype="https://schema.org/Question"><summary itemprop="name">Can you move apartments and high-rise properties?</summary><div itemprop="acceptedAnswer" itemscope itemtype="https://schema.org/Answer"><p itemprop="text">Yes. Include lift bookings, loading-zone rules, parking, stairs, corridor access and building requirements in your enquiry.</p></div></details>
         <details itemscope itemtype="https://schema.org/Question"><summary itemprop="name">Do you disassemble and reassemble furniture?</summary><div itemprop="acceptedAnswer" itemscope itemtype="https://schema.org/Answer"><p itemprop="text">Assembly and disassembly can be included for suitable furniture when agreed as part of the move scope. Tell us what needs attention when requesting a quote.</p></div></details>
         <details itemscope itemtype="https://schema.org/Question"><summary itemprop="name">Do you handle interstate moves?</summary><div itemprop="acceptedAnswer" itemscope itemtype="https://schema.org/Answer"><p itemprop="text">Yes. ZQ Removals handles interstate moves from Adelaide, with the route, inventory, access and timing reviewed before confirmation.</p></div></details>
         <details itemscope itemtype="https://schema.org/Question"><summary itemprop="name">What happens if my moving date changes?</summary><div itemprop="acceptedAnswer" itemscope itemtype="https://schema.org/Answer"><p itemprop="text">Contact ZQ Removals as soon as the date changes. The team will review the booking against current crew, vehicle and route availability.</p></div></details>
         <details itemscope itemtype="https://schema.org/Question"><summary itemprop="name">Can I request an urgent or same-day move?</summary><div itemprop="acceptedAnswer" itemscope itemtype="https://schema.org/Answer"><p itemprop="text">Yes. Urgent and same-day requests are considered subject to crew, vehicle and route availability. Call and share the move details for review.</p></div></details>
+        </details>
       </div>
     </div>
   </section>

@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { externalRequests } from './helpers/server';
+import { showQuoteSteps } from './helpers/quote-steps';
 
 const packingPath = '/packing-services-adelaide/';
 const budgetPath = '/removalists-adelaide-prices/';
@@ -9,6 +10,7 @@ const downsizingPath = '/downsizing-services-adelaide/';
 
 async function open(page: Page, path: string, id: string) {
   await page.goto(path);
+  await showQuoteSteps(page);
   const tool = page.locator(`#${id}`);
   await tool.scrollIntoViewIfNeeded();
   const dismiss = page.getByRole('button', { name: 'Reject optional' });
@@ -46,6 +48,7 @@ test('packing estimator loads once, handles native validation, and resets its sa
   await page.emulateMedia({ reducedMotion: 'reduce' });
   expect(await tool.locator('[data-packing-results]').evaluate(node => getComputedStyle(node).animationName)).toBe('none');
   await page.reload();
+  await showQuoteSteps(page);
   await tool.scrollIntoViewIfNeeded();
   await expect(tool.locator('[name=rooms]')).toHaveValue('2');
   await tool.getByRole('button', { name: 'Reset' }).click();
@@ -95,6 +98,7 @@ test('failed module leaves advice visible and offers reload recovery', async ({ 
   await expect(tool.getByText('adjustable planning estimate', { exact: false })).toBeVisible();
   await page.unroute('**/planning/packing-*.mjs');
   await page.reload();
+  await showQuoteSteps(page);
   await tool.scrollIntoViewIfNeeded();
   await expect(tool.locator('[data-packing-form]')).toBeVisible();
 });
@@ -113,8 +117,10 @@ test('office summary stays local until explicit quote transfer', async ({ page }
   await tool.getByRole('button', { name: 'Build summary' }).click();
   await expect(tool.locator('[data-planning-brief]')).toHaveValue(/Dispatch restarts first/);
   await page.goto('/contact-us/#quote-form');
+  await showQuoteSteps(page);
   await expect(page.locator('textarea[name=message]')).toHaveValue('');
   await page.goBack();
+  await showQuoteSteps(page);
   await tool.scrollIntoViewIfNeeded();
   await expect(tool.locator('[name=restart]')).toHaveValue('Dispatch restarts first');
   await tool.locator('[data-send-brief]').click();
@@ -122,6 +128,7 @@ test('office summary stays local until explicit quote transfer', async ({ page }
   await expect(page.locator('#quote-form [data-package=small]')).toBeChecked();
   const notes = page.locator('textarea[name=message]');
   await expect(notes).toHaveValue('');
+  await showQuoteSteps(page);
   await notes.fill('Keep my existing notes.');
   await page.locator('#quote-form [name=move_scope]').selectOption('office-relocation');
   await expect(notes).toHaveValue(/Keep my existing notes\.[\s\S]*Dispatch restarts first/);
@@ -133,10 +140,13 @@ test('clearance mode gates both routes and links; enabled tools prepare rather t
   const enabled = (await request.get(clearancePath)).ok();
   if (!enabled) {
     await page.goto('/adelaide-moving-guides/');
+    await showQuoteSteps(page);
     await expect(page.locator('a[href*="#clearance-planner"], a[href*="#downsizing-planner"]')).toHaveCount(0);
     await page.goto('/apartment-removalists-adelaide/');
+    await showQuoteSteps(page);
     await expect(page.locator('.planning-context a[href$="#guide-practical-planning"]')).toBeVisible();
     await page.goto('/furniture-removalists-adelaide/');
+    await showQuoteSteps(page);
     await expect(page.locator('.planning-context a[href$="#packing-estimator"]')).toBeVisible();
     return;
   }
@@ -165,8 +175,10 @@ test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
   test('area links, packing guidance and the existing quote link still work', async ({ page }) => {
     await page.goto('/removalists-adelaide/');
+    await showQuoteSteps(page);
     await expect(page.locator('#service-area-finder a[href="/removalists-salisbury/"]')).toBeVisible();
     await page.goto(packingPath);
+    await showQuoteSteps(page);
     await expect(page.locator('#packing-estimator').getByText(/Start with a room-by-room inventory/)).toBeVisible();
     await expect(page.locator('#packing-estimator [data-packing-form]')).toBeHidden();
   });

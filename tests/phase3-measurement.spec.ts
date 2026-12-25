@@ -1,5 +1,6 @@
 import { test, expect, type Page, type Route } from '@playwright/test';
 import { mountProductionOrigin } from './helpers/server';
+import { showQuoteSteps } from './helpers/quote-steps';
 
 const WEB3FORMS = 'https://api.web3forms.com/submit';
 const PROD_ORIGIN = 'https://zqremovalsadelaide.com.au';
@@ -175,6 +176,7 @@ test('1. Initial visitor without consent makes zero Google/Ad requests and sets 
   const requests = await setupRouteCapture(page, baseURL);
   await installLayerSpy(page);
   await page.goto(`${PROD_ORIGIN}/`);
+  await showQuoteSteps(page);
   await expect(page.locator('[data-consent-banner]')).toBeVisible();
   await page.waitForTimeout(400);
 
@@ -195,6 +197,7 @@ test('2 & 4. Analytics consent granted loads GTM-N5B9KRS4 once, pushes zq_analyt
   const requests = await setupRouteCapture(page, baseURL);
   await installLayerSpy(page);
   await page.goto(`${PROD_ORIGIN}/`);
+  await showQuoteSteps(page);
   await page.getByRole('button', { name: 'Accept analytics' }).click();
   await expect.poll(() => requests.filter((u) => u.includes(`gtm.js?id=${VERIFIED_GTM}`)).length).toBe(1);
   await page.waitForTimeout(300);
@@ -224,6 +227,7 @@ test('3. Analytics consent rejected keeps all optional measurement disabled', as
   const requests = await setupRouteCapture(page, baseURL);
   await installLayerSpy(page);
   await page.goto(`${PROD_ORIGIN}/`);
+  await showQuoteSteps(page);
   await page.getByRole('button', { name: 'Reject optional' }).click();
   await page.waitForTimeout(400);
 
@@ -240,6 +244,7 @@ test('5. Returning consented visitor loads GTM-N5B9KRS4 once and keeps advertisi
   const requests = await setupRouteCapture(page, baseURL);
   await installLayerSpy(page);
   await page.goto(`${PROD_ORIGIN}/`);
+  await showQuoteSteps(page);
   await expect.poll(() => requests.filter((u) => u.includes(`gtm.js?id=${VERIFIED_GTM}`)).length).toBe(1);
   expect(requests.filter(isAdRequest)).toEqual([]);
   expect(requests.filter(isLegacyRequest)).toEqual([]);
@@ -255,6 +260,7 @@ test('6. Consent withdrawal clears analytics cookies, blocks future events, and 
   const requests = await setupRouteCapture(page, baseURL);
   await installLayerSpy(page);
   await page.goto(`${PROD_ORIGIN}/`);
+  await showQuoteSteps(page);
   await page.getByRole('button', { name: 'Accept analytics' }).click();
   await expect.poll(() => requests.filter((u) => u.includes(`gtm.js?id=${VERIFIED_GTM}`)).length).toBe(1);
   await page.evaluate(() => {
@@ -286,12 +292,14 @@ test('7 & 11 & 12 & 13. Moving enquiry accepted emits exact generate_lead once; 
   });
   await installLayerSpy(page);
   await page.goto(`${PROD_ORIGIN}/contact-us/`);
+  await showQuoteSteps(page);
   await page.getByRole('button', { name: 'Accept analytics' }).click();
   await expect.poll(() => requests.filter((u) => u.includes(`gtm.js?id=${VERIFIED_GTM}`)).length).toBe(1);
 
   const form = await fillMovingForm(page);
   await form.evaluate((el: HTMLFormElement) => el.requestSubmit());
   await page.waitForURL('**/thank-you/');
+  await showQuoteSteps(page);
   const log = await readLayerLog(page);
   const leads = log.filter((e) => e?.event === 'generate_lead');
   expect(leads).toEqual([{
@@ -307,12 +315,14 @@ test('7 & 11 & 12 & 13. Moving enquiry accepted emits exact generate_lead once; 
 
   // Refresh thank-you page: must not emit another lead.
   await page.reload();
+  await showQuoteSteps(page);
   await page.waitForTimeout(300);
   expect((await readLayerLog(page)).filter((e) => e?.event === 'generate_lead')).toHaveLength(1);
 
   // Direct thank-you visit in clean state emits zero leads.
   await clearLayerLog(page);
   await page.goto(`${PROD_ORIGIN}/thank-you/`);
+  await showQuoteSteps(page);
   await page.waitForTimeout(300);
   expect((await readLayerLog(page)).filter((e) => e?.event === 'generate_lead')).toHaveLength(0);
 });
@@ -324,6 +334,7 @@ test('8. Failed moving enquiry emits moving_quote_error and zero generate_lead',
   });
   await installLayerSpy(page);
   await page.goto(`${PROD_ORIGIN}/contact-us/`);
+  await showQuoteSteps(page);
   await page.getByRole('button', { name: 'Accept analytics' }).click();
   await page.waitForTimeout(200);
   const form = await fillMovingForm(page);
@@ -343,6 +354,7 @@ test('9, 10, 17, 18 & 19. Clearance division uses direct GA4 only, zero GTM/Ads,
 
   // Start on moving page, grant analytics, then navigate to clearance (if built in clearance mode).
   await page.goto(`${PROD_ORIGIN}/`);
+  await showQuoteSteps(page);
   await page.getByRole('button', { name: 'Accept analytics' }).click();
   await expect.poll(() => requests.filter((u) => u.includes(`gtm.js?id=${VERIFIED_GTM}`)).length).toBe(1);
 
@@ -396,6 +408,7 @@ test('9, 10, 17, 18 & 19. Clearance division uses direct GA4 only, zero GTM/Ads,
 
   // Navigate back to moving page: full navigation restores GTM-N5B9KRS4 only.
   await page.goto(`${PROD_ORIGIN}/`);
+  await showQuoteSteps(page);
   await expect.poll(() => requests.filter((u) => u.includes(`gtm.js?id=${VERIFIED_GTM}`)).length).toBe(2);
   expect(await page.evaluate(() => Boolean(window.__zqGtagLoaded))).toBe(false);
 });
@@ -438,6 +451,7 @@ test('9b & 14b & 15b. Clearance pricing/service views, phone/email clicks, and a
 
   await clearLayerLog(page);
   await page.goto(`${PROD_ORIGIN}/house-clearance-prices-adelaide/`);
+  await showQuoteSteps(page);
   await page.waitForTimeout(200);
   const pLog = await readLayerLog(page);
   expect(pLog.filter((e) => Array.isArray(e) && e[0] === 'event' && e[1] === 'pricing_view')).toHaveLength(1);
@@ -447,6 +461,7 @@ test('11b. Duplicate submission callback with identical internal UUIDv4 emits ex
   await setupRouteCapture(page, baseURL);
   await installLayerSpy(page);
   await page.goto(`${PROD_ORIGIN}/contact-us/`);
+  await showQuoteSteps(page);
   await page.getByRole('button', { name: 'Accept analytics' }).click();
   await page.waitForTimeout(200);
   const counts = await page.evaluate(async () => {
@@ -465,6 +480,7 @@ test('14c & 15c. Moving pricing_view, service_view and quote_cta_click emit once
   await setupRouteCapture(page, baseURL);
   await installLayerSpy(page);
   await page.goto(`${PROD_ORIGIN}/removalists-adelaide-prices/`);
+  await showQuoteSteps(page);
   await page.getByRole('button', { name: 'Accept analytics' }).click();
   await page.waitForTimeout(200);
   await page.evaluate(() => {
@@ -481,6 +497,7 @@ test('14c & 15c. Moving pricing_view, service_view and quote_cta_click emit once
 
   await clearLayerLog(page);
   await page.goto(`${PROD_ORIGIN}/house-removals-adelaide/`);
+  await showQuoteSteps(page);
   await page.waitForTimeout(200);
   const sLog = await readLayerLog(page);
   expect(sLog.filter((e) => e?.event === 'service_view')).toHaveLength(1);
@@ -491,6 +508,7 @@ test('22 & 26. Unknown page classification (404) and missing config fail closed'
   const requests = await setupRouteCapture(page, baseURL);
   await installLayerSpy(page);
   await page.goto(`${PROD_ORIGIN}/404.html`);
+  await showQuoteSteps(page);
   await page.waitForTimeout(300);
   expect(requests.filter(isGoogleRequest)).toEqual([]);
   expect(await page.locator('[data-consent-banner]').count()).toBe(0);
@@ -498,6 +516,7 @@ test('22 & 26. Unknown page classification (404) and missing config fail closed'
 
   // Missing measurement config on a valid moving route must fail closed without errors or requests.
   await page.goto(`${PROD_ORIGIN}/contact-us/`);
+  await showQuoteSteps(page);
   await page.getByRole('button', { name: 'Accept analytics' }).click();
   await expect.poll(() => requests.filter((u) => u.includes(`gtm.js?id=${VERIFIED_GTM}`)).length).toBe(1);
   const gtmCountBefore = requests.filter((u) => u.includes(`gtm.js?id=${VERIFIED_GTM}`)).length;
@@ -518,6 +537,7 @@ test('14, 15 & 16. Phone, email, and moving form first edit emit clean fixed-voc
   await setupRouteCapture(page, baseURL);
   await installLayerSpy(page);
   await page.goto(`${PROD_ORIGIN}/contact-us/`);
+  await showQuoteSteps(page);
   await page.getByRole('button', { name: 'Accept analytics' }).click();
   await page.waitForTimeout(200);
 
@@ -555,10 +575,12 @@ test('20. Blocked Google scripts never block customer quote submission or confir
     await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true }) });
   });
   await page.goto(`${PROD_ORIGIN}/contact-us/`);
+  await showQuoteSteps(page);
   await page.getByRole('button', { name: 'Accept analytics' }).click();
   const form = await fillMovingForm(page);
   await form.evaluate((el: HTMLFormElement) => el.requestSubmit());
   await page.waitForURL('**/thank-you/');
+  await showQuoteSteps(page);
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 });
 
@@ -567,6 +589,7 @@ test('21, 22, 23, 25 & 26. Unknown/preview hostname and missing config fail clos
   await installLayerSpy(page);
   // Load directly on loopback preview origin (not zqremovalsadelaide.com.au).
   await page.goto(`${baseURL}/`);
+  await showQuoteSteps(page);
   await page.getByRole('button', { name: 'Accept analytics' }).click();
   await page.waitForTimeout(400);
   expect(requests.filter(isGoogleRequest)).toEqual([]);
@@ -578,6 +601,7 @@ test('24. Sensitive query parameters and fragments are stripped from page_locati
   await setupRouteCapture(page, baseURL);
   await installLayerSpy(page);
   await page.goto(`${PROD_ORIGIN}/contact-us/?email=customer@example.invalid&phone=0400000000&gclid=abc123&utm_source=google#private`);
+  await showQuoteSteps(page);
   await page.getByRole('button', { name: 'Accept analytics' }).click();
   await page.waitForTimeout(200);
   const log = await readLayerLog(page);
@@ -596,6 +620,7 @@ test('27. Consent withdrawal during dirty form submission preserves form flow an
   });
   await installLayerSpy(page);
   await page.goto(`${PROD_ORIGIN}/contact-us/`);
+  await showQuoteSteps(page);
   await page.getByRole('button', { name: 'Accept analytics' }).click();
   const form = await fillMovingForm(page);
   await form.evaluate((el: HTMLFormElement) => el.requestSubmit());
@@ -609,6 +634,7 @@ test('27. Consent withdrawal during dirty form submission preserves form flow an
 
   releaseSubmit();
   await page.waitForURL('**/thank-you/');
+  await showQuoteSteps(page);
   const log = await readLayerLog(page);
   expect(log.filter((e) => e?.event === 'generate_lead')).toHaveLength(0);
 });
@@ -617,6 +643,7 @@ test('28. bfcache pageshow restoration after external revocation disables furthe
   await setupRouteCapture(page, baseURL);
   await installLayerSpy(page);
   await page.goto(`${PROD_ORIGIN}/`);
+  await showQuoteSteps(page);
   await page.getByRole('button', { name: 'Accept analytics' }).click();
   await page.waitForTimeout(200);
   await context.addCookies([{
