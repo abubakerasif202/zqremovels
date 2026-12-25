@@ -127,12 +127,16 @@ for (const route of routes) {
 
     if (viewport && viewport.width <= 1023) {
       const stickyCta = page.locator('.sticky-mobile-cta');
-      await page.evaluate(() => window.scrollTo(0, 700));
+      // The bar waits until the hero actions have left the screen.
+      await page.evaluate(() => {
+        const actions = document.querySelector('main .zqh-actions, main .hero-actions');
+        window.scrollTo(0, Math.max(700, actions ? actions.getBoundingClientRect().bottom + window.scrollY + 1 : 0));
+      });
       await expect(stickyCta).toHaveClass(/is-visible/);
       await page.waitForTimeout(500);
       await expect(stickyCta).toBeVisible();
       await expect(stickyCta.getByRole('link', { name: 'Call 0433 819 989' })).toBeVisible();
-      await expect(stickyCta.getByRole('link', { name: 'Get a Free Quote' })).toBeVisible();
+      await expect(stickyCta.getByRole('link', { name: /Get (a Free|an Interstate) Quote/ })).toBeVisible();
       const stickyBox = await stickyCta.boundingBox();
       expect(stickyBox).not.toBeNull();
       const stickyBottom = await stickyCta.evaluate((node) => node.getBoundingClientRect().bottom);

@@ -458,8 +458,8 @@ test('home makes house clearance visible early and keeps the moving quote separa
   await expect(hero.getByText('Clearance preview — online enquiries are not sent.')).toBeVisible();
   await expect(hero.getByRole('link', { name: 'Preview the clearance enquiry' })).toHaveAttribute('href', '/get-clearance-quote/');
   await expect(hero.getByRole('link', { name: 'Get a Moving Quote' })).toHaveAttribute('href', '/contact-us/#quote-form');
-  const earlySections = page.locator('main > section');
-  await expect(earlySections.nth(2)).toHaveAttribute('id', 'property-clearance');
+  // Core removal services come first; the clearance detail follows them.
+  await expect(page.locator('#services + #property-clearance')).toHaveCount(1);
   if ((page.viewportSize()?.width ?? 0) <= 1100) {
     // One phone action and the brand name; clearance links live in the menu.
     const header = page.locator('.site-header');

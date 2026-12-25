@@ -959,12 +959,17 @@ function setupStickyCta() {
   }
   const textField = 'input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]), textarea, select';
   document.addEventListener("focusin", (event) => {
-    isTyping = event.target.matches(textField);
+    if (!event.target.matches(textField)) return;
+    isTyping = true;
     syncState();
   });
+  // Leaving a field usually means a button is being pressed. Returning at once
+  // would put the bar under that press, so wait for the click to finish.
   document.addEventListener("focusout", () => {
-    isTyping = false;
-    syncState();
+    window.setTimeout(() => {
+      isTyping = Boolean(document.activeElement?.matches(textField));
+      syncState();
+    }, 400);
   });
 
   syncState();
