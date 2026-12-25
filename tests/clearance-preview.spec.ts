@@ -458,8 +458,9 @@ test('home makes house clearance visible early and keeps the moving quote separa
   await expect(fontPreload).toHaveCount(1);
   await expect(fontPreload).not.toHaveAttribute('media');
   await expect(page.locator('head link[rel="preload"][as="image"][href^="/media/premium-template-hero"]')).toHaveCount(0);
-  await expect(page.locator('head link[rel="preload"][as="image"][href="/media/home-hero-truck-480w.webp"][fetchpriority="high"]')).toHaveCount(1);
-  await expect(page.locator('head link[rel="preload"][as="image"][href="/media/home-hero-truck-860w.webp"][fetchpriority="high"]')).toHaveCount(1);
+  const preload = page.locator('head link[rel="preload"][as="image"][href="/media/home-hero-truck-860w.webp"][fetchpriority="high"]');
+  await expect(preload).toHaveCount(1);
+  await expect(preload).toHaveAttribute('imagesrcset', '/media/home-hero-truck-480w.webp 480w, /media/home-hero-truck-860w.webp 860w');
   const heroImage = hero.locator('img[src="/media/home-hero-truck-860w.webp"]');
   await expect(heroImage).toHaveAttribute('srcset', '/media/home-hero-truck-480w.webp 480w, /media/home-hero-truck-860w.webp 860w');
   await expect(heroImage).toHaveAttribute('sizes', /^\(max-width: 740px\) 92vw,/);

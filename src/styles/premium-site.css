@@ -13576,8 +13576,8 @@ body.page-home .zqh .zqh-dual-hero .zqh-actions a[data-clearance-action] {
   to { transform: translateX(100%); }
 }
 
-.zqh .zqh-journey-replay[hidden] { display: inline-block; visibility: hidden; }
-@media (prefers-reduced-motion: reduce) { .zqh .zqh-journey-replay[hidden] { display: none; } }
+.zqh .zqh-journey-replay[hidden] { display: inline-block !important; visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { .zqh .zqh-journey-replay[hidden] { display: none !important; } }
 
 /* Phone quote steps. */
 form[data-quote-form] [hidden] { display: none !important; }
