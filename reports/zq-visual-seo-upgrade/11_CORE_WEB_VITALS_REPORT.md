@@ -5,6 +5,6 @@
 | --- | --- | --- | --- | --- |
 | / | 97 | 97 | 100 | 100 |
 | /contact-us/ | 99 | 99 | 100 | 100 |
-| /removalists-adelaide/ | 96 | 97 | 100 | 100 |
+| /removalists-adelaide/ | 96 | 96 | 100 | 100 |
 
-The one-point difference is run-to-run noise. The production (clearance-enabled) render, desktop scores, field INP and best-practices were not measured.
+Differences of one point between runs are noise. The production (clearance-enabled) render, desktop scores, field INP and best-practices were not measured.
