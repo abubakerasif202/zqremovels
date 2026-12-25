@@ -46,8 +46,9 @@ test.describe('mobile sticky actions', () => {
       'Windows WebKit does not tab to links; focus visibility is checked separately.');
     for (const route of ['/property-clearance-adelaide/', '/clearance-partnerships/']) {
       await page.goto(route);
-      const actions = page.getByRole('region', { name: 'Quick actions' });
-      await expect(actions).toBeVisible();
+      // Located by id: the bar now hides while the hero buttons are on screen.
+      const actions = page.locator('#sticky-cta');
+      await expect(actions).toBeAttached();
       const tabStops = await page.locator('a[href], summary').count();
       const obscuredLinks = [];
       let inspectedLinks = 0;
@@ -437,6 +438,17 @@ test('native validation prevents an incomplete clearance submission', async ({ p
   expect(requests).toEqual([]);
 });
 
+test('a clearance hub keeps a quote action on the first screen', async ({ page }) => {
+  await page.goto('/property-clearance-adelaide/');
+  const hero = page.locator('main section .zqh-actions').first();
+  const barQuote = page.locator('#sticky-cta a[href="/get-clearance-quote/"]');
+  await expect(async () => {
+    const heroOnScreen = await hero.evaluate(node => node.getBoundingClientRect().top < window.innerHeight);
+    const isWide = (page.viewportSize()?.width ?? 0) > 1023;
+    expect(heroOnScreen || isWide || await barQuote.isVisible()).toBe(true);
+  }).toPass();
+});
+
 test('home makes house clearance visible early and keeps the moving quote separate', async ({ page }, info) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Professional Removalists & House Clearance in Adelaide');
@@ -538,7 +550,7 @@ test('all clearance routes remain usable, canonical and noindex at representativ
         await expect(referralLink).toBeVisible();
         await expect(referralLink).toHaveAttribute('href', '/get-clearance-quote/?intent=partner');
         if (info.project.name === 'chromium-375') {
-          await expect(quickActions.getByRole('link', { name: 'Referral walkthrough' }))
+          await expect(page.locator("#sticky-cta a", { hasText: "Referral walkthrough" }))
             .toHaveAttribute('href', '/get-clearance-quote/?intent=partner');
         }
       } else if (slug === 'get-clearance-quote') {

@@ -117,8 +117,65 @@ export function setupHeaderDetails(siteHeader, onMobileOpen) {
   window.addEventListener("resize", syncBreakpoint, { passive: true });
 }
 
+export function setupStickyCta() {
+  const stickyCta = document.getElementById("sticky-cta");
+  if (!stickyCta) {
+    return;
+  }
+
+  const formObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => entry.target.classList.toggle("is-near-viewport", entry.isIntersecting));
+    stickyCta.classList.toggle("is-form-near", Boolean(document.querySelector('[data-quote-form].is-near-viewport, [data-clearance-enquiry].is-near-viewport')));
+  });
+  const formSelector = "[data-quote-form], [data-clearance-enquiry]";
+  document.querySelectorAll('[data-quote-form] button[type="submit"], [data-clearance-enquiry] button[type="submit"]').forEach((submit) => {
+    const form = submit.closest(formSelector);
+    if (form) formObserver.observe(form);
+  });
+
+  // The bar duplicates the hero actions, so it waits until they have left the
+  // screen, and it steps aside while a field (and its keyboard) is in use.
+  // Only the opening section counts: later blocks reuse the same action rows.
+  const heroActions = document.querySelector("main section")?.querySelector(".zqh-actions, .hero-actions");
+  // Clearance pages have no other quote action on the first screen of a phone,
+  // so their bar shows at load and steps back once the hero buttons are in view.
+  const startsVisible = document.body.classList.contains("page-clearance");
+  let heroActionsVisible = false;
+  let isTyping = false;
+
+  const syncState = () => {
+    const isPastHero = startsVisible || window.scrollY > 500;
+    stickyCta.classList.toggle("is-visible", isPastHero && !heroActionsVisible && !isTyping);
+  };
+
+  if (heroActions) {
+    new IntersectionObserver(([entry]) => {
+      heroActionsVisible = entry.isIntersecting;
+      syncState();
+    }).observe(heroActions);
+  }
+  const textField = 'input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]), textarea, select';
+  document.addEventListener("focusin", (event) => {
+    if (!event.target.matches(textField)) return;
+    isTyping = true;
+    syncState();
+  });
+  // Leaving a field usually means a button is being pressed. Returning at once
+  // would put the bar under that press, so wait for the click to finish.
+  document.addEventListener("focusout", () => {
+    window.setTimeout(() => {
+      isTyping = Boolean(document.activeElement?.matches(textField));
+      syncState();
+    }, 400);
+  });
+
+  syncState();
+  window.addEventListener("scroll", syncState, { passive: true });
+}
+
 // Clearance loads the shared controls without loading moving forms or tracking.
 if (document.body.classList.contains("page-clearance")) {
   setupHeaderDetails(document.querySelector(".site-header"));
   setupFooterNavigation();
+  setupStickyCta();
 }

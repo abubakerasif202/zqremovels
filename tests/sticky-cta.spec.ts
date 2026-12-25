@@ -17,3 +17,9 @@ test('interstate routes ask for an interstate quote', async ({ page }) => {
   await page.goto('/adelaide-to-melbourne-removals/');
   await expect(page.locator('#sticky-cta a[href="/contact-us/#quote-form"]')).toHaveText('Get an Interstate Quote');
 });
+test('the bar stays available on a page whose hero has no action row', async ({ page }) => {
+  await page.goto('/removalists-adelaide-prices/');
+  await page.getByRole('button', { name: 'Reject optional' }).click();
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight / 2));
+  await expect(page.locator('#sticky-cta')).toBeVisible();
+});
