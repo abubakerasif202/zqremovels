@@ -55,7 +55,7 @@ test('stages five sitemap feeds with all approved public URLs and served images'
     return urls(entry, 'image:loc').map((image) => new URL(page).pathname + ' => ' + new URL(image).pathname);
   });
   expect(pairs.sort()).toEqual([...imagePairs].sort());
-  expect(imagePaths).toContain(origin + '/media/house-clearance-home-960w.webp');
+  expect(imagePaths).toContain(origin + '/media/home-hero-truck-860w.webp');
   expect(new Set(imagePaths).size).toBe(8);
   for (const url of new Set(imagePaths)) {
     expect(new URL(url).origin).toBe(origin);

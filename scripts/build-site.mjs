@@ -3181,8 +3181,8 @@ export function renderHead(page, content) {
         tags.push('<link rel="preload" as="image" href="/media/premium-template-hero-mobile.webp" type="image/webp" fetchpriority="low" media="(max-width: 760px)" />');
         tags.push('<link rel="preload" as="image" href="/media/premium-template-hero.webp" type="image/webp" fetchpriority="high" media="(min-width: 761px)" />');
       } else {
-        tags.push('<link rel="preload" as="image" href="/media/house-clearance-home-480w.webp" type="image/webp" fetchpriority="high" media="(max-width: 740px)" />');
-        tags.push('<link rel="preload" as="image" href="/media/house-clearance-home-960w.webp" type="image/webp" fetchpriority="high" media="(min-width: 741px)" />');
+        // One responsive preload, so the browser fetches the same file the image element picks.
+        tags.push('<link rel="preload" as="image" href="/media/home-hero-truck-860w.webp" imagesrcset="/media/home-hero-truck-480w.webp 480w, /media/home-hero-truck-860w.webp 860w" imagesizes="(max-width: 740px) 92vw, (max-width: 1000px) 76vw, (max-width: 1480px) 42vw, 610px" type="image/webp" fetchpriority="high" />');
       }
       tags.push(`<link rel="stylesheet" href="/${performanceStylesheetNames.home}" />`);
     } else if (page.output === adelaideHubStylesheetOutput) {
@@ -5532,6 +5532,14 @@ function renderQuotePackageOption(key, title, crew, rateKey) {
     </label>`;
 }
 
+// Move details come first: where a form has its own contact group, the truck choice sits just before it.
+function placeQuotePackageChoices(form, packageMarkup) {
+  const contactGroup = /<fieldset\b[^>]*>\s*<legend>Timing (?:&|&amp;) Contact<\/legend>/i;
+  return contactGroup.test(form)
+    ? form.replace(contactGroup, (group) => `${packageMarkup}\n${group}`)
+    : form.replace(/<form\b[^>]*>/i, (formTag) => `${formTag}${packageMarkup}`);
+}
+
 function injectQuotePackageChoices(content) {
   const packageMarkup = `
 <fieldset class="quote-package-group">
@@ -5553,7 +5561,7 @@ ${renderQuotePackageOption('large3', 'Large truck', '3 movers', 'threeMenAndTruc
     /<form\b[^>]*data-quote-form="quote"[^>]*>[\s\S]*?<\/form>/gi,
     (form) => /name="crew_package"/.test(form)
       ? form
-      : form.replace(/<form\b[^>]*>/i, (formTag) => `${formTag}${packageMarkup}`),
+      : placeQuotePackageChoices(form, packageMarkup),
   );
 }
 

@@ -11,14 +11,14 @@ const generated = new URL('../.generated/', import.meta.url);
 const childFeeds = ['sitemap-pages.xml', 'sitemap-services.xml', 'sitemap-suburbs.xml', 'sitemap-guides.xml', 'sitemap-images.xml'];
 const imageFeed = childFeeds.at(-1);
 const pricing = origin + '/house-clearance-prices-adelaide/';
-const homepageImage = '/media/house-clearance-home-960w.webp';
+const homepageImage = '/media/home-hero-truck-860w.webp';
 const history = JSON.parse(readFileSync(new URL('../../../site-src/data/sitemap-content-history.json', import.meta.url), 'utf8')).pages;
 const registry = JSON.parse(readFileSync(new URL('../../../site-src/pages.json', import.meta.url), 'utf8'));
 const sourceHomepage = readFileSync(new URL('../../../site-src/content/index.html', import.meta.url), 'utf8');
-const sourceImageTag = sourceHomepage.match(/<img\s+src="\/media\/house-clearance-home-960w\.webp"[^>]*>/)?.[0];
+const sourceImageTag = sourceHomepage.match(/<img\s+src="\/media\/home-hero-truck-860w\.webp"[^>]*>/)?.[0];
 const imageCaption = sourceImageTag?.match(/\balt="([^"]+)"/)?.[1];
 const homepageTitle = registry.find((page) => page.output === 'index.html')?.clearanceMetadata?.title;
-if (!imageCaption || !homepageTitle) throw new Error('Missing tracked clearance homepage image caption or metadata.');
+if (!imageCaption || !homepageTitle) throw new Error('Missing tracked clearance homepage hero caption or metadata.');
 
 function escapeXml(input) {
   return input.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' })[c]);
@@ -97,7 +97,7 @@ for (const [index, name] of childFeeds.entries()) {
     }
     if (canonical !== origin + '/') return '  <url>' + safeEntry + '</url>';
 
-    if (images.includes(origin + homepageImage)) throw new Error('Clearance image already in default source fixture.');
+    if (images.includes(origin + homepageImage)) throw new Error('Clearance hero image already in default source fixture.');
     imageAssets.add(homepageImage);
     const homeTitle = '<image:title>' + escapeXml(homepageTitle) + '</image:title>';
     const extra = '\n    <image:image>\n      <image:loc>' + origin + homepageImage + '</image:loc>\n      ' +

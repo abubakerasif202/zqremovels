@@ -1,6 +1,7 @@
 import { test, expect, type Page, type Route } from '@playwright/test';
 import { mountProductionOrigin } from './helpers/server';
 import axe from 'axe-core';
+import { showQuoteSteps } from './helpers/quote-steps';
 
 const WEB3FORMS = 'https://api.web3forms.com/submit';
 const PROD_ORIGIN = 'https://zqremovalsadelaide.com.au';
@@ -113,10 +114,12 @@ test('only provider-accepted Web3Forms responses emit the verified generate_lead
   });
 
   await page.goto(`${PROD_ORIGIN}/contact-us/?gclid=qa-gclid&utm_source=google`);
+  await showQuoteSteps(page);
   await acceptAnalytics(page);
   await expect(page.locator('form[data-quote-form="quote"] input[name="redirect"]')).toHaveValue('https://zqremovalsadelaide.com.au/thank-you/');
   await fillForm(page);
   await page.waitForURL('**/thank-you/');
+  await showQuoteSteps(page);
   await expect.poll(async () => (await events(page)).filter((item: any) => item.event === 'generate_lead').length).toBe(1);
 
   expect(requestCount).toBe(1);
@@ -160,6 +163,7 @@ test('native required-field validation prevents any Web3Forms request', async ({
     await route.fulfill({ json: { success: true } });
   });
   await page.goto(`${PROD_ORIGIN}/contact-us/`);
+  await showQuoteSteps(page);
   await page.locator('form[data-quote-form="quote"] button[type="submit"]').first().click();
   expect(requestCount).toBe(0);
   expect(await events(page)).toEqual([]);
@@ -168,6 +172,7 @@ test('native required-field validation prevents any Web3Forms request', async ({
 test('a rejected quote submit reports PII-free moving_quote_error with consent and nothing without it', async ({ page }) => {
   await page.route(WEB3FORMS, route => route.fulfill({ json: { success: true } }));
   await page.goto(`${PROD_ORIGIN}/contact-us/`);
+  await showQuoteSteps(page);
   const submit = page.locator('form[data-quote-form="quote"] button[type="submit"]').first();
   await submit.click();
   expect(await events(page)).toEqual([]);
@@ -201,6 +206,7 @@ for (const scenario of [
   test(`no conversion for ${scenario.name}`, async ({ page }) => {
     await mockWeb3Forms(page, { status: scenario.status, body: JSON.stringify(scenario.body) });
     await page.goto(`${PROD_ORIGIN}/contact-us/`);
+    await showQuoteSteps(page);
     await acceptAnalytics(page);
     await fillForm(page);
     await expect(page.locator('[data-form-feedback]').first()).toContainText(/rejected|unavailable|could not send|did not (?:accept|confirm)/i);
@@ -214,6 +220,7 @@ for (const scenario of [
 
 test('malformed Web3Forms responses and network failures do not count as conversions', async ({ page }) => {
   await page.goto(`${PROD_ORIGIN}/contact-us/`);
+  await showQuoteSteps(page);
   await acceptAnalytics(page);
   await page.route(WEB3FORMS, route => route.fulfill({ status: 200, contentType: 'application/json', body: '{bad json' }));
   await fillForm(page);
@@ -236,10 +243,12 @@ test('malformed Web3Forms responses and network failures do not count as convers
 test('a hung Operations copy cannot delay confirmation with optional consent denied', async ({ page }) => {
   await mockWeb3Forms(page, { body: JSON.stringify({ success: true }) });
   await page.goto(`${PROD_ORIGIN}/contact-us/`);
+  await showQuoteSteps(page);
   await page.getByRole('button', { name: 'Reject optional' }).click();
   await page.evaluate(() => sessionStorage.setItem('qa_hang', '1'));
   await fillForm(page);
   await page.waitForURL('**/thank-you/');
+  await showQuoteSteps(page);
   expect(await operationsCopies(page)).toHaveLength(1);
   expect(await events(page)).toEqual([]);
 });
@@ -252,6 +261,7 @@ test('each independent accepted submission is sent and emits its own conversion 
     await route.fulfill({ json: { success: true } });
   });
   await page.goto(`${PROD_ORIGIN}/contact-us/`);
+  await showQuoteSteps(page);
   await acceptAnalytics(page);
   const form = page.locator('form[data-quote-form="quote"]').first();
   await form.evaluate((element: HTMLFormElement) => {
@@ -278,13 +288,16 @@ test('each independent accepted submission is sent and emits its own conversion 
 
 test('direct thank-you visits never establish a lead', async ({ page }) => {
   await page.goto(`${PROD_ORIGIN}/thank-you/`);
+  await showQuoteSteps(page);
   expect(await events(page)).toEqual([]);
   await page.reload();
+  await showQuoteSteps(page);
   expect(await events(page)).toEqual([]);
 });
 
 test('consent defaults remain denied and GTM-N5B9KRS4 loads only after analytics acceptance while advertising stays denied', async ({ page }) => {
   await page.goto(`${PROD_ORIGIN}/contact-us/`);
+  await showQuoteSteps(page);
   expect(await page.locator('script[src*="googletagmanager.com/gtm.js"]').count()).toBe(0);
   expect(await events(page)).toEqual([]);
   const consent = await page.evaluate(() => Array.from(window.dataLayer![0] as any));
@@ -299,6 +312,7 @@ test('consent defaults remain denied and GTM-N5B9KRS4 loads only after analytics
 
 test('consent choices are keyboard reachable and pass serious/critical axe checks', async ({ page }) => {
   await page.goto(`${PROD_ORIGIN}/contact-us/`);
+  await showQuoteSteps(page);
   await expect(page.getByRole('region', { name: 'Privacy preferences' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Accept analytics' })).toBeFocused();
   await page.keyboard.press('Tab');
@@ -314,6 +328,7 @@ test('consent choices are keyboard reachable and pass serious/critical axe check
 
 test('one GTM loader, consent defaults, delegated phone/email clicks and no whatsapp_click', async ({ page }) => {
   await page.goto(`${PROD_ORIGIN}/contact-us/`);
+  await showQuoteSteps(page);
   expect(await page.locator('script[src*="googletagmanager.com/gtm.js"]').count()).toBe(0);
   expect(await page.locator('script[src*="gtag/js?id=AW-"]').count()).toBe(0);
   expect(await events(page)).toHaveLength(0);
@@ -350,6 +365,7 @@ test('one GTM loader, consent defaults, delegated phone/email clicks and no what
 
 test('consent choices persist, keep advertising denied, and can be revoked safely', async ({ page }) => {
   await page.goto(`${PROD_ORIGIN}/contact-us/`);
+  await showQuoteSteps(page);
   await page.getByRole('button', { name: 'Set preferences' }).click();
   await page.locator('[data-consent-analytics]').check();
   await page.getByRole('button', { name: 'Save preferences' }).click();
@@ -359,6 +375,7 @@ test('consent choices persist, keep advertising denied, and can be revoked safel
   }]);
   expect(await page.locator(`script[src*="googletagmanager.com/gtm.js?id=${VERIFIED_GTM}"]`).count()).toBe(1);
   await page.reload();
+  await showQuoteSteps(page);
   await expect(page.locator('[data-consent-banner]')).toBeHidden();
   expect(await page.evaluate(() => (window as any).__zqConsentChoice?.analytics)).toBe(true);
   await expect(page.getByRole('button', { name: 'Privacy choices' })).toBeVisible();
@@ -379,10 +396,12 @@ test('consent choices persist, keep advertising denied, and can be revoked safel
 
 test('reject optional keeps all tag loaders blocked and stores the choice', async ({ page }) => {
   await page.goto(`${PROD_ORIGIN}/contact-us/`);
+  await showQuoteSteps(page);
   await page.getByRole('button', { name: 'Reject optional' }).click();
   expect(await page.locator('script[src*="googletagmanager.com/gtm.js"]').count()).toBe(0);
   expect(await page.locator('script[src*="connect.facebook.net"]').count()).toBe(0);
   await page.reload();
+  await showQuoteSteps(page);
   await expect(page.locator('[data-consent-banner]')).toBeHidden();
   expect(await page.evaluate(() => (window as any).__zqConsentChoice?.analytics)).toBe(false);
   expect(await page.evaluate(() => (window as any).__zqConsentChoice?.advertising)).toBe(false);
@@ -390,6 +409,7 @@ test('reject optional keeps all tag loaders blocked and stores the choice', asyn
 
 test('consent updates reach Google tags as gtag commands on accept and on revoke', async ({ page }) => {
   await page.goto(`${PROD_ORIGIN}/contact-us/`);
+  await showQuoteSteps(page);
   const lastUpdate = () => page.evaluate(() => {
     const entry: any = window.dataLayer!.filter((item: any) => item?.[0] === 'consent' && item?.[1] === 'update').at(-1);
     return { shape: Object.prototype.toString.call(entry), state: entry?.[2] };
@@ -425,9 +445,11 @@ for (const scenario of [
       if (!leftAt && request.isNavigationRequest() && new URL(request.url()).pathname === '/thank-you/') leftAt = Date.now();
     });
     await page.goto(`${PROD_ORIGIN}/contact-us/`);
+    await showQuoteSteps(page);
     await page.getByRole('button', { name: scenario.choice }).click();
     await fillForm(page);
     await page.waitForURL('**/thank-you/');
+    await showQuoteSteps(page);
     expect(leftAt - confirmedAt).toBeGreaterThanOrEqual(scenario.min);
     expect(leftAt - confirmedAt).toBeLessThan(scenario.max);
   });
@@ -435,6 +457,7 @@ for (const scenario of [
 
 test('revoking consent removes Google Analytics and Ads cookies', async ({ page, context }) => {
   await page.goto(`${PROD_ORIGIN}/contact-us/`);
+  await showQuoteSteps(page);
   await acceptAnalytics(page);
   await page.evaluate(() => {
     for (const name of ['_ga', '_ga_FIXTURE', '_gid', '_gcl_au', '_gcl_aw', 'unrelated_cookie']) document.cookie = `${name}=1; Path=/`;
@@ -457,11 +480,13 @@ test('a second click after a confirmed submission sends no second enquiry or con
   let requestCount = 0;
   await page.route(WEB3FORMS, async route => { requestCount++; await route.fulfill({ json: { success: true } }); });
   await page.goto(`${PROD_ORIGIN}/contact-us/`);
+  await showQuoteSteps(page);
   await acceptAnalytics(page);
   await fillForm(page);
   await expect(page.locator('[data-form-feedback]').first()).toContainText('Request received');
   await page.locator('form[data-quote-form="quote"]').first().evaluate((form: HTMLFormElement) => form.requestSubmit());
   await page.waitForURL('**/thank-you/');
+  await showQuoteSteps(page);
   expect(requestCount).toBe(1);
   expect((await events(page)).filter((item: any) => item.event === 'generate_lead')).toHaveLength(1);
 });
@@ -471,6 +496,7 @@ test('the confirmed-submission window ends after 2 seconds', async ({ page }) =>
   await page.route(WEB3FORMS, async route => { requestCount++; await route.fulfill({ json: { success: true } }); });
   await page.route('**/thank-you/', route => route.fulfill({ status: 204 }));
   await page.goto(`${PROD_ORIGIN}/contact-us/`);
+  await showQuoteSteps(page);
   await page.getByRole('button', { name: 'Reject optional' }).click();
   await fillForm(page);
   await expect.poll(() => requestCount).toBe(1);

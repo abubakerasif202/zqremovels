@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import axe from 'axe-core';
 import { externalRequests } from './helpers/server';
+import { showQuoteSteps } from './helpers/quote-steps';
 
 const route = '/adelaide-moving-guides/moving-house-checklist-adelaide/';
 const storageKey = 'zq-moving-checklist-v1';
@@ -13,6 +14,7 @@ test.beforeEach(async ({ page, baseURL }) => {
 
 test('progress is keyboard operable, persists locally, and resets independently of the quote draft', async ({ page }) => {
   await page.goto(route);
+  await showQuoteSteps(page);
   await page.getByRole('button', { name: 'Reject optional' }).click();
   await page.evaluate(draft => sessionStorage.setItem(draft, JSON.stringify({ scope: 'local' })), draftKey);
   const checklist = page.getByRole('region', { name: 'Practical checklist' });
@@ -27,6 +29,7 @@ test('progress is keyboard operable, persists locally, and resets independently 
   expect(await page.evaluate(key => localStorage.getItem(key), storageKey)).toBe('["4-weeks-book-and-declutter"]');
 
   await page.reload();
+  await showQuoteSteps(page);
   await expect(step).toBeChecked();
   await expect(progress).toHaveText('1 of 6 steps complete');
   await checklist.getByRole('button', { name: 'Reset checklist' }).click();
@@ -59,6 +62,7 @@ test('progress remains usable when saving the checklist is blocked', async ({ pa
     };
   }, [storageKey, dateKey]);
   await page.goto(route);
+  await showQuoteSteps(page);
   await page.getByRole('button', { name: 'Reject optional' }).click();
   const checklist = page.getByRole('region', { name: 'Practical checklist' });
   await checklist.getByRole('checkbox', { name: 'Mark complete: Essentials box' }).check();
@@ -76,6 +80,7 @@ test('the private date computes calendar milestones and prints a reduced-motion 
     window.print = () => { document.documentElement.dataset.printOpened = 'true'; };
   });
   await page.goto(route);
+  await showQuoteSteps(page);
   await page.getByRole('button', { name: 'Reject optional' }).click();
   const checklist = page.getByRole('region', { name: 'Practical checklist' });
   const movingDate = checklist.getByLabel('Moving date');
@@ -94,6 +99,7 @@ test('the private date computes calendar milestones and prints a reduced-motion 
     getComputedStyle(card).transitionDuration.split(',').every(duration => Number.parseFloat(duration) < 0.001),
   )).toBe(true);
   await page.reload();
+  await showQuoteSteps(page);
   await expect(movingDate).toHaveValue('2028-03-01');
   await expect(essentials.getByRole('checkbox')).toBeChecked();
 
@@ -116,12 +122,14 @@ test('the private date computes calendar milestones and prints a reduced-motion 
 
 test('malformed saved progress and a non-existent calendar date can be replaced', async ({ page }) => {
   await page.goto(route);
+  await showQuoteSteps(page);
   await page.getByRole('button', { name: 'Reject optional' }).click();
   await page.evaluate(([progress, date]) => {
     localStorage.setItem(progress, '{broken');
     localStorage.setItem(date, '2027-02-29');
   }, [storageKey, dateKey]);
   await page.reload();
+  await showQuoteSteps(page);
 
   const checklist = page.getByRole('region', { name: 'Practical checklist' });
   const movingDate = checklist.getByLabel('Moving date');
@@ -138,6 +146,7 @@ test.describe('without JavaScript', () => {
 
   test('the existing checklist and quote path remain visible without inert controls', async ({ page }) => {
     await page.goto(route);
+    await showQuoteSteps(page);
     const checklist = page.getByRole('region', { name: 'Practical checklist' });
     await expect(checklist.getByRole('heading', { name: '4+ weeks: book and declutter' })).toBeVisible();
     await expect(checklist.getByRole('heading', { name: 'After the move' })).toBeVisible();
@@ -151,5 +160,6 @@ test.describe('without JavaScript', () => {
 
 test('the checklist enhancement is absent from nearby guides', async ({ page }) => {
   await page.goto('/adelaide-moving-guides/apartment-moving-tips-adelaide/');
+  await showQuoteSteps(page);
   await expect(page.locator('[data-moving-checklist]')).toHaveCount(0);
 });

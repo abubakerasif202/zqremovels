@@ -1,6 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { externalRequests } from './helpers/server';
 import { loadPublishedPackages, type PackageKey } from './helpers/pricing';
+import { showQuoteSteps } from './helpers/quote-steps';
 
 // Cross-engine behaviour checks (Chromium, Firefox and Playwright's WebKit build). Playwright WebKit is a
 // desktop WebKit engine build: it is NOT a real iPhone or Safari device, so passing here says nothing about
@@ -33,6 +34,7 @@ const viewportWidth = (page: Page) => page.viewportSize()!.width;
 
 test('mobile navigation opens, traps focus and closes with Escape', async ({ page }) => {
   await page.goto('/');
+  await showQuoteSteps(page);
   await rejectOptional(page);
   const trigger = page.locator('.mobile-menu-trigger');
   const panel = page.locator('#mobile-nav-panel');
@@ -56,6 +58,7 @@ test('mobile navigation opens, traps focus and closes with Escape', async ({ pag
 test('mobile navigation responds to a touch tap', async ({ page, hasTouch }) => {
   test.skip(!hasTouch || viewportWidth(page) > MOBILE_NAV_MAX_WIDTH, 'Touch input is only enabled on touch projects at mobile widths.');
   await page.goto('/');
+  await showQuoteSteps(page);
   await rejectOptional(page);
   const trigger = page.locator('.mobile-menu-trigger');
   await trigger.tap();
@@ -66,6 +69,7 @@ test('mobile navigation responds to a touch tap', async ({ page, hasTouch }) => 
 
 test('hero tabs, truck and crew choices show the published package prices', async ({ page }) => {
   await page.goto('/');
+  await showQuoteSteps(page);
   await rejectOptional(page);
   const price = page.locator('#heroEstPrice');
   const small = page.locator('input[name="hero_truck"][value="small"]');
@@ -96,6 +100,7 @@ test('hero tabs, truck and crew choices show the published package prices', asyn
 
 test('the small truck is unavailable for office and interstate scopes', async ({ page }) => {
   await page.goto('/');
+  await showQuoteSteps(page);
   await rejectOptional(page);
   const small = page.locator('input[name="hero_truck"][value="small"]');
   await expect(small).toBeEnabled();
@@ -109,6 +114,7 @@ test('the small truck is unavailable for office and interstate scopes', async ({
 
 test('the native crew select changes value, fires change and survives keyboard selection', async ({ page }) => {
   await page.goto('/');
+  await showQuoteSteps(page);
   await rejectOptional(page);
   const crew = page.locator('#heroCrew');
   await crew.evaluate(element => {
@@ -132,6 +138,7 @@ test('the native crew select changes value, fires change and survives keyboard s
 
 test('consent choices accept, reject and work by keyboard', async ({ page, context }) => {
   await page.goto('/');
+  await showQuoteSteps(page);
   const accept = page.getByRole('button', { name: /^Accept (analytics|all)$/ });
   const reject = page.getByRole('button', { name: 'Reject optional' });
   await expect(accept).toBeVisible();
@@ -142,17 +149,20 @@ test('consent choices accept, reject and work by keyboard', async ({ page, conte
   await expect(reject).toBeHidden();
   expect((await context.cookies()).find(cookie => cookie.name === 'zq_consent_v1')).toMatchObject({ secure: true });
   await page.reload();
+  await showQuoteSteps(page);
   await expect(reject).toBeHidden();
   await page.locator('[data-consent-manage]').first().click();
   await expect(accept).toBeVisible();
   await accept.click();
   await expect(accept).toBeHidden();
   await page.reload();
+  await showQuoteSteps(page);
   await expect(accept).toBeHidden();
 });
 
 test('the sticky call-to-action appears on mobile widths and not on desktop', async ({ page }) => {
   await page.goto('/');
+  await showQuoteSteps(page);
   await rejectOptional(page);
   const sticky = page.locator('.sticky-mobile-cta');
   await page.evaluate(() => window.scrollTo(0, Math.min(1200, document.documentElement.scrollHeight)));
@@ -173,6 +183,7 @@ test('reduced motion removes running animations and transitions from key element
   try {
     await page.route(externalRequests(baseURL), route => route.abort());
     await page.goto(baseURL + '/');
+    await showQuoteSteps(page);
     await page.getByRole('button', { name: 'Reject optional' }).click();
     expect(await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches)).toBe(true);
     await page.locator('#truck-selection').scrollIntoViewIfNeeded();
@@ -190,6 +201,7 @@ test('reduced motion removes running animations and transitions from key element
 
 test('keyboard tab order reaches the quote form submit button', async ({ page }) => {
   await page.goto('/contact-us/');
+  await showQuoteSteps(page);
   await rejectOptional(page);
   const form = page.locator('#quote-form');
   await form.scrollIntoViewIfNeeded();
@@ -206,6 +218,7 @@ for (const scheme of ['light', 'dark'] as const) {
   test(`hero select text keeps WCAG AA contrast in the ${scheme} colour scheme`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: scheme });
     await page.goto('/');
+    await showQuoteSteps(page);
     await rejectOptional(page);
     const ratio = await page.locator('#heroCrew').evaluate((select: HTMLSelectElement) => {
       const parse = (value: string) => value.match(/[\d.]+/g)!.map(Number);
@@ -229,6 +242,7 @@ test('the quote form submits to the mocked endpoint only and shows the mocked re
   const requests: string[] = [];
   page.on('request', request => { if (/web3forms/.test(request.url())) requests.push(request.url()); });
   await page.goto('/contact-us/');
+  await showQuoteSteps(page);
   await rejectOptional(page);
   const form = page.locator('#quote-form');
   await form.locator('input[data-package="recommend"]').check();

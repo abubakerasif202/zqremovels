@@ -1,4 +1,4 @@
-import { setupFooterNavigation, setupHeaderDetails } from "./site-navigation.mjs";
+import { setupFooterNavigation, setupHeaderDetails, setupStickyCta } from "./site-navigation.mjs";
 import { calculateMovingEstimate, calculatorEstimate, callOutHours, formatMoney, incExPhrase, minimumBookingHours, priceLines } from "./site-src/data/pricing-math.mjs";
 import { clearDraft, contactSizeIndex, contactValues, packageReview, readDraft, recommendPackage, reviewToken, writeDraft } from "./site-src/data/move-draft.mjs";
 import { consumeBrief, pendingBrief, readBrowserStorage } from "./site-src/resources/brief-transfer.mjs";
@@ -926,27 +926,102 @@ function setupAnimatedCounters() {
   counters.forEach((counter) => observer.observe(counter));
 }
 
-function setupStickyCta() {
-  const stickyCta = document.getElementById("sticky-cta");
-  if (!stickyCta) {
-    return;
+// Long optional blocks start closed on phones. They stay open without JavaScript.
+function setupPhoneFolds() {
+  if (!window.matchMedia("(max-width: 640px)").matches) return;
+  const folds = Array.from(document.querySelectorAll("details[data-phone-fold]"));
+  let hasEstimate = false;
+  try {
+    hasEstimate = Boolean(readBrowserStorage("sessionStorage")?.getItem("zq-calculator-v2"));
+  } catch {
+    // Blocked storage only means there is no earlier estimate to show.
   }
-
-  const formObserver = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => entry.target.classList.toggle("is-near-viewport", entry.isIntersecting));
-    stickyCta.classList.toggle("is-form-near", Boolean(document.querySelector('[data-quote-form].is-near-viewport')));
-  });
-  document.querySelectorAll('[data-quote-form] button[type="submit"]').forEach((submit) => {
-    const form = submit.closest("[data-quote-form]");
-    if (form) formObserver.observe(form);
-  });
-
-  const syncState = () => {
-    stickyCta.classList.toggle("is-visible", window.scrollY > 500);
+  // A link to the block, or to anything inside it, arrives with it open.
+  const isTargeted = (fold) => {
+    const target = document.getElementById(window.location.hash.slice(1));
+    return Boolean(target && (target.contains(fold) || fold.contains(target)));
   };
+  folds.forEach((fold) => {
+    fold.open = isTargeted(fold) || (hasEstimate && Boolean(fold.closest("#calculator")));
+  });
+  window.addEventListener("hashchange", () => {
+    folds.filter(isTargeted).forEach((fold) => { fold.open = true; });
+  });
+}
 
-  syncState();
-  window.addEventListener("scroll", syncState, { passive: true });
+// Phones fill the quote form in three steps. Groups only ever get revealed, so without
+// JavaScript, and on wider screens, it stays one form.
+function setupQuoteSteps() {
+  if (!window.matchMedia("(max-width: 640px)").matches) return;
+  document.querySelectorAll('form[data-quote-form="quote"]').forEach((form) => {
+    const truck = form.querySelector(".quote-package-group");
+    const contact = truck?.nextElementSibling;
+    if (!contact?.matches("fieldset")) return;
+    const later = [[truck], [contact, form.querySelector(".quote-form-message"), form.querySelector(".quote-form-footer")].filter(Boolean)];
+    let shown = 0;
+    const next = document.createElement("button");
+    next.type = "button";
+    next.className = "quote-step-next button";
+
+    const fieldsBefore = (element) => Array.from(form.querySelectorAll("input, select, textarea"))
+      .filter((field) => field.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING);
+    const place = () => {
+      if (shown === later.length) {
+        next.remove();
+        return;
+      }
+      next.textContent = shown ? "Continue to your contact details" : "Continue to truck choice";
+      later[shown][0].before(next);
+    };
+    const reveal = () => {
+      later[shown].forEach((element) => { element.hidden = false; });
+      shown += 1;
+      place();
+    };
+
+    later.flat().forEach((element) => { element.hidden = true; });
+    place();
+    next.addEventListener("click", () => {
+      const invalid = fieldsBefore(next).find((field) => !field.checkValidity());
+      if (invalid) {
+        invalid.reportValidity();
+        return;
+      }
+      const opened = later[shown];
+      reveal();
+      opened[0].querySelector("input, select, textarea")?.focus({ preventScroll: true });
+      opened[0].scrollIntoView({ block: "start" });
+    });
+    // Enter would submit past the hidden steps, so it behaves like Continue until all are open.
+    form.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter" || shown === later.length || !event.target.matches("input, select")) return;
+      event.preventDefault();
+      next.click();
+    });
+    form.addEventListener("zq:show-quote-steps", () => {
+      while (shown < later.length) reveal();
+    });
+  });
+}
+
+// The truck drives across once when the steps come into view. It can be replayed.
+function setupMoveJourney() {
+  const journey = document.querySelector("[data-move-journey]");
+  if (!journey || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const replay = journey.querySelector("[data-journey-replay]");
+  const play = () => {
+    journey.classList.remove("is-playing");
+    void journey.offsetWidth;
+    journey.classList.add("is-playing");
+  };
+  replay.addEventListener("click", play);
+  const observer = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    observer.disconnect();
+    replay.hidden = false;
+    play();
+  }, { threshold: 1 });
+  observer.observe(journey);
 }
 
 let serviceAreaMapsPromise;
@@ -1270,7 +1345,8 @@ function setupQuoteDraft() {
   banner.id = "attachedInventoryBanner";
   banner.hidden = true;
   banner.innerHTML = '<span id="attachedInventoryText"></span> <button type="button" class="attached-inventory-remove" aria-label="Remove attached inventory list">Remove</button>';
-  packageGroup.before(banner);
+  // Attached inventory is announced at the top, not beside the truck choice further down.
+  (form.querySelector(".quote-form-groups") || packageGroup).before(banner);
 
   const progress = document.createElement("div");
   progress.className = "quote-progress";
@@ -1489,7 +1565,7 @@ function setupQuoteDraft() {
   window.addEventListener("pageshow", flushTransferAnalytics);
 
   // Arriving at the anchor puts the keyboard at the start of the form without moving the page again.
-  // The form itself takes focus: its first control is a radio, which an arrow key would select.
+  // The form itself takes focus, so no field is changed by the first arrow key.
   const focusFirst = () => {
     if (location.hash !== "#quote-form") return;
     const active = document.activeElement;
@@ -2085,6 +2161,9 @@ scheduleAnalyticsInit();
 setQuoteDateMinimum();
 setupHeaderDetails(siteHeader, trackMobileMenuOpen);
 setupFooterNavigation();
+setupPhoneFolds();
+setupQuoteSteps();
+setupMoveJourney();
 setupFormState();
 setupQuoteFormStepAccessibility();
 syncQuoteFormHiddenFields();

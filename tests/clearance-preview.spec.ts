@@ -46,8 +46,9 @@ test.describe('mobile sticky actions', () => {
       'Windows WebKit does not tab to links; focus visibility is checked separately.');
     for (const route of ['/property-clearance-adelaide/', '/clearance-partnerships/']) {
       await page.goto(route);
-      const actions = page.getByRole('region', { name: 'Quick actions' });
-      await expect(actions).toBeVisible();
+      // Located by id: the bar now hides while the hero buttons are on screen.
+      const actions = page.locator('#sticky-cta');
+      await expect(actions).toBeAttached();
       const tabStops = await page.locator('a[href], summary').count();
       const obscuredLinks = [];
       let inspectedLinks = 0;
@@ -437,6 +438,17 @@ test('native validation prevents an incomplete clearance submission', async ({ p
   expect(requests).toEqual([]);
 });
 
+test('a clearance hub keeps a quote action on the first screen', async ({ page }) => {
+  await page.goto('/property-clearance-adelaide/');
+  const hero = page.locator('main section .zqh-actions').first();
+  const barQuote = page.locator('#sticky-cta a[href="/get-clearance-quote/"]');
+  await expect(async () => {
+    const heroOnScreen = await hero.evaluate(node => node.getBoundingClientRect().top < window.innerHeight);
+    const isWide = (page.viewportSize()?.width ?? 0) > 1023;
+    expect(heroOnScreen || isWide || await barQuote.isVisible()).toBe(true);
+  }).toPass();
+});
+
 test('home makes house clearance visible early and keeps the moving quote separate', async ({ page }, info) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Professional Removalists & House Clearance in Adelaide');
@@ -446,30 +458,36 @@ test('home makes house clearance visible early and keeps the moving quote separa
   await expect(fontPreload).toHaveCount(1);
   await expect(fontPreload).not.toHaveAttribute('media');
   await expect(page.locator('head link[rel="preload"][as="image"][href^="/media/premium-template-hero"]')).toHaveCount(0);
-  await expect(page.locator('head link[rel="preload"][as="image"][href="/media/house-clearance-home-480w.webp"][fetchpriority="high"]')).toHaveCount(1);
-  await expect(page.locator('head link[rel="preload"][as="image"][href="/media/house-clearance-home-960w.webp"][fetchpriority="high"]')).toHaveCount(1);
-  const heroImage = hero.locator('img[src="/media/house-clearance-home-960w.webp"]');
-  await expect(heroImage).toHaveAttribute('srcset', '/media/house-clearance-home-480w.webp 480w, /media/house-clearance-home-960w.webp 960w');
+  const preload = page.locator('head link[rel="preload"][as="image"][href="/media/home-hero-truck-860w.webp"][fetchpriority="high"]');
+  await expect(preload).toHaveCount(1);
+  await expect(preload).toHaveAttribute('imagesrcset', '/media/home-hero-truck-480w.webp 480w, /media/home-hero-truck-860w.webp 860w');
+  const heroImage = hero.locator('img[src="/media/home-hero-truck-860w.webp"]');
+  await expect(heroImage).toHaveAttribute('srcset', '/media/home-hero-truck-480w.webp 480w, /media/home-hero-truck-860w.webp 860w');
   await expect(heroImage).toHaveAttribute('sizes', /^\(max-width: 740px\) 92vw,/);
-  await expect(heroImage).toHaveAttribute('width', '960');
-  await expect(heroImage).toHaveAttribute('height', '640');
+  await expect(heroImage).toHaveAttribute('width', '860');
+  await expect(heroImage).toHaveAttribute('height', '574');
   await expect(heroImage).toHaveAttribute('loading', 'eager');
   await expect(heroImage).toHaveAttribute('fetchpriority', 'high');
   await expect(hero.getByText('Clearance preview — online enquiries are not sent.')).toBeVisible();
   await expect(hero.getByRole('link', { name: 'Preview the clearance enquiry' })).toHaveAttribute('href', '/get-clearance-quote/');
   await expect(hero.getByRole('link', { name: 'Get a Moving Quote' })).toHaveAttribute('href', '/contact-us/#quote-form');
-  const earlySections = page.locator('main > section');
-  await expect(earlySections.nth(2)).toHaveAttribute('id', 'property-clearance');
+  // Core removal services come first; the clearance detail follows them.
+  await expect(page.locator('#services + #property-clearance')).toHaveCount(1);
   if ((page.viewportSize()?.width ?? 0) <= 1100) {
-    const shortcuts = page.getByRole('navigation', { name: 'House clearance shortcuts' });
-    await expect(shortcuts.getByRole('link', { name: 'House Clearance', exact: true })).toBeVisible();
-    await expect(shortcuts.locator('a[href="/get-clearance-quote/"]')).toBeVisible();
+    // One phone action and the brand name; clearance links live in the menu.
+    const header = page.locator('.site-header');
+    await expect(header.locator('a.header-call-compact')).toHaveAttribute('href', 'tel:+61433819989');
+    await expect(header.locator('.brand-copy strong')).toBeVisible();
+    expect((await header.boundingBox())!.height).toBeLessThanOrEqual(76);
   }
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex,nofollow');
   const section = page.locator('#property-clearance');
   await expect(section.getByRole('heading', { level: 2 })).toHaveText(/Need a property cleared\?/);
   await expect(section.getByText(/hourly-rate quotation/)).toHaveCount(0);
   await expect(section.locator('a[data-lead-event]')).toHaveCount(0);
+  // The category cards fold on phones; open them as a visitor would.
+  const fold = section.locator('[data-phone-fold] > summary');
+  if (await fold.isVisible()) await fold.click();
   await expect(section.getByRole('heading', { level: 3 })).toHaveCount(6);
   await expect(section.getByRole('link', { name: 'Preview the clearance enquiry' })).toHaveAttribute('href', '/get-clearance-quote/');
   const nav = await openClearanceNavigation(page);
@@ -536,7 +554,7 @@ test('all clearance routes remain usable, canonical and noindex at representativ
         await expect(referralLink).toBeVisible();
         await expect(referralLink).toHaveAttribute('href', '/get-clearance-quote/?intent=partner');
         if (info.project.name === 'chromium-375') {
-          await expect(quickActions.getByRole('link', { name: 'Referral walkthrough' }))
+          await expect(page.locator("#sticky-cta a", { hasText: "Referral walkthrough" }))
             .toHaveAttribute('href', '/get-clearance-quote/?intent=partner');
         }
       } else if (slug === 'get-clearance-quote') {

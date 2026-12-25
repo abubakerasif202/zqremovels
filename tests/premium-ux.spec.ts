@@ -1,4 +1,12 @@
 import { expect, test } from '@playwright/test';
+import { showQuoteSteps } from './helpers/quote-steps';
+
+// The calculator folds on phones; open it the way a visitor would.
+async function openCalculator(page: import('@playwright/test').Page) {
+  const fold = page.locator('#calculator [data-phone-fold] > summary');
+  if (await fold.isVisible() && await page.locator('#calculator [data-phone-fold]').getAttribute('open') === null) await fold.click();
+}
+
 
 const movingTemplates = [
   '/',
@@ -67,6 +75,7 @@ for (const width of [320, 360, 375, 390, 414, 768, 820, 1024, 1150, 1280, 1440, 
 test('mobile navigation traps keyboard focus, restores it and unlocks on resize', async ({ page, browserName }) => {
   await page.setViewportSize({ width: 390, height: 740 });
   await page.goto('/');
+  await showQuoteSteps(page);
   const trigger = page.locator('.mobile-menu-trigger');
   const panel = page.locator('#mobile-nav-panel');
   await trigger.focus();
@@ -105,6 +114,7 @@ test('mobile navigation traps keyboard focus, restores it and unlocks on resize'
 test('privacy choices can be reopened and the mobile quote submit stays tappable', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 740 });
   await page.goto('/contact-us/');
+  await showQuoteSteps(page);
   await page.getByRole('button', { name: 'Reject optional' }).click();
   const submit = page.locator('#quote-form button[type=submit]');
   await submit.scrollIntoViewIfNeeded();
@@ -121,9 +131,11 @@ test('privacy choices can be reopened and the mobile quote submit stays tappable
 test('inventory presets, GST, access, reset and quote transfer use the calculated data', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
+  await showQuoteSteps(page);
   await page.getByRole('button', { name: 'Reject optional' }).click();
   const volume = page.locator('#calcTotalM3');
   await expect(volume).toHaveText('0.0');
+  await openCalculator(page);
   const presets = page.locator('[data-calc-preset]:not([data-calc-preset=clear])');
   const totals = [];
   for (const preset of await presets.all()) {
@@ -134,6 +146,7 @@ test('inventory presets, GST, access, reset and quote transfer use the calculate
   expect(totals).toEqual([...totals].sort((a, b) => a - b));
   expect(new Set(totals).size).toBe(4);
   expect(totals.every(total => total > 0)).toBe(true);
+  await openCalculator(page);
   await page.locator('[data-calc-preset="3bed"]').click();
   await expect(page.locator('#calcTruckName')).toHaveText(/Heavy Pantech/);
   await page.locator('.calc-price-details summary').click();
@@ -149,17 +162,21 @@ test('inventory presets, GST, access, reset and quote transfer use the calculate
   expect((await amounts('#calcTotalCostRange'))[0]).toBeGreaterThan(totalBeforeAccess[0]);
   await page.locator('.calc-attach-btn').click();
   await page.waitForURL('**/contact-us/#quote-form');
+  await showQuoteSteps(page);
   await expect(page.locator('#quote-form textarea[name=message]')).toHaveValue(/Attached Inventory: 31\.4 m³/);
   await expect(page.locator('#quote-form select[name=move_size]')).toHaveValue('3-bedroom');
   await page.goBack();
+  await showQuoteSteps(page);
   await page.locator('.calculator-builder').evaluate((details: HTMLDetailsElement) => { details.open = true; });
   const previous = Number(await volume.textContent());
   await page.getByRole('button', { name: /^Increase / }).first().click();
   expect(Number(await volume.textContent())).toBeGreaterThan(previous);
   const changed = await volume.textContent();
   await page.reload();
+  await showQuoteSteps(page);
   await expect(volume).toHaveText(changed!);
   await expect(page.locator('#calcAccess')).toHaveValue('stairs');
+  await openCalculator(page);
   await page.locator('[data-calc-preset=clear]').click();
   await expect(volume).toHaveText('0.0');
   await expect(page.locator('#calcTotalCostRange')).toHaveText('—');
@@ -171,13 +188,15 @@ test('clearance illustration and navigation work without scripts', async ({ brow
   const page = await context.newPage();
   try {
     await page.goto(baseURL!);
+    await showQuoteSteps(page);
     const section = page.locator('#property-clearance');
     await section.scrollIntoViewIfNeeded();
     await expect(section.getByRole('heading', { name: 'Need a property cleared?' })).toBeVisible();
     await expect(section.getByRole('article')).toHaveCount(6);
     await expect.poll(() => page.locator('.zqh-clearance-hero-visual img').evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
-    await expect(page.locator('.zqh-dual-hero figcaption')).toHaveText('Illustrative scene, not a photograph of a ZQ job.');
+    await expect(page.locator('.zqh-dual-hero figcaption')).toHaveText('Illustrative artwork, not a photograph of a ZQ job, crew or truck.');
     await page.goto(baseURL + '/property-clearance-adelaide/');
+    await showQuoteSteps(page);
     const navigation = page.getByRole('navigation', { name: 'Mobile navigation' });
     await navigation.getByText('Menu', { exact: true }).click();
     const downsizing = navigation.getByRole('link', { name: 'Senior Downsizing', exact: true });
@@ -191,6 +210,7 @@ test('clearance illustration and navigation work without scripts', async ({ brow
 test('area and route controls report their state, and FAQ and footer disclosures work by keyboard', async ({ page }) => {
   await page.setViewportSize({ width: 414, height: 844 });
   await page.goto('/');
+  await showQuoteSteps(page);
   await page.getByRole('button', { name: 'Reject optional' }).click();
   await page.locator('#suburbs > details > summary').press("Enter");
   const coastal = page.getByRole('button', { name: 'Coastal', exact: true });
@@ -216,6 +236,7 @@ test('area and route controls report their state, and FAQ and footer disclosures
 test('navigation destinations and significant local images load', async ({ page, request }) => {
   await page.setViewportSize({ width: 1150, height: 900 });
   await page.goto('/');
+  await showQuoteSteps(page);
   const destinations = await page.locator('.desktop-nav a[href^="/"]').evaluateAll(links =>
     [...new Set(links.map(link => new URL((link as HTMLAnchorElement).href).pathname))]
   );
@@ -224,6 +245,7 @@ test('navigation destinations and significant local images load', async ({ page,
   }
   for (const route of ['/', '/contact-us/', '/house-removals-adelaide/', '/property-clearance-adelaide/']) {
     await page.goto(route);
+    await showQuoteSteps(page);
     const images = page.locator('main img[src^="/"]');
     await images.evaluateAll(nodes => nodes.forEach(node => { (node as HTMLImageElement).loading = 'eager'; }));
     await expect.poll(() => images.evaluateAll(nodes => nodes.flatMap(node => {

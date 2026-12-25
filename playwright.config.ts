@@ -2,7 +2,7 @@ import { defineConfig } from '@playwright/test';
 import { playwrightServer } from './tests/helpers/server';
 
 const server = playwrightServer(__dirname);
-export const defaultTestMatch = ['mobile-seo-visual.spec.ts', 'contact-page-visual.spec.ts', 'conversion-tracking.spec.ts', 'phase3-measurement.spec.ts', 'phase3b-privacy-csp.spec.ts', 'phase3c-returning-visitor-cache.spec.ts', 'stitch-functional.spec.ts', 'quote-overlay-layout.spec.ts', 'phase-17a-journey.spec.ts', 'phase-17c-checklist.spec.ts', 'phase18-resources.spec.ts'];
+export const defaultTestMatch = ['mobile-seo-visual.spec.ts', 'contact-page-visual.spec.ts', 'conversion-tracking.spec.ts', 'phase3-measurement.spec.ts', 'phase3b-privacy-csp.spec.ts', 'phase3c-returning-visitor-cache.spec.ts', 'stitch-functional.spec.ts', 'quote-overlay-layout.spec.ts', 'phase-17a-journey.spec.ts', 'phase-17c-checklist.spec.ts', 'phase18-resources.spec.ts', 'sticky-cta.spec.ts'];
 
 export default defineConfig({
   testDir: './tests',

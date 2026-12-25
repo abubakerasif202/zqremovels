@@ -14,7 +14,9 @@ export interface Props {
 const { headHtml, layout, bodyClasses = [], clearanceAction, measurementConfig: passedConfig } = Astro.props;
 const isClearance = layout === 'clearance';
 const isRedirect = layout === 'redirect';
-const stickyContact = clearanceAction || { href: '/contact-us/#quote-form', label: 'Get a Free Quote' };
+// Interstate routes are recognised by their canonical path.
+const isInterstate = /rel="canonical"[^>]*\/(interstate-|adelaide-to-)/.test(headHtml);
+const stickyContact = clearanceAction || { href: '/contact-us/#quote-form', label: isInterstate ? 'Get an Interstate Quote' : 'Get a Free Quote' };
 const pageBodyClasses = ['bg-navy', 'text-slate-100', ...bodyClasses];
 
 const measurementConfig = (passedConfig || resolvePageMeasurementConfig(

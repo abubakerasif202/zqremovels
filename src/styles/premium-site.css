@@ -158,7 +158,7 @@
   transition: top 0.3s ease;
 }
 
-.skip-link:focus {
+.skip-link:focus-visible {
   top: 1rem;
 }
 
@@ -12452,7 +12452,7 @@ html body .zq-site-navigation .desktop-nav .nav-panel a:focus-visible {
   outline-offset: -3px;
 }
 html body .zq-site-navigation .mobile-nav { display: none; }
-.zq-site-navigation .clearance-mobile-shortcuts { display: none; }
+.zq-site-navigation .header-call-compact { display: none; }
 
 @media (max-width: 1100px) {
   html body .zq-site-navigation { --zq-header-height: 72px; }
@@ -12471,34 +12471,20 @@ html body .zq-site-navigation .mobile-nav { display: none; }
     margin: 0;
     padding: 0;
   }
-  .zq-site-navigation .clearance-mobile-shortcuts {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    flex: 1 1 15rem;
-    max-width: 17rem;
-    min-width: 0;
-    margin-left: auto;
-    gap: 6px;
-  }
-  html body .zq-site-navigation .clearance-mobile-shortcuts a {
+  html body .zq-site-navigation .header-call-compact {
     display: grid;
     place-items: center;
-    min-height: var(--zq-control-size);
-    padding: 5px 8px;
-    border: 1px solid #768b99;
+    flex: 0 0 auto;
+    width: var(--zq-control-size);
+    height: var(--zq-control-size);
+    margin-left: auto;
+    border: 1px solid var(--zq-brand-lime);
     border-radius: var(--zq-control-radius);
-    color: var(--zq-brand-paper);
-    font-size: .875rem;
-    font-weight: 750;
-    line-height: 1.2;
-    text-align: center;
-    text-decoration: none;
+    color: var(--zq-brand-lime);
   }
-  html body .zq-site-navigation .clearance-mobile-shortcuts .clearance-mobile-quote {
-    border-color: var(--zq-brand-lime);
-    color: var(--zq-brand-navy);
-    background: var(--zq-brand-lime);
-  }
+  html body .zq-site-navigation .header-main { gap: 8px; }
+  html body .zq-site-navigation .brand-copy > span { display: none; }
+  html body .zq-site-navigation .brand-copy strong { white-space: nowrap; }
   html body .zq-site-navigation .mobile-nav > details > .mobile-menu-trigger {
     position: static;
     width: auto;
@@ -12550,10 +12536,9 @@ html body .zq-site-navigation .mobile-nav { display: none; }
   html:has(body.menu-open) { overflow: hidden; }
 }
 
-@media (max-width: 575px) {
-  html body .zq-site-navigation.header-with-clearance .header-main { gap: 8px; }
-  .zq-site-navigation.header-with-clearance .brand-copy { display: none; }
-  html body .zq-site-navigation .clearance-mobile-shortcuts a { padding-inline: 4px; font-size: .75rem; }
+@media (max-width: 374px) {
+  html body .zq-site-navigation .brand-copy strong { font-size: .95rem; }
+  html body .zq-site-navigation .brand-mark-logo { flex-basis: 2.25rem; width: 2.25rem; height: 2.25rem; }
 }
 
 @media (max-width: 1023px) {
@@ -13549,3 +13534,51 @@ body .button.button-cta.zq-v2-button {
     grid-auto-columns: min(100%, max(252px, 87%));
   }
 }
+
+/* Optional blocks that fold on phones only. */
+.zqh .zqh-phone-fold > summary { display: none; }
+@media (max-width: 640px) {
+  .zqh .zqh-phone-fold > summary {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    min-height: 48px; margin-block: 16px 0; padding: 12px 16px; cursor: pointer; font-weight: 750;
+    border: 1px solid currentColor; border-radius: var(--zq-control-radius); list-style: none;
+  }
+  .zqh .zqh-phone-fold > summary::after { content: "+"; font-size: 1.25rem; }
+  .zqh .zqh-phone-fold[open] > summary { margin-bottom: 16px; }
+  .zqh .zqh-phone-fold[open] > summary::after { content: "\2212"; }
+}
+body.page-home .zqh .zqh-dual-hero .zqh-actions a[data-clearance-action] {
+  min-height: 48px; padding: 10px 16px; border: 1px solid #92a7b3; border-radius: var(--zq-control-radius);
+}
+@media (min-width: 1101px) and (max-height: 700px) {
+  body.page-home .zqh .zqh-dual-hero { padding-block: 24px; }
+  body.page-home .zqh .zqh-dual-hero h1 { font-size: clamp(34px, 3.4vw, 50px); }
+  body.page-home .zqh .zqh-dual-hero .zqh-hero-copy > .zqh-lead { font-size: 1.025rem; }
+}
+
+/* Decorative five-step journey. The truck rests at the delivery end unless it is playing. */
+.zqh .zqh-journey { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; margin-bottom: 16px; }
+.zqh .zqh-journey-track { align-self: stretch; overflow: clip; border-bottom: 3px dashed var(--zqh-line); }
+.zqh .zqh-journey-run { transform: translateX(100%); }
+.zqh .zqh-journey-run svg { display: block; width: 110px; height: 50px; transform: translateX(-100%); }
+.zqh .zqh-journey .zq-wheel { animation: none; }
+.zqh .zqh-journey-replay { min-height: 44px; padding: 0 4px; border: 0; background: none; color: inherit; text-decoration: underline; cursor: pointer; }
+.zqh .zqh-steps { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+@media (max-width: 1100px) { .zqh .zqh-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .zqh .zqh-steps { grid-template-columns: none; } }
+.zqh .zqh-journey.is-playing .zqh-journey-run { animation: zqh-journey 4s cubic-bezier(.45, .05, .35, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .zqh .zqh-journey.is-playing .zqh-journey-run { animation: none; }
+  .zqh .zqh-journey-replay { display: none; }
+}
+@keyframes zqh-journey {
+  from { transform: translateX(110px); }
+  to { transform: translateX(100%); }
+}
+
+.zqh .zqh-journey-replay[hidden] { display: inline-block !important; visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { .zqh .zqh-journey-replay[hidden] { display: none !important; } }
+
+/* Phone quote steps. */
+form[data-quote-form] [hidden] { display: none !important; }
+.quote-step-next { min-height: 48px; width: 100%; justify-content: center; margin-block: 16px; cursor: pointer; }

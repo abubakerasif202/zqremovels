@@ -1,6 +1,14 @@
 import { test, expect, type Page } from '@playwright/test';
 import { externalRequests } from './helpers/server';
 import axe from 'axe-core';
+import { showQuoteSteps } from './helpers/quote-steps';
+
+// The calculator folds on phones; open it the way a visitor would.
+async function openCalculator(page: import('@playwright/test').Page) {
+  const fold = page.locator('#calculator [data-phone-fold] > summary');
+  if (await fold.isVisible() && await page.locator('#calculator [data-phone-fold]').getAttribute('open') === null) await fold.click();
+}
+
 
 const PROVIDER = 'https://api.web3forms.com/submit';
 const form = (page: Page) => page.locator('form#quote-form');
@@ -26,9 +34,12 @@ async function fillContact(page: Page) {
 
 async function attachPreset(page: Page, preset: string) {
   await page.goto('/');
+  await showQuoteSteps(page);
+  await openCalculator(page);
   await page.locator(`[data-calc-preset="${preset}"]`).click();
   await page.locator('.calc-attach-btn').click();
   await page.waitForURL('**/contact-us/#quote-form');
+  await showQuoteSteps(page);
 }
 
 test('choices made before the script runs are kept', async ({ page }) => {
@@ -37,6 +48,7 @@ test('choices made before the script runs are kept', async ({ page }) => {
   await page.route('**/site.js*', async route => { await held; await route.continue(); });
   try {
     await page.goto('/', { waitUntil: 'commit' });
+    await showQuoteSteps(page);
     await page.locator('label:has(#scope-interstate)').click();
     await page.locator('#heroPickup').fill('Norwood');
   } finally {
@@ -49,6 +61,7 @@ test('choices made before the script runs are kept', async ({ page }) => {
 
 test('a fresh session has empty suburbs, no size, no truck and no inventory', async ({ page }) => {
   await page.goto('/');
+  await showQuoteSteps(page);
   await expect(page.locator('#heroPickup')).toHaveValue('');
   await expect(page.locator('#heroDropoff')).toHaveValue('');
   await expect(page.locator('#heroPickup')).toHaveAttribute('placeholder', /e\.g\./);
@@ -59,6 +72,7 @@ test('a fresh session has empty suburbs, no size, no truck and no inventory', as
   expect(await page.evaluate(() => sessionStorage.getItem('zq-move-draft-v1'))).toBeNull();
 
   await page.goto('/contact-us/#quote-form');
+  await showQuoteSteps(page);
   for (const name of ['pickup_suburb', 'dropoff_suburb', 'move_scope', 'move_size']) await expect(form(page).locator(`[name="${name}"]`)).toHaveValue('');
   await expect(form(page).locator('[name="crew_package"]:checked')).toHaveCount(0);
   await expect(form(page).locator('[name="message"]')).toHaveValue('');
@@ -67,12 +81,14 @@ test('a fresh session has empty suburbs, no size, no truck and no inventory', as
 test('stored example data from the previous calculator is discarded', async ({ page }) => {
   await page.addInitScript(() => sessionStorage.setItem('zq-calculator-v1', JSON.stringify({ quantities: { bed_king: 1 }, preset: '3bed', access: 'easy', packing: 'self' })));
   await page.goto('/');
+  await showQuoteSteps(page);
   await expect(page.locator('#calcTotalM3')).toHaveText('0.0');
   expect(await page.evaluate(() => sessionStorage.getItem('zq-calculator-v1'))).toBeNull();
 });
 
 test('the estimate transfer asks for route and scope, then carries only what was entered', async ({ page }) => {
   await page.goto('/');
+  await showQuoteSteps(page);
   await page.locator('.hero-transfer-btn').click();
   await expect(page.locator('#heroEstError')).toContainText('move scope, pickup suburb, drop-off destination');
   await expect(page).toHaveURL(/\/$/);
@@ -81,6 +97,7 @@ test('the estimate transfer asks for route and scope, then carries only what was
   await page.locator('#heroDropoff').fill('Melbourne');
   await page.locator('.hero-transfer-btn').click();
   await page.waitForURL('**/contact-us/#quote-form');
+  await showQuoteSteps(page);
   await expect(form(page).locator('[name="pickup_suburb"]')).toHaveValue('Norwood');
   await expect(form(page).locator('[name="dropoff_suburb"]')).toHaveValue('Melbourne');
   await expect(form(page).locator('[name="move_scope"]')).toHaveValue('interstate-removal');
@@ -88,6 +105,7 @@ test('the estimate transfer asks for route and scope, then carries only what was
   await expect(form(page).locator('[name="crew_package"]:checked')).toHaveCount(0);
 
   await page.goBack();
+  await showQuoteSteps(page);
   await expect(page.locator('#heroPickup')).toHaveValue('Norwood');
   await expect(page.locator('#scope-interstate')).toBeChecked();
 });
@@ -99,11 +117,14 @@ test('31.4 m3 against a two-mover selection is flagged, never changed silently, 
     await route.fulfill({ json: { success: false, message: 'Fixture rejected' } });
   });
   await page.goto('/');
+  await showQuoteSteps(page);
   await page.locator('#truck-selection label.truck-card-large').click();
+  await openCalculator(page);
   await page.locator('[data-calc-preset="3bed"]').click();
   await expect(page.locator('#calcTotalM3')).toHaveText('31.4');
   await page.locator('.calc-attach-btn').click();
   await page.waitForURL('**/contact-us/#quote-form');
+  await showQuoteSteps(page);
 
   await expect(radio(page, 'large2')).toBeChecked();
   const warning = form(page).locator('.quote-review');
@@ -132,6 +153,7 @@ test('31.4 m3 against a two-mover selection is flagged, never changed silently, 
 
 test('accepting the suggestion selects it, and removing the inventory clears the warning', async ({ page }) => {
   await page.goto('/');
+  await showQuoteSteps(page);
   await page.locator('#truck-selection label.truck-card-large').click();
   await attachPreset(page, '3bed');
   await form(page).getByRole('button', { name: 'Use the suggestion' }).click();
@@ -148,6 +170,7 @@ test('recommend-a-truck is a priceless package, notes are optional and office mo
     await route.fulfill({ json: { success: false, message: 'Fixture rejected' } });
   });
   await page.goto('/contact-us/#quote-form');
+  await showQuoteSteps(page);
   await expect(form(page).locator('[name="message"]')).not.toHaveAttribute('required', '');
   await radio(page, 'small').check();
   await form(page).locator('[name="move_scope"]').selectOption('office-relocation');
@@ -170,6 +193,7 @@ test('a rejected enquiry can be resent at once and two accepted ones are two enq
     await route.fulfill({ json: { success: false, message: 'Fixture rejected' } });
   });
   await page.goto('/contact-us/#quote-form');
+  await showQuoteSteps(page);
   await radio(page, 'recommend').check();
   await fillContact(page);
   const submit = form(page).locator('button[type="submit"]');
@@ -185,16 +209,18 @@ test('both anchor arrivals land the first question below the header and focus it
     async () => { await page.goto('/contact-us/#quote-form'); },
     async () => {
       await page.goto('/about/');
+      await showQuoteSteps(page);
       await page.evaluate(() => document.querySelector<HTMLAnchorElement>('a[href="/contact-us/#quote-form"]')!.click());
       await page.waitForURL('**/contact-us/#quote-form');
+      await showQuoteSteps(page);
     },
   ]) {
     await arrive();
     await expect(form(page)).toBeFocused();
-    const first = radio(page, 'small');
+    const first = form(page).locator('select[name="move_scope"]');
     await expect(first).toBeInViewport();
     const [top, header] = await page.evaluate(() => [
-      document.querySelector('form#quote-form [name="crew_package"]')!.getBoundingClientRect().top,
+      document.querySelector('form#quote-form [name="move_scope"]')!.getBoundingClientRect().top,
       Math.max(0, document.querySelector('.site-header')!.getBoundingClientRect().bottom),
     ]);
     expect(top).toBeGreaterThanOrEqual(header);
@@ -206,6 +232,7 @@ test('both anchor arrivals land the first question below the header and focus it
 
 test('privacy choices remain available on a quote deep link without taking its focus', async ({ page }) => {
   await page.goto('/contact-us/#quote-form');
+  await showQuoteSteps(page);
   const notice = page.getByRole('region', { name: 'Privacy preferences' });
   await expect(notice).toBeVisible();
   await expect(form(page)).toBeFocused();
@@ -213,11 +240,12 @@ test('privacy choices remain available on a quote deep link without taking its f
   await expect(notice).toBeHidden();
   await expect(form(page)).toBeFocused();
   await page.keyboard.press('Tab');
-  await expect(radio(page, 'small')).toBeFocused();
+  await expect(form(page).locator('select[name="move_scope"]')).toBeFocused();
   await expect(form(page).locator('[name="crew_package"]:checked')).toHaveCount(0);
 });
 test('the move scope is one radio group driven by the arrow keys', async ({ page }) => {
   await page.goto('/');
+  await showQuoteSteps(page);
   await expect(page.getByRole('group', { name: 'Move scope' })).toBeVisible();
   await page.locator('#scope-local').focus();
   await page.keyboard.press('Space');
@@ -231,16 +259,19 @@ test('the move scope is one radio group driven by the arrow keys', async ({ page
 
 test('minimum charges are shown with the packages', async ({ page }) => {
   await page.goto('/contact-us/');
+  await showQuoteSteps(page);
   for (const [key, amount] of [['small', '$572'], ['large2', '$660'], ['large3', '$783.20']]) {
     await expect(radio(page, key).locator('..')).toContainText(`Minimum ${amount} inc GST`);
   }
   await page.goto('/');
+  await showQuoteSteps(page);
   await expect(page.locator('#truck-selection')).toContainText('Minimum charge $572 inc GST');
   await expect(page.locator('#truck-selection')).toContainText('$660 inc GST (3 movers $783.20)');
 });
 
 test('the homepage quote handoff text meets AA contrast', async ({ page }) => {
   await page.goto('/');
+  await showQuoteSteps(page);
   await page.getByRole('button', { name: 'Reject optional' }).click();
   await page.locator('.zqh-quote-handoff').scrollIntoViewIfNeeded();
   await page.addScriptTag({ content: axe.source });
@@ -270,10 +301,13 @@ for (const choice of ['Accept analytics', 'Reject optional'] as const) {
       (window as any).dataLayer = layer;
     });
     await page.goto('/');
+    await showQuoteSteps(page);
     await page.getByRole('button', { name: choice }).click();
+    await openCalculator(page);
     await page.locator('[data-calc-preset="2bed"]').click();
     await page.locator('.calc-attach-btn').click();
     await page.waitForURL('**/contact-us/#quote-form');
+    await showQuoteSteps(page);
     const sent = await page.evaluate(() => JSON.parse(sessionStorage.getItem('qa_attach') || 'null'));
     expect(sent).toBeNull();
   });
@@ -301,12 +335,14 @@ test('both transfers survive a failed lazy analytics load without sending person
     return route.abort();
   });
   await page.goto('/');
+  await showQuoteSteps(page);
   await page.getByRole('button', { name: 'Accept analytics' }).click();
   await page.locator('label:has(#scope-local)').click();
   await page.locator('#heroPickup').fill('Norwood');
   await page.locator('#heroDropoff').fill('Glenelg');
   await page.locator('.hero-transfer-btn').click();
   await page.waitForURL('**/contact-us/#quote-form');
+  await showQuoteSteps(page);
   await expect.poll(() => failedLoads).toBeGreaterThan(0);
   const captured = await page.evaluate(() => JSON.parse(sessionStorage.getItem('qa_transfers') || '[]'));
   expect(captured).toEqual([]);
@@ -315,5 +351,6 @@ test('both transfers survive a failed lazy analytics load without sending person
 // The clearance pages only exist in the release build; their links are covered by phase-17a-clearance-links.test.mjs.
 test('the homepage never preselects a full-property clearance', async ({ page }) => {
   await page.goto('/');
+  await showQuoteSteps(page);
   await expect(page.locator('a[href*="service=full"]')).toHaveCount(0);
 });
