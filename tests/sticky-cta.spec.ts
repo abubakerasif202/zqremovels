@@ -23,3 +23,10 @@ test('the bar stays available on a page whose hero has no action row', async ({ 
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight / 2));
   await expect(page.locator('#sticky-cta')).toBeVisible();
 });
+
+test('the contact form asks for move details before the truck choice and contact details', async ({ page }) => {
+  await page.goto('/contact-us/');
+  const names = await page.locator('#quote-form [name]').evaluateAll(fields => fields.map(field => field.getAttribute('name')));
+  expect(names.indexOf('move_scope')).toBeLessThan(names.indexOf('crew_package'));
+  expect(names.indexOf('crew_package')).toBeLessThan(names.indexOf('name'));
+});

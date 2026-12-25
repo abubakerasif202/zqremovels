@@ -200,10 +200,10 @@ test('both anchor arrivals land the first question below the header and focus it
   ]) {
     await arrive();
     await expect(form(page)).toBeFocused();
-    const first = radio(page, 'small');
+    const first = form(page).locator('select[name="move_scope"]');
     await expect(first).toBeInViewport();
     const [top, header] = await page.evaluate(() => [
-      document.querySelector('form#quote-form [name="crew_package"]')!.getBoundingClientRect().top,
+      document.querySelector('form#quote-form [name="move_scope"]')!.getBoundingClientRect().top,
       Math.max(0, document.querySelector('.site-header')!.getBoundingClientRect().bottom),
     ]);
     expect(top).toBeGreaterThanOrEqual(header);
@@ -222,7 +222,7 @@ test('privacy choices remain available on a quote deep link without taking its f
   await expect(notice).toBeHidden();
   await expect(form(page)).toBeFocused();
   await page.keyboard.press('Tab');
-  await expect(radio(page, 'small')).toBeFocused();
+  await expect(form(page).locator('select[name="move_scope"]')).toBeFocused();
   await expect(form(page).locator('[name="crew_package"]:checked')).toHaveCount(0);
 });
 test('the move scope is one radio group driven by the arrow keys', async ({ page }) => {

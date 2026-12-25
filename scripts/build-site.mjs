@@ -5532,6 +5532,14 @@ function renderQuotePackageOption(key, title, crew, rateKey) {
     </label>`;
 }
 
+// Move details come first: where a form has its own contact group, the truck choice sits just before it.
+function placeQuotePackageChoices(form, packageMarkup) {
+  const contactGroup = /<fieldset\b[^>]*>\s*<legend>Timing (?:&|&amp;) Contact<\/legend>/i;
+  return contactGroup.test(form)
+    ? form.replace(contactGroup, (group) => `${packageMarkup}\n${group}`)
+    : form.replace(/<form\b[^>]*>/i, (formTag) => `${formTag}${packageMarkup}`);
+}
+
 function injectQuotePackageChoices(content) {
   const packageMarkup = `
 <fieldset class="quote-package-group">
@@ -5553,7 +5561,7 @@ ${renderQuotePackageOption('large3', 'Large truck', '3 movers', 'threeMenAndTruc
     /<form\b[^>]*data-quote-form="quote"[^>]*>[\s\S]*?<\/form>/gi,
     (form) => /name="crew_package"/.test(form)
       ? form
-      : form.replace(/<form\b[^>]*>/i, (formTag) => `${formTag}${packageMarkup}`),
+      : placeQuotePackageChoices(form, packageMarkup),
   );
 }
 

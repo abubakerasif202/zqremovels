@@ -1258,7 +1258,8 @@ function setupQuoteDraft() {
   banner.id = "attachedInventoryBanner";
   banner.hidden = true;
   banner.innerHTML = '<span id="attachedInventoryText"></span> <button type="button" class="attached-inventory-remove" aria-label="Remove attached inventory list">Remove</button>';
-  packageGroup.before(banner);
+  // Attached inventory is announced at the top, not beside the truck choice further down.
+  (form.querySelector(".quote-form-groups") || packageGroup).before(banner);
 
   const progress = document.createElement("div");
   progress.className = "quote-progress";
@@ -1477,7 +1478,7 @@ function setupQuoteDraft() {
   window.addEventListener("pageshow", flushTransferAnalytics);
 
   // Arriving at the anchor puts the keyboard at the start of the form without moving the page again.
-  // The form itself takes focus: its first control is a radio, which an arrow key would select.
+  // The form itself takes focus, so no field is changed by the first arrow key.
   const focusFirst = () => {
     if (location.hash !== "#quote-form") return;
     const active = document.activeElement;
