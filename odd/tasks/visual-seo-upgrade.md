@@ -17,13 +17,14 @@ Branch feat/visual-seo-upgrade from origin/main 7d5f362 (= live). WSL worktree. 
 - Titles rewritten by #216/#218 are kept unless a defect is shown.
 
 ## Tasks
-- T1 S1,S2 mobile header and sticky bar (inline) - pending
-- T2 S3 homepage hierarchy and height (inline) - pending
-- T3 S4 motion gaps (inline) - pending
-- T4 S5 forms and pricing presentation (inline) - pending
-- T5 S6 SEO verification and deltas (inline) - pending
-- T6 S7 reports and before/after screenshots (inline) - pending
+- T1 S1,S2 mobile header and sticky bar (inline) - done, 77f9e17 + ba467e2
+- T2 S3 homepage hierarchy and height (inline) - done 8cf4a02; height target not met
+- T3 S4 motion gaps (inline) - checked, no gap worth adding
+- T4 S5 forms and pricing presentation (inline) - not changed
+- T5 S6 SEO verification and deltas (inline) - verified, no defect
+- T6 S7 reports and before/after screenshots (inline) - done
 
 ## Log
 - L1 2026-12-25 request: pasted brief "ZQ REMOVALS ADELAIDE - PREMIUM VISUAL UPGRADE, ANIMATION SYSTEM, TECHNICAL SEO, LOCAL SEO AND CONVERSION OPTIMISATION", ending "Begin by inspecting the existing project, recording the baseline, creating the implementation checklist and then completing the actual work." (quoted in S1-S7; full text held in the session).
 - L2 baseline: build and npm test pass at 7d5f362. Live 390px homepage 13,221px; header shows House Clearance + Clearance Quote buttons, no wordmark, no phone.
+- L3 2026-12-25: default Playwright 934 passed; WebKit not runnable; reports in reports/zq-visual-seo-upgrade/. Resume note: push/deploy awaits owner.
