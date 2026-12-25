@@ -1,6 +1,13 @@
 import { test, expect, devices } from '@playwright/test';
 import { externalRequests } from './helpers/server';
 
+// The calculator folds on phones; open it the way a visitor would.
+async function openCalculator(page: import('@playwright/test').Page) {
+  const fold = page.locator('#calculator [data-phone-fold] > summary');
+  if (await fold.isVisible() && await page.locator('#calculator [data-phone-fold]').getAttribute('open') === null) await fold.click();
+}
+
+
 test.beforeEach(async ({ page, baseURL }) => {
   // Only local assets and explicitly mocked endpoints may receive requests.
   await page.route(externalRequests(baseURL), route => route.abort());
@@ -38,6 +45,7 @@ test('calculator updates and preserves attached inventory in the actual quote en
     await route.fulfill({ json: { success: false, message: 'Fixture rejected' } });
   });
   await page.goto('/');
+  await openCalculator(page);
   await expect(page.locator('#calcTotalM3')).toHaveText('0.0');
   await page.locator('label:has(#scope-local)').click();
   await page.locator('#heroPickup').fill('Norwood');
@@ -293,6 +301,7 @@ for (const width of [320, 360, 390, 768, 1366]) {
   test(`calculator price rows stay readable inside their card at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/');
+    await openCalculator(page);
     await page.getByRole('button', { name: 'Reject optional' }).click();
     await page.locator('.calc-preset-pill').filter({ hasText: /4 bed/i }).click();
     await page.locator('.calc-price-details summary').click();
@@ -406,6 +415,7 @@ test('the contact form disables the small-truck choice for office and interstate
 test('load preview follows the estimate and clears with reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
+  await openCalculator(page);
   const message = page.locator('.calc-preview [role=status]');
   await expect(message).toContainText('very empty');
   await expect(page.locator('.calc-meter-row')).toBeHidden();
@@ -426,6 +436,7 @@ test('load preview follows the estimate and clears with reduced motion', async (
     if (i === 19) await expect(message).toContainText('Nearly full');
   }
   await expect(message).toContainText('Over capacity');
+  await openCalculator(page);
   await page.locator('[data-calc-preset=clear]').click();
   await expect(cargo).toHaveCount(0);
 });

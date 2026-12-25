@@ -1,5 +1,12 @@
 import { expect, test } from '@playwright/test';
 
+// The calculator folds on phones; open it the way a visitor would.
+async function openCalculator(page: import('@playwright/test').Page) {
+  const fold = page.locator('#calculator [data-phone-fold] > summary');
+  if (await fold.isVisible() && await page.locator('#calculator [data-phone-fold]').getAttribute('open') === null) await fold.click();
+}
+
+
 const movingTemplates = [
   '/',
   '/contact-us/',
@@ -124,6 +131,7 @@ test('inventory presets, GST, access, reset and quote transfer use the calculate
   await page.getByRole('button', { name: 'Reject optional' }).click();
   const volume = page.locator('#calcTotalM3');
   await expect(volume).toHaveText('0.0');
+  await openCalculator(page);
   const presets = page.locator('[data-calc-preset]:not([data-calc-preset=clear])');
   const totals = [];
   for (const preset of await presets.all()) {
@@ -134,6 +142,7 @@ test('inventory presets, GST, access, reset and quote transfer use the calculate
   expect(totals).toEqual([...totals].sort((a, b) => a - b));
   expect(new Set(totals).size).toBe(4);
   expect(totals.every(total => total > 0)).toBe(true);
+  await openCalculator(page);
   await page.locator('[data-calc-preset="3bed"]').click();
   await expect(page.locator('#calcTruckName')).toHaveText(/Heavy Pantech/);
   await page.locator('.calc-price-details summary').click();
@@ -160,6 +169,7 @@ test('inventory presets, GST, access, reset and quote transfer use the calculate
   await page.reload();
   await expect(volume).toHaveText(changed!);
   await expect(page.locator('#calcAccess')).toHaveValue('stairs');
+  await openCalculator(page);
   await page.locator('[data-calc-preset=clear]').click();
   await expect(volume).toHaveText('0.0');
   await expect(page.locator('#calcTotalCostRange')).toHaveText('—');
@@ -176,7 +186,7 @@ test('clearance illustration and navigation work without scripts', async ({ brow
     await expect(section.getByRole('heading', { name: 'Need a property cleared?' })).toBeVisible();
     await expect(section.getByRole('article')).toHaveCount(6);
     await expect.poll(() => page.locator('.zqh-clearance-hero-visual img').evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
-    await expect(page.locator('.zqh-dual-hero figcaption')).toHaveText('Illustrative scene, not a photograph of a ZQ job.');
+    await expect(page.locator('.zqh-dual-hero figcaption')).toHaveText('Illustrative artwork, not a photograph of a ZQ job, crew or truck.');
     await page.goto(baseURL + '/property-clearance-adelaide/');
     const navigation = page.getByRole('navigation', { name: 'Mobile navigation' });
     await navigation.getByText('Menu', { exact: true }).click();

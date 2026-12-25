@@ -3181,8 +3181,8 @@ export function renderHead(page, content) {
         tags.push('<link rel="preload" as="image" href="/media/premium-template-hero-mobile.webp" type="image/webp" fetchpriority="low" media="(max-width: 760px)" />');
         tags.push('<link rel="preload" as="image" href="/media/premium-template-hero.webp" type="image/webp" fetchpriority="high" media="(min-width: 761px)" />');
       } else {
-        tags.push('<link rel="preload" as="image" href="/media/house-clearance-home-480w.webp" type="image/webp" fetchpriority="high" media="(max-width: 740px)" />');
-        tags.push('<link rel="preload" as="image" href="/media/house-clearance-home-960w.webp" type="image/webp" fetchpriority="high" media="(min-width: 741px)" />');
+        tags.push('<link rel="preload" as="image" href="/media/home-hero-truck-480w.webp" type="image/webp" fetchpriority="high" media="(max-width: 740px)" />');
+        tags.push('<link rel="preload" as="image" href="/media/home-hero-truck-860w.webp" type="image/webp" fetchpriority="high" media="(min-width: 741px)" />');
       }
       tags.push(`<link rel="stylesheet" href="/${performanceStylesheetNames.home}" />`);
     } else if (page.output === adelaideHubStylesheetOutput) {

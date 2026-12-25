@@ -2,6 +2,13 @@ import { test, expect, type Page } from '@playwright/test';
 import { externalRequests } from './helpers/server';
 import axe from 'axe-core';
 
+// The calculator folds on phones; open it the way a visitor would.
+async function openCalculator(page: import('@playwright/test').Page) {
+  const fold = page.locator('#calculator [data-phone-fold] > summary');
+  if (await fold.isVisible() && await page.locator('#calculator [data-phone-fold]').getAttribute('open') === null) await fold.click();
+}
+
+
 const PROVIDER = 'https://api.web3forms.com/submit';
 const form = (page: Page) => page.locator('form#quote-form');
 const radio = (page: Page, key: string) => form(page).locator(`input[name="crew_package"][data-package="${key}"]`);
@@ -26,6 +33,7 @@ async function fillContact(page: Page) {
 
 async function attachPreset(page: Page, preset: string) {
   await page.goto('/');
+  await openCalculator(page);
   await page.locator(`[data-calc-preset="${preset}"]`).click();
   await page.locator('.calc-attach-btn').click();
   await page.waitForURL('**/contact-us/#quote-form');
@@ -100,6 +108,7 @@ test('31.4 m3 against a two-mover selection is flagged, never changed silently, 
   });
   await page.goto('/');
   await page.locator('#truck-selection label.truck-card-large').click();
+  await openCalculator(page);
   await page.locator('[data-calc-preset="3bed"]').click();
   await expect(page.locator('#calcTotalM3')).toHaveText('31.4');
   await page.locator('.calc-attach-btn').click();
@@ -271,6 +280,7 @@ for (const choice of ['Accept analytics', 'Reject optional'] as const) {
     });
     await page.goto('/');
     await page.getByRole('button', { name: choice }).click();
+    await openCalculator(page);
     await page.locator('[data-calc-preset="2bed"]').click();
     await page.locator('.calc-attach-btn').click();
     await page.waitForURL('**/contact-us/#quote-form');

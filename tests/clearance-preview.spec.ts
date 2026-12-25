@@ -458,13 +458,13 @@ test('home makes house clearance visible early and keeps the moving quote separa
   await expect(fontPreload).toHaveCount(1);
   await expect(fontPreload).not.toHaveAttribute('media');
   await expect(page.locator('head link[rel="preload"][as="image"][href^="/media/premium-template-hero"]')).toHaveCount(0);
-  await expect(page.locator('head link[rel="preload"][as="image"][href="/media/house-clearance-home-480w.webp"][fetchpriority="high"]')).toHaveCount(1);
-  await expect(page.locator('head link[rel="preload"][as="image"][href="/media/house-clearance-home-960w.webp"][fetchpriority="high"]')).toHaveCount(1);
-  const heroImage = hero.locator('img[src="/media/house-clearance-home-960w.webp"]');
-  await expect(heroImage).toHaveAttribute('srcset', '/media/house-clearance-home-480w.webp 480w, /media/house-clearance-home-960w.webp 960w');
+  await expect(page.locator('head link[rel="preload"][as="image"][href="/media/home-hero-truck-480w.webp"][fetchpriority="high"]')).toHaveCount(1);
+  await expect(page.locator('head link[rel="preload"][as="image"][href="/media/home-hero-truck-860w.webp"][fetchpriority="high"]')).toHaveCount(1);
+  const heroImage = hero.locator('img[src="/media/home-hero-truck-860w.webp"]');
+  await expect(heroImage).toHaveAttribute('srcset', '/media/home-hero-truck-480w.webp 480w, /media/home-hero-truck-860w.webp 860w');
   await expect(heroImage).toHaveAttribute('sizes', /^\(max-width: 740px\) 92vw,/);
-  await expect(heroImage).toHaveAttribute('width', '960');
-  await expect(heroImage).toHaveAttribute('height', '640');
+  await expect(heroImage).toHaveAttribute('width', '860');
+  await expect(heroImage).toHaveAttribute('height', '574');
   await expect(heroImage).toHaveAttribute('loading', 'eager');
   await expect(heroImage).toHaveAttribute('fetchpriority', 'high');
   await expect(hero.getByText('Clearance preview — online enquiries are not sent.')).toBeVisible();
@@ -484,6 +484,9 @@ test('home makes house clearance visible early and keeps the moving quote separa
   await expect(section.getByRole('heading', { level: 2 })).toHaveText(/Need a property cleared\?/);
   await expect(section.getByText(/hourly-rate quotation/)).toHaveCount(0);
   await expect(section.locator('a[data-lead-event]')).toHaveCount(0);
+  // The category cards fold on phones; open them as a visitor would.
+  const fold = section.locator('[data-phone-fold] > summary');
+  if (await fold.isVisible()) await fold.click();
   await expect(section.getByRole('heading', { level: 3 })).toHaveCount(6);
   await expect(section.getByRole('link', { name: 'Preview the clearance enquiry' })).toHaveAttribute('href', '/get-clearance-quote/');
   const nav = await openClearanceNavigation(page);

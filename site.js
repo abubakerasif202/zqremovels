@@ -926,6 +926,17 @@ function setupAnimatedCounters() {
   counters.forEach((counter) => observer.observe(counter));
 }
 
+// Long optional blocks start closed on phones. They stay open without JavaScript.
+function setupPhoneFolds() {
+  if (!window.matchMedia("(max-width: 640px)").matches) return;
+  document.querySelectorAll("details[data-phone-fold]").forEach((fold) => {
+    // A link to the block, or to anything inside it, arrives with it open.
+    const target = document.getElementById(window.location.hash.slice(1));
+    const hasEstimate = Boolean(fold.closest("#calculator") && sessionStorage.getItem("zq-calculator-v2"));
+    fold.open = hasEstimate || Boolean(target && (target.contains(fold) || fold.contains(target)));
+  });
+}
+
 let serviceAreaMapsPromise;
 
 function loadServiceAreaMaps(apiKey) {
@@ -2062,6 +2073,7 @@ scheduleAnalyticsInit();
 setQuoteDateMinimum();
 setupHeaderDetails(siteHeader, trackMobileMenuOpen);
 setupFooterNavigation();
+setupPhoneFolds();
 setupFormState();
 setupQuoteFormStepAccessibility();
 syncQuoteFormHiddenFields();
