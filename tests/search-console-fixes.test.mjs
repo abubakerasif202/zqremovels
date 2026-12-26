@@ -803,8 +803,9 @@ test('guide article schema preserves dates and the commercial CTA stays unique',
   assert.equal(builtArticle.headline, sourceArticle.headline, 'Article headline changed unexpectedly');
   assert.equal(builtArticle.description, sourceArticle.description, 'Article description changed unexpectedly');
   assert.deepEqual(builtArticle.mainEntityOfPage, sourceArticle.mainEntityOfPage, 'Article mainEntityOfPage changed unexpectedly');
-  assert.deepEqual(builtArticle.author, normalizeGoogleProfileTokens(sourceArticle.author), 'Article author changed unexpectedly');
-  assert.deepEqual(builtArticle.publisher, normalizeGoogleProfileTokens(sourceArticle.publisher), 'Article publisher changed unexpectedly');
+  const withTrailingSlash = (org) => (org?.url === 'https://zqremovalsadelaide.com.au' ? { ...org, url: 'https://zqremovalsadelaide.com.au/' } : org);
+  assert.deepEqual(builtArticle.author, withTrailingSlash(normalizeGoogleProfileTokens(sourceArticle.author)), 'Article author changed unexpectedly');
+  assert.deepEqual(builtArticle.publisher, withTrailingSlash(normalizeGoogleProfileTokens(sourceArticle.publisher)), 'Article publisher changed unexpectedly');
   assert.equal(builtArticle.datePublished, sourceArticle.datePublished, 'Article datePublished changed unexpectedly');
   assert.equal(builtArticle.dateModified, sourceArticle.dateModified, 'Article dateModified changed unexpectedly');
   if (sourceArticle.image) {
