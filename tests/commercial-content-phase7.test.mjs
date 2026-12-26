@@ -99,7 +99,7 @@ const FROZEN_SEARCH_PRESENTATION = {
   },
   'removalists-adelaide-hills': {
     title: 'Adelaide Hills Removalists | Local Hills Removals | ZQ',
-    description: 'Moving to or from the Adelaide Hills? Plan truck access, steep driveways and furniture handling at both homes, then request a moving quote.',
+    description: 'Planning Adelaide Hills removals? Tell us about steep driveways, truck access and furniture at both homes, then request a moving quote.',
     h1: 'Removalists Adelaide Hills with Access Planning',
   },
   'removalists-northern-adelaide': {
@@ -114,7 +114,7 @@ const FROZEN_SEARCH_PRESENTATION = {
   },
   'office-removals-adelaide': {
     title: 'Office Removalists Adelaide | Business Relocations | ZQ',
-    description: 'Moving your Adelaide office? Get a written quote for desks, workstations and office equipment. Share lift access and your preferred move window.',
+    description: 'Moving your Adelaide office? Get a written quote for desks and workstations. Share lift and loading dock access. After-hours moves subject to availability.',
     h1: 'Office Removalists Adelaide',
   },
   'services/office-removals-adelaide': {
