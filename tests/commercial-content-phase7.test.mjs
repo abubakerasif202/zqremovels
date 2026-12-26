@@ -99,7 +99,7 @@ const FROZEN_SEARCH_PRESENTATION = {
   },
   'removalists-adelaide-hills': {
     title: 'Adelaide Hills Removalists | Local Hills Removals | ZQ',
-    description: 'Adelaide Hills removals & removalists for Stirling, Mount Barker, Hahndorf, Crafers & Aldgate. Steep driveways & truck access planned first. Get a quote.',
+    description: 'Planning Adelaide Hills removals? Tell us about steep driveways, truck access and furniture at both homes, then request a moving quote.',
     h1: 'Removalists Adelaide Hills with Access Planning',
   },
   'removalists-northern-adelaide': {

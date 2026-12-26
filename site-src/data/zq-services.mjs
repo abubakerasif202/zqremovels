@@ -394,11 +394,11 @@ export const zqServicePages = [
     canonical: '/services/piano-movers-adelaide/',
     type: 'service',
     hero:
-      'Before booking a piano move, confirm the instrument dimensions and the complete access path at both properties.',
+      'Need to move a piano in Adelaide? Send instrument and access details before booking. We assess each move individually and confirm whether we can quote it.',
     sections: [
       'Pianos are heavy, awkward and sensitive to knocks, so the plan starts with the instrument and the route it has to travel. Tell us the piano type, its approximate size and both addresses before booking.',
       'Upright, grand and digital pianos differ in shape, weight and handling. Say which you have, and send the make and model if you know it. No piano type is accepted by default: the team reviews each instrument and its access before confirming whether the move can be quoted.',
-      'Access matters as much as the piano. Measure the front door and any internal doorways, count the steps and turns, note stairs or landings, and check for gravel, grass, ramps or uneven paths. Clear the route and decide where the piano will sit at the destination before the day.',
+      'Access matters as much as the piano. Measure the front door and any internal doorways, count the steps and turns, note stairs or landings, and check for gravel, grass, ramps or uneven paths. Clear the route and decide where the piano will sit at the destination. Photograph the tightest turn from both directions, and include the doorway opening and landing depth so the team can assess the route rather than relying on the number of steps alone.',
       'In your enquiry, include both addresses, the piano type, dimensions and approximate weight, photos of the piano and of the access path, any stairs, doorway clearances and lifts at either end, and whether the piano is part of a larger move. If the piano needs tuning after the move, arrange that with your own piano technician.',
       `Every piano move is assessed case by case. Whether the move can be accepted, and what it would cost, depends on the ${pianoQuoteFactors}. Not every piano or access path can be accommodated, and there is no fixed piano price.`,
       'Send photos and details first. The team reviews them, then confirms whether the move can be quoted and what crew, equipment and handling it would need before anything is booked.',
