@@ -14,10 +14,14 @@ const writeCsv = (name, rows) => {
   writeFileSync(path.join(outDir, name), `${[cols.join(','), ...rows.map((r) => cols.map((c) => csvEsc(r[c])).join(','))].join('\n')}\n`, 'utf8');
 };
 
-const gscBase = 'C:/Users/abuba/.gemini/antigravity-cli/brain/babf9c27-a625-4cf4-874e-16716a69af57/.system_generated/steps';
-const q28 = JSON.parse(readFileSync(`${gscBase}/42/output.txt`, 'utf8'));
-const p28 = JSON.parse(readFileSync(`${gscBase}/43/output.txt`, 'utf8'));
-const qp28 = JSON.parse(readFileSync(`${gscBase}/52/output.txt`, 'utf8'));
+const gscBase = process.argv[2] || process.env.GSC_EXPORT_DIR;
+if (!gscBase) {
+  console.error('Usage: node scripts/generate-next-phase-csvs.mjs <gsc-export-dir> (or set GSC_EXPORT_DIR)');
+  process.exit(1);
+}
+const q28 = JSON.parse(readFileSync(path.join(gscBase, '42', 'output.txt'), 'utf8'));
+const p28 = JSON.parse(readFileSync(path.join(gscBase, '43', 'output.txt'), 'utf8'));
+const qp28 = JSON.parse(readFileSync(path.join(gscBase, '52', 'output.txt'), 'utf8'));
 
 // keyword-page-mapping.csv: top query+page pairs from fresh GSC 28d data
 const kwMap = qp28.rows

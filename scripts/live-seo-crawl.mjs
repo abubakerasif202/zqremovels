@@ -1,5 +1,6 @@
 import { writeFileSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
+import { parse, TEXT_NODE } from 'ultrahtml';
 
 const origin = 'https://zqremovalsadelaide.com.au';
 const outDir = process.argv[2] || 'docs/seo/next-phase';
@@ -48,7 +49,14 @@ const extractMeta = (html, name) => {
   return m ? m[1] : '';
 };
 
-const stripHtml = (s) => s.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+const stripHtml = (s) => {
+  const collect = (node) => {
+    if (node.type === TEXT_NODE) return node.value;
+    if (['script', 'style', 'template'].includes(node.name?.toLowerCase())) return ' ';
+    return (node.children ?? []).map(collect).join(' ');
+  };
+  return collect(parse(String(s ?? ''))).replace(/\s+/g, ' ').trim();
+};
 
 const list = [...allUrls].sort();
 // Also add known utility/noindex URLs to inspect live headers

@@ -1,5 +1,6 @@
 import { readFileSync, readdirSync, writeFileSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
+import { parse, TEXT_NODE } from 'ultrahtml';
 
 const distDir = process.argv[2] || 'site-dist';
 const outDir = process.argv[3] || 'docs/seo/next-phase';
@@ -31,12 +32,14 @@ for (const sm of ['sitemap-pages.xml', 'sitemap-services.xml', 'sitemap-suburbs.
   }
 }
 
-const stripHtml = (s) => s
-  .replace(/<script[\s\S]*?<\/script>/gi, ' ')
-  .replace(/<style[\s\S]*?<\/style>/gi, ' ')
-  .replace(/<[^>]+>/g, ' ')
-  .replace(/\s+/g, ' ')
-  .trim();
+const stripHtml = (s) => {
+  const collect = (node) => {
+    if (node.type === TEXT_NODE) return node.value;
+    if (['script', 'style', 'template'].includes(node.name?.toLowerCase())) return ' ';
+    return (node.children ?? []).map(collect).join(' ');
+  };
+  return collect(parse(String(s ?? ''))).replace(/\s+/g, ' ').trim();
+};
 
 const extractMeta = (html, name) => {
   const m = html.match(new RegExp(`<meta[^>]+(?:name|property)=["']${name}["'][^>]+content=["']([^"']*)["']`, 'i'))
