@@ -135,7 +135,7 @@ test('the four approved services have distinct metadata and exactly one Service 
     const schema = entry.jsonLd.map(JSON.parse);
     assert.deepEqual(schema.map(block => block['@type']), ['Service', 'BreadcrumbList']);
     assert.equal(schema[0].url, entry.canonical);
-    assert.deepEqual(schema[1].itemListElement.map(item => item.item), [hub.canonical, entry.canonical]);
+    assert.deepEqual(schema[1].itemListElement.map(item => item.item), ['https://zqremovalsadelaide.com.au/', hub.canonical, entry.canonical]);
     assert.ok(hub.contentHtml.includes(`href="${href}"`));
     assert.ok(clearanceNavigation.some(([, destination]) => destination === href));
     assert.ok(pages.some(page => page !== entry && page !== hub && page.clearanceService && page.contentHtml.includes(`href="${href}"`)));

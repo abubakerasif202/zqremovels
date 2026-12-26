@@ -227,7 +227,17 @@ export const clearanceGuideEntries = [
       },
       {
         heading: 'Preparing furniture and appliances before collection',
-        html: `<p>Keep usable pieces separate from broken items so they stay clean during loading. Empty drawers and cupboards, tape loose keys or shelf pegs inside a labelled bag, and ensure any fridge, freezer, washer, or dryer going to <a href="/white-goods-removal-adelaide/">white goods removal</a> is already disconnected, emptied, defrosted, and drained. Leaving furniture in place inside the home is fine—just note stairs, lifts, and tight turns in your assessment brief.</p>`,
+        html: `<p>Keep usable pieces separate from broken items so they stay clean during loading. Empty drawers and cupboards, tape loose keys or shelf pegs inside a labelled bag, and ensure any fridge, freezer, washer, or dryer going to <a href="/white-goods-removal-adelaide/">white goods removal</a> is already disconnected, emptied, defrosted, and drained. Leaving furniture in place inside the home is fine—just note stairs, lifts, and tight turns in your assessment brief.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Unwanted furniture pathways comparison" style="margin-top: 1.25rem;"><table><caption>Typical pathways for unwanted furniture in Adelaide</caption><thead><tr><th scope="col">Pathway</th><th scope="col">Typical item condition</th><th scope="col">Key limitation to keep in mind</th></tr></thead><tbody>
+<tr><th scope="row">Charity donation</th><td>Clean, structurally sound lounges, timber tables, wardrobes and bed frames.</td><td>Requires owner permission and depends on charity acceptance, safety checks and floor space—never guaranteed.</td></tr>
+<tr><th scope="row">Material recycling</th><td>Scrap metal frames, disconnected metal appliances, clean untreated timber and cardboard.</td><td>Composite flat-pack particleboard, laminated panels and soiled fabric generally cannot be recycled cleanly.</td></tr>
+<tr><th scope="row">Approved disposal</th><td>Broken, water-damaged, stained or non-recyclable furniture and mixed debris.</td><td>Facility gate fees and weight charges apply; mattresses, tyres and e-waste carry separate acceptance rules.</td></tr>
+</tbody></table></div>`,
+      },
+      {
+        heading: 'Disassembly, access and separate disposal considerations',
+        html: `<p>Large pieces such as modular sofas, tall wardrobes, solid-timber dining tables and bunk beds often need partial dismantling to clear narrow hallways, stairwell turns or apartment lift interiors. Tell the assessor during enquiry if an item is bolted together or too large for the doorway so labour and tools are allowed in your written quote.</p>
+<p>When comparing quotes, remember that separate disposal charges can apply to heavy, mixed or specialist items—including mattresses, sleeper-sofa frames, stone tabletops, piano frames and disconnected whitegoods. Listing those pieces up front avoids scope changes on collection day.</p>`,
       },
     ],
     faqs: [
@@ -492,6 +502,16 @@ export const clearanceGuideEntries = [
         heading: 'Information for property managers and landlords',
         html: `<p>Property managers requesting an assessment for a vacant handover should include the suburb, property type, whether lift or parking permits apply, rooms and external cages affected, the written instruction holder, and any target date for trade repairs or new-tenant advertising. Use <a href="/clearance-partnerships/">partner referrals</a> to keep multi-property instructions clear.</p>`,
       },
+      {
+        heading: 'Rental clearance versus end-of-lease cleaning',
+        html: `<div class="table-wrap" tabindex="0" role="region" aria-label="Rental clearance versus cleaning comparison"><table><caption>How rental property clearance differs from bond cleaning</caption><thead><tr><th scope="col">Task</th><th scope="col">Included in contents clearance?</th><th scope="col">How to arrange</th></tr></thead><tbody>
+<tr><th scope="row">Removing unwanted furniture, boxes and bagged rubbish</th><td>Yes, when listed on the agreed written scope.</td><td>Specify rooms, balconies, garages and storage cages in your clearance brief.</td></tr>
+<tr><th scope="row">Kitchen, bathroom, oven and surface cleaning</th><td>No—separate optional service.</td><td>Request post-clearance cleaning as an explicit line item or book your own cleaner after contents leave.</td></tr>
+<tr><th scope="row">Wall patching, painting, gardening or repairs</th><td>No—excluded from clearance.</td><td>Engage licensed trades or landlord maintenance separately before final inspection.</td></tr>
+<tr><th scope="row">Disconnecting plumbed or hard-wired appliances</th><td>No—excluded from clearance.</td><td>Have a licensed tradesperson disconnect units before collection day.</td></tr>
+</tbody></table></div>
+<p><strong>Quote preparation checklist:</strong> Before enquiring, note (1) suburb and property type, (2) rooms, balcony, garage and storage-cage scope, (3) stairs, lift bookings and closest truck parking, (4) bulky or specialist items such as mattresses, whitegoods or suspected hazards, (5) who is authorised to approve removal, and (6) your inspection or key-handover date.</p>`,
+      },
     ],
     faqs: [
       ['Can a clearance guarantee my rental bond return?', 'No. Bond decisions depend on the tenancy agreement, condition report, cleaning, and any damage or repairs outside clearance scope.'],
@@ -545,6 +565,16 @@ export const clearanceGuideEntries = [
       {
         heading: 'Coordinating adult children and family members',
         html: `<p>Downsizing often involves family members balancing work, care duties, or interstate travel. Nominate one point of contact to coordinate the final keep list, confirm access dates, and sign off the written scope. Keep items still being discussed on a separate hold list rather than rushing decisions.</p>`,
+      },
+      {
+        heading: 'Practical 4-week downsizing timeline and room sorting',
+        html: `<div class="table-wrap" tabindex="0" role="region" aria-label="Four-week downsizing timeline"><table><caption>Suggested pace for Adelaide families downsizing a long-held home</caption><thead><tr><th scope="col">Stage</th><th scope="col">Focus area</th><th scope="col">Key action</th></tr></thead><tbody>
+<tr><th scope="row">4 weeks out</th><td>Floor plan &amp; documents</td><td>Measure the new home, lock away wills/records/photos and choose one family contact.</td></tr>
+<tr><th scope="row">3 weeks out</th><td>Low-attachment spaces</td><td>Sort spare rooms, linen presses, garages and sheds into Keep, Family, Donate and Clear lists.</td></tr>
+<tr><th scope="row">2 weeks out</th><td>Quotes &amp; building bookings</td><td>Request separate quotes for kept items (<a href="/house-removals-adelaide/">moving</a>) and unwanted contents (<a href="/downsizing-services-adelaide/">clearance</a>); book lifts.</td></tr>
+<tr><th scope="row">Move week</th><td>Essentials &amp; handover</td><td>Move essential furniture first, keep first-night boxes with the resident, then complete agreed clearance.</td></tr>
+</tbody></table></div>
+<p><strong>Moving-day check:</strong> Confirm keys and lift pads at both addresses, pack a clearly labelled essentials bag (medication, glasses, chargers, kettle, bedding), keep doorway paths clear, and verify empty drawers, ovens, cupboards and shed shelves before handing back keys.</p>`,
       },
       {
         heading: 'Making space for the next chapter without pressure',
@@ -677,6 +707,16 @@ ${entry.sections.map((section) => `<section class="zqh-section clearance-section
 }
 
 export function clearanceGuideReleaseSchema(page, { site, businessReference }) {
+  const updatedGuides = new Set([
+    'rental-end-of-lease-clearance-adelaide',
+    'what-happens-to-unwanted-furniture-adelaide',
+    'downsizing-checklist-adelaide-families',
+  ]);
+  const slug = page.output.replace(/^clearance-guides\//, '').replace(/\/index\.html$/, '');
+  const datePublished = '2026-12-23';
+  const dateModified = updatedGuides.has(slug) ? '2026-12-27' : '2026-12-24';
+  const defaultImage = `${site}/zq-removals-social-share.webp`;
+
   if (page.clearanceGuideHub) {
     return [
       {
@@ -686,6 +726,7 @@ export function clearanceGuideReleaseSchema(page, { site, businessReference }) {
         name: page.clearanceLabel,
         description: page.description,
         url: page.canonical,
+        inLanguage: 'en-AU',
         publisher: businessReference(),
       },
       {
@@ -703,8 +744,9 @@ export function clearanceGuideReleaseSchema(page, { site, businessReference }) {
         '@context': 'https://schema.org',
         '@type': 'BreadcrumbList',
         itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'House clearance', item: site + '/property-clearance-adelaide/' },
-          { '@type': 'ListItem', position: 2, name: 'Clearance guides', item: page.canonical },
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${site}/` },
+          { '@type': 'ListItem', position: 2, name: 'House clearance', item: `${site}/property-clearance-adelaide/` },
+          { '@type': 'ListItem', position: 3, name: 'Clearance guides', item: page.canonical },
         ],
       },
     ];
@@ -717,6 +759,7 @@ export function clearanceGuideReleaseSchema(page, { site, businessReference }) {
       name: page.clearanceLabel,
       description: page.description,
       url: page.canonical,
+      inLanguage: 'en-AU',
       publisher: businessReference(),
     },
     {
@@ -725,6 +768,10 @@ export function clearanceGuideReleaseSchema(page, { site, businessReference }) {
       '@id': page.canonical + '#article',
       headline: page.clearanceLabel,
       description: page.description,
+      datePublished,
+      dateModified,
+      image: defaultImage,
+      inLanguage: 'en-AU',
       mainEntityOfPage: { '@id': page.canonical + '#webpage' },
       author: businessReference(),
       publisher: businessReference(),
@@ -733,9 +780,10 @@ export function clearanceGuideReleaseSchema(page, { site, businessReference }) {
       '@context': 'https://schema.org',
       '@type': 'BreadcrumbList',
       itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'House clearance', item: site + '/property-clearance-adelaide/' },
-        { '@type': 'ListItem', position: 2, name: 'Clearance guides', item: site + clearanceGuidesHubPath },
-        { '@type': 'ListItem', position: 3, name: page.clearanceLabel, item: page.canonical },
+        { '@type': 'ListItem', position: 1, name: 'Home', item: `${site}/` },
+        { '@type': 'ListItem', position: 2, name: 'House clearance', item: `${site}/property-clearance-adelaide/` },
+        { '@type': 'ListItem', position: 3, name: 'Clearance guides', item: `${site}${clearanceGuidesHubPath}` },
+        { '@type': 'ListItem', position: 4, name: page.clearanceLabel, item: page.canonical },
       ],
     },
   ];

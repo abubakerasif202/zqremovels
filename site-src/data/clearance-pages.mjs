@@ -422,10 +422,16 @@ export function clearanceReleasePages(indexing) {
     }
     const breadcrumbs = [{
       '@context': 'https://schema.org', '@type': 'BreadcrumbList',
-      itemListElement: [
-        { '@type': 'ListItem', position: 1, name: isHub ? 'Home' : 'House clearance', item: isHub ? site + '/' : site + hub },
-        { '@type': 'ListItem', position: 2, name: page.clearanceLabel, item: page.canonical },
-      ],
+      itemListElement: isHub
+        ? [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: site + '/' },
+          { '@type': 'ListItem', position: 2, name: page.clearanceLabel, item: page.canonical },
+        ]
+        : [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: site + '/' },
+          { '@type': 'ListItem', position: 2, name: 'House clearance', item: site + hub },
+          { '@type': 'ListItem', position: 3, name: page.clearanceLabel, item: page.canonical },
+        ],
     }];
     const areaServed = page.areaServed
       ? { '@type': 'AdministrativeArea', name: page.areaServed }
@@ -551,7 +557,26 @@ const planningGuidance = {
   <li><strong>Allow family time without pressure:</strong> Leave undecided pieces on a hold list or ask about optional short-term storage until relatives agree.</li>
   <li><strong>Prepare the vacated home:</strong> Once essential items have left, confirm whether remaining contents should be cleared for family handover, rental return or <a href="/pre-sale-property-clearance-adelaide/">pre-sale preparation</a>.</li>
 </ol>${optionalAddOns}`) +
-    infoSection('Separating moving, clearance and optional add-ons', '<p>Items travelling into the aged care suite or retirement village are quoted separately as a moving job so kept belongings never mix with unwanted contents. Property clearance, optional post-clearance cleaning and optional short-term storage are set out clearly in a separate written clearance quote after assessment.</p><p>If you are a retirement village coordinator, aged care provider or social worker making a referral with the family’s permission, see <a href="/clearance-partnerships/">partner referrals</a>.</p>') +
+    infoSection('Separating moving, clearance and optional add-ons', `<p>Items travelling into the aged care suite or retirement village are quoted separately as a moving job so kept belongings never mix with unwanted contents. Property clearance, optional post-clearance cleaning and optional short-term storage are set out clearly in a separate written clearance quote after assessment.</p>
+<div class="clearance-scope" style="margin-top: 1.25rem;">
+  <div>
+    <h3>Coordinating facility access &amp; scheduling</h3>
+    <ul>
+      <li>Check resident move-in hours, lift padding rules and loading-bay clearance with the facility before booking.</li>
+      <li>Stage the family home clearance in calm phases if relatives live interstate or need extra weekends to collect keepsakes.</li>
+      <li>Measure the resident’s new room doorways and floor space before deciding which armchair, bed or tallboy moves across.</li>
+    </ul>
+  </div>
+  <div>
+    <h3>Preparing your aged care clearance quote brief</h3>
+    <ul>
+      <li>Nominate one authorised family contact to approve the keep list and receive the written scope.</li>
+      <li>Note the suburb, approximate room count, stairs or access limits and any outbuildings or garages included.</li>
+      <li>Flag disconnected appliances, heavy pieces or uncertain shed containers early so nothing unsafe is disturbed.</li>
+    </ul>
+  </div>
+</div>
+<p style="margin-top: 1rem;">If you are a retirement village coordinator, aged care provider or social worker making a referral with the family’s permission, see <a href="/clearance-partnerships/">partner referrals</a>. Note: ZQ Removals is a private moving and clearance provider—we do not claim NDIS registration, government funding approvals or approved-provider healthcare status.</p>`) +
     buyerOverview(
       'Suits Adelaide families, adult children, authorised representatives and care coordinators arranging a home clearance alongside a move into residential aged care or retirement living.',
       'Agreed surplus household furniture, whitegoods (disconnected), linen, boxed items, garages and sheds—with optional charity donation, short-term storage or cleaning.',
@@ -827,11 +852,16 @@ export function renderClearanceShell(content, page) {
   const crumbs = page.clearanceGuide && !page.clearanceGuideHub
     ? `
     <nav class="clearance-crumbs" aria-label="Breadcrumb"><ol>
-      <li>${link(hub, 'House clearance')}</li><li>${link(clearanceGuidesHubPath, 'Clearance guides')}</li><li aria-current="page">${escape(page.clearanceLabel)}</li>
+      <li>${link('/', 'Home')}</li><li>${link(hub, 'House clearance')}</li><li>${link(clearanceGuidesHubPath, 'Clearance guides')}</li><li aria-current="page">${escape(page.clearanceLabel)}</li>
     </ol></nav>`
-    : `
+    : page.canonical === site + hub
+      ? `
     <nav class="clearance-crumbs" aria-label="Breadcrumb"><ol>
-      <li>${page.canonical === site + hub ? link('/', 'Home') : link(hub, 'House clearance')}</li><li aria-current="page">${escape(page.clearanceLabel)}</li>
+      <li>${link('/', 'Home')}</li><li aria-current="page">${escape(page.clearanceLabel)}</li>
+    </ol></nav>`
+      : `
+    <nav class="clearance-crumbs" aria-label="Breadcrumb"><ol>
+      <li>${link('/', 'Home')}</li><li>${link(hub, 'House clearance')}</li><li aria-current="page">${escape(page.clearanceLabel)}</li>
     </ol></nav>`;
   const notice = page.clearanceLive ? '' : '<p class="clearance-preview-note">Service preview. The enquiry walkthrough does not send requests.</p>';
   const referenceLinks = `<div class="container clearance-reference-links"><nav aria-label="Clearance information">${link(clearanceGuidesHubPath, 'Clearance guides')}${link(restricted, 'Restricted items')}${link(partners, 'Partner referrals')}</nav></div>`;

@@ -3058,7 +3058,7 @@ export async function runLegacyGenerator() {
     await writeFile(path.join(distRoot, 'pricing.md'), `${renderPricingMarkdown()}\n`, 'utf8');
     await writeFile(
       path.join(distRoot, 'robots.txt'),
-      `User-agent: *\nAllow: /\nSitemap: ${preferredSiteOrigin}/sitemap.xml\nSitemap: ${preferredSiteOrigin}/ai-sitemap.xml\n# AI crawler references:\n# ${preferredSiteOrigin}/llms.txt\n# ${preferredSiteOrigin}/llms-full.txt\n`,
+      `User-agent: *\nAllow: /\nSitemap: ${preferredSiteOrigin}/sitemap.xml\n# AI crawler references:\n# ${preferredSiteOrigin}/llms.txt\n# ${preferredSiteOrigin}/llms-full.txt\n`,
       'utf8',
     );
 
@@ -3998,8 +3998,8 @@ function normalizeJsonLdNode(node, page) {
   if (types.includes('Article') || types.includes('BlogPosting')) {
     return {
       ...node,
-      author: { '@type': 'Organization', name: 'ZQ Removals', url: preferredSiteOrigin },
-      publisher: { '@type': 'Organization', name: 'ZQ Removals', url: preferredSiteOrigin },
+      author: { '@type': 'Organization', name: 'ZQ Removals', url: `${preferredSiteOrigin}/` },
+      publisher: { '@type': 'Organization', name: 'ZQ Removals', url: `${preferredSiteOrigin}/` },
     };
   }
 
