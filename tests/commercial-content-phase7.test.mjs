@@ -114,7 +114,7 @@ const FROZEN_SEARCH_PRESENTATION = {
   },
   'office-removals-adelaide': {
     title: 'Office Removalists Adelaide | Business Relocations | ZQ',
-    description: 'Moving your Adelaide office? Get a written quote for desks and workstations. Share lift and loading dock access. After-hours moves subject to availability.',
+    description: 'Commercial office movers in Adelaide for desks, dismantling, lift & dock access. After-hours & weekend moves subject to availability. Get a written quote.',
     h1: 'Office Removalists Adelaide',
   },
   'services/office-removals-adelaide': {
